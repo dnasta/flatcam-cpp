@@ -2945,6 +2945,7 @@
 "Exit Editor": "Düzenleyiciden Çık",
 "Exit from Editor.": "Düzenleyiciden çıkın.",
 "Exit hole strategy.\n - When uncheked, while exiting the drilled hole the drill bit\nwill travel slow, with set feedrate (G1), up to zero depth and then\ntravel as fast as possible (G0) to the Z Move (travel height).\n - When checked the travel from Z cut (cut depth) to Z_move\n(travel height) is done as fast as possible (G0) in one move.": "- İşaretlenmediğinde, delinmiş delikten çıkarken matkap ucu, \nayarlanan ilerleme hızı (G1) ile sıfır derinliğe kadar yavaş ve sonra\nZ kalkış yüksekliğine mümkün olduğunca hızlı (G0) gider.\n- İşaretlendiğinde, Z kesme derinliğinden Z kalkış yüksekliğine \nolan hareket bir seferde mümkün olduğunca hızlı (G0) yapılır.",
+"Exit the editor before changing the units.": "Birimleri değiştirmeden önce düzenleyiciden çıkın.",
 "Expected -box <value>.": "Beklenen <value> 'Alan'.",
 "Expected -origin <origin> or -origin <min_bounds> or -origin <center> or - origin 3.0,4.2.": "Beklenen -orijin <origin> veya -orijin <minimum­_sınırları> veya -orijin <center> veya - orijin 3.0,4.2.",
 "Expected -x <value> -y <value>.": "Beklenen -x <value> -y <value>.",
@@ -3582,6 +3583,7 @@
 "Mode: Point1 -> Point3 -> Point2. Click on Point1 ...": "Mod: Nokta1 -> Nokta3 -> Nokta2. Nokta1'e tıklayın ...",
 "Mode: Start -> Stop -> Center. Click on Start point ...": "Mod: Başlat -> Durdur -> Orta. Başlangıç noktasını tıklayın ...",
 "Mouse Settings": "Fare Ayarları",
+"Mouse bites diameter and spacing can't both be zero.": "Mouse bites çapı ve aralığı ikisi birden sıfır olamaz.",
 "Mouse bites failed.": "Fare ısırığı şekli başarısız oldu.",
 "Mouse cursor will snap to the center of the pad/drill\nwhen it is hovering over the geometry of the pad/drill.": "Fare imleci, pedin/deliğin şeklinin üzerine \ngeldiğinde pedin/deliğin merkezine yapışacaktır.",
 "Move": "Taşı",
@@ -4539,6 +4541,7 @@
 "The current task was gracefully closed on user request...": "Geçerli görev kullanıcının isteği üzerine kapatıldı ...",
 "The data used for creating GCode.\nEach tool store it's own set of such data.": "GCode oluşturmak için kullanılan veriler.\nHer araç kendi bu tür verileri depolar.",
 "The default value for FlatCAM units.\nWhatever is selected here is set every time\nFlatCAM is started.": "FlatCAM birimleri için varsayılan değer.\nBurada seçilenler FLatCAM her başlatıldığında yüklenir.",
+"The depth per pass is too small: more than 10000 passes": "Geçiş başına derinlik çok küçük: 10000'den fazla geçiş",
 "The depth to cut on each pass,\nwhen multidepth is enabled.\nIt has positive value although\nit is a fraction from the depth\nwhich has negative value.": "Çoklu Geçiş etkinleştirildiğinde\nher geçişte kesilecek derinlik.\nNegatif bir değere sahip derinliğin\nbir kısmı olmasına rağmen, bu pozitif\nbir değere sahiptir.",
 "The depth until the milling is done\nin order to thin the gaps.": "Geçit boşluklarını inceltmek için \nfrezeleme yapılana kadar olan derinlik.",
 "The diameter of the tool who will do the milling": "Frezeyi yapacak ucun kalınlığı",
@@ -5122,7 +5125,6 @@
 "was found but the Excellon file have no informations regarding the tool diameters therefore the application will try to load it by using some 'fake' diameters.\nThe user needs to edit the resulting Excellon object and change the diameters to reflect the real diameters.": "bulundu, ancak Excellon dosyasında uç kalınlıkları hakkında hiçbir bilgi yok, bu yüzden uygulama bazı \"sahte\" kalınlıkları kullanarak dosyayı yüklemeye çalışacaktır.\nKullanıcı, elde edilen Excellon nesnesini düzenlemeli ve gerçek kalınlıkları yansıtacak şekilde kalınlıkları değiştirmelidir.",
 "with diameter": "çap ile",
 "you can <b>contribute</b> to the development yourself by:": "geliştirmeye <b> katkıda bulunabilirsiniz </b>:",
-"{text} Too big for the constrain area. Final panel has {col} columns and {row} rows": "{text} Kısıtlama alanı için çok büyük. Son panelde {col} sütun ve {row} satır var",
-"Mouse bites diameter and spacing can't both be zero.": "Mouse bites çapı ve aralığı ikisi birden sıfır olamaz."
+"{text} Too big for the constrain area. Final panel has {col} columns and {row} rows": "{text} Kısıtlama alanı için çok büyük. Son panelde {col} sütun ve {row} satır var"
 }
 }

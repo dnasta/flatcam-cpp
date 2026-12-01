@@ -210,4 +210,12 @@ double GerberObject::convertUnits(Units units) { return gerber_->convertUnits(un
 
 double ExcellonObject::convertUnits(Units units) { return excellon_->convertUnits(units); }
 
+std::optional<Units> GerberObject::objectUnits() const { return gerber_->units(); }
+
+void GerberObject::setObjectUnits(Units units) { gerber_->setUnits(units); }
+
+std::optional<Units> ExcellonObject::objectUnits() const { return excellon_->units(); }
+
+void ExcellonObject::setObjectUnits(Units units) { excellon_->setUnits(units); }
+
 }  // namespace flatcam::gui

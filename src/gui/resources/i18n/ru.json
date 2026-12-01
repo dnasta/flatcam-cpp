@@ -2947,6 +2947,7 @@
 "Exit Editor": "Выход Из Редактора",
 "Exit from Editor.": "Выход из редактора.",
 "Exit hole strategy.\n - When uncheked, while exiting the drilled hole the drill bit\nwill travel slow, with set feedrate (G1), up to zero depth and then\ntravel as fast as possible (G0) to the Z Move (travel height).\n - When checked the travel from Z cut (cut depth) to Z_move\n(travel height) is done as fast as possible (G0) in one move.": "Стратегия выхода из отверстия.\n - - Когда не проверено, пока выходящ просверленное отверстие буровой наконечник\nбудет путешествовать медленно, с установленной скоростью подачи (G1), до нулевой глубины, а затем\nпутешествуйте как можно быстрее (G0) к Z_move (высота перемещения).\n - Когда проверено перемещение от Z_cut(глубины отрезка) к Z_move\n(высота перемещения) делается как можно быстрее (G0) за один ход.",
+"Exit the editor before changing the units.": "Закройте редактор перед изменением единиц измерения.",
 "Expected -box <value>.": "Ожидалось -box <значение>.",
 "Expected -origin <origin> or -origin <min_bounds> or -origin <center> or - origin 3.0,4.2.": "Ожидается -origin <origin> или -origin <min_bounds> или -origin <center> или - origin 3.0,4.2.",
 "Expected -x <value> -y <value>.": "Ожидались -x <значение> -y <значение>.",
@@ -3584,6 +3585,7 @@
 "Mode: Point1 -> Point3 -> Point2. Click on Point1 ...": "Режим: Точка1 -> Точка3 -> Точка2. Нажмите на Точку1 ...",
 "Mode: Start -> Stop -> Center. Click on Start point ...": "Режим: Старт -> Стоп -> Центр. Нажмите на начальную точку ...",
 "Mouse Settings": "Настройки мыши",
+"Mouse bites diameter and spacing can't both be zero.": "Диаметр и шаг mouse bites не могут быть одновременно равны нулю.",
 "Mouse bites failed.": "«Мouse-Bites» не удались.",
 "Mouse cursor will snap to the center of the pad/drill\nwhen it is hovering over the geometry of the pad/drill.": "Курсор мыши будет привязан к центру площадки/отверстия\nкогда он находится над геометрией площадки/отверстия.",
 "Move": "Переместить",
@@ -4540,6 +4542,7 @@
 "The current task was gracefully closed on user request...": "Текущая задача была закрыта по запросу пользователя ...",
 "The data used for creating GCode.\nEach tool store it's own set of such data.": "Данные, используемые для создания кода.\nКаждый инструмент хранит свой собственный набор таких данных.",
 "The default value for FlatCAM units.\nWhatever is selected here is set every time\nFlatCAM is started.": "Значение по умолчанию для блоков FlatCAM.\nВсе, что выбрано здесь, устанавливается каждый раз\nFlatCAM запущен.",
+"The depth per pass is too small: more than 10000 passes": "Слишком малая глубина за проход: больше 10000 проходов",
 "The depth to cut on each pass,\nwhen multidepth is enabled.\nIt has positive value although\nit is a fraction from the depth\nwhich has negative value.": "Глубина резания на каждом проходе,\nкогда multidepth включен.\nЭто имеет положительное значение, хотя\nэто доля от глубины\nкоторый имеет отрицательное значение.",
 "The depth until the milling is done\nin order to thin the gaps.": "Глубина до тех пор, пока фрезерование не будет сделано\nдля того, чтобы утончить зазоры.",
 "The diameter of the tool who will do the milling": "Диаметр режущего инструмента",
@@ -5121,7 +5124,6 @@
 "was found but the Excellon file have no informations regarding the tool diameters therefore the application will try to load it by using some 'fake' diameters.\nThe user needs to edit the resulting Excellon object and change the diameters to reflect the real diameters.": "было найдено, но в файле Excellon нет информации о диаметрах инструмента, поэтому приложение попытается загрузить его с помощью некоторых \"поддельных\" диаметров.\nПользователю необходимо отредактировать полученный объект Excellon и изменить диаметры, чтобы отразить реальные диаметры.",
 "with diameter": "с диаметром",
 "you can <b>contribute</b> to the development yourself by:": "вы можете <b> внести свой вклад </b> в разработку самостоятельно:",
-"{text} Too big for the constrain area. Final panel has {col} columns and {row} rows": "{text} Слишком большой для выбранного участка. Итоговая панель содержит {col} столбцов и {row} строк",
-"Mouse bites diameter and spacing can't both be zero.": "Диаметр и шаг mouse bites не могут быть одновременно равны нулю."
+"{text} Too big for the constrain area. Final panel has {col} columns and {row} rows": "{text} Слишком большой для выбранного участка. Итоговая панель содержит {col} столбцов и {row} строк"
 }
 }

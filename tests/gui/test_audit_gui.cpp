@@ -4,6 +4,8 @@
 #include <gtest/gtest.h>
 
 #include <QAbstractButton>
+#include <QKeyEvent>
+#include <QTemporaryDir>
 #include <QApplication>
 #include <QMessageBox>
 #include <QTimer>
@@ -22,6 +24,8 @@
 #include "gui/shell/FCShell.h"
 #include "gui/objects/ObjectCollection.h"
 #include "gui/tools/ToolPanels.h"
+#include "gui/objects/GeometryObject.h"
+#include "io/ProjectFile.h"
 #include "gui/widgets/FCLabel.h"
 
 using namespace flatcam;
@@ -302,4 +306,164 @@ TEST(GuiAudit, OpenToolsFollowTheUnits) {
     select(app, logo);
     app.ui()->ncc_btn->trigger();
     EXPECT_NEAR(firstDia(app.nccTool->tools()), ncc / 25.4, 1e-3);
+}
+
+// ======================================================================== ronda 4
+
+TEST(GuiAudit, TuplePreferencesAfterSavingOrToggleUnits) {
+    // readForm guarda los NumericalEvalTupleEntry como listas: después de Aplicar, Guardar o la tecla Q, Pasta de
+    // soldar se quedaba con boquillas de 0 y el X,Y de cambio en (0, 0), y Calibración sin el X,Y de cambio.
+    OriginalBugsScope fixed(false);
+    App app;
+    app.preferences()->open();
+    app.preferences()->readForm();
+    ASSERT_TRUE(app.preferences()->value("tools_solderpaste_tools").isArray());
+    EXPECT_EQ(defCsv("tools_solderpaste_tools"), "1.0, 0.3");
+    FlatCAMObj* mask = app.openGerber(QString(FLATCAM_TEST_DATA_DIR) + "/PCB principal-B_Mask.gbs");
+    ASSERT_NE(mask, nullptr);
+    QKeyEvent alt(QEvent::KeyPress, Qt::Key_K, Qt::AltModifier);
+    QApplication::sendEvent(app.ui(), &alt);
+    SolderPasteTool* t = app.solderPasteTool;
+    ASSERT_EQ(t->tools_table->rowCount(), 2);
+    EXPECT_EQ(t->tools_table->item(0, 1)->text(), "0.3000");
+    EXPECT_EQ(t->tools_table->item(1, 1)->text(), "1.0000");
+    EXPECT_FALSE(t->xy_toolchange_entry->text().contains('['));
+    app.calibrationTool->setToolUi();
+    EXPECT_FALSE(app.calibrationTool->toolchange_xy_entry->text().contains('['));
+
+    // Con la tecla Q, el X,Y de cambio queda en pulgadas y llega al G-code.
+    app.preferences()->set("tools_solderpaste_xy_toolchange", JsonValue::string("25.4, 50.8"));
+    app.setUnitsAutoAnswer(true);
+    app.onToggleUnitsClick();
+    QApplication::sendEvent(app.ui(), &alt);
+    EXPECT_EQ(t->xy_toolchange_entry->text(), "1.0, 2.0");
+    t->obj_combo->setValue(mask->name());
+    ASSERT_NE(t->createGeometry(), nullptr) << info(app).toStdString();
+    FlatCAMObj* cnc = t->createGcode();
+    ASSERT_NE(cnc, nullptr) << info(app).toStdString();
+    const std::string txt = static_cast<CNCJobObject*>(cnc)->exportText();
+    EXPECT_NE(txt.find("X1.0000 Y2.0000"), std::string::npos) << txt.substr(0, 1500);
+    EXPECT_EQ(txt.find("G00 X0.0000 Y0.0000"), std::string::npos);
+}
+
+TEST(GuiAudit, GeometryToolPositionsFollowTheUnits) {
+    // Con Q, la Z inicial, el X,Y final y el de cambio de herramienta de una Geometría quedaban en mm.
+    OriginalBugsScope fixed(false);
+    App app;
+    bool ok = false;
+    app.shell()->eval("new_geometry g", &ok);
+    app.shell()->eval("add_rectangle g 0 0 10 10", &ok);
+    auto* geo = dynamic_cast<GeometryObject*>(app.collection()->byName("g"));
+    ASSERT_NE(geo, nullptr);
+    const int id = geo->tools().begin()->first;
+    GeometryTool& tool = geo->tools().begin()->second;
+    tool.toolchange = true;
+    tool.data.toolchangeXY = std::array<double, 2>{25.4, 50.8};
+    tool.data.endXY = std::array<double, 2>{76.2, 101.6};
+    tool.data.startZ = 12.7;
+    tool.data.extracutLength = 2.54;
+    app.setUnitsAutoAnswer(true);
+    app.onToggleUnitsClick();
+    const GeometryTool& t = geo->tools().at(id);
+    EXPECT_NEAR(t.data.toolchangeXY->at(0), 1.0, 1e-9);
+    EXPECT_NEAR(t.data.toolchangeXY->at(1), 2.0, 1e-9);
+    EXPECT_NEAR(t.data.endXY->at(0), 3.0, 1e-9);
+    EXPECT_NEAR(*t.data.startZ, 0.5, 1e-9);
+    EXPECT_NEAR(t.data.extracutLength, 0.1, 1e-9);
+    FlatCAMObj* cnc = app.generateCncJob(geo, {id}, nullptr);
+    ASSERT_NE(cnc, nullptr) << info(app).toStdString();
+    const std::string txt = static_cast<CNCJobObject*>(cnc)->exportText();
+    EXPECT_NE(txt.find("G00 X1.0000 Y2.0000"), std::string::npos) << txt.substr(0, 1500);
+    EXPECT_EQ(txt.find("X25.4000"), std::string::npos);
+}
+
+TEST(GuiAudit, ProjectsKeepTheUnitsOfTheirObjects) {
+    // Un objeto en pulgadas se guardaba con "units": "MM" y al abrir el proyecto no se convertía.
+    OriginalBugsScope fixed(false);
+    QTemporaryDir tmp;
+    const QString file = tmp.filePath("units.FlatPrj");
+    double width = 0;
+    {
+        App app;
+        FlatCAMObj* edge = app.openByExtension(kLuz + "Edge_Cuts.gbr");
+        ASSERT_NE(edge, nullptr);
+        width = edge->bounds().width();
+        app.setUnitsAutoAnswer(true);
+        app.onToggleUnitsClick();  // a pulgadas
+        ASSERT_NEAR(edge->bounds().width(), width / 25.4, 1e-6);
+        ASSERT_TRUE(app.saveProject(file));
+        app.onToggleUnitsClick();  // de vuelta a mm (las preferencias quedan en mm)
+    }
+    JsonValue root;
+    std::string error;
+    ASSERT_TRUE(ProjectFile::read(file.toStdString(), root, error));
+    EXPECT_EQ(root["objs"].items().at(0)["units"].text(), "IN");
+    App again;
+    ASSERT_EQ(appUnits(), "MM");
+    ASSERT_TRUE(again.openProject(file));
+    FlatCAMObj* edge = again.collection()->objects().at(0);
+    EXPECT_NEAR(edge->bounds().width(), width, 1e-6);
+}
+
+TEST(GuiAudit, UnitsCannotChangeInsideAnEditorAndCancelKeepsThem) {
+    OriginalBugsScope fixed(false);
+    App app;
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    ASSERT_NE(logo, nullptr);
+    const double width = logo->bounds().width();
+    // Cancelar el diálogo: el original ponía la opción en las unidades nuevas y las tomaba sin convertir nada.
+    app.setUnitsAutoAnswer(false);
+    app.onToggleUnitsClick();
+    EXPECT_EQ(appUnits(), "MM");
+    EXPECT_NEAR(logo->bounds().width(), width, 1e-9);
+    // Con el editor abierto lo editado quedaba en las unidades anteriores: se cancela con un aviso.
+    select(app, logo);
+    app.objectToEditor();
+    ASSERT_TRUE(app.editorActive());
+    app.setUnitsAutoAnswer(true);
+    app.onToggleUnitsClick();
+    EXPECT_EQ(appUnits(), "MM");
+    EXPECT_NEAR(logo->bounds().width(), width, 1e-9);
+    EXPECT_TRUE(info(app).contains(tr_("Exit the editor before changing the units."))) << info(app).toStdString();
+    app.editorToObject(false, true);
+    app.onToggleUnitsClick();
+    EXPECT_EQ(appUnits(), "IN");
+}
+
+TEST(GuiAudit, SolderPasteRecognisesItsGeometryByTheObject) {
+    // Se reconocía por la dirección del objeto: una Geometría nueva en la misma dirección pasaba por suya.
+    OriginalBugsScope fixed(false);
+    App app;
+    FlatCAMObj* mask = app.openGerber(QString(FLATCAM_TEST_DATA_DIR) + "/PCB principal-B_Mask.gbs");
+    QKeyEvent alt(QEvent::KeyPress, Qt::Key_K, Qt::AltModifier);
+    QApplication::sendEvent(app.ui(), &alt);
+    SolderPasteTool* t = app.solderPasteTool;
+    t->obj_combo->setValue(mask->name());
+    FlatCAMObj* paste = t->createGeometry();
+    ASSERT_NE(paste, nullptr);
+    deleteObject(app, paste);
+    FlatCAMObj* plain = app.newGeometryObject();
+    ASSERT_NE(plain, nullptr);
+    t->setToolUi();
+    t->geo_obj_combo->setValue(plain->name());
+    EXPECT_EQ(t->createGcode(), nullptr);
+    EXPECT_TRUE(info(app).contains("solder_paste_tool")) << info(app).toStdString();
+}
+
+TEST(GuiAudit, PythonLiteralsWithExponent) {
+    // eval("1e1") es 10.0 en Python; set_origin y los campos con fórmulas lo rechazaban.
+    EXPECT_DOUBLE_EQ(pyEvalLiteral("1e1").toDouble(), 10.0);
+    EXPECT_FALSE(pyEvalLiteral("1e1").isInteger());
+    EXPECT_DOUBLE_EQ(pyEvalLiteral("1.5E-3").toDouble(), 0.0015);
+    EXPECT_DOUBLE_EQ(pyEvalLiteral("007e1").toDouble(), 70.0);
+    EXPECT_TRUE(pyEvalLiteral("1e").isNull());
+    EXPECT_TRUE(pyEvalLiteral("012").isNull());
+    EXPECT_TRUE(pyEvalLiteral("12").isInteger());
+    App app;
+    bool ok = false;
+    app.shell()->eval("new_geometry g", &ok);
+    app.shell()->eval("add_rectangle g 0 0 10 10", &ok);
+    app.shell()->eval("set_origin 1e1,2", &ok);
+    EXPECT_FALSE(info(app).contains("could not convert")) << info(app).toStdString();
+    EXPECT_NEAR(app.collection()->byName("g")->bounds().left(), 10.0, 1e-9);
 }

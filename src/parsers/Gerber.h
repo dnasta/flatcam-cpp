@@ -24,6 +24,9 @@ struct ApertureGeometry {
     std::optional<Shape> solid;   ///< Figura sólida (polaridad oscura).
     std::optional<Shape> follow;  ///< Línea o punto central del trazo.
     std::optional<Shape> clear;   ///< Figura de borrado (polaridad clara).
+    /// Orden en el archivo leído, entre todas las aperturas (-1 si no viene de un archivo): al exportar se respeta, así
+    /// lo borrado (polaridad clara) sigue después del cobre que borra y antes del que se agrega encima.
+    long long seq{-1};
 };
 
 /**

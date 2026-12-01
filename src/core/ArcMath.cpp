@@ -18,7 +18,10 @@ std::vector<Point2D> arc(const Point2D& center, double radius, double start, dou
     if (!ccw && stop >= start) stop -= kTwoPi;
 
     const double angle = std::fabs(stop - start);
-    const int steps = std::max(static_cast<int>(std::ceil(angle / kTwoPi * stepsPerCircle)), 2);
+    // Un ángulo enorme (o no finito) no puede pasar a int sin comportamiento indefinido: se limita a 1000 vueltas.
+    const double rawSteps = std::ceil(angle / kTwoPi * stepsPerCircle);
+    const double maxSteps = 1000.0 * std::max(stepsPerCircle, 1);
+    const int steps = std::max(std::isfinite(rawSteps) ? static_cast<int>(std::min(rawSteps, maxSteps)) : 2, 2);
     const double deltaAngle = sign * angle * 1.0 / steps;
 
     std::vector<Point2D> points;

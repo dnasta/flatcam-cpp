@@ -110,7 +110,7 @@ void CalibrationTool::setToolUi() {
     verz_entry->setValue(defNum("tools_cal_verz"));
     zeroz_cb->setChecked(defBool("tools_cal_zeroz"));
     toolchangez_entry->setValue(defNum("tools_cal_toolchangez"));
-    toolchange_xy_entry->setText(defStr("tools_cal_toolchange_xy"));
+    toolchange_xy_entry->setText(defCsv("tools_cal_toolchange_xy"));
     second_point_radio->setValue(defVariant("tools_cal_sec_point"));
     scalex_entry->setValue(1.0);
     scaley_entry->setValue(1.0);
@@ -225,7 +225,11 @@ QString CalibrationTool::generateVerificationGcode() {
     p.travelZ = travelz_entry->value();
     p.toolchangeZ = toolchangez_entry->value();
     p.verificationZ = verz_entry->value();
-    for (const QString& a : toolchange_xy_entry->text().split(',')) {
+    QString xyText = toolchange_xy_entry->text().trimmed();  // "(1.0, 2.0)" o "[1.0, 2.0]" también
+    if (xyText.size() >= 2 && (xyText.front() == '(' || xyText.front() == '[') &&
+        (xyText.back() == ')' || xyText.back() == ']'))
+        xyText = xyText.mid(1, xyText.size() - 2);
+    for (const QString& a : xyText.split(',')) {
         if (a.isEmpty()) continue;
         if (auto v = NumericExpression::evaluate(a)) p.toolchangeXy.push_back(*v);
     }

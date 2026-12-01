@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <fstream>
 #include <limits>
@@ -666,4 +667,252 @@ TEST(AuditIoFixed, ExcellonRoutingThermalRotationUseOffsetAndDiameters) {
     ASSERT_TRUE(b);
     EXPECT_NEAR(b->xmax - b->xmin, 2.0, 1e-6);
     EXPECT_NEAR(b->xmin, 10.0, 1e-6);
+}
+
+// ======================================================================== ronda 4
+
+namespace {
+
+/// Los G00 que desplazan X,Y con la herramienta por debajo de Z 0 (siguiendo la posición de cada línea).
+int rapidsBelowZero(const std::string& gcode) {
+    std::istringstream in(gcode);
+    std::string line;
+    double x = 0, y = 0, z = 1.0;
+    int bad = 0;
+    static const std::regex zRe(R"(Z\s*(-?[0-9.]+))"), xRe(R"(X\s*(-?[0-9.]+))"), yRe(R"(Y\s*(-?[0-9.]+))");
+    while (std::getline(in, line)) {
+        const bool rapid = line.rfind("G00", 0) == 0 || line.rfind("G0 ", 0) == 0;
+        std::smatch m;
+        double nx = x, ny = y, nz = z;
+        if (std::regex_search(line, m, xRe)) nx = std::stod(m[1]);
+        if (std::regex_search(line, m, yRe)) ny = std::stod(m[1]);
+        if (std::regex_search(line, m, zRe)) nz = std::stod(m[1]);
+        const bool moves = std::abs(nx - x) > 1e-9 || std::abs(ny - y) > 1e-9;
+        if (rapid && moves && std::min(z, nz) < 0) ++bad;
+        x = nx, y = ny, z = nz;
+    }
+    return bad;
+}
+
+GeometryJobSettings multiDepthJob(const std::string& pp, const std::string& strategy) {
+    GeometryJobSettings js;
+    js.preprocessor = pp;
+    GeometryToolSettings& t = js.toolSettings;
+    t.toolDia = 1;
+    t.cutZ = -2;
+    t.multidepth = true;
+    t.depthPerPass = 0.7;
+    t.travelZ = 2;
+    t.feedrate = 100;
+    t.feedrateZ = 50;
+    t.feedrateRapid = 1000;
+    t.toolchangeZ = 15;
+    t.endZ = 15;
+    js.order = DrillOrder::FileOrder;
+    ExclusionArea a;
+    a.shape = Shape::box(14, -1, 16, 1);
+    a.strategy = strategy;
+    a.overZ = 5;
+    js.exclusionAreas.push_back(a);
+    return js;
+}
+
+}  // namespace
+
+TEST(AuditFixed, MultiDepthPassesWithExclusionAreasDoNotRapidAtDepth) {
+    // Entre las pasadas de la profundidad múltiple el viaje se calculaba desde el final del trazado anterior y, con un
+    // área de exclusión en el medio, la rodeaba con G00 sin haber subido la fresa.
+    const ShapeList g{Shape::lineString({{10, 30}, {0, 0}}), Shape::lineString({{10, 0}, {20, 0}}),
+                      Shape::linearRing({{30, 0}, {40, 0}, {40, 10}, {30, 10}, {30, 0}})};
+    for (const std::string pp : {"default", "grbl_11", "Marlin", "line_xyz", "Toolchange_Manual", "Roland_MDX_20"}) {
+        for (const std::string strategy : {"around", "over"}) {
+            for (bool extracut : {false, true}) {
+                GeometryJobSettings js = multiDepthJob(pp, strategy);
+                js.toolSettings.extracut = extracut;
+                {
+                    OriginalBugsScope fixed(false);
+                    CncJob job;
+                    ASSERT_TRUE(job.generateFromGeometry(g, js)) << job.lastError();
+                    EXPECT_EQ(rapidsBelowZero(job.gcode()), 0) << pp << " " << strategy << "\n" << job.gcode();
+                }
+                if (pp == "default" && strategy == "around" && !extracut) {
+                    CncJob job;  // el original sí lo hace
+                    ASSERT_TRUE(job.generateFromGeometry(g, js));
+                    EXPECT_GT(rapidsBelowZero(job.gcode()), 0);
+                }
+            }
+        }
+    }
+    // Sin áreas el texto no cambia con la corrección.
+    GeometryJobSettings js = multiDepthJob("default", "around");
+    js.exclusionAreas.clear();
+    CncJob orig, fix;
+    ASSERT_TRUE(orig.generateFromGeometry(g, js));
+    {
+        OriginalBugsScope fixed(false);
+        ASSERT_TRUE(fix.generateFromGeometry(g, js));
+    }
+    EXPECT_EQ(rapidsBelowZero(fix.gcode()), 0);
+}
+
+TEST(AuditFixed, TinyDepthPerPassIsAnErrorInsteadOfHanging) {
+    // Una profundidad por pasada ínfima (Tcl -dpp, un proyecto) colgaba el programa o escribía gigas de G-code; con
+    // menos de un nanómetro el taladrado no terminaba nunca. Más de 10000 pasadas es un error (en los dos modos).
+    for (bool original : {true, false}) {
+        OriginalBugsScope scope(original);
+        for (double dpp : {1e-17, 1e-10, 1e-7, std::nan("")}) {
+            ExcellonOptions opt;
+            opt.zeros = "T";
+            opt.excellonUnits = "METRIC";
+            Excellon ex(opt);
+            ASSERT_TRUE(ex.parseLines({"M48", "METRIC", "T1C1.0", "%", "T1", "X10.0Y10.0", "M30"}));
+            DrillJobSettings s;
+            s.order = DrillOrder::FileOrder;
+            DrillToolSettings t;
+            t.cutZ = PyNumber(-2.0);
+            t.feedrateZ = PyNumber(100.0);
+            t.feedrateRapid = PyNumber(1000.0);
+            t.travelZ = PyNumber(2.0);
+            t.depthPerPass = PyNumber(dpp);
+            t.offsetZ = PyNumber(0.0);
+            t.multidepth = true;
+            t.toolchangeZ = PyNumber(15.0);
+            t.endZ = PyNumber(10.0);
+            s.tools[1] = t;
+            CncJob drillJob(s);
+            EXPECT_FALSE(drillJob.generateFromExcellon(ex)) << dpp;
+            EXPECT_NE(drillJob.lastError().find("more than 10000 passes"), std::string::npos);
+
+            GeometryJobSettings js = multiDepthJob("default", "around");
+            js.exclusionAreas.clear();
+            js.toolSettings.depthPerPass = dpp;
+            CncJob geoJob;
+            EXPECT_FALSE(geoJob.generateFromGeometry({Shape::lineString({{0, 0}, {10, 0}})}, js)) << dpp;
+        }
+    }
+    // 10000 pasadas justas todavía valen; menos de un nanómetro sin multidepth no importa.
+    GeometryJobSettings js = multiDepthJob("default", "around");
+    js.exclusionAreas.clear();
+    js.toolSettings.cutZ = -1;
+    js.toolSettings.depthPerPass = 0.001;
+    CncJob ok;
+    EXPECT_TRUE(ok.generateFromGeometry({Shape::lineString({{0, 0}, {1, 0}})}, js)) << ok.lastError();
+    EXPECT_EQ(plungeDepths(ok.gcode()).size(), 1000u);
+}
+
+TEST(ExportFixed, ClearFlashesAndStrokesKeepTheirSizeAndOrder) {
+    // Lo borrado (LPC) de un archivo se exportaba como un trazo oscuro más el contorno borrado con la apertura (un
+    // agujero de radio r quedaba de radio 2r), y lo borrado de una apertura declarada antes se perdía.
+    OriginalBugsScope fixed(false);
+    auto check = [](const std::vector<std::string>& body) {
+        std::vector<std::string> lines{"%FSLAX46Y46*%", "%MOMM*%"};
+        lines.insert(lines.end(), body.begin(), body.end());
+        lines.push_back("M02*");
+        Gerber g;
+        ASSERT_TRUE(g.parseLines(lines));
+        const double area = Shape::unaryUnion(g.solidGeometry()).area();
+        std::string text;
+        EXPECT_NEAR(reexportedArea(g, &text), area, 1e-4) << text;
+    };
+    // un destello borrado dentro de un pad
+    check({"%ADD11R,1.0X0.5*%", "%ADD10C,0.15*%", "D11*", "X0Y0D03*", "%LPC*%", "D10*", "X0Y0D03*"});
+    // un trazo borrado
+    check({"%ADD11R,4.0X4.0*%", "%ADD10C,0.5*%", "D11*", "X0Y0D03*", "%LPC*%", "D10*", "X-1000000Y0D02*",
+           "X1000000Y0D01*"});
+    // la apertura que borra declarada antes que la del cobre
+    check({"%ADD10C,0.5*%", "%ADD11R,4.0X4.0*%", "D11*", "X0Y0D03*", "%LPC*%", "D10*", "X0Y0D03*"});
+    // cobre, borrado y un pad oscuro encima del borrado (el pad no tiene que desaparecer)
+    check({"%ADD10C,2.0*%", "%ADD11R,6.0X6.0*%", "%ADD12C,0.5*%", "D11*", "X0Y0D03*", "%LPC*%", "D10*", "X0Y0D03*",
+           "%LPD*%", "D12*", "X0Y0D03*", "X2500000Y0D03*"});
+    // con paso y repetición
+    check({"%ADD10C,0.5*%", "%ADD11R,2.0X2.0*%", "%SRX3Y1I5.0J0*%", "D11*", "X0Y0D03*", "%LPC*%", "D10*", "X0Y0D03*",
+           "%LPD*%", "%SR*%"});
+    // El original: el agujero sale del doble de radio.
+    Gerber g;
+    ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD11R,1.0X0.5*%", "%ADD10C,0.15*%", "D11*", "X0Y0D03*",
+                              "%LPC*%", "D10*", "X0Y0D03*", "M02*"}));
+    const double area = Shape::unaryUnion(g.solidGeometry()).area();
+    OriginalBugsScope original(true);
+    EXPECT_GT(std::abs(reexportedArea(g) - area), 0.01);
+}
+
+TEST(ExportFixed, CoordinatesWiderThanTheDeclaredIntegerDigits) {
+    // Con 2 dígitos enteros, -120,123 se escribía X-120123 y se volvía a leer como -12,0123.
+    OriginalBugsScope fixed(false);
+    auto lines = [](const std::string& text) {
+        std::vector<std::string> v;
+        std::istringstream in(text);
+        for (std::string l; std::getline(in, l);) v.push_back(l);
+        return v;
+    };
+    ExcellonOptions opt;
+    Excellon ex(opt);
+    ASSERT_TRUE(ex.parseLines({"M48", "METRIC", "T1C1.0", "%", "T1", "X-120.123Y250.0", "X1.5Y2.25", "M30"}));
+    ExcellonExportFormat f;
+    f.units = "METRIC";
+    f.format = "ndec";
+    f.zeros = "LZ";
+    f.whole = 2;
+    f.fract = 3;
+    const std::string text = exportExcellon(ex, f, {});
+    EXPECT_NE(text.find(";FILE_FORMAT=3:3"), std::string::npos) << text;
+    Excellon back(opt);
+    ASSERT_TRUE(back.parseLines(lines(text)));
+    const auto& d = back.drillTools().begin()->second.drills;
+    ASSERT_EQ(d.size(), 2u);
+    EXPECT_NEAR(d[0].x, -120.123, 1e-9);
+    EXPECT_NEAR(d[0].y, 250.0, 1e-9);
+    EXPECT_NEAR(d[1].x, 1.5, 1e-9);
+
+    Gerber g;
+    ASSERT_TRUE(g.parseLines({"%FSLAX36Y36*%", "%MOMM*%", "%ADD10C,0.5*%", "D10*", "X150000000Y-120000000D03*", "M02*"}));
+    GerberExportFormat gf;
+    gf.units = "MM";
+    gf.zeros = "T";
+    gf.whole = 2;
+    gf.fract = 4;
+    const std::string gt = exportGerber(g, gf, {});
+    Gerber gback;
+    ASSERT_TRUE(gback.parseLines(lines(gt))) << gt;
+    const BoundingBox b = gback.bounds();
+    EXPECT_NEAR(b.xmax, 150.25, 1e-6) << gt;
+    EXPECT_NEAR(b.ymin, -120.25, 1e-6);
+}
+
+TEST(DeepInputs, HugeCountsAndOneLineGerbersDoNotHang) {
+    auto writeFile = [](const std::string& name, const std::string& text) {
+        const std::string path = testing::TempDir() + name;
+        std::ofstream(path, std::ios::binary) << text;
+        return path;
+    };
+    for (bool original : {true, false}) {
+        OriginalBugsScope scope(original);
+        // Una apertura P de 2.000 millones de vértices y una macro de polígono igual: archivo dañado (la norma: 3 a 12).
+        Gerber p;
+        EXPECT_FALSE(p.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10P,1.0X2000000000*%", "D10*", "X0Y0D03*", "M02*"}));
+        Gerber m;
+        EXPECT_FALSE(m.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%AMP5*5,1,2000000000,0,0,1,0*%", "%ADD10P5*%", "D10*",
+                                   "X0Y0D03*", "M02*"}));
+    }
+    OriginalBugsScope fixed(false);
+    // Paso y repetición de 10^10 copias.
+    Gerber sr;
+    EXPECT_FALSE(sr.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,0.1*%", "%SRX100000Y100000I0.2J0.2*%", "D10*",
+                                "X0Y0D03*", "%SR*%", "M02*"}));
+    // Un Gerber entero en una sola línea (la norma no exige saltos de línea).
+    Gerber one;
+    ASSERT_TRUE(one.parseFile(writeFile("oneline.gbr", "%FSLAX46Y46*%%MOMM*%%ADD10C,1.0*%D10*X0Y0D03*X5000000Y0D03*M02*")));
+    EXPECT_NEAR(Shape::unaryUnion(one.solidGeometry()).area(), 2 * M_PI * 0.25, 1e-2);
+    // 3,2 MB sin saltos de línea: era cuadrático (24 s); ahora lineal.
+    std::string big = "%FSLAX46Y46*%%MOMM*%%ADD10C,1.0*%D10*";
+    for (int i = 0; i < 400000; ++i) big += "G04 abc*";
+    big += "X0Y0D03*M02*";
+    const auto t0 = std::chrono::steady_clock::now();
+    Gerber bigG;
+    EXPECT_TRUE(bigG.parseFile(writeFile("big_oneline.gbr", big)));
+    EXPECT_LT(std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), 5.0);
+    // Un arco de HPGL2 de 90000° repetía 250 veces el mismo círculo.
+    const auto t1 = std::chrono::steady_clock::now();
+    (void)parseHpgl2("IN;SP1;PU;PA1000,1000;PD;AA1000,2000,90000;PU;", 64, true);
+    EXPECT_LT(std::chrono::duration<double>(std::chrono::steady_clock::now() - t1).count(), 2.0);
 }

@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <optional>
 #include <QColor>
 #include <QObject>
 #include <QPointer>
@@ -117,6 +118,16 @@ public:
      * @param units Unidades nuevas. @return El factor aplicado (1 si ya estaba en esas unidades o no se convierte).
      */
     virtual double convertUnits(Units units) { (void)units; return 1.0; }
+    /**
+     * @brief Las unidades de la geometría del objeto (`obj.units`), si las tiene (Gerber, Excellon, Geometría).
+     * @return Las unidades, o vacío.
+     */
+    virtual std::optional<Units> objectUnits() const { return std::nullopt; }
+    /**
+     * @brief Marca las unidades de la geometría sin convertirla (`from_dict` de un proyecto).
+     * @param units Unidades.
+     */
+    virtual void setObjectUnits(Units units) { (void)units; }
 
     ~FlatCAMObj() override;
 
@@ -195,6 +206,10 @@ public:
     bool buffer(double distance, JoinStyle join, bool factor) override;
     /** @brief `convert_units` del Gerber. @param units Unidades. @return El factor. */
     double convertUnits(Units units) override;
+    /** @brief Unidades del Gerber. @return Las unidades. */
+    std::optional<Units> objectUnits() const override;
+    /** @brief Marca las unidades del Gerber. @param units Unidades. */
+    void setObjectUnits(Units units) override;
 
     /** @brief Dibujar la geometría de seguimiento (`follow`, casilla "Seguir" del nivel Avanzado). @param on Si se dibuja. */
     void setPlotFollow(bool on) { plotFollow_ = on; }
@@ -235,6 +250,10 @@ public:
     bool buffer(double distance, JoinStyle join, bool factor) override;
     /** @brief `convert_units` del Excellon (también los diámetros). @param units Unidades. @return El factor. */
     double convertUnits(Units units) override;
+    /** @brief Unidades del Excellon. @return Las unidades. */
+    std::optional<Units> objectUnits() const override;
+    /** @brief Marca las unidades del Excellon. @param units Unidades. */
+    void setObjectUnits(Units units) override;
 
 private:
     std::unique_ptr<Excellon> excellon_;

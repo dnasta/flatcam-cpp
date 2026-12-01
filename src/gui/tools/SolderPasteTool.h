@@ -39,7 +39,6 @@ private:
     void fillCombos();
     App* app_;
     std::map<int, double> tools_;         ///< `tooltable_tools`: número -> diámetro.
-    std::map<const FlatCAMObj*, bool> pasteGeometries_;  ///< Las Geometrías con `special_group = 'solder_paste_tool'`.
 };
 
 }  // namespace flatcam::gui

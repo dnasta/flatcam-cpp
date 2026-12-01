@@ -2,6 +2,7 @@
 #include "io/FileExport.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <set>
 #include <string>
@@ -26,6 +27,12 @@ std::string lz(double v, int fract) {
     std::string s = fixed(v, fract);
     s.erase(s.find('.'), 1);
     return s;
+}
+
+/// Los dígitos de la parte entera de |v| escrito con @p fract decimales.
+int integerDigits(double v, int fract) {
+    const std::string t = fixed(std::fabs(v), fract);
+    return static_cast<int>(t.find('.'));
 }
 
 /// `tz_format` / "LZ" del Excellon: la parte entera completada con ceros a la izquierda hasta `whole`, sin el punto.
@@ -181,13 +188,87 @@ void writeRegionsFixed(const Gerber& g, const std::vector<std::string>& order, G
     }
 }
 
+/**
+ * Las aperturas comunes (no la "0" ni las macros, que ya escribió writeRegionsFixed). Errores del original corregidos:
+ * de un elemento borrado (polaridad clara, leído de un archivo) escribía el trazo o el destello en polaridad oscura y
+ * después el contorno de lo borrado como un trazo de la apertura en polaridad clara (un agujero de radio r quedaba de
+ * radio 2r), y al escribir apertura por apertura lo borrado de una apertura anterior se perdía. Ahora los elementos
+ * salen en el orden del archivo (ApertureGeometry::seq) y lo borrado con su trazo o destello en polaridad clara.
+ */
+void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order, GerberWriter& w) {
+    struct Ref {
+        long long seq;
+        std::size_t apIndex, elIndex;
+        const std::string* id;
+        const ApertureGeometry* el;
+    };
+    std::vector<Ref> refs;
+    for (std::size_t a = 0; a < order.size(); ++a) {
+        const std::string& id = order[a];
+        const Aperture& ap = g.apertures().at(id);
+        if (id == "0" || ap.type == "AM") continue;
+        for (std::size_t e = 0; e < ap.geometry.size(); ++e) refs.push_back({ap.geometry[e].seq, a, e, &id, &ap.geometry[e]});
+    }
+    // Los del archivo en su orden; los agregados después (seq -1: perforaciones, fiduciales...) al final, por apertura.
+    std::stable_sort(refs.begin(), refs.end(), [](const Ref& x, const Ref& y) {
+        const bool fx = x.seq >= 0, fy = y.seq >= 0;
+        if (fx != fy) return fx;
+        if (fx) return x.seq < y.seq;
+        return x.apIndex != y.apIndex ? x.apIndex < y.apIndex : x.elIndex < y.elIndex;
+    });
+    const std::string* current = nullptr;
+    auto stroke = [&](const Shape& s) {
+        if (s.type() == ShapeType::Point) w.point(s);
+        else if (s.type() == ShapeType::MultiLineString) for (const Shape& part : s.parts()) w.path(part.coordinates(), true);
+        else w.path(s.coordinates(), true);
+    };
+    for (const Ref& r : refs) {
+        if (current != r.id && (!current || *current != *r.id)) {
+            w.out += "D" + *r.id + "*\n";
+            current = r.id;
+        }
+        const ApertureGeometry& el = *r.el;
+        const bool clearOnly = el.clear && !el.clear->isEmpty() && !el.solid;
+        if (!clearOnly) {
+            if (el.follow && !el.follow->isEmpty()) stroke(*el.follow);
+            if (el.clear && !el.clear->isEmpty() && el.clear->type() == ShapeType::Point) {
+                w.out += "%LPC*%\n";
+                w.point(*el.clear);
+                w.out += "%LPD*%\n";
+            }
+            continue;
+        }
+        w.out += "%LPC*%\n";
+        if (el.follow && !el.follow->isEmpty()) {
+            stroke(*el.follow);  // el mismo trazo o destello, borrando
+        } else if (el.clear->type() == ShapeType::Point) {
+            w.point(*el.clear);  // las perforaciones de Perforar Gerber
+        } else {
+            for (const Shape& c : el.clear->parts()) {  // sin trazo: la figura como región
+                if (c.type() != ShapeType::Polygon || c.isEmpty()) continue;
+                w.out += "G36*\n";
+                w.path(c.exterior().coordinates(), true);
+                w.out += "D02*\nG37*\n";
+            }
+        }
+        w.out += "%LPD*%\n";
+    }
+}
+
 }  // namespace
 
-std::string exportGerber(const Gerber& g, const GerberExportFormat& fmt, const ExportHeader& h) {
+std::string exportGerber(const Gerber& g, const GerberExportFormat& fmtIn, const ExportHeader& h) {
     if (g.apertures().empty()) return {};
     // Como el original, según las unidades de la aplicación; de mm a pulgadas usa 0,03937 (corregido: 1 / 25,4).
-    const double factor = fmt.appUnits == "IN" ? (fmt.units == "MM" ? 25.4 : 1)
-                                                : (fmt.units == "MM" ? 1 : (reproduceOriginalBugs() ? 0.03937 : 1.0 / 25.4));
+    const double factor = fmtIn.appUnits == "IN" ? (fmtIn.units == "MM" ? 25.4 : 1)
+                                                  : (fmtIn.units == "MM" ? 1 : (reproduceOriginalBugs() ? 0.03937 : 1.0 / 25.4));
+    GerberExportFormat fmt = fmtIn;
+    if (!reproduceOriginalBugs() && fmt.zeros == "T") {
+        // Corregido: con los ceros finales (la parte entera completa) una coordenada con más dígitos enteros que los
+        // declarados se escribía igual y al leerla quedaba dividida por 10 (o más). Se agranda el formato.
+        const BoundingBox b = const_cast<Gerber&>(g).bounds();
+        for (double v : {b.xmin, b.ymin, b.xmax, b.ymax}) fmt.whole = std::max(fmt.whole, integerDigits(v * factor, fmt.fract));
+    }
     std::string head = "G04*\n";
     head += "G04 RS-274X GERBER GENERATED BY FLATCAM v" + h.version + " - www.flatcam.org - Version Date: " +
             h.versionDate + "*\n";
@@ -248,10 +329,12 @@ std::string exportGerber(const Gerber& g, const GerberExportFormat& fmt, const E
             }
         }
     }
+    if (!reproduceOriginalBugs()) {
+        writeAperturesFixed(g, order, w);
+        return head + w.out + "M02*\n";
+    }
     for (const std::string& id : order) {
         if (id == "0") continue;
-        // Corregido: las macros (AM) ya se escribieron como regiones (su figura, en las unidades de salida).
-        if (!reproduceOriginalBugs() && g.apertures().at(id).type == "AM") continue;
         w.out += "D" + id + "*\n";
         for (const ApertureGeometry& el : g.apertures().at(id).geometry) {
             if (el.follow && !el.follow->isEmpty() && el.follow->type() != ShapeType::MultiLineString) {
@@ -278,9 +361,21 @@ std::string exportGerber(const Gerber& g, const GerberExportFormat& fmt, const E
     return head + w.out + "M02*\n";
 }
 
-std::string exportExcellon(const Excellon& e, const ExcellonExportFormat& fmt, const ExportHeader& h) {
-    const double factor = fmt.appUnits == "IN" ? (fmt.units == "METRIC" ? 25.4 : 1)
-                                                : (fmt.units == "METRIC" ? 1 : (reproduceOriginalBugs() ? 0.03937 : 1.0 / 25.4));
+std::string exportExcellon(const Excellon& e, const ExcellonExportFormat& fmtIn, const ExportHeader& h) {
+    const double factor = fmtIn.appUnits == "IN" ? (fmtIn.units == "METRIC" ? 25.4 : 1)
+                                                  : (fmtIn.units == "METRIC" ? 1 : (reproduceOriginalBugs() ? 0.03937 : 1.0 / 25.4));
+    ExcellonExportFormat fmt = fmtIn;
+    if (!reproduceOriginalBugs() && fmt.format != "dec" && fmt.zeros == "LZ") {
+        // Corregido: un agujero con más dígitos enteros que los declarados (X-120123 con 2:3) se leía como -12,0123.
+        // Se agranda el formato (y lo declara la cabecera).
+        for (const auto& [id, t] : e.drillTools()) {
+            for (const Point2D& d : t.drills)
+                fmt.whole = std::max({fmt.whole, integerDigits(d.x * factor, fmt.fract), integerDigits(d.y * factor, fmt.fract)});
+            for (const auto& [a, b] : t.slots)
+                for (const Point2D& d : {a, b})
+                    fmt.whole = std::max({fmt.whole, integerDigits(d.x * factor, fmt.fract), integerDigits(d.y * factor, fmt.fract)});
+        }
+    }
     bool hasDrills = false, hasSlots = false;
     for (const auto& [id, t] : e.drillTools()) {
         hasDrills = hasDrills || !t.drills.empty();

@@ -2902,6 +2902,7 @@
 "Exit Editor": "Sair do Editor",
 "Exit from Editor.": "Sair do Editor.",
 "Exit hole strategy.\n - When uncheked, while exiting the drilled hole the drill bit\nwill travel slow, with set feedrate (G1), up to zero depth and then\ntravel as fast as possible (G0) to the Z Move (travel height).\n - When checked the travel from Z cut (cut depth) to Z_move\n(travel height) is done as fast as possible (G0) in one move.": "Estratégia para sair dos furos.\n- Quando desmarcado, ao sair do furo, a broca sobe lentamente, com\n  avanço definido (G1), até a profundidade zero e depois some o mais\n  rápido possível (G0) até a altura de deslocamento.\n- Quando marcado, a subida da profundidade de corte para a altura de\n  deslocamento é feita o mais rápido possível (G0) em um único movimento.",
+"Exit the editor before changing the units.": "Saia do editor antes de alterar as unidades.",
 "Expected -box <value>.": "Esperando <value> -caixa.",
 "Expected -origin <origin> or -origin <min_bounds> or -origin <center> or - origin 3.0,4.2.": "Esperando -origin <origin> ou -origin <min_bounds> ou -origin <center> ou - origin 3.0,4.2.",
 "Expected -x <value> -y <value>.": "Esperando -x <value> -y <value>.",
@@ -3532,6 +3533,7 @@
 "Mode: Point1 -> Point3 -> Point2. Click on Point1 ...": "Modo: Ponto 1 -> Ponto 3 -> Ponto 2. Clique no Ponto 1 ...",
 "Mode: Start -> Stop -> Center. Click on Start point ...": "Modo: Iniciar -> Parar -> Centro. Clique no ponto inicial ...",
 "Mouse Settings": "Configurações do mouse",
+"Mouse bites diameter and spacing can't both be zero.": "O diâmetro e o espaçamento dos mouse bites não podem ser ambos zero.",
 "Mouse bites failed.": "Mouse bites (mordidas de rato) falhou.",
 "Mouse cursor will snap to the center of the pad/drill\nwhen it is hovering over the geometry of the pad/drill.": "O cursor do mouse se encaixará no centro do pad/furo\nquando está pairando sobre a geometria do pad/furo.",
 "Move": "Mover",
@@ -4481,6 +4483,7 @@
 "The current task was gracefully closed on user request...": "A tarefa atual foi fechada normalmente mediante solicitação do usuário ...",
 "The data used for creating GCode.\nEach tool store it's own set of such data.": "Os dados usados para criar o G-Code.\nCada loja de ferramentas possui seu próprio conjunto de dados.",
 "The default value for FlatCAM units.\nWhatever is selected here is set every time\nFlatCAM is started.": "Unidade utilizada como padrão para os valores no FlatCAM.\nO que estiver selecionado aqui será considerado sempre que\no FLatCAM for iniciado.",
+"The depth per pass is too small: more than 10000 passes": "A profundidade por passe é muito pequena: mais de 10000 passes",
 "The depth to cut on each pass,\nwhen multidepth is enabled.\nIt has positive value although\nit is a fraction from the depth\nwhich has negative value.": "A profundidade a ser cortada em cada passe,\nquando Múltiplas Profundidades estiver ativo.\nTem valor positivo, embora seja uma fração\nda profundidade, que tem valor negativo.",
 "The depth until the milling is done\nin order to thin the gaps.": "Profundidade até que a fresagem esteja pronta\npara diminuir as lacunas.",
 "The diameter of the tool who will do the milling": "Diâmetro da ferramenta de fresamento",
@@ -5059,7 +5062,6 @@
 "was found but the Excellon file have no informations regarding the tool diameters therefore the application will try to load it by using some 'fake' diameters.\nThe user needs to edit the resulting Excellon object and change the diameters to reflect the real diameters.": "foi encontrado mas o arquivo Excellon não possui informações sobre os diâmetros da ferramenta. \nO aplicativo tentará carregá-lo usando alguns diâmetros 'falsos'./nO usuário precisa editar o objeto Excellon resultante e\nalterar os diâmetros para os valores reais.",
 "with diameter": "com diâmetro",
 "you can <b>contribute</b> to the development yourself by:": "você pode <b>contribuir</b> para o desenvolvimento por:",
-"{text} Too big for the constrain area. Final panel has {col} columns and {row} rows": "{text} Grande demais para a área restrita.. O painel final tem {col} colunas e {row} linhas",
-"Mouse bites diameter and spacing can't both be zero.": "O diâmetro e o espaçamento dos mouse bites não podem ser ambos zero."
+"{text} Too big for the constrain area. Final panel has {col} columns and {row} rows": "{text} Grande demais para a área restrita.. O painel final tem {col} colunas e {row} linhas"
 }
 }

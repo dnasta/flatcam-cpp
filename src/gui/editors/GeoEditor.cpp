@@ -155,7 +155,7 @@ void GeoTransformTool::setToolUi() {
     QString ref = defStr("tools_transform_reference");
     if (ref == tr_("Object")) ref = tr_("Selection");
     ref_combo->setValue(ref);
-    point_entry->setValue(defStr("tools_transform_ref_point"));
+    point_entry->setValue(defCsv("tools_transform_ref_point"));
     rotate_entry->setValue(defNum("tools_transform_rotate"));
     skewx_entry->setValue(defNum("tools_transform_skew_x"));
     skewy_entry->setValue(defNum("tools_transform_skew_y"));

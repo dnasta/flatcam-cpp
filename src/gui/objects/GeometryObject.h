@@ -121,6 +121,10 @@ public:
     double convertUnits(Units units) override;
     /** @brief Unidades del objeto (las de la aplicación al crearlo). @return Las unidades. */
     Units units() const { return units_; }
+    /** @brief Unidades de la Geometría. @return Las unidades. */
+    std::optional<Units> objectUnits() const override { return units_; }
+    /** @brief Marca las unidades de la Geometría. @param units Unidades. */
+    void setObjectUnits(Units units) override { units_ = units; }
 
     /**
      * @brief Genera el CNC Job de las herramientas pedidas (`mtool_gen_cncjob`, rama multigeo).

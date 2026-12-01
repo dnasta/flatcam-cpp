@@ -1,6 +1,8 @@
 #include "core/OriginalBugs.h"
 #include "gui/Preferences.h"
 
+#include <stdexcept>
+#include <limits>
 #include <cctype>
 #include <cmath>
 #include <cstring>
@@ -218,12 +220,30 @@ private:
             ++pos_;
         }
         if (pos_ == start || (pos_ - start == 1 && dot)) return std::nullopt;
+        const std::size_t mantissaEnd = pos_;
+        bool exponent = false;  // 1e1, 1.5E-3: en Python siempre un float
+        if (pos_ < s_.size() && (s_[pos_] == 'e' || s_[pos_] == 'E')) {
+            std::size_t q = pos_ + 1;
+            if (q < s_.size() && (s_[q] == '+' || s_[q] == '-')) ++q;
+            const std::size_t digits = q;
+            while (q < s_.size() && std::isdigit(static_cast<unsigned char>(s_[q]))) ++q;
+            if (q == digits) return std::nullopt;  // "1e" o "1e+": error de sintaxis
+            exponent = true;
+            pos_ = q;
+        }
         const std::string t = s_.substr(start, pos_ - start);
-        if (!dot && t.size() > 1 && t[0] == '0' && t.find_first_not_of('0') != std::string::npos)
+        const std::string mantissa = s_.substr(start, mantissaEnd - start);
+        if (!dot && !exponent && mantissa.size() > 1 && mantissa[0] == '0' &&
+            mantissa.find_first_not_of('0') != std::string::npos)
             return std::nullopt;  // 012 es un error de sintaxis en Python 3
         PyVal r = mk(PyVal::Kind::Num);
-        r.v = std::stod(t);
-        r.isInt = !dot;
+        try {
+            r.v = std::stod(t);
+        } catch (const std::out_of_range&) {
+            r.v = t.find("e-") != std::string::npos || t.find("E-") != std::string::npos
+                      ? 0.0 : std::numeric_limits<double>::infinity();  // 1e999 es inf en Python
+        }
+        r.isInt = !dot && !exponent;
         return r;
     }
 
@@ -356,6 +376,14 @@ int defInt(const std::string& key, int def) {
 bool defBool(const std::string& key) { return pyTruth(appDefaults()[key]); }
 
 QString defStr(const std::string& key) { return PropertiesTool::pyStr(appDefaults()[key]); }
+
+QString defCsv(const std::string& key) {
+    const JsonValue& v = appDefaults()[key];
+    if (!v.isArray()) return defStr(key);
+    QStringList parts;
+    for (const JsonValue& x : v.items()) parts << PropertiesTool::pyStr(x);
+    return parts.join(", ");
+}
 
 QVariant defVariant(const std::string& key) { return toVariant(appDefaults()[key]); }
 

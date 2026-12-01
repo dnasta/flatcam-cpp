@@ -594,7 +594,9 @@ std::optional<ShapeList> path2shapely(const std::vector<SvgSegment>& path, doubl
         }
         if (c.kind == SvgSegment::Kind::Arc || c.kind == SvgSegment::Kind::Cubic || c.kind == SvgSegment::Kind::Quadratic) {
             const double length = c.length(1.0 / 10.0);  // res = 1.0
-            int steps = static_cast<int>(length) * 2;     // units = 'MM'
+            // int(length) * 2 con units = 'MM'; un largo no finito o enorme (archivo dañado) no se puede pasar a int:
+            // se limita a 100000 pasos.
+            int steps = std::isfinite(length) ? static_cast<int>(std::min(length, 50000.0)) * 2 : 10;
             if (steps == 0 || steps < 10) steps = 10;
             const double frac = 1.0 / steps;
             for (int i = 0; i < steps; ++i) {

@@ -53,7 +53,7 @@ void TransformTool::setToolUi() {
     // tools_transform_* de las preferencias (de fábrica: Selección, 90°, escala 1, engrosar 0 con 100 %).
     ref_combo->setValue(defStr("tools_transform_reference"));
     type_obj_combo->setValue(defStr("tools_transform_ref_object"));
-    point_entry->setText(defStr("tools_transform_ref_point"));  // EvalEntry.set_value: str(val)
+    point_entry->setText(defCsv("tools_transform_ref_point"));  // EvalEntry.set_value: str(val)
     rotate_entry->setValue(defNum("tools_transform_rotate"));
     skewx_entry->setValue(defNum("tools_transform_skew_x"));
     skewy_entry->setValue(defNum("tools_transform_skew_y"));

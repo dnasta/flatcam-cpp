@@ -2867,6 +2867,7 @@
 "Exit Editor": "Ieșiți din Editor",
 "Exit from Editor.": "Ieșiți din Editor.",
 "Exit hole strategy.\n - When uncheked, while exiting the drilled hole the drill bit\nwill travel slow, with set feedrate (G1), up to zero depth and then\ntravel as fast as possible (G0) to the Z Move (travel height).\n - When checked the travel from Z cut (cut depth) to Z_move\n(travel height) is done as fast as possible (G0) in one move.": "Strategia de evacuare a găurii tocmai găurite.\n- când nu este bifat, burghiul va ieși din gaura cu viteza feedrate setată, \nG1, pană ajunge la nivelul zero, ulterior ridicându-se pana la Înălţimea de deplasare\ncu viteza maximă G0\n- când este bifat, burghiul se va deplasa de la adâncimea de tăiere pană la adâncimea\nde deplasare cu viteza maximă G0, intr-o singură mișcare.",
+"Exit the editor before changing the units.": "Ieșiți din editor înainte de a schimba unitățile.",
 "Expected -box <value>.": "Asteptăm -box <value>.",
 "Expected -origin <origin> or -origin <min_bounds> or -origin <center> or - origin 3.0,4.2.": "Asteptam -origin <origin> sau -origin <min_bounds> sau -origin <center> or -origin 3.0,4.2.",
 "Expected -x <value> -y <value>.": "Asteptam -x <value> -y <value>.",
@@ -3474,6 +3475,7 @@
 "Mode: Point1 -> Point3 -> Point2. Click on Point1 ...": "Mod: Point1 -> Point3 -> Point2. Click pe Punctul1 ...",
 "Mode: Start -> Stop -> Center. Click on Start point ...": "Mod: Start -> Stop -> Centru. Click pe punctul de Start ...",
 "Mouse Settings": "Setări mouse",
+"Mouse bites diameter and spacing can't both be zero.": "Diametrul și distanța mouse bites nu pot fi ambele zero.",
 "Mouse bites failed.": "Mouse Bites nu a reușit.",
 "Mouse cursor will snap to the center of the pad/drill\nwhen it is hovering over the geometry of the pad/drill.": "Cursorul mouse-ului va sari (automat) pozitionandu-se in centrul padului/găurii\natunci cand se găseste deasupra geometriei acelui pad/gaură.",
 "Move": "Mutare",
@@ -4413,6 +4415,7 @@
 "The current task was gracefully closed on user request...": "Taskul curent a fost închis la cererea utilizatorului ...",
 "The data used for creating GCode.\nEach tool store it's own set of such data.": "Datele folosite pentru crearea codului GCode.\nFiecare unealtă stochează un subset de asemenea date.",
 "The default value for FlatCAM units.\nWhatever is selected here is set every time\nFlatCAM is started.": "Unitatea de masura pt FlatCAM.\nEste setată la fiecare pornire a programului.",
+"The depth per pass is too small: more than 10000 passes": "Adâncimea pe trecere este prea mică: peste 10000 de treceri",
 "The depth to cut on each pass,\nwhen multidepth is enabled.\nIt has positive value although\nit is a fraction from the depth\nwhich has negative value.": "Adâncimea la care se taie la fiecare trecere,\natunci când >MultiPas< este folosit.\nValoarea este pozitivă desi reprezinta o fracţie\na adancimii de tăiere care este o valoare negativă.",
 "The depth until the milling is done\nin order to thin the gaps.": "Adâncimea până la terminarea frezării\npentru a subtia Puntile.",
 "The diameter of the tool who will do the milling": "Diametrul frezei când se frezează sloturile",
@@ -4991,7 +4994,6 @@
 "was found but the Excellon file have no informations regarding the tool diameters therefore the application will try to load it by using some 'fake' diameters.\nThe user needs to edit the resulting Excellon object and change the diameters to reflect the real diameters.": "a fost gasită dar fisierul Excellon nu are info's despre diametrele uneltelor prin urmare aplicatia va folosi valori 'false'.\nUserul trebuie să editeze obictul Excellon rezultat si sa ajusteze diametrele a.i sa reflecte diametrele reale.",
 "with diameter": "cu diametrul",
 "you can <b>contribute</b> to the development yourself by:": "puteți <b> contribui </b> la dezvoltare prin:",
-"{text} Too big for the constrain area. Final panel has {col} columns and {row} rows": "{text} Prea mare pt aria desemnată. Panelul final are {col} coloane si {row} linii",
-"Mouse bites diameter and spacing can't both be zero.": "Diametrul și distanța mouse bites nu pot fi ambele zero."
+"{text} Too big for the constrain area. Final panel has {col} columns and {row} rows": "{text} Prea mare pt aria desemnată. Panelul final are {col} coloane si {row} linii"
 }
 }

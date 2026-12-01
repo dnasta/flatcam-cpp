@@ -247,6 +247,8 @@ ApertureMacro::Primitive ApertureMacro::makeOutline(const std::vector<double>& m
 
 ApertureMacro::Primitive ApertureMacro::makePolygon(const std::vector<double>& mods) {
     const auto v = padZero(6, mods);
+    // Más de 1000 vértices es un archivo dañado (la norma: de 3 a 12); el original no terminaba.
+    if (!(v[1] >= 0 && v[1] <= 1000)) throw std::runtime_error("macro polygon with too many vertices");
     const int nverts = static_cast<int>(v[1]);
     std::vector<Point2D> points;
     for (int i = 0; i < nverts; ++i) {
@@ -267,7 +269,7 @@ ApertureMacro::Primitive ApertureMacro::makeMoire(const std::vector<double>& mod
     Shape result = ringAt(r);
     Shape ring = ringAt(r);
     int i = 1;
-    while (!ring.interiors().empty() && i < nrings) {
+    while (!ring.interiors().empty() && i < nrings && i < 1000) {  // más de 1000 anillos: archivo dañado
         r -= thickness + gap;
         if (r <= 0) break;
         ring = ringAt(r);

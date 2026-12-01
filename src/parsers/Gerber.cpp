@@ -24,6 +24,10 @@ constexpr double kPi = 3.14159265358979323846;
 // Expresiones regulares del parser original (appParsers/ParseGerber.py).
 /// Largo máximo de una línea que se pasa por std::regex (ver parseLines).
 constexpr std::size_t kMaxLineLength = 4096;
+/// Vértices como máximo de una apertura P (la norma admite de 3 a 12).
+constexpr double kMaxPolygonVertices = 1000;
+/// Copias como máximo de un bloque de paso y repetición (`%SR`): más es un archivo dañado y no terminaría.
+constexpr long long kMaxStepRepeatCopies = 10000;
 const std::regex kFmt(R"re(%?FS([LTD])?([AI])X(\d)(\d)Y\d\d\*%?$)re");
 const std::regex kFmtAlt(R"re(%FS([LTD])?([AI])X(\d)(\d)Y\d\d\*MO(IN|MM)\*%$)re");
 const std::regex kFmtOrcad(R"re((G\d+)*\**%FS([LTD])?([AI]).*X(\d)(\d)Y\d\d\*%$)re");
@@ -251,7 +255,12 @@ std::optional<std::string> Gerber::apertureParse(const std::string& id, const st
     if (type == "P") {
         ap.type = "P";
         ap.diam = num(0);
-        ap.nVertices = static_cast<int>(std::stod(list.at(1)));
+        // Corregido (también en el modo original, colgaba el programa): la norma admite de 3 a 12 vértices; más de 1000
+        // es un archivo dañado (el original intenta armar el polígono y no termina).
+        const double nv = std::stod(list.at(1));
+        if (!(nv >= 0 && nv <= kMaxPolygonVertices))
+            throw std::runtime_error("polygon aperture with " + list.at(1) + " vertices");
+        ap.nVertices = static_cast<int>(nv);
         ap.size = ap.diam;  // "Hack" del original
         if (list.size() >= 3) ap.rotation = num(2);
         if (!apertures_.count(apid)) apertureOrder_.push_back(apid);
@@ -293,19 +302,33 @@ bool Gerber::parseFile(const std::string& path, bool /*follow*/) {
     std::istringstream in(norm);
     std::vector<std::string> statements;
     std::string line;
+    const bool fixed = !reproduceOriginalBugs();
     while (std::getline(in, line)) {
         line = strip(line, " \r\n");
-        while (!line.empty()) {
-            if (line.back() == '%') {
-                statements.push_back(line);
+        // Por posición, sin copiar el resto de la línea en cada orden (con un archivo de varios MB sin saltos de línea
+        // tardaba un tiempo cuadrático). Como el original: una línea que termina en "%" queda entera y el resto se
+        // parte en cada "*". Corregido: un bloque "%...%" completo dentro de la línea es una orden (el original partía
+        // un archivo escrito en una sola línea en "%%MOMM*", "%D10*"... y no lo leía; la norma no exige saltos).
+        std::size_t pos = 0;
+        while (pos < line.size()) {
+            if (fixed && line[pos] == '%') {
+                const std::size_t close = line.find('%', pos + 1);
+                if (close != std::string::npos) {
+                    statements.push_back(line.substr(pos, close - pos + 1));
+                    pos = close + 1;
+                    continue;
+                }
+            }
+            if (!fixed && line.back() == '%') {
+                statements.push_back(line.substr(pos));
                 break;
             }
-            const std::size_t star = line.find('*');
+            const std::size_t star = line.find('*', pos);
             if (star != std::string::npos) {
-                statements.push_back(line.substr(0, star + 1));
-                line = line.substr(star + 1);
+                statements.push_back(line.substr(pos, star + 1 - pos));
+                pos = star + 1;
             } else {
-                statements.push_back(line);
+                statements.push_back(line.substr(pos));
                 break;
             }
         }
@@ -345,7 +368,9 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
         std::size_t followMark{0};
         std::map<std::string, std::size_t> apertureMarks;   // geometrías que ya tenía cada apertura al abrir el bloque
         std::vector<std::pair<char, Shape>> ops;            // lo que el bloque sumó o restó al cobre, en orden
+        long long seqMark{0};                               // ApertureGeometry::seq al abrir el bloque
     } sr;
+    long long seq = 0;  // el próximo ApertureGeometry::seq
 
     // ---- utilidades locales
     auto keyError = [&](const std::optional<std::string>& key) -> const Aperture& {
@@ -374,6 +399,7 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
         Aperture& ap = apertures_[*key];
         ap.hasGeometry = true;
         ap.geometry.push_back(g);
+        ap.geometry.back().seq = seq++;
     };
     auto setSolidOrClear = [&](ApertureGeometry& d, const Shape& s) {
         if (isLpc_) d.clear = s; else d.solid = s;
@@ -467,6 +493,8 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
             if (!s) return std::nullopt;
             return s->translate(dx, dy);
         };
+        const long long span = seq - sr.seqMark;  // elementos del bloque
+        long long copy = 0;
         for (int j = 0; j < sr.ny; ++j) {
             for (int i = 0; i < sr.nx; ++i) {
                 if (i == 0 && j == 0) continue;
@@ -483,10 +511,13 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
                     for (std::size_t k = from; k < apertureEnd[key]; ++k) {
                         const ApertureGeometry g = ap.geometry[k];  // copia: push_back puede mover el vector
                         ap.geometry.push_back({moved(g.solid, dx, dy), moved(g.follow, dx, dy), moved(g.clear, dx, dy)});
+                        if (g.seq >= sr.seqMark) ap.geometry.back().seq = seq + copy * span + (g.seq - sr.seqMark);
                     }
                 }
+                ++copy;
             }
         }
+        seq += copy * span;
     };
 
     // Macros de apertura: ^%AM([^\*]+)\*([^%]+)?(%)?$ para la primera línea y (.*)%$ para el final, sin std::regex
@@ -571,6 +602,8 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
                 closeStepRepeat();
                 if (m[1].matched) {
                     const int nx = std::stoi(m[1].str()), ny = std::stoi(m[2].str());
+                    if (static_cast<long long>(nx) * ny > kMaxStepRepeatCopies)
+                        throw std::runtime_error("step and repeat with " + m[1].str() + " x " + m[2].str() + " copies");
                     if (nx > 1 || ny > 1) {
                         sr.active = true;
                         sr.nx = nx;
@@ -581,6 +614,7 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
                         sr.apertureMarks.clear();
                         for (const auto& [k, a] : apertures_) sr.apertureMarks[k] = a.geometry.size();
                         sr.ops.clear();
+                        sr.seqMark = seq;
                     }
                 }
                 continue;
@@ -1124,6 +1158,7 @@ void Gerber::buffer(double distance, JoinStyle join, bool factor) {
                 }
             }
             if (g.clear) n.clear = g.clear;
+            n.seq = g.seq;
             rebuilt.push_back(n);
         }
         ap.geometry = rebuilt;

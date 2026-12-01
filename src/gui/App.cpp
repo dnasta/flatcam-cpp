@@ -582,6 +582,11 @@ bool App::openProject(const QString& filename) {
                 failed << warning;
                 continue;
             }
+            // new_object: un objeto en otras unidades que las de la aplicación se convierte (convert_units).
+            if (const std::optional<Units> u = obj->objectUnits(); u && *u != appUnitsKind()) {
+                ui_->inform(tr_("Converting units to ") + ": " + appUnits());
+                obj->convertUnits(appUnitsKind());
+            }
             addObject(std::move(obj));
         }
     }

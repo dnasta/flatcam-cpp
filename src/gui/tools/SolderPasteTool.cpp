@@ -19,7 +19,10 @@ namespace {
 
 PyNumber pyNum(double v, bool isInt) { return isInt ? PyNumber(static_cast<int>(v)) : PyNumber(v); }
 
-std::optional<std::array<PyNumber, 2>> pair(const QString& s) {
+std::optional<std::array<PyNumber, 2>> pair(const QString& text) {
+    QString s = text.trimmed();  // "(1.0, 2.0)" o "[1.0, 2.0]" también
+    if (s.size() >= 2 && (s.front() == '(' || s.front() == '[') && (s.back() == ')' || s.back() == ']'))
+        s = s.mid(1, s.size() - 2);
     const QStringList p = s.split(',');
     if (p.size() != 2) return std::nullopt;
     return std::array<PyNumber, 2>{PyNumber(p[0].trimmed().toDouble()), PyNumber(p[1].trimmed().toDouble())};
@@ -67,15 +70,15 @@ void SolderPasteTool::fillCombos() {
 void SolderPasteTool::setToolUi() {
     tools_.clear();
     int uid = 0;
-    for (const QString& d : defStr("tools_solderpaste_tools").split(',', Qt::SkipEmptyParts))
-        tools_[++uid] = QString::number(d.trimmed().toDouble(), 'f', appDecimals()).toDouble();
+    for (double d : defDias("tools_solderpaste_tools"))
+        tools_[++uid] = QString::number(d, 'f', appDecimals()).toDouble();
     addtool_entry->setValue(defNum("tools_solderpaste_new"));
     z_start_entry->setValue(defNum("tools_solderpaste_z_start"));
     z_dispense_entry->setValue(defNum("tools_solderpaste_z_dispense"));
     z_stop_entry->setValue(defNum("tools_solderpaste_z_stop"));
     z_travel_entry->setValue(defNum("tools_solderpaste_z_travel"));
     z_toolchange_entry->setValue(defNum("tools_solderpaste_z_toolchange"));
-    xy_toolchange_entry->setValue(defStr("tools_solderpaste_xy_toolchange"));
+    xy_toolchange_entry->setValue(defCsv("tools_solderpaste_xy_toolchange"));
     frxy_entry->setValue(defNum("tools_solderpaste_frxy"));
     frz_entry->setValue(defNum("tools_solderpaste_frz"));
     frz_dispense_entry->setValue(defNum("tools_solderpaste_frz_dispense"));
@@ -154,7 +157,7 @@ FlatCAMObj* SolderPasteTool::createGeometry() {
         geo->solidGeometry().insert(geo->solidGeometry().end(), t.paths.begin(), t.paths.end());
     }
     FlatCAMObj* o = app_->addObject(std::move(geo));
-    pasteGeometries_[o] = true;
+    o->setProperty("special_group", QStringLiteral("solder_paste_tool"));  // en el objeto, no por su dirección
     fillCombos();
     geo_obj_combo->setValue(o->name());
     app_->ui()->inform("[success] " + tr_("Solder Paste geometry generated successfully"));
@@ -165,7 +168,7 @@ FlatCAMObj* SolderPasteTool::createGcode() {
     const QString name = geo_obj_combo->currentText();
     auto* geo = dynamic_cast<GeometryObject*>(app_->collection()->byName(name));
     if (name.isEmpty() || !geo) return nullptr;
-    if (!pasteGeometries_.count(geo)) {
+    if (geo->property("special_group").toString() != QLatin1String("solder_paste_tool")) {
         app_->ui()->inform("[WARNING_NOTCL] " + tr_("This Geometry can't be processed. NOT a solder_paste_tool geometry."));
         return nullptr;
     }
@@ -196,7 +199,7 @@ FlatCAMObj* SolderPasteTool::createGcode() {
         p.zTravel = PyNumber(z_travel_entry->value());
         p.zToolchange = PyNumber(z_toolchange_entry->value());
         p.xyToolchange = pair(xy_toolchange_entry->text());
-        p.xyEnd = pair(defStr("cncjob_xy_end").isEmpty() ? QString("0.0, 0.0") : defStr("cncjob_xy_end"));
+        p.xyEnd = pair(defCsv("cncjob_xy_end").isEmpty() ? QString("0.0, 0.0") : defCsv("cncjob_xy_end"));
         auto num = [](double v) { return pyNum(v, v == static_cast<int>(v)); };
         p.frXY = num(frxy_entry->value());
         p.frZ = num(frz_entry->value());

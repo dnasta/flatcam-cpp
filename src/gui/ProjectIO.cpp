@@ -366,6 +366,11 @@ std::unique_ptr<FlatCAMObj> ProjectIO::objectFrom(const JsonValue& d, QString& w
         warning = tr_("%1: the type \"%2\" can not be opened yet").arg(name, QString::fromStdString(kind));
         return nullptr;
     }
+    // from_dict: "units" (sin esto un objeto guardado en pulgadas se abría como si estuviera en mm).
+    if (d["units"].isString()) {
+        const QString u = QString::fromStdString(d["units"].text()).toUpper();
+        if (u == "IN" || u == "MM") obj->setObjectUnits(u == "IN" ? Units::Inches : Units::Millimeters);
+    }
     applyColors(*obj, d);
     obj->setPlotEnabled(d["options"]["plot"].toBool(true));
     obj->projectData = stripShapes(d);
@@ -390,6 +395,12 @@ JsonValue shpList(const ShapeList& l) {
 }
 
 JsonValue real(double v) { return JsonValue::real(v); }
+
+/// `obj.units`: las unidades reales de la geometría (antes se guardaba siempre "MM").
+JsonValue unitsText(const FlatCAMObj& obj) {
+    const std::optional<Units> u = obj.objectUnits();
+    return JsonValue::string(u && *u == Units::Inches ? "IN" : "MM");
+}
 
 /// options de un objeto nuevo: las `<kind>_*` de la aplicación sin el prefijo y las de herramientas (`new_object`).
 JsonValue objectOptions(const FlatCAMObj& obj, const char* kind, const JsonValue& app,
@@ -460,7 +471,7 @@ JsonValue gerberDict(const GerberObject& obj, const JsonValue& app) {
     setIfMissing(d, "alpha_level", JsonValue::string("bf"));
     setIfMissing(d, "fill_color", app["gerber_plot_fill"]);
     setIfMissing(d, "outline_color", app["gerber_plot_line"]);
-    setIfMissing(d, "units", JsonValue::string("MM"));
+    d.set("units", unitsText(obj));
     setIfMissing(d, "tools", JsonValue());
     if (!d.find("aperture_macros")) {
         JsonValue m = JsonValue::object();
@@ -526,7 +537,7 @@ JsonValue excellonDict(const ExcellonObject& obj, const JsonValue& app) {
     setIfMissing(d, "alpha_level", JsonValue::string("bf"));
     setIfMissing(d, "fill_color", app["excellon_plot_fill"]);
     setIfMissing(d, "outline_color", app["excellon_plot_line"]);
-    setIfMissing(d, "units", JsonValue::string("MM"));
+    d.set("units", unitsText(obj));
     setIfMissing(d, "follow_geometry", JsonValue());
     setIfMissing(d, "zeros", app["excellon_zeros"]);
     setIfMissing(d, "excellon_units", app["excellon_units"]);
@@ -579,7 +590,7 @@ JsonValue geometryDict(const GeometryObject& obj, const JsonValue& app) {
     setIfMissing(d, "alpha_level", JsonValue::string("FF"));
     setIfMissing(d, "fill_color", JsonValue::string(defStr("geometry_plot_line").toStdString()));
     setIfMissing(d, "outline_color", JsonValue::string(defStr("geometry_plot_line").toStdString()));
-    setIfMissing(d, "units", JsonValue::string("MM"));
+    d.set("units", unitsText(obj));
     setIfMissing(d, "follow_geometry", JsonValue());
     d.set("multigeo", JsonValue::boolean(true));
     JsonValue tools = JsonValue::object();
@@ -644,7 +655,7 @@ JsonValue cncDict(const CNCJobObject& obj, const JsonValue& app) {
     setIfMissing(d, "input_geometry_bounds", JsonValue());
     setIfMissing(d, "follow_geometry", JsonValue());
     setIfMissing(d, "tools", JsonValue());
-    setIfMissing(d, "units", JsonValue::string("MM"));
+    setIfMissing(d, "units", JsonValue::string(obj.header().units));
     d.set("gc_header", JsonValue::string(obj.headerText()));
     d.set("multitool", JsonValue::boolean(true));
     d.set("origin_kind", drilling ? JsonValue::string("excellon") : JsonValue());

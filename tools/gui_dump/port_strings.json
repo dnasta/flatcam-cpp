@@ -233,5 +233,25 @@
   "ro": "Diametrul și distanța mouse bites nu pot fi ambele zero.",
   "ru": "Диаметр и шаг mouse bites не могут быть одновременно равны нулю.",
   "tr": "Mouse bites çapı ve aralığı ikisi birden sıfır olamaz."
+ },
+ "Exit the editor before changing the units.": {
+  "es": "Salga del editor antes de cambiar las unidades.",
+  "de": "Beenden Sie den Editor, bevor Sie die Einheiten ändern.",
+  "fr": "Quittez l'éditeur avant de changer les unités.",
+  "it": "Uscire dall'editor prima di cambiare le unità.",
+  "pt_BR": "Saia do editor antes de alterar as unidades.",
+  "ro": "Ieșiți din editor înainte de a schimba unitățile.",
+  "ru": "Закройте редактор перед изменением единиц измерения.",
+  "tr": "Birimleri değiştirmeden önce düzenleyiciden çıkın."
+ },
+ "The depth per pass is too small: more than 10000 passes": {
+  "es": "La profundidad por pasada es demasiado chica: más de 10000 pasadas",
+  "de": "Die Tiefe pro Durchgang ist zu klein: mehr als 10000 Durchgänge",
+  "fr": "La profondeur par passe est trop petite : plus de 10000 passes",
+  "it": "La profondità per passata è troppo piccola: più di 10000 passate",
+  "pt_BR": "A profundidade por passe é muito pequena: mais de 10000 passes",
+  "ro": "Adâncimea pe trecere este prea mică: peste 10000 de treceri",
+  "ru": "Слишком малая глубина за проход: больше 10000 проходов",
+  "tr": "Geçiş başına derinlik çok küçük: 10000'den fazla geçiş"
  }
 }

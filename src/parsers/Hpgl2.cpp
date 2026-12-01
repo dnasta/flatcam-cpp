@@ -1,6 +1,7 @@
 #include "parsers/Hpgl2.h"
 
 #include <cctype>
+#include <algorithm>
 #include <cmath>
 #include <optional>
 #include <regex>
@@ -215,7 +216,9 @@ Hpgl2Result parseHpgl2(const std::string& text, int circleSteps, bool fixOrigina
                 startPath();
                 if (cx.v && cy.v) {
                     const Point2D center{num(m[1]), num(m[2])};
-                    const double angle = std::stod(m[3]) * M_PI / 180.0;  // np.deg2rad
+                    double angle = std::stod(m[3]) * M_PI / 180.0;  // np.deg2rad
+                    // Corregido: más de una vuelta repite el mismo círculo (con 90000° tardaba minutos).
+                    if (fixOriginalBugs) angle = std::clamp(angle, -2 * M_PI, 2 * M_PI);
                     const Point2D p1{cx.get(), cy.get()};
                     const double radius = std::sqrt(std::pow(center.x - p1.x, 2) + std::pow(center.y - p1.y, 2));
                     const double start = std::atan2(p1.y - center.y, p1.x - center.x);

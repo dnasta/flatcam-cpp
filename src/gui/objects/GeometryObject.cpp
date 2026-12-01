@@ -369,6 +369,12 @@ void scaleGeometryToolUnits(GeometryTool& t, double factor, int decimals) {
     for (double* v : {&d.cutZ, &d.depthPerPass, &d.travelZ, &d.feedrate, &d.feedrateZ, &d.feedrateRapid, &d.endZ,
                       &d.toolchangeZ})
         *v *= factor;
+    if (reproduceOriginalBugs()) return;  // el original deja estas en las unidades anteriores
+    if (d.startZ) *d.startZ *= factor;
+    for (std::optional<std::array<double, 2>>* xy : {&d.endXY, &d.toolchangeXY})
+        if (*xy) (**xy)[0] *= factor, (**xy)[1] *= factor;
+    d.extracutLength *= factor;
+    t.vtipDia *= factor;
 }
 
 double GeometryObject::convertUnits(Units units) {

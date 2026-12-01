@@ -33,6 +33,22 @@ std::optional<BoundingBox> boundsOf(const ShapeList& list) {
  * Corregido (sección 14): en nanómetros enteros, como las pasadas de la Geometría; la última es la Z de corte.
  * Con 0 (o menos) por pasada el original queda en un bucle infinito: siempre es una sola pasada.
  */
+/// Pasadas como máximo de la profundidad múltiple.
+constexpr double kMaxDepthPasses = 10000;
+/// El error cuando la profundidad por pasada da demasiadas pasadas.
+const char* const kTooManyPasses = "The depth per pass is too small: more than 10000 passes";
+
+/**
+ * Si la profundidad por pasada da más de @ref kMaxDepthPasses pasadas. Con una ínfima (Tcl, proyectos, preferencias;
+ * el campo de la interfaz tiene 4 decimales) el original y el port quedaban en un bucle infinito o escribían gigas de
+ * G-code. Con 0 o menos es una sola pasada (no es este error).
+ */
+bool tooManyPasses(bool multidepth, double cutZ, double dpp) {
+    if (!multidepth || dpp <= 0) return false;
+    if (std::isnan(dpp) || std::isnan(cutZ)) return true;
+    return std::fabs(cutZ) / dpp > kMaxDepthPasses;
+}
+
 std::vector<double> drillDepths(double doc, double dpp) {
     std::vector<double> out;
     if (dpp <= 0) return {doc};
@@ -47,6 +63,7 @@ std::vector<double> drillDepths(double doc, double dpp) {
     }
     const long long target = -std::llabs(static_cast<long long>(std::nearbyint(doc * 1e9)));
     const long long step = static_cast<long long>(std::nearbyint(dpp * 1e9));
+    if (step <= 0) return {doc};  // menos de un nanómetro: no termina nunca
     for (long long d = 0; d > target;) {
         d -= step;
         if (d <= target) {
@@ -314,6 +331,10 @@ bool CncJob::toolGcode(int tool, const std::vector<Point2D>& points, const Excel
         lastError_ = "The Cut Z of tool " + std::to_string(tool) + " is zero: there would be no cut";
         return false;
     }
+    if (tooManyPasses(ts.multidepth, ts.cutZ.value(), ts.depthPerPass.value())) {
+        lastError_ = kTooManyPasses;
+        return false;
+    }
 
     // ---- parámetros comunes del postprocesador
     std::vector<DrillToolSummary> summary;
@@ -446,10 +467,18 @@ struct GeoContext {
     double zMoveArg{std::numeric_limits<double>::quiet_NaN()};
     /// La Z de la pasada en curso (la última de `plunge`): con los errores corregidos la reciben todos los tramos.
     double passZ{std::numeric_limits<double>::quiet_NaN()};
+    /// Dónde está la herramienta (X,Y del último movimiento emitido). Con los errores corregidos los viajes salen de
+    /// acá: el original los calcula desde `old_point` (el final del trazado anterior) también entre las pasadas de la
+    /// profundidad múltiple, y con áreas de exclusión rodeaba el área con G00 sin haber subido la fresa.
+    std::optional<Point2D> toolAt;
 };
 
 /// Equivale a `Decimal(x).quantize(Decimal('0.000000001'))`, expresado en unidades de 1e-9.
-long long toNano(double x) { return static_cast<long long>(std::nearbyint(x * 1e9)); }
+long long toNano(double x) {
+    const double n = std::nearbyint(x * 1e9);
+    if (std::isnan(n)) return 0;  // sin comportamiento indefinido con NaN o valores enormes
+    return static_cast<long long>(std::clamp(n, -9.0e18, 9.0e18));
+}
 
 /// Equivale a `CNCjob.segment`: parte los tramos largos para que se pueda nivelar la placa.
 std::vector<Point2D> segmentPath(const std::vector<Point2D>& coords, double segx, double segy) {
@@ -529,7 +558,9 @@ std::string exclusionTravel(const Preprocessor& pp, PreprocessorParams& p, const
 }
 
 std::string travelTo(GeoContext& c, double x, double y) {
-    return exclusionTravel(c.pp, c.p, c.areas, c.oldPoint, {x, y}, c.ts.toolDia, c.inches, c.ts.travelZ);
+    const Point2D from = !reproduceOriginalBugs() && c.toolAt ? *c.toolAt : c.oldPoint;
+    c.toolAt = Point2D{x, y};
+    return exclusionTravel(c.pp, c.p, c.areas, from, {x, y}, c.ts.toolDia, c.inches, c.ts.travelZ);
 }
 
 /// Baja a la Z de corte: avance Z, bajada y avance de trabajo. Como en el original, solo `down_code` recibe la Z de la
@@ -542,6 +573,7 @@ std::string plunge(GeoContext& c, double x, double y, double zCut) {
     g += c.pp.downCode(c.p) + "\n";
     c.p.zCut = PyNumber(c.ts.cutZ);
     c.passZ = zCut;
+    c.toolAt = Point2D{x, y};
     return g + c.pp.feedrateCode(c.p) + "\n";
 }
 
@@ -557,6 +589,7 @@ std::string linearTo(GeoContext& c, double x, double y, std::optional<double> z 
     else if (fix && !std::isnan(c.passZ)) c.p.z = PyNumber(c.passZ);
     if (fix && c.p.z) c.p.zCut = *c.p.z;
     std::string g = c.pp.linearCode(c.p) + "\n";
+    c.toolAt = Point2D{x, y};
     c.p.z.reset();
     c.p.zCut = PyNumber(c.ts.cutZ);
     return g;
@@ -567,6 +600,7 @@ std::string lift(GeoContext& c, double x, double y) {
     c.p.x = x;
     c.p.y = y;
     c.p.zMove = PyNumber(c.ts.travelZ);
+    c.toolAt = Point2D{x, y};
     return c.pp.liftCode(c.p) + "\n";
 }
 
@@ -576,6 +610,7 @@ std::string liftKw(GeoContext& c, double x, double y) {
     c.p.x = x;
     c.p.y = y;
     c.p.zMove = PyNumber(c.zMoveArg);
+    c.toolAt = Point2D{x, y};
     std::string g = c.pp.liftCode(c.p) + "\n";
     c.p.zMove = PyNumber(c.ts.travelZ);
     return g;
@@ -771,6 +806,10 @@ bool CncJob::geometryToolGcode(const ShapeList& geometry, const GeometryJobSetti
         }
     }
     const GeometryToolSettings& ts = checked;
+    if (tooManyPasses(ts.multidepth, ts.cutZ, ts.depthPerPass)) {
+        lastError_ = kTooManyPasses;
+        return false;
+    }
 
     const auto pp = makePreprocessor(js.preprocessor, js.flavor);
     if (!pp) {
@@ -890,7 +929,7 @@ bool CncJob::geometryToolGcode(const ShapeList& geometry, const GeometryJobSetti
             toolMessages_.back().push_back({"", "Starting G-Code for tool with diameter",
                                             ": " + pyFloatRepr(std::strtod(buf, nullptr)) + js.units + ".", "", ""});
         }
-        GeoContext ctx{*pp, p, ts, &js.exclusionAreas, js.units == "IN"};
+        GeoContext ctx{*pp, p, ts, &js.exclusionAreas, js.units == "IN", {0, 0}, std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::quiet_NaN(), std::nullopt};
         Point2D current{0, 0};
         double totalTravel = 0.0, totalCut = 0.0;  // Measurements
         for (std::size_t idx : order) {
@@ -1023,6 +1062,11 @@ bool CncJob::generateFromGeometry2(const ShapeList& solid, const Geometry2Settin
             }
         }
         if (std::fabs(zCut) < perCut) perCut = std::fabs(zCut);
+        if (tooManyPasses(s.multidepth, zCut, perCut)) {
+            inform("ERROR", kTooManyPasses);
+            lastError_ = kTooManyPasses;
+            return false;
+        }
 
         const auto pp = makePreprocessor(ppName, GcodeFlavor::FlatCAM2024_4);
         GeometryToolSettings ts;
@@ -1133,7 +1177,7 @@ bool CncJob::generateFromGeometry2(const ShapeList& solid, const Geometry2Settin
         const double currentDia = std::strtod(buf, nullptr);
         inform("", "Starting G-Code for tool with diameter", ": " + pyFloatRepr(currentDia) + s.units + ".");
 
-        GeoContext ctx{*pp, p, ts, &s.exclusionAreas, s.units == "IN"};
+        GeoContext ctx{*pp, p, ts, &s.exclusionAreas, s.units == "IN", {0, 0}, std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::quiet_NaN(), std::nullopt};
         ctx.zMoveArg = s.travelZ;  // create_gcode_*(..., z_move=z_move): el pedido, sin corregir
         Point2D current{0, 0};
         double totalTravel = 0.0, totalCut = 0.0;
@@ -1224,6 +1268,7 @@ bool CncJob::generateFromExcellonByTool(const Excellon& ex, const ExcellonByTool
         return false;
     };
 
+    if (tooManyPasses(s.multidepth, s.zCut.value(), s.depthPerCut.value())) return fail(kTooManyPasses);
     // ---- check_zcut (sin machinist_setting): una Z negativa queda en None
     std::optional<double> zCut = s.zCut.value();
     if (!s.machinist) {

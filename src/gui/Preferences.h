@@ -50,6 +50,12 @@ QString fgBlue();
 
 /** @brief `str(defaults[key])`. @param key Clave. @return El texto. */
 QString defStr(const std::string& key);
+/**
+ * @brief Una opción con varios números como texto separado por comas (`"1.0, 0.3"`), esté guardada como texto o como
+ * lista (así la deja `readForm` con los `NumericalEvalTupleEntry`, después de Aplicar, Guardar o la tecla Q).
+ * @param key Clave. @return El texto, como `defStr` si no es una lista.
+ */
+QString defCsv(const std::string& key);
 /** @brief El valor para un `RadioSet` (texto, número o booleano). @param key Clave. @return El valor. */
 QVariant defVariant(const std::string& key);
 /**

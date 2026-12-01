@@ -172,7 +172,13 @@ void App::onToggleUnits(bool noPref) {
     if (newUnits == QString::fromStdString(prefs_->value("units").text()).toUpper()) return;
     const double factor = newUnits == "MM" ? 25.4 : 1 / 25.4;
     bool ok = true;
-    if (!unitsAutoAnswer_) {
+    // Corregido (sección 14): con un editor abierto el original convierte los objetos pero no lo que está en el
+    // editor, y al guardar lo editado queda en las unidades anteriores. Se cancela el cambio.
+    const bool blockedByEditor = !reproduceOriginalBugs() && editorActive();
+    if (blockedByEditor) {
+        ui_->inform("[WARNING_NOTCL] " + tr_("Exit the editor before changing the units."));
+        ok = false;
+    } else if (!unitsAutoAnswer_) {
         QMessageBox box(ui_.get());
         box.setWindowTitle(tr_("Toggle Units"));
         box.setWindowIcon(QIcon(":/images/toggle_units32.png"));
@@ -235,12 +241,16 @@ void App::onToggleUnits(bool noPref) {
         ui_->inform("[success] " + tr_("Converted units to") + ": " + newUnits);
     } else {
         toggleUnitsIgnore_ = true;  // deshacer el cambio de la opción
-        radio->setValue(QString::fromStdString(prefs_->value("units").text()).toUpper() == "MM" ? QString("IN")
-                                                                                                  : QString("MM"));
+        // Error del original: pone la opción en las unidades NUEVAS (lo contrario de las guardadas) y después
+        // defaults_read_form las toma, así que cancelar cambiaba las unidades sin convertir nada. Corregido: vuelve a
+        // las guardadas.
+        const QString saved = QString::fromStdString(prefs_->value("units").text()).toUpper();
+        if (reproduceOriginalBugs()) radio->setValue(saved == "MM" ? QString("IN") : QString("MM"));
+        else radio->setValue(saved == "IN" ? QString("IN") : QString("MM"));
         toggleUnitsIgnore_ = false;
         valX = toFloatOr(prefs_->value("global_gridx"));
         valY = toFloatOr(prefs_->value("global_gridy"));
-        ui_->inform("[WARNING_NOTCL] " + tr_("Cancelled."));
+        if (!blockedByEditor) ui_->inform("[WARNING_NOTCL] " + tr_("Cancelled."));
     }
     // defaults_read_form(): todas las opciones desde la pestaña, salvo la grilla.
     prefs_->readForm();
