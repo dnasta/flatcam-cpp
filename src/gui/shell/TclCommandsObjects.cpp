@@ -210,6 +210,9 @@ protected:
     std::optional<QString> execute(const TclArgs& args) override {
         bool forced = false;
         if (args.has("f")) forced = args.hasValue("f") ? pyTruthCapitalized(args.str("f")) : true;
+        // Corregido: con un editor abierto no se cambia la selección (al guardar, el editor escribiría en el objeto
+        // activo, que pasaba a ser el que se quería borrar).
+        if (!reproduceOriginalBugs() && app_->editorActive()) return app_->deleteSelected(forced), std::nullopt;
         if (args.has("name")) {
             for (FlatCAMObj* o : app_->collection()->objects()) app_->setActive(o, false);
             FlatCAMObj* o = app_->collection()->byName(args.str("name"));

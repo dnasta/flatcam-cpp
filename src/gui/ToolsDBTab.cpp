@@ -164,6 +164,7 @@ ToolsDBTab::ToolsDBTab(App* app, std::function<void(const JsonValue&)> onToolReq
             return;
         }
         db_ = db;
+        renumberKeys();
         app_->ui()->inform(QString("[success] %1: %2").arg(tr_("Loaded Tools DB from"), f));
         buildDbUi();
         markEdited();
@@ -204,6 +205,7 @@ ToolsDBTab::ToolsDBTab(App* app, std::function<void(const JsonValue&)> onToolReq
         db_ = JsonValue::object();
         return;
     }
+    renumberKeys();
     app_->ui()->inform(QString("[success] %1: %2").arg(tr_("Loaded Tools DB from"), path));
     buildDbUi();
 }
@@ -328,6 +330,13 @@ void ToolsDBTab::calculateToolDia() {
     dia_entry->setValue(tip + 2 * cut * std::tan(half * M_PI / 180.0));
 }
 
+void ToolsDBTab::renumberKeys() {
+    // Corregido: las claves 1..n en su orden (una base del original con huecos hacía que Agregar pisara una).
+    if (reproduceOriginalBugs() || !db_.isObject()) return;
+    int k = 0;
+    for (auto& p : db_.members()) p.first = std::to_string(++k);
+}
+
 void ToolsDBTab::addTool() {
     JsonValue tool = ToolsDatabase::newTool(db_, app_->defaults());
     const int newId = static_cast<int>(db_.members().size()) + 1;
@@ -369,10 +378,7 @@ void ToolsDBTab::deleteTools() {
     // Error del original: las claves no se renumeran, pero la tabla numera las filas 1..n y las usa como claves
     // (una fila apuntaba a otra herramienta o a ninguna) y "Agregar" crea la clave n + 1, que pisaba una guardada.
     // Corregido: se renumeran 1..n en su orden.
-    if (!reproduceOriginalBugs()) {
-        int k = 0;
-        for (auto& p : m) p.first = std::to_string(++k);
-    }
+    renumberKeys();
     --currentId_;
     markEdited(true);
     buildDbUi();

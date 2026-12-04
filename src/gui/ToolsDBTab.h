@@ -43,6 +43,8 @@ public:
     void copyTools();
     /** @brief Borra las elegidas (`on_tool_delete`). */
     void deleteTools();
+    /** @brief Renumera las claves 1..n en su orden (solo con las correcciones). */
+    void renumberKeys();
     /** @brief Guarda la base (`on_save_tools_db`). @param silent Sin mensaje. */
     void save(bool silent = false);
     /** @brief "Transferir la herramienta" (`on_tool_requested_from_app`). */
