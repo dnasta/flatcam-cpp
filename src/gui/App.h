@@ -277,6 +277,8 @@ public:
     void setScreenUnits(const QString& units);
     /** @brief En los tests: respuesta al aviso de cambiar las unidades. @param a `true` = Aceptar. */
     void setUnitsAutoAnswer(std::optional<bool> a) { unitsAutoAnswer_ = a; }
+    /** @brief Respuesta automática al aviso de unidades. @return La respuesta, o vacío si se pregunta. */
+    std::optional<bool> unitsAutoAnswer() const { return unitsAutoAnswer_; }
     /** @brief Las preferencias (`app.defaults` y la pestaña Preferencias). @return El gestor. */
     class Preferences* preferences() const { return prefs_; }
     /** @brief Las opciones de la aplicación (`app.defaults`). @return Las opciones. */

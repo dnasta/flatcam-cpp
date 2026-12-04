@@ -1,6 +1,9 @@
 // Cambiar las unidades de la aplicación (App.on_toggle_units, on_toggle_units_click, scale_defaults y
 // set_screen_units del original).
+#include <functional>
 #include <set>
+#include <utility>
+#include <vector>
 
 #include <QDateTime>
 #include <QFileDialog>
@@ -142,6 +145,8 @@ void App::scaleDefaults(double factor) {
             // El original guarda la lista también donde había un texto ("2.4" pasa a ser "[0.0945]"); corregido: un
             // texto queda como texto, con los valores separados por comas.
             if (v.isString() && !reproduceOriginalBugs()) p->set(dim, JsonValue::string(asText.join(", ").toStdString()));
+            // Corregido: un número queda como número (el original lo guarda como lista y float() deja de leerlo).
+            else if (v.isNumber() && !reproduceOriginalBugs()) p->set(dim, conv.items().front());
             else p->set(dim, conv);
         } else if (std::string(dim) == "global_gridx" || std::string(dim) == "global_gridy") {
             if (auto f = toFloat(v)) p->set(dim, decFormat(*f * factor, dec));
@@ -218,6 +223,28 @@ void App::onToggleUnits(bool noPref) {
             if (paintTool) paintTool->scaleUnits(factor);
             if (isolationTool) isolationTool->scaleUnits(factor);
             if (cutoutTool) cutoutTool->scaleUnits(factor);
+            // Las demás herramientas leen sus medidas de las preferencias al abrirse (setToolUi), que ya se
+            // escalaron; la que está a la vista se vuelve a armar, si no seguiría con los números de antes.
+            QWidget* shown = ui_->tool_scroll_area->widget();
+            const std::vector<std::pair<QWidget*, std::function<void()>>> reload = {
+                {solderPasteTool, [this] { solderPasteTool->setToolUi(); }},
+                {transformTool, [this] { transformTool->setToolUi(); }},
+                {filmTool, [this] { filmTool->setToolUi(); }},
+                {panelizeTool, [this] { panelizeTool->setToolUi(); }},
+                {dblsidedTool, [this] { dblsidedTool->setToolUi(); }},
+                {cornersTool, [this] { cornersTool->setToolUi(); }},
+                {calibrationTool, [this] { calibrationTool->setToolUi(); }},
+                {fiducialsTool, [this] { fiducialsTool->setToolUi(); }},
+                {thievingTool, [this] { thievingTool->setToolUi(); }},
+                {extractDrillsTool, [this] { extractDrillsTool->setToolUi(); }},
+                {punchTool, [this] { punchTool->setToolUi(); }},
+                {qrcodeTool, [this] { qrcodeTool->setToolUi(); }},
+                {rulesTool, [this] { rulesTool->setToolUi(); }},
+                {invertTool, [this] { invertTool->setToolUi(); }},
+                {etchTool, [this] { etchTool->setToolUi(); }},
+            };
+            for (const auto& [panel, setUi] : reload)
+                if (panel && panel == shown && !noPref) setUi();
         }
         // Error del original: con el área de trabajo encendida llama a draw_workspace(pagesize=...), que no tiene ese
         // parámetro (TypeError), y no sigue (corregido: vuelve a dibujar la hoja en las unidades nuevas).

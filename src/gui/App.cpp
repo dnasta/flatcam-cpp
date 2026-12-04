@@ -982,6 +982,9 @@ FlatCAMObj* App::addObject(std::unique_ptr<FlatCAMObj> o, bool plot) {
     const QString requested = o->name();
     // options['xmin'...] = obj.bounds(): en un objeto de una sola geometría quedan así hasta el próximo add_*.
     if (auto* g = dynamic_cast<GeometryObject*>(o.get()); g && g->isSingleGeo()) g->captureOptionBounds();
+    // new_object deja todo objeto en las unidades de la aplicación (los que vienen de un archivo ya se convirtieron);
+    // los que arma la aplicación (herramientas, unir, convertir, Archivo -> Nuevo) nacían diciendo MM.
+    o->setObjectUnits(appUnitsKind());
     shellMessage(QString("%1 %2. %3 seconds executing initialize().")
                      .arg(tr_("New object with name:"), requested, QString::number(timer.nsecsElapsed() / 1e9, 'f', 6)));
     FlatCAMObj* obj = collection_->append(std::move(o));

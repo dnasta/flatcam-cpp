@@ -155,6 +155,19 @@ protected:
             {"l", JsonValue::string("L")}, {"L", JsonValue::string("L")}, {"T", JsonValue::string("T")},
             {"t", JsonValue::string("T")}, {"in", JsonValue::string("IN")}, {"IN", JsonValue::string("IN")},
             {"mm", JsonValue::string("MM")}, {"MM", JsonValue::string("MM")}};
+        // Corregido (sección 14): el original solo cambia la opción "units" (acepta cualquier texto, no convierte los
+        // objetos ni cambia el rótulo de la barra de estado). Ahora es como la tecla Q, sin preguntar.
+        if (param == "units" && !reproduceOriginalBugs()) {
+            const QString u = value.toUpper();
+            if (u != "IN" && u != "MM") raiseTclError(QString("Units must be IN or MM, got \"%1\".").arg(value));
+            if (u != appUnits()) {
+                const std::optional<bool> prev = app_->unitsAutoAnswer();
+                app_->setUnitsAutoAnswer(true);
+                app_->onToggleUnitsClick();
+                app_->setUnitsAutoAnswer(prev);
+            }
+            return std::nullopt;
+        }
         const auto it = tcl2py.find(value);
         app_->preferences()->set(param.toStdString(), it != tcl2py.end() ? it->second : JsonValue::string(value.toStdString()));
         return std::nullopt;

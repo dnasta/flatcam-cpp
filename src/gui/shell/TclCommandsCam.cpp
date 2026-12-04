@@ -1171,7 +1171,7 @@ protected:
         const QString name = args.str("name");
         FlatCAMObj* obj = app_->collection()->byName(name);
         if (!obj) return QString("Object not found: %1").arg(name);
-        const QString tooldia = args.has("tooldia") ? args.str("tooldia") : PropertiesTool::pyStr(appDefaults()["tools_ncc_tools"]);
+        const QString tooldia = args.has("tooldia") ? args.str("tooldia") : (reproduceOriginalBugs() ? PropertiesTool::pyStr(appDefaults()["tools_ncc_tools"]) : defCsv("tools_ncc_tools"));
         const double overlap = (args.has("overlap") ? args.num("overlap") : defNum("tools_ncc_overlap")) / 100.0;
         const QString order = args.has("order") ? args.str("order") : defStr("tools_ncc_order");
         const double margin = args.has("margin") ? args.num("margin") : defNum("tools_ncc_margin");
@@ -1463,7 +1463,7 @@ protected:
     std::optional<QString> execute(const TclArgs& args) override {
         const QString name = args.str("name");
         FlatCAMObj* obj = app_->collection()->byName(name);
-        const QString tooldia = args.has("tooldia") ? args.str("tooldia") : PropertiesTool::pyStr(appDefaults()["tools_paint_tooldia"]);
+        const QString tooldia = args.has("tooldia") ? args.str("tooldia") : (reproduceOriginalBugs() ? PropertiesTool::pyStr(appDefaults()["tools_paint_tooldia"]) : defCsv("tools_paint_tooldia"));
         const QString order = args.has("order") ? args.str("order") : defStr("tools_paint_order");
         const double offset = args.has("offset") ? args.num("offset") : defNum("tools_paint_offset");
         if (args.has("connect")) connect_ = argTruth(args, "connect", "tools_paint_connect");

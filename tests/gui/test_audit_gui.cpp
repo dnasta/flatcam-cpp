@@ -467,3 +467,71 @@ TEST(GuiAudit, PythonLiteralsWithExponent) {
     EXPECT_FALSE(info(app).contains("could not convert")) << info(app).toStdString();
     EXPECT_NEAR(app.collection()->byName("g")->bounds().left(), 10.0, 1e-9);
 }
+
+TEST(GuiAudit, ObjectsCreatedInTheAppHaveTheAppUnits) {
+    // Ronda 5: un Gerber o Excellon que arma la aplicación (Archivo -> Nuevo, herramientas, unir, convertir) con la
+    // aplicación en pulgadas decía MM, y al guardar el proyecto y volver a abrirlo se escalaba 25,4 veces.
+    OriginalBugsScope fixed(false);
+    App app;
+    app.setUnitsAutoAnswer(true);
+    app.onToggleUnitsClick();
+    ASSERT_EQ(appUnitsKind(), Units::Inches);
+    FlatCAMObj* g = app.newGerberObject();
+    FlatCAMObj* e = app.newExcellonObject();
+    ASSERT_NE(g, nullptr);
+    ASSERT_NE(e, nullptr);
+    EXPECT_EQ(g->objectUnits(), std::optional<Units>(Units::Inches));
+    EXPECT_EQ(e->objectUnits(), std::optional<Units>(Units::Inches));
+}
+
+TEST(GuiAudit, NumericPreferencesStayNumbersAfterToggleOrSave) {
+    // Ronda 5: la tecla Q guardaba como lista las opciones de un número (tools_paint_tooldia) y defNum daba 0
+    // (Pintar del editor de Geometría, los comandos Tcl isolate, follow y paint); después de Guardar,
+    // ncc_clear y paint sin -tooldia fallaban con el texto de la lista.
+    OriginalBugsScope fixed(false);
+    App app;
+    app.setUnitsAutoAnswer(true);
+    app.onToggleUnitsClick();
+    EXPECT_TRUE(app.preferences()->value("tools_paint_tooldia").isNumber());
+    EXPECT_NEAR(defNum("tools_paint_tooldia"), 0.3 / 25.4, 1e-4);
+    app.onToggleUnitsClick();
+    EXPECT_NEAR(defNum("tools_paint_tooldia"), 0.3, 1e-3);
+    app.preferences()->open();
+    app.preferences()->readForm();
+    ASSERT_TRUE(app.preferences()->value("tools_ncc_tools").isArray());
+    EXPECT_NEAR(defNum("tools_iso_tooldia"), 0.1, 1e-3);  // ida y vuelta: 4 decimales en pulgadas
+    bool ok = false;
+    app.shell()->eval("new_geometry g", &ok);
+    app.shell()->eval("add_rectangle g 0 0 10 10", &ok);
+    const QString r = app.shell()->eval("ncc_clear g -all -outname g_ncc", &ok);
+    EXPECT_NE(app.collection()->byName("g_ncc"), nullptr) << r.toStdString() << info(app).toStdString();
+}
+
+TEST(GuiAudit, TheShownToolFollowsTheUnits) {
+    // Ronda 5: con Film (o Pasta de soldar, Panelizar, ...) a la vista, la tecla Q dejaba sus medidas en mm.
+    OriginalBugsScope fixed(false);
+    App app;
+    app.ui()->film_tool_menuAction->trigger();
+    ASSERT_EQ(app.ui()->tool_scroll_area->widget(), app.filmTool);
+    EXPECT_NEAR(app.filmTool->boundary_entry->value(), 1.0, 1e-9);
+    app.setUnitsAutoAnswer(true);
+    app.onToggleUnitsClick();
+    EXPECT_NEAR(app.filmTool->boundary_entry->value(), 1.0 / 25.4, 1e-4);
+}
+
+TEST(GuiAudit, SetSysUnitsTogglesLikeTheKey) {
+    // Ronda 5: set_sys units IN solo cambiaba la opción (sin convertir los objetos ni el rótulo) y aceptaba "XX".
+    OriginalBugsScope fixed(false);
+    App app;
+    bool ok = false;
+    app.shell()->eval("new_geometry g", &ok);
+    app.shell()->eval("add_rectangle g 0 0 25.4 25.4", &ok);
+    app.shell()->eval("set_sys units in", &ok);
+    EXPECT_TRUE(ok);
+    EXPECT_EQ(appUnits(), "IN");
+    EXPECT_EQ(app.ui()->units_label->text(), "[in]");
+    EXPECT_NEAR(app.collection()->byName("g")->bounds().right(), 1.0, 1e-6);
+    app.shell()->eval("set_sys units XX", &ok);
+    EXPECT_EQ(appUnits(), "IN");
+    EXPECT_TRUE(info(app).contains("IN or MM") || !ok) << info(app).toStdString();
+}

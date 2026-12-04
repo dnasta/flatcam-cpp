@@ -366,7 +366,13 @@ JsonValue pyEvalLiteral(const QString& text) { return pyEval(text); }
 
 const JsonValue& appDefaults() { return gInstance ? gInstance->defaults() : Preferences::factoryDefaults(); }
 
-double defNum(const std::string& key, double def) { return pyFloat(appDefaults()[key]).value_or(def); }
+double defNum(const std::string& key, double def) {
+    const JsonValue& v = appDefaults()[key];
+    // Corregido (sección 14): una opción de varios valores (lista después de Guardar o de la tecla Q) daba el valor
+    // por omisión (float() de una lista falla); se usa el primero, como las herramientas con su primera fresa.
+    if (v.isArray() && !reproduceOriginalBugs()) return v.items().empty() ? def : pyFloat(v.items().front()).value_or(def);
+    return pyFloat(v).value_or(def);
+}
 
 int defInt(const std::string& key, int def) {
     const auto v = pyInt(appDefaults()[key]);
