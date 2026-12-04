@@ -218,33 +218,7 @@ void App::onToggleUnits(bool noPref) {
         // deja: con la tecla Q el G-code en pulgadas salía con las Z y los avances en mm).
         // Lo mismo con lo que ya tienen NCC, Paint, Isolation y Corte (con Q, una fresa de 2,4 mm pasaba a ser de 2,4").
         if (!reproduceOriginalBugs()) {
-            if (drillingTool) drillingTool->scaleUnits(factor);
-            if (nccTool) nccTool->scaleUnits(factor);
-            if (paintTool) paintTool->scaleUnits(factor);
-            if (isolationTool) isolationTool->scaleUnits(factor);
-            if (cutoutTool) cutoutTool->scaleUnits(factor);
-            // Las demás herramientas leen sus medidas de las preferencias al abrirse (setToolUi), que ya se
-            // escalaron; la que está a la vista se vuelve a armar, si no seguiría con los números de antes.
-            QWidget* shown = ui_->tool_scroll_area->widget();
-            const std::vector<std::pair<QWidget*, std::function<void()>>> reload = {
-                {solderPasteTool, [this] { solderPasteTool->setToolUi(); }},
-                {transformTool, [this] { transformTool->setToolUi(); }},
-                {filmTool, [this] { filmTool->setToolUi(); }},
-                {panelizeTool, [this] { panelizeTool->setToolUi(); }},
-                {dblsidedTool, [this] { dblsidedTool->setToolUi(); }},
-                {cornersTool, [this] { cornersTool->setToolUi(); }},
-                {calibrationTool, [this] { calibrationTool->setToolUi(); }},
-                {fiducialsTool, [this] { fiducialsTool->setToolUi(); }},
-                {thievingTool, [this] { thievingTool->setToolUi(); }},
-                {extractDrillsTool, [this] { extractDrillsTool->setToolUi(); }},
-                {punchTool, [this] { punchTool->setToolUi(); }},
-                {qrcodeTool, [this] { qrcodeTool->setToolUi(); }},
-                {rulesTool, [this] { rulesTool->setToolUi(); }},
-                {invertTool, [this] { invertTool->setToolUi(); }},
-                {etchTool, [this] { etchTool->setToolUi(); }},
-            };
-            for (const auto& [panel, setUi] : reload)
-                if (panel && panel == shown && !noPref) setUi();
+            scaleOpenToolUnits(factor);
         }
         // Error del original: con el área de trabajo encendida llama a draw_workspace(pagesize=...), que no tiene ese
         // parámetro (TypeError), y no sigue (corregido: vuelve a dibujar la hoja en las unidades nuevas).
@@ -288,6 +262,68 @@ void App::onToggleUnits(bool noPref) {
     ui_->grid_gap_y_entry->setValue(valY, dec);
 }
 
+void App::scaleOpenToolUnits(double factor) {
+    if (drillingTool) drillingTool->scaleUnits(factor);
+    if (nccTool) nccTool->scaleUnits(factor);
+    if (paintTool) paintTool->scaleUnits(factor);
+    if (isolationTool) isolationTool->scaleUnits(factor);
+    if (cutoutTool) cutoutTool->scaleUnits(factor);
+    // Las demás herramientas leen sus medidas de las preferencias al abrirse (setToolUi), que ya se
+    // escalaron; la que está a la vista se vuelve a armar, si no seguiría con los números de antes.
+    QWidget* shown = ui_->tool_scroll_area->widget();
+    const std::vector<std::pair<QWidget*, std::function<void()>>> reload = {
+        {solderPasteTool, [this] { solderPasteTool->setToolUi(); }},
+        {transformTool, [this] { transformTool->setToolUi(); }},
+        {filmTool, [this] { filmTool->setToolUi(); }},
+        {panelizeTool, [this] { panelizeTool->setToolUi(); }},
+        {dblsidedTool, [this] { dblsidedTool->setToolUi(); }},
+        {cornersTool, [this] { cornersTool->setToolUi(); }},
+        {calibrationTool, [this] { calibrationTool->setToolUi(); }},
+        {fiducialsTool, [this] { fiducialsTool->setToolUi(); }},
+        {thievingTool, [this] { thievingTool->setToolUi(); }},
+        {extractDrillsTool, [this] { extractDrillsTool->setToolUi(); }},
+        {punchTool, [this] { punchTool->setToolUi(); }},
+        {qrcodeTool, [this] { qrcodeTool->setToolUi(); }},
+        {rulesTool, [this] { rulesTool->setToolUi(); }},
+        {invertTool, [this] { invertTool->setToolUi(); }},
+        {etchTool, [this] { etchTool->setToolUi(); }},
+    };
+    for (const auto& [panel, setUi] : reload)
+        if (panel && panel == shown) setUi();
+}
+
+void App::followLoadedUnits(const QString& oldUnits) {
+    if (reproduceOriginalBugs()) return;
+    const QString newUnits = appUnits();
+    if (newUnits == oldUnits.toUpper()) {
+        setScreenUnits(newUnits);
+        return;
+    }
+    if (editorActive()) {  // lo editado quedaría en las unidades de antes
+        prefs_->set("units", JsonValue::string(oldUnits.toUpper().toStdString()));
+        prefs_->writeFormField("units");
+        ui_->inform("[WARNING_NOTCL] " + tr_("Exit the editor before changing the units."));
+        return;
+    }
+    const double factor = newUnits == "MM" ? 25.4 : 1 / 25.4;
+    for (FlatCAMObj* o : collection_->objects()) {
+        o->convertUnits(appUnitsKind());
+        objectChanged(o);
+    }
+    scaleOpenToolUnits(factor);
+    if (defBool("global_workspace")) {
+        deleteWorkspace();
+        drawWorkspace();
+    }
+    const int dec = appDecimals();
+    ui_->grid_gap_x_entry->setValue(toFloatOr(prefs_->value("global_gridx")), dec);
+    ui_->grid_gap_y_entry->setValue(toFloatOr(prefs_->value("global_gridy")), dec);
+    plotAll();
+    setScreenUnits(newUnits);
+    shouldWeSave_ = true;
+    ui_->inform("[success] " + tr_("Converted units to") + ": " + newUnits);
+}
+
 void App::onImportPreferences(QString filename) {
     if (filename.isEmpty())
         filename = QFileDialog::getOpenFileName(ui_.get(), tr_("Import FlatCAM Preferences"), dataPath(),
@@ -296,7 +332,9 @@ void App::onImportPreferences(QString filename) {
         ui_->inform("[WARNING_NOTCL] " + tr_("Cancelled."));
         return;
     }
+    const QString oldUnits = appUnits();
     prefs_->load(filename);
+    followLoadedUnits(oldUnits);  // corregido: el original cambia las unidades sin convertir los objetos
     prefs_->onPreferencesEdited();
     ui_->inform("[success] " + tr_("Imported Defaults from") + ": " + filename);
 }

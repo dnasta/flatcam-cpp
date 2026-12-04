@@ -98,7 +98,36 @@ void writeRegion(GerberWriter& w, const Shape& poly) {
  * no borran lo que se dibujó antes adentro de ellos. El original escribe las regiones en el orden de la lista: una isla
  * dibujada antes que la región que la rodea desaparecía al escribir el agujero de esa región.
  */
-void writeRegionsFixed(const Gerber& g, const std::vector<std::string>& order, GerberWriter& w) {
+/// Lo borrado de la apertura "0" o de una macro que se escribe junto con las aperturas comunes, en su orden.
+struct DeferredClear {
+    long long seq;  ///< ApertureGeometry::seq (-1: agregado después de leer el archivo, como la máscara del QR).
+    Shape clear;    ///< Lo borrado.
+};
+
+/**
+ * Si lo borrado de un elemento de la apertura "0" tiene que ir después del cobre de las aperturas comunes: cuando
+ * toca cobre de una apertura que el archivo dibujó antes (o es un agregado posterior, seq -1). Si no, al escribir las
+ * regiones primero, ese cobre volvía a tapar lo borrado (la máscara del código QR, una región LPC después de pistas).
+ */
+bool clearMustFollowApertures(const Gerber& g, const std::vector<std::string>& order, long long seq, const Shape& clear) {
+    const BoundingBox cb = clear.bounds().value_or(BoundingBox{});
+    std::optional<PreparedShape> prep;
+    for (const std::string& id : order) {
+        const Aperture& ap = g.apertures().at(id);
+        if (id == "0" || ap.type == "AM") continue;
+        for (const ApertureGeometry& el : ap.geometry) {
+            if (!el.solid || el.solid->isEmpty() || el.seq < 0 || (seq >= 0 && el.seq > seq)) continue;
+            const BoundingBox b = el.solid->bounds().value_or(BoundingBox{});
+            if (b.xmin > cb.xmax || cb.xmin > b.xmax || b.ymin > cb.ymax || cb.ymin > b.ymax) continue;
+            if (!prep) prep.emplace(clear);
+            if (prep->intersects(*el.solid) && clear.intersection(*el.solid).area() > 1e-12) return true;
+        }
+    }
+    return false;
+}
+
+void writeRegionsFixed(const Gerber& g, const std::vector<std::string>& order, GerberWriter& w,
+                       std::vector<DeferredClear>& deferred) {
     struct Item {
         std::optional<Shape> region;  // polígono (región)
         std::optional<Shape> other;   // línea o punto de la apertura "0"
@@ -124,8 +153,13 @@ void writeRegionsFixed(const Gerber& g, const std::vector<std::string>& order, G
         const Aperture& ap = g.apertures().at(id);
         if (id != "0" && ap.type != "AM") continue;
         for (const ApertureGeometry& el : ap.geometry) {
-            if (el.solid && !el.solid->isEmpty()) addSolid(*el.solid, el.clear && !el.clear->isEmpty() ? el.clear : std::nullopt);
-            else if (el.clear && !el.clear->isEmpty()) items.push_back(Item{std::nullopt, std::nullopt, el.clear, {}});
+            std::optional<Shape> clear = el.clear && !el.clear->isEmpty() ? el.clear : std::nullopt;
+            if (clear && clearMustFollowApertures(g, order, el.seq, *clear)) {
+                deferred.push_back({el.seq, *clear});
+                clear.reset();
+            }
+            if (el.solid && !el.solid->isEmpty()) addSolid(*el.solid, clear);
+            else if (clear) items.push_back(Item{std::nullopt, std::nullopt, clear, {}});
         }
     }
     // i va antes que j si un agujero de i toca a j (orden topológico estable; con ciclos, el orden de la lista).
@@ -195,12 +229,14 @@ void writeRegionsFixed(const Gerber& g, const std::vector<std::string>& order, G
  * radio 2r), y al escribir apertura por apertura lo borrado de una apertura anterior se perdía. Ahora los elementos
  * salen en el orden del archivo (ApertureGeometry::seq) y lo borrado con su trazo o destello en polaridad clara.
  */
-void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order, GerberWriter& w) {
+void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order, GerberWriter& w,
+                         const std::vector<DeferredClear>& deferred) {
     struct Ref {
         long long seq;
         std::size_t apIndex, elIndex;
         const std::string* id;
-        const ApertureGeometry* el;
+        const ApertureGeometry* el;   // nullptr: lo borrado de la apertura "0" (deferred)
+        const Shape* clear{nullptr};
     };
     std::vector<Ref> refs;
     for (std::size_t a = 0; a < order.size(); ++a) {
@@ -209,6 +245,9 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
         if (id == "0" || ap.type == "AM") continue;
         for (std::size_t e = 0; e < ap.geometry.size(); ++e) refs.push_back({ap.geometry[e].seq, a, e, &id, &ap.geometry[e]});
     }
+    // Los agregados después a la "0" (seq -1) van detrás de todo; los del archivo, en su lugar.
+    for (std::size_t k = 0; k < deferred.size(); ++k)
+        refs.push_back({deferred[k].seq, order.size(), k, nullptr, nullptr, &deferred[k].clear});
     // Los del archivo en su orden; los agregados después (seq -1: perforaciones, fiduciales...) al final, por apertura.
     std::stable_sort(refs.begin(), refs.end(), [](const Ref& x, const Ref& y) {
         const bool fx = x.seq >= 0, fy = y.seq >= 0;
@@ -223,6 +262,15 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
         else w.path(s.coordinates(), true);
     };
     for (const Ref& r : refs) {
+        if (r.clear) {
+            for (const Shape& c : r.clear->parts()) {
+                if (c.type() != ShapeType::Polygon || c.isEmpty()) continue;
+                w.out += "%LPC*%\nG36*\n";
+                w.path(c.exterior().coordinates(), true);
+                w.out += "D02*\nG37*\n%LPD*%\n";
+            }
+            continue;
+        }
         if (current != r.id && (!current || *current != *r.id)) {
             w.out += "D" + *r.id + "*\n";
             current = r.id;
@@ -294,8 +342,9 @@ std::string exportGerber(const Gerber& g, const GerberExportFormat& fmtIn, const
     head += "G90*\nG01*\n%LPD*%\n";
 
     GerberWriter w{fmt, factor, {}};
+    std::vector<DeferredClear> deferredClears;
     if (!reproduceOriginalBugs()) {
-        writeRegionsFixed(g, order, w);
+        writeRegionsFixed(g, order, w, deferredClears);
     } else
     // La apertura "0": regiones (G36/G37) con sus agujeros en polaridad clara, y líneas o puntos sueltos.
     if (const auto it = g.apertures().find("0"); it != g.apertures().end()) {
@@ -330,7 +379,7 @@ std::string exportGerber(const Gerber& g, const GerberExportFormat& fmtIn, const
         }
     }
     if (!reproduceOriginalBugs()) {
-        writeAperturesFixed(g, order, w);
+        writeAperturesFixed(g, order, w, deferredClears);
         return head + w.out + "M02*\n";
     }
     for (const std::string& id : order) {

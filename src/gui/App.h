@@ -249,6 +249,13 @@ public:
      * @param noPref Sin escalar las preferencias (la tecla Q).
      */
     void onToggleUnits(bool noPref = false);
+    /**
+     * @brief Después de importar o restaurar las preferencias: si cambiaron las unidades, los objetos y las
+     * herramientas abiertas pasan a las nuevas (sin escalar las preferencias recién cargadas) y se actualiza el rótulo.
+     * Con un editor abierto se conservan las unidades de antes. El original solo cambia la opción (no convierte nada).
+     * @param oldUnits Las unidades de antes ("MM" o "IN").
+     */
+    void followLoadedUnits(const QString& oldUnits);
     /** @brief `on_toggle_units_click`: tecla Q y Editar -> Cambiar unidades. */
     void onToggleUnitsClick();
     /**
@@ -707,6 +714,8 @@ private:
     /** @brief `float(v)` de Python, o @p def. @param v Valor. @param def Si no es un número. @return El número. */
     static double toFloatOr(const JsonValue& v, double def = 0.0);
     bool toggleUnitsIgnore_{false};          ///< `toggle_units_ignore`.
+    /** @brief Las herramientas abiertas pasan a las unidades nuevas (scaleUnits o setToolUi). @param factor Factor. */
+    void scaleOpenToolUnits(double factor);
     bool unitsRadioMuted_{false};            ///< El radio de unidades desconectado (on_toggle_units_click).
     /** @brief Crea las preferencias y conecta la pestaña, el menú y el rótulo de la barra de estado. */
     void setupPreferences();

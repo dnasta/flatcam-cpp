@@ -1,4 +1,5 @@
 #include "tools/CutOut.h"
+#include "core/OriginalBugs.h"
 
 #include <cmath>
 
@@ -49,10 +50,13 @@ HandlerResult cutoutHandler(const ShapeList& geom, double gapsize, CutoutGaps ga
     const auto bounds = CutOut::recursiveBounds(geom);
     if (!bounds) return out;
     const double xxmin = bounds->xmin, yymin = bounds->ymin, xxmax = bounds->xmax, yymax = bounds->ymax;
-    const double px = 0.5 * (xxmin + xxmax) + margin;
-    const double py = 0.5 * (yymin + yymax) + margin;
-    const double lenx = (xxmax - xxmin) + (margin * 2);
-    const double leny = (yymax - yymin) + (margin * 2);
+    // Corregido (sección 14): el original corre el centro de los puentes en el margen y suma dos veces el margen al
+    // largo (los límites ya lo incluyen): los puentes quedaban corridos y, con un margen grande, afuera del contorno.
+    const bool fix = !reproduceOriginalBugs();
+    const double px = 0.5 * (xxmin + xxmax) + (fix ? 0.0 : margin);
+    const double py = 0.5 * (yymin + yymax) + (fix ? 0.0 : margin);
+    const double lenx = (xxmax - xxmin) + (fix ? 0.0 : margin * 2);
+    const double leny = (yymax - yymin) + (fix ? 0.0 : margin * 2);
 
     ShapeList current = geom;
     bool fromUnion = false;
@@ -295,10 +299,13 @@ namespace {
 /// `cutout_rect_handler`: abre los puentes en un rectángulo; devuelve las líneas restantes.
 ShapeList rectHandler(const Shape& geom, double gapsize, CutoutGaps gaps, double margin, double xmin, double ymin,
                       double xmax, double ymax) {
-    const double px = 0.5 * (xmin + xmax) + margin;
-    const double py = 0.5 * (ymin + ymax) + margin;
-    const double lenx = (xmax - xmin) + (margin * 2);
-    const double leny = (ymax - ymin) + (margin * 2);
+    // Corregido: los puentes centrados en el rectángulo que se corta (con el margen y el radio de la herramienta).
+    const bool fix = !reproduceOriginalBugs();
+    const BoundingBox gb = geom.bounds().value_or(BoundingBox{xmin, ymin, xmax, ymax});
+    const double px = fix ? 0.5 * (gb.xmin + gb.xmax) : 0.5 * (xmin + xmax) + margin;
+    const double py = fix ? 0.5 * (gb.ymin + gb.ymax) : 0.5 * (ymin + ymax) + margin;
+    const double lenx = fix ? gb.xmax - gb.xmin : (xmax - xmin) + (margin * 2);
+    const double leny = fix ? gb.ymax - gb.ymin : (ymax - ymin) + (margin * 2);
     ShapeList current{geom};
     bool fromUnion = false;
     auto cut = [&](double x0, double y0, double x1, double y1) {

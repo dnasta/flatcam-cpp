@@ -221,9 +221,14 @@ TEST(GuiAudit, DeletingTheEditedObjectFromTclDoesNotClaimItWasSaved) {
     app.objectToEditor();
     bool ok = false;
     app.shell()->eval("delete {" + logo->name() + "}", &ok);
+    // Como on_delete del original (ronda 7): con un editor abierto no se borra nada y se avisa.
+    EXPECT_TRUE(info(app).contains(tr_("Save the work in Editor and try again ..."))) << info(app).toStdString();
+    EXPECT_EQ(app.collection()->objects().size(), 1u);
+    // Lo mismo desde Editar -> Borrar y el botón de la barra (antes borraba el objeto editado y se perdía lo editado).
+    app.ui()->menueditdelete->trigger();
+    EXPECT_EQ(app.collection()->objects().size(), 1u);
     app.editorToObject(true);
-    EXPECT_TRUE(info(app).contains(tr_("Editor exited. Editor content was not saved."))) << info(app).toStdString();
-    EXPECT_TRUE(app.collection()->objects().empty());
+    EXPECT_FALSE(app.editorActive());
 }
 
 TEST(GuiAudit, GCodeEditorAfterItsCncJobIsDeleted) {
@@ -235,10 +240,12 @@ TEST(GuiAudit, GCodeEditorAfterItsCncJobIsDeleted) {
     select(app, cnc);
     app.objectToEditor();
     bool ok = false;
-    app.shell()->eval("delete {" + cnc->name() + "}", &ok);
+    app.shell()->eval("delete {" + cnc->name() + "}", &ok);  // con el editor abierto no se borra (on_delete)
     app.gcodeEditor->onToggleAllRows();
     app.gcodeEditor->onRowSelectionChange();
-    EXPECT_TRUE(app.collection()->objects().empty());
+    EXPECT_EQ(app.collection()->objects().size(), 1u);
+    app.editorToObject(false);
+    ASSERT_TRUE(app.deleteByName(cnc->name()));
 
     // Nuevo proyecto con el editor abierto: sale del editor.
     FlatCAMObj* again = app.openGcode(kLuz + "PTH.drl_cnc.nc");
@@ -661,4 +668,31 @@ TEST(GuiAudit, DrillcncjobHasItsToolsAndKeepsItsStartCode) {
     auto* cnc = dynamic_cast<CNCJobObject*>(again.collection()->byName("pth_cnc"));
     ASSERT_NE(cnc, nullptr);
     EXPECT_EQ(cnc->exportText(), before);
+}
+
+TEST(GuiAudit, ImportedOrRestoredPreferencesConvertTheObjects) {
+    // Ronda 7: importar unas preferencias en pulgadas (o restaurar las de fábrica estando en pulgadas) cambiaba las
+    // unidades sin convertir los objetos ni el rótulo: el corte de una placa de 70 mm salía de 70 pulgadas.
+    OriginalBugsScope fixed(false);
+    QTemporaryDir tmp;
+    const QString inches = tmp.filePath("in.FlatConfig");
+    {
+        App app;
+        app.setUnitsAutoAnswer(true);
+        app.onToggleUnitsClick();
+        ASSERT_TRUE(app.onExportPreferences(inches));
+        app.onToggleUnitsClick();
+    }
+    App app;
+    FlatCAMObj* edge = app.openByExtension(kLuz + "Edge_Cuts.gbr");
+    ASSERT_NE(edge, nullptr);
+    const double width = edge->bounds().width();
+    app.onImportPreferences(inches);
+    EXPECT_EQ(appUnits(), "IN");
+    EXPECT_EQ(app.ui()->units_label->text(), "[in]");
+    EXPECT_NEAR(edge->bounds().width(), width / 25.4, 1e-6);
+    app.preferences()->onRestoreDefaults();
+    EXPECT_EQ(appUnits(), "MM");
+    EXPECT_EQ(app.ui()->units_label->text(), "[mm]");
+    EXPECT_NEAR(edge->bounds().width(), width, 1e-6);
 }

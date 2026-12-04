@@ -28,6 +28,7 @@
 #include "parsers/Excellon.h"
 #include "tools/Film.h"
 #include "tools/CopperThieving.h"
+#include "tools/CutOut.h"
 #include "tools/Paint.h"
 #include "tools/Panelize.h"
 #include "tools/Subtract.h"
@@ -1002,4 +1003,54 @@ TEST(DeepInputs, Round6ArcsInsertsFillsAndLaserLinesDoNotHang) {
     std::string error;
     EXPECT_FALSE(ProjectFile::parse("[\"\\ud800\\u0041\"]", root, error));
     EXPECT_TRUE(ProjectFile::parse("[\"\\ud83d\\ude00\"]", root, error)) << error;
+}
+
+TEST(ExportFixed, Round7PolarityChangeAndClearsOfApertureZero) {
+    OriginalBugsScope fixed(false);
+    // (1) Un trazo oscuro seguido de %LPC*% sin D02 quedaba como borrado en su apertura y al exportar se perdía.
+    Gerber g;
+    ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "D10*", "X0Y5000000D02*", "X20000000Y5000000D01*",
+                              "%LPC*%", "G36*", "X4000000Y4000000D02*", "X6000000Y4000000D01*", "X6000000Y6000000D01*",
+                              "X4000000Y6000000D01*", "X4000000Y4000000D01*", "G37*", "%LPD*%", "M02*"}));
+    const Aperture& ap = g.apertures().at("10");
+    ASSERT_EQ(ap.geometry.size(), 1u);
+    EXPECT_TRUE(ap.geometry[0].solid.has_value());
+    EXPECT_FALSE(ap.geometry[0].clear.has_value());
+    const double area = Shape::unaryUnion(g.solidGeometry()).area();
+    std::string text;
+    EXPECT_NEAR(reexportedArea(g, &text), area, 1e-3) << text;
+
+    // (2) Lo borrado de la apertura "0" agregado después (la máscara del código QR) se escribía antes que el cobre
+    // de las otras aperturas, y el cobre volvía a taparlo.
+    Gerber t;
+    ASSERT_TRUE(t.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "D10*", "X0Y5000000D02*", "X20000000Y5000000D01*",
+                              "M02*"}));
+    std::map<std::string, Aperture> aps = t.apertures();
+    Aperture zero;
+    zero.type = "REG";
+    zero.size = 0.0;
+    zero.hasGeometry = true;
+    ApertureGeometry mask;
+    mask.clear = Shape::box(8, 3, 12, 7);  // seq -1: agregado después
+    zero.geometry.push_back(mask);
+    aps["0"] = zero;
+    const Shape cut = Shape::unaryUnion(t.solidGeometry()).difference(Shape::box(8, 3, 12, 7));
+    Gerber q;
+    q.restore(cut.parts().empty() ? ShapeList{cut} : cut.parts(), {}, aps, 3, 6, std::string());
+    EXPECT_NEAR(reexportedArea(q, &text), cut.area(), 1e-3) << text;
+
+    // (3) Corte libre: los puentes, centrados (con margen grande se perdían los de un lado).
+    CutoutOptions o;
+    o.toolDia = 1.0;
+    o.margin = 3.0;
+    o.gapSize = 1.0;
+    o.gaps = CutoutGaps::TwoTB;
+    o.kind = CutoutKind::Single;
+    CutoutResult r;
+    std::string error;
+    ASSERT_TRUE(CutOut::freeform({Shape::box(0, 0, 10, 10)}, true, o, r, error)) << error;
+    EXPECT_EQ(r.solidGeometry.parts().size(), 4u);  // dos puentes arriba y dos abajo: cuatro tramos
+    const auto b = r.solidGeometry.bounds();
+    ASSERT_TRUE(b.has_value());
+    EXPECT_NEAR(b->xmin + b->xmax, 10.0, 1e-6);  // simétrico respecto del centro
 }

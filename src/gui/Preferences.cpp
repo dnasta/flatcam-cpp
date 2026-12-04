@@ -919,8 +919,10 @@ bool Preferences::onLanguageApply() {
 }
 
 void Preferences::onRestoreDefaults() {
+    const QString oldUnits = QString::fromStdString(value("units").text()).toUpper();
     resetToFactoryDefaults();
     onPreferencesEdited();
+    Q_EMIT unitsReplaced(oldUnits);
     ui_->inform("[success] " + tr_("Preferences default values are restored."));
 }
 

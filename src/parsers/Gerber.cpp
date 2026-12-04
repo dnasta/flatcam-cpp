@@ -570,7 +570,10 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
             // ---- polaridad de la capa
             if (std::regex_search(gline, m, kLpol)) {
                 const char newPolarity = m[1].str()[0];
-                isLpc_ = (newPolarity == 'C');
+                // Corregido (sección 14): el trazo pendiente se dibujó con la polaridad anterior; el original cambia
+                // is_lpc antes de guardarlo y un trazo oscuro seguido de %LPC*% quedaba como borrado en su apertura
+                // (al exportar se escribía dentro de LPC y se perdía).
+                isLpc_ = reproduceOriginalBugs() ? (newPolarity == 'C') : (currentPolarity == 'C');
                 if (path.size() > 1 && currentPolarity != newPolarity) {
                     const double width = strokeWidth(lastPathAperture);
                     ApertureGeometry dict;
@@ -587,6 +590,7 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
                     addGeometry(lastPathAperture, dict);
                     path = {path.back()};
                 }
+                isLpc_ = (newPolarity == 'C');
                 if (!polyBuffer.empty()) {
                     const Shape u = Shape::unaryUnion(polyBuffer);
                     if (sr.active) sr.ops.emplace_back(currentPolarity, u);

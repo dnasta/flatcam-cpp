@@ -240,6 +240,11 @@ std::vector<FlatCAMObj*> App::copySelected() {
 }
 
 bool App::deleteSelected(bool force) {
+    // on_delete: solo con call_source == 'app'; con un editor abierto se borraría el objeto que se está editando.
+    if (editorActive()) {
+        ui_->inform("[WARNING_NOTCL] " + tr_("Save the work in Editor and try again ..."));
+        return false;
+    }
     const std::vector<FlatCAMObj*> sel = selectedObjects();
     if (sel.empty()) {
         ui_->inform(QString("[ERROR_NOTCL] %1 %2").arg(tr_("Failed."), tr_("No object is selected.")));

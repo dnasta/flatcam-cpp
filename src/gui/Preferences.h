@@ -234,6 +234,11 @@ Q_SIGNALS:
     void saved();
     /** @brief Antes de guardar desde "Guardar": `on_options_app2project` (leer el formulario y copiar al proyecto). */
     void optionsToProject();
+    /**
+     * @brief Se restauraron las opciones de fábrica: las unidades pueden haber cambiado.
+     * @param oldUnits Las unidades de antes ("MM" o "IN").
+     */
+    void unitsReplaced(const QString& oldUnits);
 
 private:
     int tabIndex() const;
