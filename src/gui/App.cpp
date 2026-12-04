@@ -833,6 +833,7 @@ void App::setupPreferences() {
     prefs_ = new Preferences(ui_.get(), this);
     prefs_->setup(dataPath());
     // on_options_app2project: leer el formulario y copiar las preferencias a las opciones del proyecto.
+    prefs_->editorBusy = [this] { return editorActive(); };
     connect(prefs_, &Preferences::unitsReplaced, this, [this](const QString& old) { followLoadedUnits(old); });
     connect(prefs_, &Preferences::optionsToProject, this, [this] {
         prefs_->readForm();

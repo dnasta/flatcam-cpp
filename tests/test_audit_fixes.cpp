@@ -29,6 +29,7 @@
 #include "tools/Film.h"
 #include "tools/CopperThieving.h"
 #include "tools/CutOut.h"
+#include "tools/QrCode.h"
 #include "tools/Paint.h"
 #include "tools/Panelize.h"
 #include "tools/Subtract.h"
@@ -1053,4 +1054,34 @@ TEST(ExportFixed, Round7PolarityChangeAndClearsOfApertureZero) {
     const auto b = r.solidGeometry.bounds();
     ASSERT_TRUE(b.has_value());
     EXPECT_NEAR(b->xmin + b->xmax, 10.0, 1e-6);  // simétrico respecto del centro
+}
+
+TEST(ExportFixed, Round8DeferredClearsKeepLaterCopperAndTheQrCode) {
+    OriginalBugsScope fixed(false);
+    std::string text;
+    // Una región oscura de la "0" dibujada después de un borrado que se escribe con las aperturas comunes.
+    Gerber a;
+    ASSERT_TRUE(a.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "D10*", "X0Y5000000D02*", "X20000000Y5000000D01*",
+                              "%LPC*%", "G36*", "X4000000Y4000000D02*", "X6000000Y4000000D01*", "X6000000Y6000000D01*",
+                              "X4000000Y6000000D01*", "X4000000Y4000000D01*", "G37*", "%LPD*%", "G36*",
+                              "X4500000Y4000000D02*", "X5500000Y4000000D01*", "X5500000Y6000000D01*",
+                              "X4500000Y6000000D01*", "X4500000Y4000000D01*", "G37*", "M02*"}));
+    const double areaA = Shape::unaryUnion(a.solidGeometry()).area();
+    EXPECT_NEAR(reexportedArea(a, &text), areaA, 1e-3) << text;
+    // Lo mismo con un destello de una macro.
+    Gerber b;
+    ASSERT_TRUE(b.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "%AMSQ*21,1,1.0,1.0,0,0,0*%", "%ADD11SQ*%",
+                              "D10*", "X0Y5000000D02*", "X20000000Y5000000D01*", "%LPC*%", "G36*", "X4000000Y4000000D02*",
+                              "X6000000Y4000000D01*", "X6000000Y6000000D01*", "X4000000Y6000000D01*",
+                              "X4000000Y4000000D01*", "G37*", "%LPD*%", "D11*", "X5000000Y5000000D03*", "M02*"}));
+    const double areaB = Shape::unaryUnion(b.solidGeometry()).area();
+    EXPECT_NEAR(reexportedArea(b, &text), areaB, 1e-3) << text;
+    // Un código QR sobre una pista: la máscara va antes que los módulos (antes los borraba a todos).
+    Gerber t;
+    ASSERT_TRUE(t.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "D10*", "X0Y0D02*", "X40000000Y0D01*", "M02*"}));
+    const QrGerber q = qrInsert(t, qrGeometry(qrMake("HELLO", 1, QrErrorCorrection::L), 3, 4), {5, -7}, 3, 4,
+                                      false, false);
+    Gerber withQr;
+    withQr.restore(q.solid, {}, q.apertures, 3, 6, std::string());
+    EXPECT_NEAR(reexportedArea(withQr, &text), Shape::unaryUnion(q.solid).area(), 1e-3);
 }

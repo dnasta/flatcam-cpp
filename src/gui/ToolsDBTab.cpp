@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "core/OriginalBugs.h"
 #include "gui/App.h"
 #include "gui/MainGUI.h"
 #include "gui/ToolsDatabase.h"
@@ -365,6 +366,13 @@ void ToolsDBTab::deleteTools() {
     auto& m = db_.members();
     for (const std::string& id : ids)
         m.erase(std::remove_if(m.begin(), m.end(), [&](const auto& p) { return p.first == id; }), m.end());
+    // Error del original: las claves no se renumeran, pero la tabla numera las filas 1..n y las usa como claves
+    // (una fila apuntaba a otra herramienta o a ninguna) y "Agregar" crea la clave n + 1, que pisaba una guardada.
+    // Corregido: se renumeran 1..n en su orden.
+    if (!reproduceOriginalBugs()) {
+        int k = 0;
+        for (auto& p : m) p.first = std::to_string(++k);
+    }
     --currentId_;
     markEdited(true);
     buildDbUi();

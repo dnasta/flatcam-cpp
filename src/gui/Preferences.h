@@ -229,6 +229,10 @@ public Q_SLOTS:
     /** @brief `on_preferences_edited`: marca la pestaña en rojo y avisa (una vez). */
     void onPreferencesEdited();
 
+public:
+    /** @brief Si hay un editor abierto (la aplicación lo fija): entonces no se restauran las opciones. */
+    std::function<bool()> editorBusy;
+
 Q_SIGNALS:
     /** @brief Se guardaron o se cargaron opciones (para que la aplicación copie las del proyecto). */
     void saved();

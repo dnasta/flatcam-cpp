@@ -4056,7 +4056,11 @@ TEST(GuiFixed, QRCodeCanBeCancelledAndIsUnited) {
     for (std::size_t i = 0; i < sg.size(); ++i)
         for (std::size_t j = i + 1; j < sg.size(); ++j) EXPECT_LT(sg[i].intersection(sg[j]).area(), 1e-9) << i << " " << j;
     ASSERT_TRUE(g.apertures().count("25"));
-    EXPECT_NEAR(g.apertures().at("25").width, 0.3, 1e-12);  // el módulo, sin el 1 %
+    // La apertura mide lo que el módulo de la geometría (sin el 1 % y no boxSize / 10, que es 3,8 veces más).
+    EXPECT_NEAR(g.apertures().at("25").width, 0.079375, 1e-9);
+    const auto mb = g.apertures().at("25").geometry.front().solid->bounds();
+    ASSERT_TRUE(mb.has_value());
+    EXPECT_NEAR(mb->xmax - mb->xmin, g.apertures().at("25").width, 1e-9);
 }
 
 TEST(GuiFixed, RulesCopperToCopperAndSilkToOutline) {

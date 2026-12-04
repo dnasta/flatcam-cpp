@@ -717,7 +717,13 @@ QrGerber qrInsert(const Gerber& g, const QrGeometry& qr, const Point2D& pos, int
     out.solid = solid;
 
     out.apertures = g.apertures();
-    const double box = boxSize / 10.0;
+    double box = boxSize / 10.0;
+    if (fixed && !qr.modules.empty()) {
+        // Error del original: declara la apertura de boxSize / 10, pero los módulos de la geometría miden otra cosa
+        // (unas 3,8 veces menos con el tamaño 3) y al exportar los destellos se superponían (código ilegible).
+        // Corregido: la apertura mide lo que el módulo.
+        if (const auto b = qr.modules.front().bounds()) box = b->xmax - b->xmin;
+    }
     std::string newId = "10";
     if (!out.apertures.empty()) {
         int mx = 0;

@@ -919,6 +919,11 @@ bool Preferences::onLanguageApply() {
 }
 
 void Preferences::onRestoreDefaults() {
+    // Corregido: con un editor abierto lo editado quedaría en las unidades de antes; no se restaura.
+    if (!reproduceOriginalBugs() && editorBusy && editorBusy()) {
+        ui_->inform("[WARNING_NOTCL] " + tr_("Save the work in Editor and try again ..."));
+        return;
+    }
     const QString oldUnits = QString::fromStdString(value("units").text()).toUpper();
     resetToFactoryDefaults();
     onPreferencesEdited();

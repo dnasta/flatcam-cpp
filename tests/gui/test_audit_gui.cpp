@@ -19,6 +19,9 @@
 #include "gui/CanvasPicker.h"
 #include "gui/MainGUI.h"
 #include "gui/Preferences.h"
+#include "gui/ToolsDBTab.h"
+#include "gui/ToolsDatabase.h"
+#include "gui/widgets/FCDetachableTab.h"
 #include "gui/Translation.h"
 #include "gui/ExclusionAreasManager.h"
 #include "gui/editors/GCodeEditor.h"
@@ -695,4 +698,56 @@ TEST(GuiAudit, ImportedOrRestoredPreferencesConvertTheObjects) {
     EXPECT_EQ(appUnits(), "MM");
     EXPECT_EQ(app.ui()->units_label->text(), "[mm]");
     EXPECT_NEAR(edge->bounds().width(), width, 1e-6);
+}
+
+TEST(GuiAudit, ToolsDatabaseRenumbersAfterDeleting) {
+    // Ronda 8: borrar una herramienta que no es la última dejaba las claves {1, 3}; la fila 2 no apuntaba a nada y
+    // "Agregar" creaba la clave 3, que pisaba una herramienta guardada.
+    OriginalBugsScope fixed(false);
+    QTemporaryDir data;
+    App app;
+    app.setDataPath(data.path());
+    ToolsDatabase::ensureFile(data.path());
+    app.ui()->menuoptions_tools_db->trigger();
+    auto* tab = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->currentWidget());
+    ASSERT_NE(tab, nullptr);
+    for (int i = 0; i < 3; ++i) tab->addTool();
+    tab->tree_widget->clearSelection();
+    tab->tree_widget->setCurrentItem(tab->tree_widget->topLevelItem(1));
+    tab->tree_widget->topLevelItem(1)->setSelected(true);
+    tab->deleteTools();
+    ASSERT_EQ(tab->tree_widget->topLevelItemCount(), 2);
+    EXPECT_NE(tab->tools().find("2"), nullptr);
+    EXPECT_EQ(tab->tools().find("3"), nullptr);
+    tab->addTool();
+    EXPECT_EQ(tab->tree_widget->topLevelItemCount(), 3);
+    EXPECT_EQ(tab->tools().members().size(), 3u);
+}
+
+TEST(GuiAudit, PreferencesAreNotImportedOrRestoredWithAnEditorOpen) {
+    // Ronda 8: con un editor abierto se volvía a "MM" pero las demás opciones quedaban en pulgadas.
+    OriginalBugsScope fixed(false);
+    QTemporaryDir tmp;
+    const QString inches = tmp.filePath("in.FlatConfig");
+    {
+        App app;
+        app.setUnitsAutoAnswer(true);
+        app.onToggleUnitsClick();
+        ASSERT_TRUE(app.onExportPreferences(inches));
+        app.onToggleUnitsClick();
+    }
+    App app;
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    select(app, logo);
+    app.objectToEditor();
+    ASSERT_TRUE(app.editorActive());
+    const double dia = defNum("tools_cutout_tooldia");
+    app.onImportPreferences(inches);
+    EXPECT_EQ(appUnits(), "MM");
+    EXPECT_DOUBLE_EQ(defNum("tools_cutout_tooldia"), dia);
+    EXPECT_TRUE(info(app).contains(tr_("Save the work in Editor and try again ..."))) << info(app).toStdString();
+    app.preferences()->set("tools_cutout_tooldia", flatcam::JsonValue::real(1.0));
+    app.preferences()->onRestoreDefaults();
+    EXPECT_DOUBLE_EQ(defNum("tools_cutout_tooldia"), 1.0);
+    app.editorToObject(false);
 }

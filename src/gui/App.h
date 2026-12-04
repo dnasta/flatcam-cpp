@@ -252,7 +252,7 @@ public:
     /**
      * @brief Después de importar o restaurar las preferencias: si cambiaron las unidades, los objetos y las
      * herramientas abiertas pasan a las nuevas (sin escalar las preferencias recién cargadas) y se actualiza el rótulo.
-     * Con un editor abierto se conservan las unidades de antes. El original solo cambia la opción (no convierte nada).
+     * Con un editor abierto no se llega acá (importar y restaurar se rechazan). El original solo cambia la opción (no convierte nada).
      * @param oldUnits Las unidades de antes ("MM" o "IN").
      */
     void followLoadedUnits(const QString& oldUnits);

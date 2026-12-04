@@ -299,12 +299,6 @@ void App::followLoadedUnits(const QString& oldUnits) {
         setScreenUnits(newUnits);
         return;
     }
-    if (editorActive()) {  // lo editado quedaría en las unidades de antes
-        prefs_->set("units", JsonValue::string(oldUnits.toUpper().toStdString()));
-        prefs_->writeFormField("units");
-        ui_->inform("[WARNING_NOTCL] " + tr_("Exit the editor before changing the units."));
-        return;
-    }
     const double factor = newUnits == "MM" ? 25.4 : 1 / 25.4;
     for (FlatCAMObj* o : collection_->objects()) {
         o->convertUnits(appUnitsKind());
@@ -330,6 +324,11 @@ void App::onImportPreferences(QString filename) {
                                                 "Config File (*.FlatConfig);;All Files (*.*)");
     if (filename.isEmpty()) {
         ui_->inform("[WARNING_NOTCL] " + tr_("Cancelled."));
+        return;
+    }
+    // Corregido: con un editor abierto lo editado quedaría en las unidades de antes; no se importa.
+    if (!reproduceOriginalBugs() && editorActive()) {
+        ui_->inform("[WARNING_NOTCL] " + tr_("Save the work in Editor and try again ..."));
         return;
     }
     const QString oldUnits = appUnits();

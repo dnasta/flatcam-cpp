@@ -101,7 +101,8 @@ void writeRegion(GerberWriter& w, const Shape& poly) {
 /// Lo borrado de la apertura "0" o de una macro que se escribe junto con las aperturas comunes, en su orden.
 struct DeferredClear {
     long long seq;  ///< ApertureGeometry::seq (-1: agregado después de leer el archivo, como la máscara del QR).
-    Shape clear;    ///< Lo borrado.
+    std::optional<Shape> solid;  ///< Cobre de la "0" o de una macro dibujado después de un borrado diferido.
+    std::optional<Shape> clear;  ///< Lo borrado.
 };
 
 /**
@@ -149,16 +150,46 @@ void writeRegionsFixed(const Gerber& g, const std::vector<std::string>& order, G
         }
         if (first && clear) items.push_back(Item{std::nullopt, std::nullopt, clear, {}});
     };
+    // Primero, qué borrados tienen que ir con las aperturas comunes. Lo que la "0" o una macro dibuja después de
+    // uno de ellos también va en ese flujo (si no, el borrado lo taparía): los del archivo con seq mayor y los
+    // agregados después (seq -1) que siguen en la lista.
+    long long fileThreshold = -1;      // el menor seq del archivo con un borrado diferido (-1: ninguno)
+    std::size_t addedFrom = SIZE_MAX;  // desde qué elemento (en este recorrido) se difieren los agregados después
+    std::set<const ApertureGeometry*> deferClear;
+    {
+        std::size_t pos = 0;
+        for (const std::string& id : order) {
+            const Aperture& ap = g.apertures().at(id);
+            if (id != "0" && ap.type != "AM") continue;
+            for (const ApertureGeometry& el : ap.geometry) {
+                if (el.clear && !el.clear->isEmpty() && clearMustFollowApertures(g, order, el.seq, *el.clear)) {
+                    deferClear.insert(&el);
+                    if (el.seq >= 0) fileThreshold = fileThreshold < 0 ? el.seq : std::min(fileThreshold, el.seq);
+                    else addedFrom = std::min(addedFrom, pos);
+                }
+                ++pos;
+            }
+        }
+    }
+    std::size_t pos = 0;
     for (const std::string& id : order) {
         const Aperture& ap = g.apertures().at(id);
         if (id != "0" && ap.type != "AM") continue;
         for (const ApertureGeometry& el : ap.geometry) {
+            const std::size_t here = pos++;
             std::optional<Shape> clear = el.clear && !el.clear->isEmpty() ? el.clear : std::nullopt;
-            if (clear && clearMustFollowApertures(g, order, el.seq, *clear)) {
-                deferred.push_back({el.seq, *clear});
+            std::optional<Shape> solid = el.solid && !el.solid->isEmpty() ? el.solid : std::nullopt;
+            const bool later = (el.seq >= 0 && fileThreshold >= 0 && el.seq > fileThreshold) ||
+                               (el.seq < 0 && (fileThreshold >= 0 || here > addedFrom));
+            if (deferClear.count(&el) || (later && (solid || clear))) {
+                if (later) {
+                    deferred.push_back({el.seq, solid, clear});
+                    continue;
+                }
+                deferred.push_back({el.seq, std::nullopt, clear});
                 clear.reset();
             }
-            if (el.solid && !el.solid->isEmpty()) addSolid(*el.solid, clear);
+            if (solid) addSolid(*solid, clear);
             else if (clear) items.push_back(Item{std::nullopt, std::nullopt, clear, {}});
         }
     }
@@ -235,8 +266,8 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
         long long seq;
         std::size_t apIndex, elIndex;
         const std::string* id;
-        const ApertureGeometry* el;   // nullptr: lo borrado de la apertura "0" (deferred)
-        const Shape* clear{nullptr};
+        const ApertureGeometry* el;   // nullptr: un elemento diferido de la apertura "0" o de una macro
+        const DeferredClear* def{nullptr};
     };
     std::vector<Ref> refs;
     for (std::size_t a = 0; a < order.size(); ++a) {
@@ -245,14 +276,16 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
         if (id == "0" || ap.type == "AM") continue;
         for (std::size_t e = 0; e < ap.geometry.size(); ++e) refs.push_back({ap.geometry[e].seq, a, e, &id, &ap.geometry[e]});
     }
-    // Los agregados después a la "0" (seq -1) van detrás de todo; los del archivo, en su lugar.
+    // Los del archivo, en su lugar; los agregados después a la "0" (seq -1, la máscara del QR) antes que los
+    // agregados después a las aperturas comunes (los módulos del QR van encima de su máscara).
     for (std::size_t k = 0; k < deferred.size(); ++k)
-        refs.push_back({deferred[k].seq, order.size(), k, nullptr, nullptr, &deferred[k].clear});
+        refs.push_back({deferred[k].seq, 0, k, nullptr, nullptr, &deferred[k]});
     // Los del archivo en su orden; los agregados después (seq -1: perforaciones, fiduciales...) al final, por apertura.
     std::stable_sort(refs.begin(), refs.end(), [](const Ref& x, const Ref& y) {
         const bool fx = x.seq >= 0, fy = y.seq >= 0;
         if (fx != fy) return fx;
         if (fx) return x.seq < y.seq;
+        if ((x.def != nullptr) != (y.def != nullptr)) return x.def != nullptr;
         return x.apIndex != y.apIndex ? x.apIndex < y.apIndex : x.elIndex < y.elIndex;
     });
     const std::string* current = nullptr;
@@ -262,8 +295,16 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
         else w.path(s.coordinates(), true);
     };
     for (const Ref& r : refs) {
-        if (r.clear) {
-            for (const Shape& c : r.clear->parts()) {
+        if (r.def) {
+            if (r.def->solid) {
+                for (const Shape& part : r.def->solid->parts()) {
+                    if (part.isEmpty()) continue;
+                    if (part.type() == ShapeType::Polygon) writeRegion(w, part);
+                    else if (part.type() == ShapeType::Point) w.point(part);
+                    else w.path(part.coordinates(), true);
+                }
+            }
+            if (r.def->clear) for (const Shape& c : r.def->clear->parts()) {
                 if (c.type() != ShapeType::Polygon || c.isEmpty()) continue;
                 w.out += "%LPC*%\nG36*\n";
                 w.path(c.exterior().coordinates(), true);
