@@ -44,6 +44,7 @@ struct PlotLayerData {
     std::vector<float> travel; ///< Segmentos de viaje de un CNC Job (de a dos vértices), dibujados encima.
     QColor travelColor;        ///< Color de los viajes (`cncjob_travel_line`).
     QRectF bounds;             ///< Límites de lo dibujado, en mm.
+    QRectF pathBounds;         ///< Límites de las trayectorias sin engrosar (`CNCjob.bounds`), en mm.
 };
 
 /**

@@ -277,6 +277,10 @@ std::string ProjectIO::rebuildStartGcode(const JsonValue& d, const std::optional
     if (o["xmin"].isNumber())
         optionBounds = BoundingBox{o["xmin"].toDouble(), o["ymin"].toDouble(), o["xmax"].toDouble(), o["ymax"].toDouble()};
     const bool excellon = d["origin_kind"].text() == "excellon" && !d["exc_cnc_tools"].members().empty();
+    // Las unidades del trabajo (las guarda el objeto): sin ellas un trabajo en pulgadas se exportaba con G21 y las
+    // coordenadas en pulgadas (la máquina cortaba 25,4 veces más chico).
+    const std::string units = QString::fromStdString(d["units"].text()).toUpper() == "IN" ? "IN" : "MM";
+    const int coordsDecimals = defInt("cncjob_coords_decimals", 4), frDecimals = defInt("cncjob_fr_decimals", 2);
     if (!excellon) {
         if (d["cnc_tools"].members().empty()) return {};
         // Geometría: los datos de la primera herramienta son los que se usaron (cnc_tools copia los de la Geometría).
@@ -288,12 +292,18 @@ std::string ProjectIO::rebuildStartGcode(const JsonValue& d, const std::optional
         js.toolSettings = g.data;
         js.toolSettings.toolDia = g.tooldia;
         js.headerBounds = optionBounds;
+        js.units = units;
+        js.coordsDecimals = coordsDecimals;
+        js.frDecimals = frDecimals;
         return CncJob::geometryStartGcode(js);
     }
     // Taladrado: el `data` de cada herramienta queda con valores viejos; los que se usaron están en los atributos del
     // trabajo (z_feedrate, spindlespeed...). La Z de corte sí es la de cada herramienta; la Z y el X,Y finales salen
     // del cierre del G-code; los límites, del Excellon de origen.
     DrillJobSettings s;
+    s.units = units;
+    s.coordsDecimals = coordsDecimals;
+    s.frDecimals = frDecimals;
     std::vector<DrillToolSummary> summary;
     std::optional<double> endZ;
     std::optional<std::array<double, 2>> endXY;
@@ -352,7 +362,10 @@ std::unique_ptr<FlatCAMObj> ProjectIO::objectFrom(const JsonValue& d, QString& w
             // Excellon de origen de un taladrado: el nombre del trabajo sin "_cnc" (`<objeto>_cnc`).
             std::optional<BoundingBox> src;
             if (boundsOf && name.endsWith("_cnc")) src = boundsOf(name.chopped(4));
-            obj = cncFrom(d, name, rebuildStartGcode(d, src));
+            // Corregido: un proyecto guardado por el port trae el código de inicio tal cual se generó (unidades,
+            // rango y postprocesador); el del original no lo tiene y se reconstruye.
+            const bool stored = !reproduceOriginalBugs() && d["gc_start"].isString() && !d["gc_start"].text().empty();
+            obj = cncFrom(d, name, stored ? d["gc_start"].text() : rebuildStartGcode(d, src));
         } else if (kind == "script") {
             // from_dict: options, kind y source_file.
             obj = std::make_unique<ScriptObject>(name, str(d["source_file"]));
@@ -426,7 +439,10 @@ JsonValue objectOptions(const FlatCAMObj& obj, const char* kind, const JsonValue
         o.set("ymax", ob[3]);
         return o;
     }
-    const QRectF b = obj.bounds();
+    // CNCjob.bounds: las trayectorias sin engrosar (con el engrosado, la cabecera del trabajo reabierto decía un rango
+    // agrandado en el radio de la herramienta).
+    const auto* cnc = dynamic_cast<const CNCJobObject*>(&obj);
+    const QRectF b = cnc ? cnc->plotData().pathBounds : obj.bounds();
     o.set("xmin", real(b.left()));
     o.set("ymin", real(b.top()));
     o.set("xmax", real(b.right()));
@@ -661,6 +677,9 @@ JsonValue cncDict(const CNCJobObject& obj, const JsonValue& app) {
     setIfMissing(d, "tools", JsonValue());
     setIfMissing(d, "units", JsonValue::string(obj.header().units));
     d.set("gc_header", JsonValue::string(obj.headerText()));
+    // El original no guarda gc_start (lo pierde al reabrir); el port lo guarda en esa clave, que el original no lee.
+    if (!reproduceOriginalBugs() && !obj.job().startGcode().empty())
+        d.set("gc_start", JsonValue::string(obj.job().startGcode()));
     d.set("multitool", JsonValue::boolean(true));
     d.set("origin_kind", drilling ? JsonValue::string("excellon") : JsonValue());
     JsonValue cnc = JsonValue::object(), exc = JsonValue::object();

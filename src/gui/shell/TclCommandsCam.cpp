@@ -613,8 +613,27 @@ protected:
             // gc_header se arma en CNCJobObject.__init__, antes de options['type'] = 'Excellon' (corregido: Excellon)
             h.type = fixed ? "Excellon" : "Geometry";
             h.units = appUnits().toStdString();
-            app_->addObject(std::make_unique<CNCJobObject>(outname, std::move(job), h, std::vector<CncToolRow>{}),
-                            false);
+            // exc_cnc_tools (generate_from_excellon_by_tool): una fila por diámetro taladrado, en orden creciente;
+            // sin ellas el panel no tenía herramientas y el trabajo se dibujaba como uno de geometría.
+            std::vector<CncToolRow> rows;
+            std::vector<const ExcellonTool*> used;
+            for (const auto& [id, t] : ex.drillTools())
+                if (!t.drills.empty() || !t.slots.empty()) used.push_back(&t);
+            std::stable_sort(used.begin(), used.end(),
+                             [](const ExcellonTool* a, const ExcellonTool* b) { return a->tooldia < b->tooldia; });
+            for (const ExcellonTool* t : used) {
+                CncToolRow row;
+                row.tool = static_cast<int>(rows.size()) + 1;
+                row.dia = t->tooldia;
+                row.drills = static_cast<int>(t->drills.size());
+                row.slots = static_cast<int>(t->slots.size());
+                row.cutZ = s.zCut.value();
+                row.data = JsonValue::object();
+                row.data.set("tools_drill_ppname_e", JsonValue::string(s.preprocessor));
+                row.data.set("tools_drill_cutz", JsonValue::real(s.zCut.value()));
+                rows.push_back(std::move(row));
+            }
+            app_->addObject(std::make_unique<CNCJobObject>(outname, std::move(job), h, std::move(rows)), false);
         } catch (const TclError& e) {
             informInitializeFailed(app_, "cncjob", e.text());
         }

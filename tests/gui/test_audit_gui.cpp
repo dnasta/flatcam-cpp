@@ -574,3 +574,91 @@ TEST(GuiAudit, ProjectsKeepTheFileOrderOfClearElements) {
     ASSERT_TRUE(back.parseLines(lines));
     EXPECT_NEAR(Shape::unaryUnion(back.solidGeometry()).area(), 16.0 - 0.0625 * M_PI, 1e-3) << out;
 }
+
+namespace {
+/// Un CNC Job de geometría de un cuadrado de 10 x 10 (en las unidades de la aplicación), con el postprocesador.
+CNCJobObject* squareJob(App& app, const QString& pp, double side = 10.0, double offset = 5.0) {
+    bool ok = false;
+    app.shell()->eval("new_geometry g", &ok);
+    app.shell()->eval(QString("add_rectangle g %1 %1 %2 %2").arg(offset).arg(offset + side), &ok);
+    auto* geo = dynamic_cast<GeometryObject*>(app.collection()->byName("g"));
+    if (!geo) return nullptr;
+    geo->tools().begin()->second.ppname = pp;
+    return static_cast<CNCJobObject*>(app.generateCncJob(geo, {geo->tools().begin()->first}, nullptr));
+}
+}  // namespace
+
+TEST(GuiAudit, ReopenedCncJobsExportTheSameCode) {
+    // Ronda 6: un CNC Job en pulgadas reabierto de un proyecto exportaba G21 con las coordenadas en pulgadas (la
+    // máquina cortaba 25,4 veces más chico) y el rango de la cabecera crecía con el radio de la herramienta.
+    QTemporaryDir tmp;
+    for (bool original : {false, true}) {  // con las correcciones se guarda gc_start; en modo original se reconstruye
+        OriginalBugsScope scope(original);
+        const QString file = tmp.filePath(original ? "o.FlatPrj" : "f.FlatPrj");
+        std::string before;
+        {
+            App app;
+            app.setUnitsAutoAnswer(true);
+            app.onToggleUnitsClick();  // a pulgadas
+            CNCJobObject* cnc = squareJob(app, "default", 1.0, 0.2);
+            ASSERT_NE(cnc, nullptr) << info(app).toStdString();
+            before = cnc->exportText();
+            ASSERT_NE(before.find("G20"), std::string::npos) << before;
+            ASSERT_TRUE(app.saveProject(file));
+            app.onToggleUnitsClick();  // las preferencias vuelven a mm
+        }
+        App again;
+        again.setUnitsAutoAnswer(true);
+        again.onToggleUnitsClick();
+        ASSERT_TRUE(again.openProject(file));
+        auto* cnc = dynamic_cast<CNCJobObject*>(again.collection()->byName("g_cnc"));
+        ASSERT_NE(cnc, nullptr);
+        const std::string after = cnc->exportText();
+        EXPECT_NE(after.find("G20"), std::string::npos) << after;
+        EXPECT_EQ(after.find("G21"), std::string::npos) << after;
+        if (!original) EXPECT_EQ(after, before);
+        again.onToggleUnitsClick();
+    }
+}
+
+TEST(GuiAudit, CncJobsWithG0AndG1AreDrawn) {
+    // Ronda 6: los trabajos con G0/G1 (Marlin, Repetier, Marlin_laser_*), Roland ("Z x,y,z;") y hpgl ("PA x,y;") no
+    // se dibujaban y sus límites eran (0, 0, 0, 0).
+    OriginalBugsScope fixed(false);
+    for (const char* pp : {"Marlin", "Repetier", "Marlin_laser_FAN_pin", "Roland_MDX_20", "hpgl", "default"}) {
+        App app;
+        CNCJobObject* cnc = squareJob(app, pp);
+        ASSERT_NE(cnc, nullptr) << pp << " " << info(app).toStdString();
+        const PlotLayerData d = cnc->plotData();
+        EXPECT_FALSE(d.fill.empty()) << pp;
+        EXPECT_NEAR(d.pathBounds.right(), 15.0, 0.05) << pp;
+        EXPECT_NEAR(d.pathBounds.bottom(), 15.0, 0.05) << pp;
+    }
+}
+
+TEST(GuiAudit, DrillcncjobHasItsToolsAndKeepsItsStartCode) {
+    // Ronda 6: drillcncjob creaba el trabajo sin filas de herramientas (panel vacío, dibujado como geometría) y al
+    // reabrir el proyecto perdía el código de inicio (sin G21 G90 G94).
+    OriginalBugsScope fixed(false);
+    QTemporaryDir tmp;
+    const QString file = tmp.filePath("drill.FlatPrj");
+    std::string before;
+    {
+        App app;
+        bool ok = false;
+        app.shell()->eval(QString("open_excellon {%1} -outname pth").arg(kLuz + "PTH.drl"), &ok);
+        const QString r = app.shell()->eval("drillcncjob pth -drilled_dias all -outname pth_cnc", &ok);
+        auto* cnc = dynamic_cast<CNCJobObject*>(app.collection()->byName("pth_cnc"));
+        ASSERT_NE(cnc, nullptr) << r.toStdString() << info(app).toStdString();
+        EXPECT_TRUE(cnc->isDrilling());
+        EXPECT_FALSE(cnc->tools().empty());
+        before = cnc->exportText();
+        ASSERT_NE(before.find("G21"), std::string::npos);
+        ASSERT_TRUE(app.saveProject(file));
+    }
+    App again;
+    ASSERT_TRUE(again.openProject(file));
+    auto* cnc = dynamic_cast<CNCJobObject*>(again.collection()->byName("pth_cnc"));
+    ASSERT_NE(cnc, nullptr);
+    EXPECT_EQ(cnc->exportText(), before);
+}

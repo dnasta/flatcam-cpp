@@ -173,6 +173,13 @@ PlotLayerData CNCJobObject::plotData() const {
         paths.back().push_back({x1, y1});
     };
     double xmin = 1e300, ymin = 1e300, xmax = -1e300, ymax = -1e300;
+    double pxmin = 1e300, pymin = 1e300, pxmax = -1e300, pymax = -1e300;  // sin engrosar
+    auto growPath = [&](double px, double py) {
+        pxmin = std::min(pxmin, px);
+        pxmax = std::max(pxmax, px);
+        pymin = std::min(pymin, py);
+        pymax = std::max(pymax, py);
+    };
     auto grow = [&](double px, double py) {
         xmin = std::min(xmin, px);
         xmax = std::max(xmax, px);
@@ -198,24 +205,63 @@ PlotLayerData CNCJobObject::plotData() const {
     } else {
         chunks.push_back({job_->gcode(), dia});
     }
+    // gcode_parse / codes_split: el número de G como número (G0 y G00, G1 y G01, también sin espacio: Marlin,
+    // Repetier), y las ramas de Roland ("Z x,y,z;" en pasos de 0,025 mm) y de hpgl ("PA x,y;" en 1/40 mm, PU/PD).
+    static const QRegularExpression reG(R"(^\s*G\s*0*(\d+)(?![\d.]))"), reLaserOn(R"(^\s*(M0?[34](?!\d)|M106))"),
+        reLaserOff(R"(^\s*(M0?5(?!\d)|M107))"), reRoland(R"(^Z(\s*-?\d+\.?\d*),(\s*-?\d+\.?\d*),(\s*-?\d+\.?\d*);$)"),
+        reHpglPa(R"(^PA(\s*-?\d+\.?\d*),(\s*-?\d+\.?\d*);$)");
+    const std::string ppName = preprocessorName();
+    const bool roland = ppName.find("Roland") != std::string::npos, hpgl = ppName.find("hpgl") != std::string::npos;
     for (const auto& [text, chunkDia] : chunks) {
     dia = chunkDia;
     const QStringList lines = QString::fromStdString(text).split('\n');
-    for (const QString& l : lines) {
+    for (const QString& raw : lines) {
+        const QString l = raw.trimmed();
         if (const auto m = reDia.match(l); m.hasMatch()) dia = m.captured(1).toDouble();
-        if (l.startsWith("M03")) laserOn = true;
-        if (l.startsWith("M05") || l.startsWith("M5")) laserOn = false;
-        const bool rapid = l.startsWith("G00"), feed = l.startsWith("G01");
-        if (!rapid && !feed) continue;
-        const auto mx = reX.match(l), my = reY.match(l), mz = reZ.match(l);
-        const double nx = mx.hasMatch() ? mx.captured(1).toDouble() : x;
-        const double ny = my.hasMatch() ? my.captured(1).toDouble() : y;
-        if (mz.hasMatch()) {
-            const double nz = mz.captured(1).toDouble();
-            if (drilling && feed && nz < 0 && z >= 0 && !mx.hasMatch() && !my.hasMatch()) addCircle(x, y, dia / 2);
+        if (reLaserOn.match(l).hasMatch()) laserOn = true;
+        if (reLaserOff.match(l).hasMatch()) laserOn = false;
+        bool rapid = false, feed = false, hasX = false, hasY = false, hasZ = false;
+        double nx = x, ny = y, nz = z;
+        if (roland) {
+            const auto m = reRoland.match(l);
+            if (!m.hasMatch()) continue;
+            nx = QString(m.captured(1)).remove(' ').toDouble() * 0.025;
+            ny = QString(m.captured(2)).remove(' ').toDouble() * 0.025;
+            nz = QString(m.captured(3)).remove(' ').toDouble() * 0.025;
+            feed = hasX = hasY = hasZ = true;  // el corte lo decide la Z, como en gcode_parse
+        } else if (hpgl) {
+            if (l.startsWith("PU") || l.startsWith("PD")) {
+                z = l.startsWith("PU") ? 1.0 : -1.0;
+                continue;
+            }
+            const auto m = reHpglPa.match(l);
+            if (!m.hasMatch()) continue;
+            nx = QString(m.captured(1)).remove(' ').toDouble() / 40.0;
+            ny = QString(m.captured(2)).remove(' ').toDouble() / 40.0;
+            feed = hasX = hasY = true;
+        } else {
+            const auto mg = reG.match(l);
+            if (!mg.hasMatch()) continue;
+            const int g = mg.captured(1).toInt();
+            rapid = g == 0;
+            feed = g == 1;
+            if (!rapid && !feed) continue;
+            const auto mx = reX.match(l), my = reY.match(l), mz = reZ.match(l);
+            hasX = mx.hasMatch();
+            hasY = my.hasMatch();
+            hasZ = mz.hasMatch();
+            if (hasX) nx = mx.captured(1).toDouble();
+            if (hasY) ny = my.captured(1).toDouble();
+            if (hasZ) nz = mz.captured(1).toDouble();
+        }
+        if (hasZ) {
+            if (drilling && feed && nz < 0 && z >= 0 && !hasX && !hasY) {
+                addCircle(x, y, dia / 2);
+                growPath(x, y);
+            }
             z = nz;
         }
-        if (mx.hasMatch() || my.hasMatch()) {
+        if (hasX || hasY) {
             // Con el láser (GRBL_laser) no hay Z: corta lo que se recorre con M03 encendido.
             const bool cutting = feed && (z < 0 || laserOn);
             if (cutting && !drilling) extend(cuts, cutDia, x, y, nx, ny, dia);
@@ -223,6 +269,8 @@ PlotLayerData CNCJobObject::plotData() const {
             else extend(travels, travelDia, x, y, nx, ny, dia);
             grow(x, y);
             grow(nx, ny);
+            growPath(x, y);
+            growPath(nx, ny);
             x = nx;
             y = ny;
         }
@@ -247,6 +295,7 @@ PlotLayerData CNCJobObject::plotData() const {
     for (std::size_t i = 0; i < travels.size(); ++i) addShape(thick(travels[i], travelDia[i]), tr, ignored, true);
     if (!tr.lines.empty()) d.groups.push_back(std::move(tr));
     if (xmax >= xmin) d.bounds = QRectF(xmin, ymin, xmax - xmin, ymax - ymin);
+    if (pxmax >= pxmin) d.pathBounds = QRectF(pxmin, pymin, pxmax - pxmin, pymax - pymin);
     return d;
 }
 
