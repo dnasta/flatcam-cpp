@@ -122,6 +122,8 @@ std::optional<std::vector<EndpointStorage::Line>> Paint::fillWithLines(const Sha
                                                                       bool connect, bool contour) {
     // isinstance(line, LineString): también los anillos (LinearRing deriva de LineString en Shapely).
     if (line.type() != ShapeType::LineString && line.type() != ShapeType::LinearRing) return std::nullopt;
+    // Como los otros métodos (validStep): con un paso nulo o ínfimo (solape del 100 %) no terminaba.
+    if (!(tooldia > 0 && tooldia * (1 - overlap) >= 1e-6)) return std::nullopt;
     EndpointStorage geoms;
     ShapeList trimmed;
     const Shape polygon = line.buffer(apertureSize / 2.0, steps);

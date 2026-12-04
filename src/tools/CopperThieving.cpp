@@ -108,6 +108,11 @@ ThievingResult copperThieving(const Gerber& g, const ThievingParams& p, const Sh
             const bool dot = p.fill == ThievingFill::Dot;
             const double h = dot ? p.dotDia / 2.0 : p.squareSize / 2.0;
             const double step = dot ? p.dotDia + p.dotSpacing : p.squareSize + p.squareSpacing;
+            // Con tamaño y espaciado en 0 la grilla no avanza y no terminaba (los dos modos).
+            if (!(step >= 1e-6)) {
+                r.error = "The fill size and spacing can't both be zero.";
+                return r;
+            }
             double nx = x0 + h, ny = y0 + h;
             while (nx <= x1 - h) {
                 while (ny <= y1 - h) {
@@ -141,6 +146,10 @@ ThievingResult copperThieving(const Gerber& g, const ThievingParams& p, const Sh
 
         if (p.fill == ThievingFill::Line) {
             const double half = p.lineSize / 2.0;
+            if (!(p.lineSize + p.lineSpacing >= 1e-6)) {  // como la grilla de puntos: no terminaba
+                r.error = "The fill size and spacing can't both be zero.";
+                return r;
+            }
             ShapeList outline;
             for (const Shape& pol : solid) outline.push_back(pol.buffer(p.clearance + half, res));
             const Shape outlineUnion = Shape::unaryUnion(outline);

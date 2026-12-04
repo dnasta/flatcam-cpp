@@ -27,6 +27,8 @@
 #include "parsers/SvgImport.h"
 #include "parsers/Excellon.h"
 #include "tools/Film.h"
+#include "tools/CopperThieving.h"
+#include "tools/Paint.h"
 #include "tools/Panelize.h"
 #include "tools/Subtract.h"
 #include "parsers/Gerber.h"
@@ -941,4 +943,63 @@ TEST(DeepInputs, HugeCountsAndOneLineGerbersDoNotHang) {
     const auto t1 = std::chrono::steady_clock::now();
     (void)parseHpgl2("IN;SP1;PU;PA1000,1000;PD;AA1000,2000,90000;PU;", 64, true);
     EXPECT_LT(std::chrono::duration<double>(std::chrono::steady_clock::now() - t1).count(), 2.0);
+}
+
+TEST(DeepInputs, Round6ArcsInsertsFillsAndLaserLinesDoNotHang) {
+    // Ronda 6: entradas que no terminaban nunca (en los dos modos) o que daban basura.
+    auto seconds = [](auto f) {
+        const auto t0 = std::chrono::steady_clock::now();
+        f();
+        return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    };
+    for (bool original : {true, false}) {
+        OriginalBugsScope scope(original);
+        auto arc = [](const std::string& a0, const std::string& a1) {
+            return importDxfAsGeometry("0\nSECTION\n2\nENTITIES\n0\nARC\n8\n0\n10\n0\n20\n0\n30\n0\n40\n1\n50\n" +
+                                       a0 + "\n51\n" + a1 + "\n0\nENDSEC\n0\nEOF\n");
+        };
+        EXPECT_LT(seconds([&] { (void)arc("0", "inf"); }), 2.0);
+        EXPECT_LT(seconds([&] { (void)arc("1e16", "10000000000000002"); }), 2.0);
+        const std::string block = "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n8\n0\n2\nB\n70\n0\n10\n0\n20\n0\n30\n0\n0\nLINE\n8\n0\n"
+                                  "10\n0\n20\n0\n30\n0\n11\n1\n21\n0\n31\n0\n0\nENDBLK\n0\nENDSEC\n";
+        EXPECT_LT(seconds([&] {
+                      EXPECT_FALSE(importDxfAsGeometry(block + "0\nSECTION\n2\nENTITIES\n0\nINSERT\n8\n0\n2\nB\n10\n0\n"
+                                                               "20\n0\n30\n0\n70\n100000\n71\n100000\n0\nENDSEC\n0\nEOF\n")
+                                       .ok);
+                  }),
+                  2.0);
+        // Robo de cobre con tamaño y espaciado 0 (los campos de la interfaz no tienen mínimo).
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "D10*", "X0Y0D03*", "X10000000Y10000000D03*",
+                                  "M02*"}));
+        for (ThievingFill fill : {ThievingFill::Dot, ThievingFill::Square, ThievingFill::Line}) {
+            ThievingParams p;
+            p.fill = fill;
+            p.dotDia = p.dotSpacing = p.squareSize = p.squareSpacing = p.lineSize = p.lineSpacing = 0.0;
+            ShapeList flat;
+            ThievingResult r;
+            EXPECT_LT(seconds([&] { r = copperThieving(g, p, {}, {}, flat); }), 5.0);
+            EXPECT_FALSE(r.error.empty());
+        }
+        // "Líneas láser" con el solape del 100 % y del 99,9999 %.
+        const Shape trace = Shape::lineString({{0, 0}, {10, 0}});
+        for (double overlap : {1.0, 0.999999})
+            EXPECT_LT(seconds([&] { EXPECT_FALSE(Paint::fillWithLines(trace, 0.25, 0.1, 64, overlap, true, true)); }),
+                      2.0);
+    }
+    // HPGL2: el radio de CI en unidades del plotter (40 por mm), uno de un dígito y uno sin radio.
+    const Hpgl2Result h = parseHpgl2("IN;\nSP1;\nPA400,400;\nCI400;\n", 64, true);
+    ASSERT_TRUE(h.ok) << h.error;
+    const auto b = Shape::collection(h.solidGeometry).bounds();
+    ASSERT_TRUE(b.has_value());
+    EXPECT_NEAR(b->xmin, 0.0, 1e-6);
+    EXPECT_NEAR(b->xmax, 20.0, 1e-6);
+    const Hpgl2Result one = parseHpgl2("IN;\nSP1;\nPA400,400;\nCI8;\nPA800,800;\nCI;\nCI40;\n", 64, true);
+    ASSERT_TRUE(one.ok) << one.error;
+    EXPECT_EQ(one.tools.at(1).size(), 2u);
+    // JSON: una mitad alta sin la baja es un error (antes, bytes basura y el carácter siguiente perdido).
+    JsonValue root;
+    std::string error;
+    EXPECT_FALSE(ProjectFile::parse("[\"\\ud800\\u0041\"]", root, error));
+    EXPECT_TRUE(ProjectFile::parse("[\"\\ud83d\\ude00\"]", root, error)) << error;
 }

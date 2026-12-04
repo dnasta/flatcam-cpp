@@ -56,6 +56,8 @@ Hpgl2Result parseHpgl2(const std::string& text, int circleSteps, bool fixOrigina
     static const std::regex initRe(R"(^(IN);?$)");
     static const std::regex absRe(R"(^PA\s*(-?\d+\.?\d*),?\s*(-?\d+\.?\d*)*;?$)");
     static const std::regex circRe(R"(^CI\s*(\+?\d+\.?\d+?)?\s*;?\s*$)");
+    // Corregido: el radio de un dígito ("CI5") también vale.
+    static const std::regex circFixedRe(R"(^CI\s*(\+?\d*\.?\d+)?\s*;?\s*$)");
     static const std::regex arcRe(R"(^AA\s*([+-]?\d+),?\s*([+-]?\d+),?\s*([+-]?\d+);?$)");
     static const std::regex arc3Re(R"(^AT\s*([+-]?\d+),?\s*([+-]?\d+),?\s*([+-]?\d+),?\s*([+-]?\d+);?$)");
     Hpgl2Result r;
@@ -200,11 +202,15 @@ Hpgl2Result parseHpgl2(const std::string& text, int circleSteps, bool fixOrigina
                 moveList(listBody);
                 continue;
             }
-            if (std::regex_search(g, m, circRe)) {
+            if (std::regex_search(g, m, fixOriginalBugs ? circFixedRe : circRe)) {
                 if (path.size() > 1) flush();
                 startPath();
+                // Corregido: sin radio, el original falla con float('') y corta la lectura; se saltea.
+                if (fixOriginalBugs && !m[1].matched) continue;
                 if (cx.v && cy.v) {
-                    const double radius = std::stod(m[1]);
+                    // Corregido: el radio está en unidades del plotter como las coordenadas (el original lo toma en
+                    // mm: los círculos salían 40 veces más grandes).
+                    const double radius = fixOriginalBugs ? num(m[1]) : std::stod(m[1]);
                     // Point((current_x, current_y)) con dos tuplas (después de un AA): Shapely toma la primera.
                     const Point2D c = cx.broken ? arcFirst : Point2D{cx.get(), cy.get()};
                     addShape(Shape::point(c).buffer(radius, circleSteps).exterior());

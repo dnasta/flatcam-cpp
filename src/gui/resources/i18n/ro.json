@@ -4426,6 +4426,7 @@
 "The factor by which to scale the selected aperture.\nValues can be between 0.0000 and 999.9999": "Factorul cu care se va face scalarea aperturii selectate.\nPoate lua valori intre: 0.000 si 999.9999",
 "The feedrate used while the probe is probing.": "Viteza sondei când aceasta coboară.",
 "The file type of the saved film. Can be:\n- 'SVG' -> open-source vectorial format\n- 'PNG' -> raster image\n- 'PDF' -> portable document format": "Tipul de fișier al filmului salvat. Poate fi:\n- 'SVG' -> format vectorial open-source\n- „PNG” -> imagine raster\n- „PDF” -> format document portabil",
+"The fill size and spacing can't both be zero.": "Dimensiunea și distanța umplerii nu pot fi ambele zero.",
 "The following are coordinates for the copper features that could not be isolated:": "Următoarele sunt coordonatele poligoanelor care nu au putut fi izolate:",
 "The font size of the annotation text. In pixels.": "Dimensiunea fontului pt. textul cu notatii. In pixeli.",
 "The height (DY)within which the panel must fit.\nIn current units.": "Înălţimea (Dy) in care panelul trebuie să se inscrie.\nIn unitati curente.",

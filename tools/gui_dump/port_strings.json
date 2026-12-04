@@ -253,5 +253,15 @@
   "ro": "Adâncimea pe trecere este prea mică: peste 10000 de treceri",
   "ru": "Слишком малая глубина за проход: больше 10000 проходов",
   "tr": "Geçiş başına derinlik çok küçük: 10000'den fazla geçiş"
+ },
+ "The fill size and spacing can't both be zero.": {
+  "es": "El tamaño y la separación del relleno no pueden ser los dos cero.",
+  "de": "Größe und Abstand der Füllung dürfen nicht beide null sein.",
+  "fr": "La taille et l'espacement du remplissage ne peuvent pas être tous deux nuls.",
+  "it": "Dimensione e spaziatura del riempimento non possono essere entrambe zero.",
+  "pt_BR": "O tamanho e o espaçamento do preenchimento não podem ser ambos zero.",
+  "ro": "Dimensiunea și distanța umplerii nu pot fi ambele zero.",
+  "ru": "Размер и шаг заполнения не могут быть одновременно равны нулю.",
+  "tr": "Dolgu boyutu ve aralığı ikisi birden sıfır olamaz."
  }
 }

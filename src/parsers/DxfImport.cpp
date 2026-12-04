@@ -259,7 +259,7 @@ double radians(double d) { return d * (kPi / 180.0); }
 
 /// Los puntos de un tramo de polilínea con curva (`bulge` = tan(ángulo / 4)), sin el primero.
 void bulgeArc(const Point2D& a, const Point2D& b, double bulge, std::vector<Point2D>& out) {
-    if (bulge == 0.0) {
+    if (bulge == 0.0 || !std::isfinite(bulge)) {  // un bulge NaN o infinito: un tramo recto (si no, UB al contar)
         out.push_back(b);
         return;
     }
@@ -321,6 +321,9 @@ ShapeList geoFromInsert(const Document& doc, const Entity& ins) {
     const double sx = ins.num(41, 1), sy = ins.num(42, 1);
     const int rCount = ins.integer(71, 1), cCount = ins.integer(70, 1);
     const double rSpacing = ins.num(45, 0), cSpacing = ins.num(44, 0);
+    // Como el paso y repetición de Gerber: más de 10000 copias es un archivo dañado y no terminaría (los dos modos).
+    if (static_cast<long long>(std::max(1, rCount)) * std::max(1, cCount) > 10000)
+        throw DxfError("INSERT with " + std::to_string(rCount) + " x " + std::to_string(cCount) + " copies");
     const std::string name = ins.first(2) ? *ins.first(2) : "";
     const auto it = doc.blocks.find(name);
     if (it == doc.blocks.end()) throw DxfError("KeyError: bloque " + name);
@@ -379,6 +382,8 @@ std::optional<Shape> entityGeo(const Document& doc, const Entity& e, ShapeList& 
             ccw = false;
         }
         const double r = e.num(40, 1);
+        // Un ángulo infinito o NaN no termina nunca (los dos modos): es un archivo dañado.
+        if (!std::isfinite(start) || !std::isfinite(end)) throw DxfError("ARC with a non-finite angle");
         if (start > end) start -= 360;
         // Con el mismo ángulo al principio y al final el paso es 0 y el original no termina nunca. Corregido: en DXF es
         // la circunferencia completa. (Con el interruptor del original, un error: un cuelgue no se puede comparar.)
@@ -393,7 +398,8 @@ std::optional<Shape> entityGeo(const Document& doc, const Entity& e, ShapeList& 
             const double aa = ccw ? a : -a;
             return Point2D{c.x + r * std::cos(radians(aa)), c.y + r * std::sin(radians(aa))};
         };
-        while (angle <= end) {
+        // Son 101 puntos; con ángulos enormes (1e16) el paso no cambia el ángulo y no terminaba: se cortan ahí.
+        for (int i = 0; angle <= end && i <= 101; ++i) {
             pts.push_back(at(angle));
             angle += std::abs(step);
         }

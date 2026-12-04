@@ -4552,6 +4552,7 @@
 "The factor by which to scale the selected aperture.\nValues can be between 0.0000 and 999.9999": "Seçilen şekli ölçeklendirme değeri.\nDeğerler 0.0000 ve 999.9999 arasında olabilir",
 "The feedrate used while the probe is probing.": "Prob (algılayıcı) algılama yaparken kullanılan ilerleme hızı.",
 "The file type of the saved film. Can be:\n- 'SVG' -> open-source vectorial format\n- 'PNG' -> raster image\n- 'PDF' -> portable document format": "Kaydedilen filmin dosya türü şunlar olabilir:\n- 'SVG' -> Açık kaynaklı vektörel biçim\n- 'PNG' -> Bitmap (tarama) görüntüsü\n- 'PDF' -> Taşınabilir belge biçimi",
+"The fill size and spacing can't both be zero.": "Dolgu boyutu ve aralığı ikisi birden sıfır olamaz.",
 "The following are coordinates for the copper features that could not be isolated:": "Yalıtımı yapılamayan bakır özelliklerin koordinatları şunlardır:",
 "The font size of the annotation text. In pixels.": "Ek açıklama metninin yazı tipi boyutu. Piksel cinsinden.",
 "The height (DY)within which the panel must fit.\nIn current units.": "Panelin sığması gereken yükseklik (YY).\nMevcut birimlerde.",

@@ -4452,6 +4452,7 @@
 "The factor by which to scale the selected aperture.\nValues can be between 0.0000 and 999.9999": "Le facteur par lequel mettre à l'échelle l'ouverture sélectionnée.\nLes valeurs peuvent être comprises entre 0,0000 et 999,9999",
 "The feedrate used while the probe is probing.": "L'avance utilisée pendant le sondage.",
 "The file type of the saved film. Can be:\n- 'SVG' -> open-source vectorial format\n- 'PNG' -> raster image\n- 'PDF' -> portable document format": "Type de fichier du film enregistré. Peut être:\n- 'SVG' -> format vectoriel open-source\n- 'PNG' -> image raster\n- 'PDF' -> format de document portable",
+"The fill size and spacing can't both be zero.": "La taille et l'espacement du remplissage ne peuvent pas être tous deux nuls.",
 "The following are coordinates for the copper features that could not be isolated:": "Voici les coordonnées des entités en cuivre qui n'ont pas pu être isolées:",
 "The font size of the annotation text. In pixels.": "La taille de la police du texte d'annotation. En pixels.",
 "The height (DY)within which the panel must fit.\nIn current units.": "La hauteur (DY) à laquelle le panneau doit s’adapter.\nEn unités actuelles.",

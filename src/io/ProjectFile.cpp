@@ -191,6 +191,8 @@ private:
                     if (cp >= 0xD800 && cp < 0xDC00) {  // par sustituto
                         if (get() != '\\' || get() != 'u') fail("par sustituto incompleto");
                         const unsigned lo = hex4();
+                        // Sin la mitad baja se escribían bytes basura y se perdía el carácter siguiente.
+                        if (lo < 0xDC00 || lo > 0xDFFF) fail("par sustituto inválido");
                         cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00);
                     }
                     break;
