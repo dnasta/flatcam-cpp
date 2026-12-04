@@ -27,6 +27,8 @@
 #include "parsers/SvgImport.h"
 #include "parsers/Excellon.h"
 #include "tools/Film.h"
+#include "tools/Panelize.h"
+#include "tools/Subtract.h"
 #include "parsers/Gerber.h"
 
 using namespace flatcam;
@@ -834,6 +836,30 @@ TEST(ExportFixed, ClearFlashesAndStrokesKeepTheirSizeAndOrder) {
     const double area = Shape::unaryUnion(g.solidGeometry()).area();
     OriginalBugsScope original(true);
     EXPECT_GT(std::abs(reexportedArea(g) - area), 0.01);
+}
+
+TEST(ExportFixed, PanelizedGerberKeepsTheClearOrder) {
+    // Ronda 5: Panelizar no copiaba ApertureGeometry::seq y el panel exportado escribía lo borrado (LPC) de la
+    // apertura declarada antes que el cobre: al volver a leerlo, los agujeros desaparecían.
+    OriginalBugsScope fixed(false);
+    Gerber g;
+    ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,0.5*%", "%ADD11R,4.0X4.0*%", "D11*", "X0Y0D03*",
+                              "%LPC*%", "D10*", "X0Y0D03*", "M02*"}));
+    for (int columns : {1, 2}) {
+        PanelLayout l;
+        l.columns = columns;
+        l.rows = 1;
+        l.stepX = 6.0;
+        ShapeList solid;
+        std::map<std::string, Aperture> aps;
+        panelizeGerber(g, l, solid, aps);
+        Gerber p;
+        p.restore(solid, {}, aps, 3, 6, std::string());
+        const double area = Shape::unaryUnion(solid).area();
+        EXPECT_NEAR(area, columns * (16.0 - 0.25 * 0.25 * M_PI), 0.01);
+        std::string text;
+        EXPECT_NEAR(reexportedArea(p, &text), area, 1e-3) << text;
+    }
 }
 
 TEST(ExportFixed, CoordinatesWiderThanTheDeclaredIntegerDigits) {

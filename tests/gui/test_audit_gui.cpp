@@ -2,6 +2,10 @@
 // usa, herramientas borradas mientras se elige un área, el cambio de unidades con Perforación abierta y los
 // "mouse bites" que colgaban el programa.
 #include <gtest/gtest.h>
+#include <cmath>
+#include <sstream>
+#include <QFile>
+#include "io/FileExport.h"
 
 #include <QAbstractButton>
 #include <QKeyEvent>
@@ -534,4 +538,39 @@ TEST(GuiAudit, SetSysUnitsTogglesLikeTheKey) {
     app.shell()->eval("set_sys units XX", &ok);
     EXPECT_EQ(appUnits(), "IN");
     EXPECT_TRUE(info(app).contains("IN or MM") || !ok) << info(app).toStdString();
+}
+
+TEST(GuiAudit, ProjectsKeepTheFileOrderOfClearElements) {
+    // Ronda 5: el orden del archivo (ApertureGeometry::seq) no se guardaba en el proyecto; al abrirlo y exportar el
+    // Gerber, lo borrado (LPC) de la apertura declarada antes iba antes que el cobre y el agujero se perdía.
+    OriginalBugsScope fixed(false);
+    QTemporaryDir tmp;
+    const QString gbr = tmp.filePath("hole.gbr");
+    {
+        QFile f(gbr);
+        ASSERT_TRUE(f.open(QIODevice::WriteOnly));
+        f.write("%FSLAX46Y46*%\n%MOMM*%\n%ADD10C,0.5*%\n%ADD11R,4.0X4.0*%\nD11*\nX0Y0D03*\n%LPC*%\nD10*\nX0Y0D03*\nM02*\n");
+    }
+    const QString file = tmp.filePath("hole.FlatPrj");
+    {
+        App app;
+        ASSERT_NE(app.openGerber(gbr), nullptr);
+        ASSERT_TRUE(app.saveProject(file));
+    }
+    App again;
+    ASSERT_TRUE(again.openProject(file));
+    auto* obj = dynamic_cast<GerberObject*>(again.collection()->objects().at(0));
+    ASSERT_NE(obj, nullptr);
+    GerberExportFormat fmt;
+    fmt.units = "MM";
+    fmt.appUnits = "MM";
+    fmt.whole = 3;
+    fmt.fract = 6;
+    const std::string out = exportGerber(obj->gerber(), fmt, {});
+    std::vector<std::string> lines;
+    std::istringstream in(out);
+    for (std::string l; std::getline(in, l);) lines.push_back(l);
+    Gerber back;
+    ASSERT_TRUE(back.parseLines(lines));
+    EXPECT_NEAR(Shape::unaryUnion(back.solidGeometry()).area(), 16.0 - 0.0625 * M_PI, 1e-3) << out;
 }

@@ -61,6 +61,12 @@ void panelizeGerber(const Gerber& src, const PanelLayout& l, ShapeList& solid, s
     solid.clear();
     apertures = src.apertures();
     for (auto& [id, ap] : apertures) ap.geometry.clear();
+    // ApertureGeometry::seq (el orden del archivo, que usa la exportación para lo borrado con LPC): cada copia sigue
+    // a la anterior con el mismo orden interno. Sin él, el panel exportado ponía los agujeros antes que el cobre.
+    long long maxSeq = -1;
+    for (const auto& [id, ap] : src.apertures())
+        for (const ApertureGeometry& el : ap.geometry) maxSeq = std::max(maxSeq, el.seq);
+    long long copy = 0;
     forEachCopy(l, [&](double x, double y) {
         for (const Shape& g : src.solidGeometry()) solid.push_back(g.translate(x, y));
         for (const auto& [id, ap] : src.apertures()) {
@@ -70,9 +76,11 @@ void panelizeGerber(const Gerber& src, const PanelLayout& l, ShapeList& solid, s
                 if (el.solid) n.solid = el.solid->translate(x, y);
                 if (el.clear) n.clear = el.clear->translate(x, y);
                 if (el.follow) n.follow = el.follow->translate(x, y);
+                n.seq = el.seq >= 0 ? el.seq + copy * (maxSeq + 1) : -1;
                 apertures[id].geometry.push_back(n);
             }
         }
+        ++copy;
     });
 }
 

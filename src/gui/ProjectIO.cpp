@@ -101,6 +101,7 @@ std::unique_ptr<FlatCAMObj> gerberFrom(const JsonValue& d, const QString& name) 
             ag.solid = oneShape(g["solid"]);
             ag.follow = oneShape(g["follow"]);
             ag.clear = oneShape(g["clear"]);
+            if (g["seq"].isNumber()) ag.seq = static_cast<long long>(g["seq"].toDouble());
             ap.geometry.push_back(std::move(ag));
         }
         ap.hasGeometry = a.find("geometry") != nullptr;
@@ -514,6 +515,9 @@ JsonValue gerberDict(const GerberObject& obj, const JsonValue& app) {
                 if (ag.solid) e.set("solid", shp(*ag.solid));
                 if (ag.follow) e.set("follow", shp(*ag.follow));
                 if (ag.clear) e.set("clear", shp(*ag.clear));
+                // El orden del archivo (para exportar lo borrado con LPC después de abrir el proyecto); el original
+                // no lo tiene y no lo lee.
+                if (ag.seq >= 0 && !reproduceOriginalBugs()) e.set("seq", JsonValue::integer(ag.seq));
                 geo.push(e);
             }
             ap.set("geometry", geo);

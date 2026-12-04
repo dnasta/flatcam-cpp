@@ -56,6 +56,7 @@ SubtractGerberResult subtractGerber(const Gerber& target, const Gerber& sub) {
         std::vector<ApertureGeometry> kept;
         for (const ApertureGeometry& el : target.apertures().at(id).geometry) {
             ApertureGeometry dest;
+            dest.seq = el.seq;  // el orden del archivo (lo usa la exportación para lo borrado con LPC)
             bool changed = false;
             if (el.solid) {
                 const auto s = subtractEach(*el.solid, subSolid);
