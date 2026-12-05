@@ -232,7 +232,10 @@ ToolsDBTab* App::openToolsDatabase(std::function<void(const JsonValue&)> onToolR
         if (area->tabText(i) == tr_("Tools Database")) open = qobject_cast<ToolsDBTab*>(area->widget(i));
     // Error del original: con la pestaña ya abierta se devuelve con el destino de quien la abrió primero ("Agregar
     // desde la base" de NCC mandaba la herramienta a la Geometría o a otra herramienta). Corregido: el último pedido.
-    if (open && reproduceOriginalBugs()) return open;
+    if (open && reproduceOriginalBugs()) {
+        if (onToolRequest || fromTool) open->setOkToAdd(true);  // la herramienta pone ok_to_add igual
+        return open;
+    }
     if (onToolRequest) fromTool = true;
     // Abierta desde el menú o con Ctrl+D: no es un pedido; si ya está abierta, conserva el destino que tenía.
     if (open && !fromTool) {
@@ -1395,7 +1398,7 @@ bool App::handleKey(int key, Qt::KeyboardModifiers modifiers) {
             for (FlatCAMObj* o : sel) {
                 o->setPlotEnabled(!o->plotEnabled());
                 canvas->setLayerVisible(o->id(), o->plotEnabled());
-                if (o == activeObject()) showProperties(o);
+                if (o == activeObject() && !editorActive()) showProperties(o);
             }
             deleteSelectionShape();
             return true;

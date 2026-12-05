@@ -118,7 +118,7 @@ void App::enablePlots(const std::vector<FlatCAMObj*>& objs) {
         if (o->plotEnabled()) continue;
         o->setPlotEnabled(true);
         ui_->plotCanvas()->setLayerVisible(o->id(), true);
-        if (o == activeObject()) showProperties(o);  // set_form_item("plot")
+        if (o == activeObject() && !editorActive()) showProperties(o);  // set_form_item("plot")
     }
 }
 
@@ -127,7 +127,7 @@ void App::disablePlots(const std::vector<FlatCAMObj*>& objs) {
         if (!o->plotEnabled()) continue;
         o->setPlotEnabled(false);
         ui_->plotCanvas()->setLayerVisible(o->id(), false);
-        if (o == activeObject()) showProperties(o);
+        if (o == activeObject() && !editorActive()) showProperties(o);
     }
     deleteSelectionShape();
 }
@@ -139,7 +139,7 @@ void App::togglePlots() {
     for (FlatCAMObj* o : sel) {
         o->setPlotEnabled(!o->plotEnabled());
         ui_->plotCanvas()->setLayerVisible(o->id(), o->plotEnabled());
-        if (o == activeObject()) showProperties(o);
+        if (o == activeObject() && !editorActive()) showProperties(o);
     }
 }
 

@@ -1047,3 +1047,51 @@ TEST(GuiAudit, ToolsDatabaseFromTheMenuDoesNotAddOnDoubleClick) {
     EXPECT_EQ(ncc->tools().size(), nccBefore + 1);
     EXPECT_EQ(a->tools().size(), before);
 }
+
+TEST(GuiAudit, ToolsDatabaseRequestedShowsTransferAndCancel) {
+    // Ronda 14: pedida desde una herramienta, la base no mostraba "Transferir la herramienta" ni "Cancelar" (y el
+    // doble clic transfiere una sola vez).
+    OriginalBugsScope fixed(false);
+    QTemporaryDir data;
+    App app;
+    app.setDataPath(data.path());
+    ToolsDatabase::ensureFile(data.path());
+    app.ui()->ncc_btn->trigger();
+    app.nccTool->addtool_from_db_btn->click();
+    auto* tab = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->currentWidget());
+    ASSERT_NE(tab, nullptr);
+    EXPECT_FALSE(tab->add_tool_from_db->isHidden());
+    EXPECT_FALSE(tab->cancel_tool_from_db->isHidden());
+    EXPECT_TRUE(tab->buttons_frame->isHidden());
+}
+
+TEST(GuiAudit, ShowingPlotsWithAnEditorOpenKeepsTheEditorPanel) {
+    // Ronda 14: Ver -> mostrar/ocultar todos (y plot_objects) reemplazaban el panel del editor.
+    AutoAccept accept;
+    App app;
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    select(app, logo);
+    app.objectToEditor();
+    QWidget* panel = app.ui()->properties_scroll_area->widget();
+    ASSERT_NE(panel, nullptr);
+    app.ui()->menuviewdisableall->trigger();
+    EXPECT_EQ(app.ui()->properties_scroll_area->widget(), panel);
+    app.ui()->menuviewenable->trigger();
+    EXPECT_EQ(app.ui()->properties_scroll_area->widget(), panel);
+    app.editorToObject(false);
+}
+
+TEST(GuiAudit, OriginalModeGeometryEditorShowsPropertiesAfterSaving) {
+    // Ronda 14: en el modo original, después de guardar el editor de Geometría quedaba el panel del editor.
+    AutoAccept accept;
+    App app;
+    bool ok = false;
+    app.shell()->eval("new_geometry a", &ok);
+    app.shell()->eval("add_rectangle a 0 0 1 1", &ok);
+    FlatCAMObj* a = app.collection()->byName("a");
+    ASSERT_NE(a, nullptr);
+    select(app, a);
+    app.objectToEditor();
+    app.editorToObject(true);
+    EXPECT_EQ(app.ui()->properties_scroll_area->widget(), a->propertiesUi());
+}

@@ -403,6 +403,14 @@ void ToolsDBTab::save(bool silent) {
     if (!silent) app_->ui()->inform("[success] " + tr_("Saved Tools DB."));
 }
 
+void ToolsDBTab::setOkToAdd(bool ok) {
+    okToAdd_ = ok;
+    if (!ok) return;
+    buttons_frame->hide();
+    add_tool_from_db->show();
+    cancel_tool_from_db->show();
+}
+
 void ToolsDBTab::requestTool() {
     if (tree_widget->selectedItems().isEmpty()) {
         app_->ui()->inform("[WARNING_NOTCL] " + tr_("No Tool/row selected in the Tools Database table") + "...");

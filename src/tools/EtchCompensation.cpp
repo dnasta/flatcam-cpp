@@ -35,13 +35,14 @@ EtchResult etchCompensate(const Gerber& g, double offset, int steps) {
         const double d = 2 * offset;
         for (auto& [id, ap] : r.apertures) {
             const Aperture before = ap;
+            // Con un desplazamiento negativo las medidas no bajan de 0 (una medida negativa hace ilegible el archivo).
             if (ap.type == "R" || ap.type == "O") {
-                ap.width += d;
-                ap.height += d;
+                ap.width = std::max(0.0, ap.width + d);
+                ap.height = std::max(0.0, ap.height + d);
                 if (ap.size) ap.size = std::sqrt(ap.width * ap.width + ap.height * ap.height);
             } else if (ap.type == "C" || ap.type == "P") {
-                if (ap.size) *ap.size += d;
-                if (ap.type == "P") ap.diam += d;
+                if (ap.size) *ap.size = std::max(0.0, *ap.size + d);
+                if (ap.type == "P") ap.diam = std::max(0.0, ap.diam + d);
             }
             for (ApertureGeometry& el : ap.geometry) {
                 if (el.solid) el.solid = el.solid->buffer(offset, steps);

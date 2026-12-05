@@ -131,7 +131,7 @@ void App::setSelectedPlots(bool on) {
     for (FlatCAMObj* o : selectedObjects()) {
         o->setPlotEnabled(on);
         ui_->plotCanvas()->setLayerVisible(o->id(), on);
-        if (o == activeObject()) showProperties(o);
+        if (o == activeObject() && !editorActive()) showProperties(o);
     }
     ui_->inform("[success] " + tr_(on ? "Selected plots enabled..." : "Selected plots disabled..."));
 }

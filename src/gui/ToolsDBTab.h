@@ -51,8 +51,13 @@ public:
     void requestTool();
     /** @brief Cambia a quién se le manda la herramienta pedida. @param f El destino nuevo. */
     void setToolRequest(std::function<void(const JsonValue&)> f) { onToolRequest_ = std::move(f); }
-    /** @brief `ok_to_add`: si un doble clic en una fila transfiere la herramienta (una vez). @param ok El valor. */
-    void setOkToAdd(bool ok) { okToAdd_ = ok; }
+    /**
+     * @brief `ok_to_add`: si un doble clic en una fila transfiere la herramienta (una vez). En verdadero, como las
+     * herramientas del original al pedirla, esconde los botones de la base y muestra "Transferir la herramienta" y
+     * "Cancelar".
+     * @param ok El valor.
+     */
+    void setOkToAdd(bool ok);
     /** @brief `ok_to_add`. @return Si un doble clic transfiere la herramienta. */
     bool okToAdd() const { return okToAdd_; }
 

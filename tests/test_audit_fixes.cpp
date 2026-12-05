@@ -1191,7 +1191,8 @@ TEST(ExportFixed, Round11RegionsWithHolesAndEarlierClears) {
     m.selected = m.aperture("10")->geometry;
     m.buffer({"10"}, 0.1, 1);
     double solid = 0;
-    EXPECT_NEAR(editedArea(m, &solid), solid, 0.01) << text;
+    const double reread = editedArea(m, &solid);  // primero: GCC evalúa los argumentos en otro orden
+    EXPECT_NEAR(reread, solid, 0.01) << text;
     // Lo borrado que ya no es su apertura y tiene agujeros: la isla de adentro no se borra.
     Gerber pad;
     ASSERT_TRUE(pad.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10R,10.0X10.0*%", "%ADD11C,0.4*%", "D10*",
@@ -1353,5 +1354,43 @@ TEST(ExportFixed, Round13ErasedPadsPolygonAperturesAndEtchedPunches) {
         Gerber c;
         c.restore(etch.solid, etch.follow, etch.apertures, 3, 6, std::string());
         EXPECT_NEAR(reexportedSymDiff(c, etch.solid, &text), 0.0, 2e-3) << text;
+    }
+}
+
+TEST(ExportFixed, Round14InvalidRegionContoursAndNegativeEtch) {
+    OriginalBugsScope fixed(false);
+    std::string text;
+    // Una región de dos contornos (D02 adentro de G36) con uno en espiga o en moño: no tiene que fallar ni trazarse.
+    for (const std::vector<std::string>& contour :
+         {std::vector<std::string>{"X1000000Y1000000D01*", "X1000000Y0D01*", "X1000000Y5D01*"},
+          std::vector<std::string>{"X1000000Y1000000D01*", "X1000000Y0D01*", "X0Y1000000D01*"}}) {
+        std::vector<std::string> lines{"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "D10*", "X5000000Y5000000D03*",
+                                       "G36*", "X0Y0D02*", "G01*"};
+        lines.insert(lines.end(), contour.begin(), contour.end());
+        lines.insert(lines.end(), {"X0Y0D01*", "X3000000Y0D02*", "X4000000Y0D01*", "X4000000Y1000000D01*",
+                                   "X3000000Y0D01*", "G37*", "M02*"});
+        Gerber g;
+        ASSERT_TRUE(g.parseLines(lines));
+        double d = -1;
+        EXPECT_NO_THROW(d = reexportedSymDiff(g, g.solidGeometry(), &text));
+        EXPECT_GE(d, 0.0) << text;
+        EXPECT_LT(d, 1e-3) << text;
+    }
+    // Compensación de grabado con un desplazamiento negativo: las medidas no son negativas y el archivo se lee.
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,0.2*%", "%ADD11R,2.0X0.1*%", "%ADD12C,3.0*%",
+                                  "D10*", "X0Y0D03*", "D11*", "X5000000Y0D03*", "D12*", "X10000000Y0D03*", "M02*"}));
+        const EtchResult etch = etchCompensate(g, -0.2);
+        for (const auto& [id, ap] : etch.apertures) {
+            EXPECT_GE(ap.width, 0.0) << id;
+            EXPECT_GE(ap.height, 0.0) << id;
+            if (ap.size) EXPECT_GE(*ap.size, 0.0) << id;
+        }
+        Gerber c;
+        c.restore(etch.solid, etch.follow, etch.apertures, 3, 6, std::string());
+        const double d = reexportedSymDiff(c, etch.solid, &text);
+        EXPECT_GE(d, 0.0) << text;
+        EXPECT_LT(d, 2e-3) << text;
     }
 }

@@ -1,3 +1,4 @@
+#include "core/GeometryError.h"
 #include "core/OriginalBugs.h"
 #include "io/FileExport.h"
 
@@ -160,7 +161,13 @@ void writeRegionsNoHoles(GerberWriter& w, const Shape& shape) {
             emit(r);
             continue;
         }
-        const std::vector<Point2D> tri = p.triangulate();
+        std::vector<Point2D> tri;
+        try {
+            tri = p.triangulate();
+        } catch (const GeometryError&) {
+            emit(r);  // no se pudo triangular: el contorno tal cual
+            continue;
+        }
         for (std::size_t i = 0; i + 2 < tri.size(); i += 3) {
             const std::vector<Point2D> t = rounded({tri[i], tri[i + 1], tri[i + 2], tri[i]});
             if (!t.empty()) emit(t);
@@ -255,8 +262,24 @@ void writeGerberFixed(const Gerber& g, const std::vector<std::string>& order, Ge
         else if (s.type() == ShapeType::MultiLineString) for (const Shape& part : s.parts()) w.path(part.coordinates(), true);
         else w.path(s.coordinates(), true);
     };
+    // Un polígono inválido (un contorno en espiga o en moño de una región) se escribe como lo que vale su buffer(0),
+    // lo mismo que usa la geometría sólida del objeto; con área 0 (con signo) se trazaba con la apertura elegida y su
+    // triangulación hacía fallar la exportación.
+    auto valid = [](const ApertureGeometry& src) {
+        ApertureGeometry e = src;
+        auto fix = [](std::optional<Shape>& s) {
+            if (!s || s->isEmpty()) return;
+            const ShapeType t = s->type();
+            if ((t == ShapeType::Polygon || t == ShapeType::MultiPolygon || t == ShapeType::GeometryCollection) &&
+                !s->isValid())
+                s = s->buffer(0);
+        };
+        fix(e.solid);
+        fix(e.clear);
+        return e;
+    };
     for (const Ref& r : refs) {
-        const ApertureGeometry& el = *r.el;
+        const ApertureGeometry el = valid(*r.el);
         const Aperture& ap = g.apertures().at(*r.id);
         // La "0" y las macros no tienen una apertura que se pueda destellar (las macros no se declaran).
         const bool special = *r.id == "0" || ap.type == "AM" || ap.type == "REG";

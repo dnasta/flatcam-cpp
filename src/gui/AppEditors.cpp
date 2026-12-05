@@ -164,6 +164,8 @@ bool App::editorToObject(std::optional<bool> save, bool cleanup) {
                 ui->tool_scroll_area->takeWidget();
                 if (geo->solidGeometry().empty()) ui->inform("[WARNING] " + tr_("Object empty after edit."));
                 objectChanged(geo);
+                // Modo original: build_ui del objeto guardado (objectChanged no reemplaza el panel con un editor abierto).
+                if (reproduceOriginalBugs() && geo == activeObject()) showProperties(geo);
             } else if (auto* grb = dynamic_cast<GerberObject*>(obj)) {
                 type = "Gerber";
                 grbEditor->save(grb);
