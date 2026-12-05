@@ -208,6 +208,9 @@ bool App::editorToObject(std::optional<bool> save, bool cleanup) {
     }
     callSource_ = "app";
     editedObject_.clear();
+    // Con las correcciones, mientras se edita el panel del editor no se reemplaza al cambiar la selección (desde la
+    // consola o con un clic en el canvas): al salir se muestran las Propiedades del objeto que quedó elegido.
+    if (!reproduceOriginalBugs()) showProperties(activeObject());
     ui->plot_tab_area->setTabText(0, tr_("Plot Area"));
     ui->plot_tab_area->protectTab(0);
     ui->project_frame->setDisabled(false);

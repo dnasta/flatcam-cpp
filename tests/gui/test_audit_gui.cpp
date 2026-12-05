@@ -784,6 +784,8 @@ TEST(GuiAudit, EditorSavesIntoTheEditedObjectAfterSetActive) {
     ASSERT_EQ(app.activeObject(), b);
     app.editorToObject(true);
     EXPECT_FALSE(app.editorActive());
+    // Ronda 12: al salir, las Propiedades del objeto que quedó elegido (no el panel del editor).
+    EXPECT_EQ(app.ui()->properties_scroll_area->widget(), b->propertiesUi());
     EXPECT_NEAR(Shape::unaryUnion(b->solidGeometry()).length(), circle, 1e-9);
     EXPECT_NEAR(Shape::unaryUnion(a->solidGeometry()).length(), rect, 1e-9);
 }

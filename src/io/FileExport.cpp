@@ -77,214 +77,94 @@ bool isLine(const Shape& s) {
     return s.type() == ShapeType::LineString || s.type() == ShapeType::LinearRing || s.type() == ShapeType::MultiLineString;
 }
 
-/// Una región (con sus agujeros) en polaridad oscura y los agujeros en clara.
-void writeRegion(GerberWriter& w, const Shape& poly) {
-    w.out += "G36*\n";
-    w.path(poly.exterior().coordinates(), false);
-    w.out += "D02*\nG37*\n";
-    const ShapeList holes = poly.interiors();
-    if (holes.empty()) return;
-    w.out += "%LPC*%\n";
-    for (const Shape& r : holes) {
-        w.out += "G36*\n";
-        w.path(r.coordinates(), true);
-        w.out += "D02*\nG37*\n";
-    }
-    w.out += "%LPD*%\n";
-}
-
 /**
- * Corregido (sección 14): la apertura "0" y las macros como regiones, en un orden en que los agujeros (polaridad clara)
- * no borran lo que se dibujó antes adentro de ellos. El original escribe las regiones en el orden de la lista: una isla
- * dibujada antes que la región que la rodea desaparecía al escribir el agujero de esa región.
+ * Parte un polígono con agujeros en polígonos sin agujeros. En polaridad clara, un agujero borraría también el cobre
+ * dibujado antes dentro de él. Cada corte es una vertical por el centro del agujero del medio (en X): ese agujero
+ * desaparece y los demás se reparten entre las dos mitades, así que no hay límite de agujeros y el trabajo es
+ * O(n log n) cortes.
  */
-/// Lo borrado de la apertura "0" o de una macro que se escribe junto con las aperturas comunes, en su orden.
-struct DeferredClear {
-    long long seq;  ///< ApertureGeometry::seq (-1: agregado después de leer el archivo, como la máscara del QR).
-    std::optional<Shape> solid;  ///< Cobre de la "0" o de una macro dibujado después de un borrado diferido.
-    std::optional<Shape> clear;  ///< Lo borrado.
-};
-
-/**
- * Si lo borrado de un elemento de la apertura "0" tiene que ir después del cobre de las aperturas comunes: cuando
- * toca cobre de una apertura que el archivo dibujó antes (o es un agregado posterior, seq -1). Si no, al escribir las
- * regiones primero, ese cobre volvía a tapar lo borrado (la máscara del código QR, una región LPC después de pistas).
- */
-bool clearMustFollowApertures(const Gerber& g, const std::vector<std::string>& order, long long seq, const Shape& clear) {
-    const BoundingBox cb = clear.bounds().value_or(BoundingBox{});
-    std::optional<PreparedShape> prep;
-    for (const std::string& id : order) {
-        const Aperture& ap = g.apertures().at(id);
-        if (id == "0" || ap.type == "AM") continue;
-        for (const ApertureGeometry& el : ap.geometry) {
-            if (!el.solid || el.solid->isEmpty() || el.seq < 0 || (seq >= 0 && el.seq > seq)) continue;
-            const BoundingBox b = el.solid->bounds().value_or(BoundingBox{});
-            if (b.xmin > cb.xmax || cb.xmin > b.xmax || b.ymin > cb.ymax || cb.ymin > b.ymax) continue;
-            if (!prep) prep.emplace(clear);
-            if (prep->intersects(*el.solid) && clear.intersection(*el.solid).area() > 1e-12) return true;
+void splitHoles(const Shape& shape, ShapeList& out) {
+    std::vector<Shape> work{shape};
+    while (!work.empty()) {
+        const Shape poly = work.back();
+        work.pop_back();
+        if (poly.isEmpty()) continue;
+        if (poly.type() != ShapeType::Polygon) {
+            for (const Shape& p : poly.parts())
+                if (p.type() == ShapeType::Polygon && p.area() > 0) work.push_back(p);
+            continue;
         }
-    }
-    return false;
-}
-
-void writeRegionsFixed(const Gerber& g, const std::vector<std::string>& order, GerberWriter& w,
-                       std::vector<DeferredClear>& deferred) {
-    struct Item {
-        std::optional<Shape> region;  // polígono (región)
-        std::optional<Shape> other;   // línea o punto de la apertura "0"
-        std::optional<Shape> clear;
-        BoundingBox box;
-    };
-    std::vector<Item> items;
-    auto addSolid = [&](const Shape& geo, const std::optional<Shape>& clear) {
-        bool first = true;
-        for (const Shape& part : geo.parts()) {
-            if (part.isEmpty()) continue;
-            Item it;
-            if (part.type() == ShapeType::Polygon) it.region = part;
-            else it.other = part;
-            it.box = part.bounds().value_or(BoundingBox{});
-            if (first) it.clear = clear;
-            first = false;
-            items.push_back(std::move(it));
+        const ShapeList holes = poly.interiors();
+        if (holes.empty()) {
+            out.push_back(poly);
+            continue;
         }
-        if (first && clear) items.push_back(Item{std::nullopt, std::nullopt, clear, {}});
-    };
-    // Primero, qué borrados tienen que ir con las aperturas comunes. Lo que la "0" o una macro dibuja después de
-    // uno de ellos también va en ese flujo (si no, el borrado lo taparía): los del archivo con seq mayor y los
-    // agregados después (seq -1) que siguen en la lista.
-    long long fileThreshold = -1;      // el menor seq del archivo con un borrado diferido (-1: ninguno)
-    std::size_t addedFrom = SIZE_MAX;  // desde qué elemento (en este recorrido) se difieren los agregados después
-    std::set<const ApertureGeometry*> deferClear;
-    {
-        std::size_t pos = 0;
-        for (const std::string& id : order) {
-            const Aperture& ap = g.apertures().at(id);
-            if (id != "0" && ap.type != "AM") continue;
-            for (const ApertureGeometry& el : ap.geometry) {
-                if (el.clear && !el.clear->isEmpty() && clearMustFollowApertures(g, order, el.seq, *el.clear)) {
-                    deferClear.insert(&el);
-                    if (el.seq >= 0) fileThreshold = fileThreshold < 0 ? el.seq : std::min(fileThreshold, el.seq);
-                    else addedFrom = std::min(addedFrom, pos);
-                }
-                ++pos;
-            }
+        std::vector<double> xs;
+        for (const Shape& h : holes) {
+            const BoundingBox hb = Shape::polygon(h.coordinates()).bounds().value_or(BoundingBox{});
+            xs.push_back((hb.xmin + hb.xmax) / 2);
         }
-    }
-    std::size_t pos = 0;
-    for (const std::string& id : order) {
-        const Aperture& ap = g.apertures().at(id);
-        if (id != "0" && ap.type != "AM") continue;
-        for (const ApertureGeometry& el : ap.geometry) {
-            const std::size_t here = pos++;
-            std::optional<Shape> clear = el.clear && !el.clear->isEmpty() ? el.clear : std::nullopt;
-            std::optional<Shape> solid = el.solid && !el.solid->isEmpty() ? el.solid : std::nullopt;
-            const bool later = (el.seq >= 0 && fileThreshold >= 0 && el.seq > fileThreshold) ||
-                               (el.seq < 0 && (fileThreshold >= 0 || here > addedFrom));
-            if (deferClear.count(&el) || (later && (solid || clear))) {
-                if (later) {
-                    deferred.push_back({el.seq, solid, clear});
-                    continue;
-                }
-                deferred.push_back({el.seq, std::nullopt, clear});
-                clear.reset();
-            }
-            if (solid) addSolid(*solid, clear);
-            else if (clear) items.push_back(Item{std::nullopt, std::nullopt, clear, {}});
-        }
-    }
-    // i va antes que j si un agujero de i toca a j (orden topológico estable; con ciclos, el orden de la lista).
-    const std::size_t n = items.size();
-    std::vector<std::vector<std::size_t>> after(n);
-    std::vector<int> indeg(n, 0);
-    auto overlaps = [](const BoundingBox& a, const BoundingBox& b) {
-        return a.xmin <= b.xmax && b.xmin <= a.xmax && a.ymin <= b.ymax && b.ymin <= a.ymax;
-    };
-    for (std::size_t i = 0; i < n; ++i) {
-        if (!items[i].region) continue;
-        for (const Shape& hole : items[i].region->interiors()) {
-            const Shape hp = Shape::polygon(hole.coordinates());
-            const BoundingBox hb = hp.bounds().value_or(BoundingBox{});
-            const PreparedShape prep(hp);
-            for (std::size_t j = 0; j < n; ++j) {
-                if (j == i) continue;
-                const Shape* s = items[j].region ? &*items[j].region : items[j].other ? &*items[j].other : nullptr;
-                if (!s || !overlaps(hb, items[j].box) || !prep.intersects(*s)) continue;
-                // Una región que solo toca el borde del agujero no se borra (y no arma un ciclo con su vecina).
-                if (items[j].region && hp.intersection(*s).area() <= 1e-12) continue;
-                if (std::find(after[i].begin(), after[i].end(), j) == after[i].end()) {
-                    after[i].push_back(j);
-                    ++indeg[j];
-                }
-            }
-        }
-    }
-    std::vector<std::size_t> sorted;
-    sorted.reserve(n);
-    std::set<std::size_t> ready;
-    for (std::size_t i = 0; i < n; ++i)
-        if (indeg[i] == 0) ready.insert(i);
-    while (!ready.empty()) {
-        const std::size_t i = *ready.begin();
-        ready.erase(ready.begin());
-        sorted.push_back(i);
-        for (std::size_t j : after[i])
-            if (--indeg[j] == 0) ready.insert(j);
-    }
-    if (sorted.size() != n) {  // ciclo: lo que queda, en el orden de la lista
-        std::vector<bool> done(n, false);
-        for (std::size_t i : sorted) done[i] = true;
-        for (std::size_t i = 0; i < n; ++i)
-            if (!done[i]) sorted.push_back(i);
-    }
-    for (std::size_t i : sorted) {
-        const Item& it = items[i];
-        if (it.region) writeRegion(w, *it.region);
-        else if (it.other && it.other->type() == ShapeType::Point) w.point(*it.other);
-        else if (it.other) w.path(it.other->coordinates(), true);
-        if (it.clear) {
-            for (const Shape& c : it.clear->parts()) {
-                if (c.type() != ShapeType::Polygon || c.isEmpty()) continue;
-                w.out += "%LPC*%\nG36*\n";
-                w.path(c.exterior().coordinates(), true);
-                w.out += "D02*\nG37*\n%LPD*%\n";
-            }
-        }
+        std::nth_element(xs.begin(), xs.begin() + xs.size() / 2, xs.end());
+        const double x = xs[xs.size() / 2];
+        const BoundingBox b = poly.bounds().value_or(BoundingBox{});
+        const double m = 1.0 + (b.xmax - b.xmin) + (b.ymax - b.ymin);
+        for (const Shape& half :
+             {Shape::box(b.xmin - m, b.ymin - m, x, b.ymax + m), Shape::box(x, b.ymin - m, b.xmax + m, b.ymax + m)})
+            for (const Shape& p : poly.intersection(half).parts())
+                if (p.type() == ShapeType::Polygon && p.area() > 0) work.push_back(p);
     }
 }
 
 /**
- * Parte un polígono con agujeros en polígonos sin agujeros (cortándolo con una vertical por cada agujero). En el flujo
- * de las aperturas un agujero escrito en polaridad clara borraría también el cobre dibujado antes dentro de él.
+ * Escribe @p shape como regiones sin agujeros (ver splitHoles), en la polaridad que esté. Cada pieza se escribe con los
+ * decimales del archivo; si así redondeada no es un polígono válido (dos módulos de un código QR que se tocan en una
+ * esquina dejan el contorno tocándose a sí mismo) se escribe en triángulos. Las astillas que redondeadas quedan sin área
+ * no se escriben: el lector las rechaza ("un anillo requiere al menos 4 coordenadas").
  */
-void splitHoles(const Shape& poly, ShapeList& out, int depth = 0) {
-    if (poly.isEmpty()) return;
-    if (poly.type() != ShapeType::Polygon) {
-        for (const Shape& p : poly.parts()) splitHoles(p, out, depth);
-        return;
-    }
-    const ShapeList holes = poly.interiors();
-    if (holes.empty() || depth > 64) {
-        out.push_back(poly);
-        return;
-    }
-    const BoundingBox b = poly.bounds().value_or(BoundingBox{});
-    const BoundingBox hb = Shape::polygon(holes.front().coordinates()).bounds().value_or(BoundingBox{});
-    const double x = (hb.xmin + hb.xmax) / 2;
-    const double m = 1.0 + (b.xmax - b.xmin) + (b.ymax - b.ymin);
-    for (const Shape& half : {Shape::box(b.xmin - m, b.ymin - m, x, b.ymax + m), Shape::box(x, b.ymin - m, b.xmax + m, b.ymax + m)})
-        for (const Shape& p : poly.intersection(half).parts())
-            if (p.type() == ShapeType::Polygon && p.area() > 0) splitHoles(p, out, depth + 1);
-}
-
-/// Escribe @p shape como regiones sin agujeros (ver splitHoles), en la polaridad que esté.
 void writeRegionsNoHoles(GerberWriter& w, const Shape& shape) {
     ShapeList pieces;
     splitHoles(shape, pieces);
-    for (const Shape& p : pieces) {
+    const double q = std::pow(10.0, w.f.fract);
+    const double unit = w.factor * q;  // de mm (o pulgadas) a unidades enteras del archivo
+    // Los puntos redondeados como los escribe el archivo (sin repetidos seguidos ni el cierre); vacío si no tiene área.
+    auto rounded = [&](const std::vector<Point2D>& c) {
+        std::vector<Point2D> r;
+        for (const Point2D& pt : c) {
+            const Point2D k{std::llround(pt.x * unit) / unit, std::llround(pt.y * unit) / unit};
+            if (r.empty() || !(r.back() == k)) r.push_back(k);
+        }
+        if (r.size() > 1 && r.front() == r.back()) r.pop_back();
+        if (r.size() < 3) return std::vector<Point2D>{};
+        long double area2 = 0;
+        for (std::size_t i = 0; i < r.size(); ++i) {
+            const Point2D& a = r[i];
+            const Point2D& bb = r[(i + 1) % r.size()];
+            area2 += static_cast<long double>(a.x) * bb.y - static_cast<long double>(bb.x) * a.y;
+        }
+        if (std::fabs(static_cast<double>(area2)) * unit * unit < 0.5) return std::vector<Point2D>{};
+        return r;
+    };
+    auto emit = [&](const std::vector<Point2D>& r) {
         w.out += "G36*\n";
-        w.path(p.exterior().coordinates(), false);
+        std::vector<Point2D> closed = r;
+        closed.push_back(r.front());
+        w.path(closed, true);
         w.out += "D02*\nG37*\n";
+    };
+    for (const Shape& p : pieces) {
+        std::vector<Point2D> r = rounded(p.exterior().coordinates());
+        if (r.empty()) continue;
+        std::vector<Point2D> ring = r;
+        ring.push_back(r.front());
+        if (ring.size() >= 4 && Shape::polygon(ring).isValid()) {
+            emit(r);
+            continue;
+        }
+        const std::vector<Point2D> tri = p.triangulate();
+        for (std::size_t i = 0; i + 2 < tri.size(); i += 3) {
+            const std::vector<Point2D> t = rounded({tri[i], tri[i + 1], tri[i + 2], tri[i]});
+            if (!t.empty()) emit(t);
+        }
     }
 }
 
@@ -324,128 +204,89 @@ bool apertureReproduces(const Aperture& ap, const Shape& follow, const Shape& sh
 }
 
 /**
- * Las aperturas comunes (no la "0" ni las macros, que ya escribió writeRegionsFixed). Errores del original corregidos:
- * de un elemento borrado (polaridad clara, leído de un archivo) escribía el trazo o el destello en polaridad oscura y
- * después el contorno de lo borrado como un trazo de la apertura en polaridad clara (un agujero de radio r quedaba de
- * radio 2r), y al escribir apertura por apertura lo borrado de una apertura anterior se perdía. Ahora los elementos
- * salen en el orden del archivo (ApertureGeometry::seq) y lo borrado con su trazo o destello en polaridad clara.
+ * Corregido (sección 14): todos los elementos (también los de la apertura "0" y los de las macros) en un solo flujo, en
+ * el orden del archivo (ApertureGeometry::seq; lo agregado después de leer, al final). El original escribe primero la
+ * "0" con los agujeros de cada región en polaridad clara y después las demás aperturas una por una, con el trazo o el
+ * destello en polaridad oscura aunque fuera un borrado: los agujeros se agrandaban, lo borrado de una apertura anterior
+ * se perdía y los agujeros de una región borraban lo dibujado antes adentro. Ahora cada elemento sale con su trazo o
+ * destello si su figura sigue siendo la de su apertura y, si no (las regiones, las macros, lo que cambiaron Restar, el
+ * editor o la Compensación de grabado), como regiones sin agujeros (splitHoles); lo borrado, igual en polaridad clara.
  */
-void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order, GerberWriter& w,
-                         const std::vector<DeferredClear>& deferred) {
+void writeGerberFixed(const Gerber& g, const std::vector<std::string>& order, GerberWriter& w) {
     struct Ref {
         long long seq;
         std::size_t apIndex, elIndex;
         const std::string* id;
-        const ApertureGeometry* el;   // nullptr: un elemento diferido de la apertura "0" o de una macro
-        const DeferredClear* def{nullptr};
+        const ApertureGeometry* el;
     };
     std::vector<Ref> refs;
     for (std::size_t a = 0; a < order.size(); ++a) {
-        const std::string& id = order[a];
-        const Aperture& ap = g.apertures().at(id);
-        if (id == "0" || ap.type == "AM") continue;
-        for (std::size_t e = 0; e < ap.geometry.size(); ++e) refs.push_back({ap.geometry[e].seq, a, e, &id, &ap.geometry[e]});
+        const Aperture& ap = g.apertures().at(order[a]);
+        for (std::size_t e = 0; e < ap.geometry.size(); ++e)
+            refs.push_back({ap.geometry[e].seq, a, e, &order[a], &ap.geometry[e]});
     }
-    // Los del archivo, en su lugar; los agregados después a la "0" (seq -1, la máscara del QR) antes que los
-    // agregados después a las aperturas comunes (los módulos del QR van encima de su máscara).
-    for (std::size_t k = 0; k < deferred.size(); ++k)
-        refs.push_back({deferred[k].seq, 0, k, nullptr, nullptr, &deferred[k]});
-    // Los del archivo en su orden; los agregados después (seq -1: perforaciones, fiduciales...) al final, por apertura.
     std::stable_sort(refs.begin(), refs.end(), [](const Ref& x, const Ref& y) {
         const bool fx = x.seq >= 0, fy = y.seq >= 0;
         if (fx != fy) return fx;
         if (fx) return x.seq < y.seq;
-        if ((x.def != nullptr) != (y.def != nullptr)) return x.def != nullptr;
         return x.apIndex != y.apIndex ? x.apIndex < y.apIndex : x.elIndex < y.elIndex;
     });
     const std::string* current = nullptr;
+    auto select = [&](const std::string* id) {
+        if (current && *current == *id) return;
+        w.out += "D" + *id + "*\n";
+        current = id;
+    };
     auto stroke = [&](const Shape& s) {
         if (s.type() == ShapeType::Point) w.point(s);
         else if (s.type() == ShapeType::MultiLineString) for (const Shape& part : s.parts()) w.path(part.coordinates(), true);
         else w.path(s.coordinates(), true);
     };
-    // Las figuras diferidas seguidas (sin borrado entre ellas) se escriben de afuera hacia adentro: un polígono con
-    // agujeros antes que lo que está dentro de ellos (el negativo de un código QR y sus islas), porque los agujeros se
-    // escriben en polaridad clara y borrarían lo de adentro escrito antes.
-    std::vector<Shape> pendingParts;
-    auto flushParts = [&] {
-        auto outerArea = [](const Shape& s) {
-            return s.type() == ShapeType::Polygon ? Shape::polygon(s.exterior().coordinates()).area() : 0.0;
-        };
-        std::stable_sort(pendingParts.begin(), pendingParts.end(),
-                         [&](const Shape& a, const Shape& b) { return outerArea(a) > outerArea(b); });
-        for (const Shape& part : pendingParts) {
-            if (part.type() == ShapeType::Polygon) writeRegionsNoHoles(w, part);
-            else if (part.type() == ShapeType::Point) w.point(part);
-            else w.path(part.coordinates(), true);
-        }
-        pendingParts.clear();
-    };
     for (const Ref& r : refs) {
-        if (!r.def || r.def->clear) flushParts();
-        if (r.def) {
-            if (r.def->solid) {
-                for (const Shape& part : r.def->solid->parts())
-                    if (!part.isEmpty()) pendingParts.push_back(part);
-            }
-            if (r.def->clear) flushParts();
-            if (r.def->clear) {
-                w.out += "%LPC*%\n";
-                writeRegionsNoHoles(w, *r.def->clear);
-                w.out += "%LPD*%\n";
-            }
-            continue;
-        }
-        if (current != r.id && (!current || *current != *r.id)) {
-            w.out += "D" + *r.id + "*\n";
-            current = r.id;
-        }
         const ApertureGeometry& el = *r.el;
         const Aperture& ap = g.apertures().at(*r.id);
-        const bool clearOnly = el.clear && !el.clear->isEmpty() && !el.solid;
+        // La "0" y las macros no tienen una apertura que se pueda destellar (las macros no se declaran).
+        const bool special = *r.id == "0" || ap.type == "AM" || ap.type == "REG";
         const bool hasFollow = el.follow && !el.follow->isEmpty();
-        if (!clearOnly && el.solid && !el.solid->isEmpty() && el.solid->area() > 0 &&
-            (!hasFollow || !apertureReproduces(ap, *el.follow, *el.solid))) {
-            // La figura ya no es la de la apertura (o no tiene trazo): como región, tal cual.
-            writeRegionsNoHoles(w, *el.solid);
-            if (el.clear && !el.clear->isEmpty() && el.clear->type() == ShapeType::Point) {
-                w.out += "%LPC*%\n";
-                w.point(*el.clear);
-                w.out += "%LPD*%\n";
+        const bool hasSolid = el.solid && !el.solid->isEmpty();
+        const bool hasClear = el.clear && !el.clear->isEmpty();
+        if (hasSolid) {
+            if (el.solid->area() > 0) {
+                if (!special && hasFollow && apertureReproduces(ap, *el.follow, *el.solid)) {
+                    select(r.id);
+                    stroke(*el.follow);
+                } else {
+                    writeRegionsNoHoles(w, *el.solid);
+                }
+            } else if (!special && hasFollow) {
+                select(r.id);
+                stroke(*el.follow);
+            } else if (el.solid->type() == ShapeType::Point) {
+                w.point(*el.solid);  // un punto suelto de la "0", con la apertura elegida (como el original)
+            } else if (el.solid->type() != ShapeType::MultiLineString) {
+                w.path(el.solid->coordinates(), true);
             }
-            continue;
+        } else if (!el.clear && !special && hasFollow) {
+            select(r.id);  // solo el trazo
+            stroke(*el.follow);
         }
-        if (clearOnly && el.clear->area() > 0 && (!hasFollow || !apertureReproduces(ap, *el.follow, *el.clear))) {
+        if (!hasClear) continue;  // un borrado que quedó vacío (achicado) no se escribe
+        if (el.clear->type() == ShapeType::Point) {
+            if (!special) select(r.id);
             w.out += "%LPC*%\n";
-            writeRegionsNoHoles(w, *el.clear);
-            w.out += "%LPD*%\n";
-            continue;
-        }
-        if (!clearOnly) {
-            if (el.follow && !el.follow->isEmpty()) stroke(*el.follow);
-            if (el.clear && !el.clear->isEmpty() && el.clear->type() == ShapeType::Point) {
-                w.out += "%LPC*%\n";
-                w.point(*el.clear);
-                w.out += "%LPD*%\n";
-            }
-            continue;
-        }
-        w.out += "%LPC*%\n";
-        if (el.follow && !el.follow->isEmpty()) {
-            stroke(*el.follow);  // el mismo trazo o destello, borrando
-        } else if (el.clear->type() == ShapeType::Point) {
             w.point(*el.clear);  // las perforaciones de Perforar Gerber
-        } else {
-            for (const Shape& c : el.clear->parts()) {  // sin trazo: la figura como región
-                if (c.type() != ShapeType::Polygon || c.isEmpty()) continue;
-                w.out += "G36*\n";
-                w.path(c.exterior().coordinates(), true);
-                w.out += "D02*\nG37*\n";
+            w.out += "%LPD*%\n";
+        } else if (el.clear->area() > 0) {
+            w.out += "%LPC*%\n";
+            if (!hasSolid && !special && hasFollow && apertureReproduces(ap, *el.follow, *el.clear)) {
+                select(r.id);
+                stroke(*el.follow);  // el mismo trazo o destello, borrando
+            } else {
+                writeRegionsNoHoles(w, *el.clear);
             }
+            w.out += "%LPD*%\n";
         }
-        w.out += "%LPD*%\n";
     }
-    flushParts();
 }
 
 }  // namespace
@@ -487,10 +328,10 @@ std::string exportGerber(const Gerber& g, const GerberExportFormat& fmtIn, const
     head += "G90*\nG01*\n%LPD*%\n";
 
     GerberWriter w{fmt, factor, {}};
-    std::vector<DeferredClear> deferredClears;
     if (!reproduceOriginalBugs()) {
-        writeRegionsFixed(g, order, w, deferredClears);
-    } else
+        writeGerberFixed(g, order, w);
+        return head + w.out + "M02*\n";
+    }
     // La apertura "0": regiones (G36/G37) con sus agujeros en polaridad clara, y líneas o puntos sueltos.
     if (const auto it = g.apertures().find("0"); it != g.apertures().end()) {
         for (const ApertureGeometry& el : it->second.geometry) {
@@ -522,10 +363,6 @@ std::string exportGerber(const Gerber& g, const GerberExportFormat& fmtIn, const
                 w.out += "D02*\nG37*\n%LPD*%\n";
             }
         }
-    }
-    if (!reproduceOriginalBugs()) {
-        writeAperturesFixed(g, order, w, deferredClears);
-        return head + w.out + "M02*\n";
     }
     for (const std::string& id : order) {
         if (id == "0") continue;

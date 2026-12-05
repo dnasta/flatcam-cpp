@@ -1,6 +1,7 @@
 #include "core/OriginalBugs.h"
 #include "tools/EtchCompensation.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace flatcam {
@@ -47,6 +48,12 @@ EtchResult etchCompensate(const Gerber& g, double offset, int steps) {
                 // agrandada el agujero salía más grande).
                 if (el.clear && el.clear->area() > 0) el.clear = el.clear->buffer(-offset, steps);
             }
+            // Un borrado que desaparece al achicarse (más chico que dos veces el desplazamiento) ya no borra nada.
+            ap.geometry.erase(std::remove_if(ap.geometry.begin(), ap.geometry.end(),
+                                             [](const ApertureGeometry& el) {
+                                                 return !el.solid && el.clear && el.clear->isEmpty();
+                                             }),
+                              ap.geometry.end());
         }
         r.follow = g.followGeometry();
         return r;

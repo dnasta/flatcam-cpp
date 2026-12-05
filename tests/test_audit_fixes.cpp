@@ -1210,3 +1210,96 @@ TEST(ExportFixed, Round11RegionsWithHolesAndEarlierClears) {
     EXPECT_NEAR(editedArea(m2, &solid), 4.0, 0.01) << text;
     EXPECT_NEAR(solid, 4.0, 0.01);
 }
+
+namespace {
+/// Diferencia simétrica entre la geometría del Gerber y la del Gerber exportado y vuelto a leer (-1: no se puede leer).
+double reexportedSymDiff(const Gerber& g, const ShapeList& solid, std::string* text = nullptr) {
+    GerberExportFormat f;
+    f.units = "MM";
+    f.appUnits = "MM";
+    f.whole = 3;
+    f.fract = 6;
+    const std::string out = exportGerber(g, f, {});
+    if (text) *text = out;
+    std::vector<std::string> lines;
+    std::istringstream in(out);
+    for (std::string l; std::getline(in, l);) lines.push_back(l);
+    Gerber back;
+    if (!back.parseLines(lines)) return -1;
+    return Shape::unaryUnion(back.solidGeometry()).symmetricDifference(Shape::unaryUnion(solid)).area();
+}
+}  // namespace
+
+TEST(ExportFixed, Round12OneStreamManyHolesSliversAndVanishedClears) {
+    OriginalBugsScope fixed(false);
+    std::string text;
+    // Muchos agujeros en un elemento que va como región (antes, a partir de 64 cortes se perdían).
+    {
+        std::vector<Shape> holes;
+        ShapeList hs;
+        for (int i = 0; i < 100; ++i) hs.push_back(Shape::box(i * 2 + 0.5, 0.5, i * 2 + 1.5, 1.5));
+        const Shape solid = Shape::box(0, 0, 200, 2).difference(Shape::unaryUnion(hs));
+        Gerber g;
+        Aperture ap;
+        ap.type = "C";
+        ap.size = 1.0;
+        ap.hasGeometry = true;
+        ApertureGeometry el;
+        el.solid = solid;
+        el.follow = Shape::point({100, 1});
+        ap.geometry.push_back(el);
+        g.restore({solid}, {}, {{"10", ap}}, 3, 6, std::string());
+        EXPECT_NEAR(reexportedSymDiff(g, {solid}, &text), 0.0, 1e-3);
+    }
+    // QR negativo de versión 10 con módulos de 1/10: las astillas de los cortes hacían ilegible el archivo.
+    {
+        Gerber t;
+        ASSERT_TRUE(t.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "D10*", "X0Y0D02*", "X1000000Y0D01*", "M02*"}));
+        const QrGeometry geo = qrGeometry(qrMake(std::string(100, 'A'), 10, QrErrorCorrection::L), 1, 4);
+        const QrGerber neg = qrInsert(t, geo, {5, 0}, 1, 4, false, true);
+        Gerber n;
+        n.restore(neg.solid, {}, neg.apertures, 3, 6, std::string());
+        const double d = reexportedSymDiff(n, neg.solid, &text);
+        EXPECT_GE(d, 0.0) << "no se pudo volver a leer";
+        EXPECT_LT(d, 1e-3);
+    }
+    // Compensación de grabado: un borrado que desaparece no se escribe como cobre.
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "%ADD11C,0.08*%", "D10*", "X0Y0D03*",
+                                  "%LPC*%", "D11*", "X5000000Y0D03*", "%LPD*%", "M02*"}));
+        const EtchResult etch = etchCompensate(g, 0.05);
+        Gerber c;
+        c.restore(etch.solid, etch.follow, etch.apertures, 3, 6, std::string());
+        EXPECT_NEAR(reexportedSymDiff(c, etch.solid, &text), 0.0, 1e-3) << text;
+    }
+    // Restar: un borrado que pasa a la "0" se escribe en su lugar (seq) y con sus agujeros.
+    {
+        Gerber target;
+        ASSERT_TRUE(target.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,2.0*%", "G36*", "X-3000000Y-3000000D02*",
+                                       "G01X3000000Y-3000000D01*", "X3000000Y3000000D01*", "X-3000000Y3000000D01*",
+                                       "X-3000000Y-3000000D01*", "G37*", "%LPC*%", "D10*", "X0Y0D03*", "%LPD*%", "M02*"}));
+        Gerber sub;
+        ASSERT_TRUE(sub.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,0.5*%", "%ADD11C,1.0*%", "D11*",
+                                    "X20000000Y20000000D03*", "%LPC*%", "D10*", "X0Y0D03*", "%LPD*%", "M02*"}));
+        const SubtractGerberResult r = subtractGerber(target, sub);
+        ASSERT_FALSE(r.failed);
+        Gerber s;
+        s.restore(r.solid, {}, r.apertures, 3, 6, std::string());
+        EXPECT_NEAR(reexportedSymDiff(s, r.solid, &text), 0.0, 1e-3) << text;
+    }
+    // Una isla de la "0" posterior a un borrado de una apertura común queda encima.
+    {
+        Gerber target;
+        ASSERT_TRUE(target.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10R,4.0X4.0*%", "%ADD11C,2.0*%",
+                                       "%ADD12C,1.0*%", "D10*", "X0Y0D03*", "%LPC*%", "D11*", "X0Y0D03*", "%LPD*%",
+                                       "D12*", "X0Y0D03*", "M02*"}));
+        Gerber sub;
+        ASSERT_TRUE(sub.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10R,0.2X0.2*%", "D10*", "X400000Y0D03*", "M02*"}));
+        const SubtractGerberResult r = subtractGerber(target, sub);
+        ASSERT_FALSE(r.failed);
+        Gerber s;
+        s.restore(r.solid, {}, r.apertures, 3, 6, std::string());
+        EXPECT_NEAR(reexportedSymDiff(s, r.solid, &text), 0.0, 1e-3) << text;
+    }
+}
