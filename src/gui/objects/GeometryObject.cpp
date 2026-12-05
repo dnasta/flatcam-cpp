@@ -313,6 +313,11 @@ std::unique_ptr<CNCJobObject> GeometryObject::makeCncJob(const std::vector<int>&
         s.toolSettings.toolDia = t.tooldia;
         s.toolSettings.offsetKind = t.offset.toLower() == "path" ? "Path" : t.offset.toLower().toStdString();
         s.toolSettings.offsetValue = t.offsetValue;
+        // mtool_gen_cncjob: la segmentación y la sonda salen siempre de las preferencias (no del formulario).
+        s.toolSettings.segX = defNum("geometry_segx", 0.0);
+        s.toolSettings.segY = defNum("geometry_segy", 0.0);
+        s.zPdepth = defNum("geometry_z_pdepth", -0.02);
+        s.feedrateProbe = defNum("geometry_feedrate_probe", 75.0);
         s.headerBounds = BoundingBox{b.left(), b.top(), b.right(), b.bottom()};
         s.exclusionAreas = exclusionAreas;
         for (const Shape& sh : t.solidGeometry) {

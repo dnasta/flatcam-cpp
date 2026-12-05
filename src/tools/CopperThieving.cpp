@@ -113,6 +113,11 @@ ThievingResult copperThieving(const Gerber& g, const ThievingParams& p, const Sh
                 r.error = "The fill size and spacing can't both be zero.";
                 return r;
             }
+            // Un paso chico pero válido (0,0002 desde la interfaz) daba miles de millones de celdas y no terminaba.
+            if (((x1 - x0) / step + 1) * ((y1 - y0) / step + 1) > 1e6) {
+                r.error = "The fill is too fine: it would have more than a million cells.";
+                return r;
+            }
             double nx = x0 + h, ny = y0 + h;
             while (nx <= x1 - h) {
                 while (ny <= y1 - h) {
@@ -148,6 +153,10 @@ ThievingResult copperThieving(const Gerber& g, const ThievingParams& p, const Sh
             const double half = p.lineSize / 2.0;
             if (!(p.lineSize + p.lineSpacing >= 1e-6)) {  // como la grilla de puntos: no terminaba
                 r.error = "The fill size and spacing can't both be zero.";
+                return r;
+            }
+            if ((x1 - x0 + y1 - y0) / (p.lineSize + p.lineSpacing) > 1e6) {
+                r.error = "The fill is too fine: it would have more than a million cells.";
                 return r;
             }
             ShapeList outline;

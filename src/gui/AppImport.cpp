@@ -5,6 +5,8 @@
 #include <QStringDecoder>
 #include <QtEndian>
 
+#include <cmath>
+
 #include "gui/editors/GeoEditor.h"
 #include "core/OriginalBugs.h"
 #include "gui/App.h"
@@ -21,6 +23,15 @@
 #include "parsers/SvgImport.h"
 
 namespace flatcam::gui {
+
+namespace {
+/// La herramienta de lo importado (import_svg, import_dxf, ParseHPGL2): `geometry_cnctooldia` redondeado a los
+/// decimales de la aplicación (antes 2,4 fijo, también con la aplicación en pulgadas).
+double importToolDia() {
+    const double p = std::pow(10.0, appDecimals());
+    return std::round(defNum("geometry_cnctooldia", 2.4) * p) / p;
+}
+}  // namespace
 
 FlatCAMObj* App::importSvg(const QString& filename, bool asGerber, const QString& outname) {
     QFile f(filename);
@@ -58,11 +69,11 @@ FlatCAMObj* App::importSvg(const QString& filename, bool asGerber, const QString
         g->restore(r.geometry, {}, {{"0", ap}}, 3, 4, text);
         obj = addObject(std::make_unique<GerberObject>(name, std::move(g)));
     } else {
-        // Geometry.import_svg: una herramienta con geometry_cnctooldia (2,4) y toda la geometría.
+        // Geometry.import_svg: una herramienta con geometry_cnctooldia y toda la geometría.
         auto geo = std::make_unique<GeometryObject>(name);
         geo->solidGeometry() = r.geometry;
         GeometryTool t = defaultGeometryTool();
-        t.tooldia = 2.4;
+        t.tooldia = importToolDia();  // float(defaults["geometry_cnctooldia"]) con los decimales de la aplicación
         t.solidGeometry = r.geometry;
         geo->tools()[1] = t;
         obj = addObject(std::move(geo));
@@ -121,7 +132,7 @@ FlatCAMObj* App::importDxf(const QString& filename, bool asGerber, const QString
         auto geo = std::make_unique<GeometryObject>(name);
         geo->solidGeometry() = r.geometry;
         GeometryTool t = defaultGeometryTool();
-        t.tooldia = 2.4;  // geometry_cnctooldia
+        t.tooldia = importToolDia();  // float(defaults["geometry_cnctooldia"]) con los decimales de la aplicación
         t.solidGeometry = r.geometry;
         geo->tools()[1] = t;
         obj = addObject(std::move(geo));
@@ -161,7 +172,7 @@ FlatCAMObj* App::openHpgl2(const QString& filename) {
     geo->solidGeometry() = r.solidGeometry;
     for (const auto& [pen, shapes] : r.tools) {
         GeometryTool t = defaultGeometryTool();
-        t.tooldia = 2.4;
+        t.tooldia = importToolDia();  // float(defaults["geometry_cnctooldia"]) con los decimales de la aplicación
         t.type = "Iso";
         t.solidGeometry = shapes;
         geo->tools()[pen] = t;

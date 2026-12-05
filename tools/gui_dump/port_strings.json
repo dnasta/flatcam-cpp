@@ -263,5 +263,15 @@
   "ro": "Dimensiunea și distanța umplerii nu pot fi ambele zero.",
   "ru": "Размер и шаг заполнения не могут быть одновременно равны нулю.",
   "tr": "Dolgu boyutu ve aralığı ikisi birden sıfır olamaz."
+ },
+ "The fill is too fine: it would have more than a million cells.": {
+  "es": "El relleno es demasiado fino: tendría más de un millón de celdas.",
+  "de": "Die Füllung ist zu fein: Sie hätte mehr als eine Million Zellen.",
+  "fr": "Le remplissage est trop fin : il aurait plus d'un million de cellules.",
+  "it": "Il riempimento è troppo fine: avrebbe più di un milione di celle.",
+  "pt_BR": "O preenchimento é fino demais: teria mais de um milhão de células.",
+  "ro": "Umplerea este prea fină: ar avea peste un milion de celule.",
+  "ru": "Заполнение слишком мелкое: в нём было бы больше миллиона ячеек.",
+  "tr": "Dolgu çok ince: bir milyondan fazla hücresi olurdu."
  }
 }

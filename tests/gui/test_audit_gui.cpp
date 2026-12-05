@@ -1095,3 +1095,36 @@ TEST(GuiAudit, OriginalModeGeometryEditorShowsPropertiesAfterSaving) {
     app.editorToObject(true);
     EXPECT_EQ(app.ui()->properties_scroll_area->widget(), a->propertiesUi());
 }
+
+TEST(GuiAudit, GeometryCncJobUsesProbeAndSegmentationPreferences) {
+    // Ronda 15: el CNC Job de la Geometría no leía geometry_z_pdepth, geometry_feedrate_probe ni geometry_segx/segy
+    // (mtool_gen_cncjob los toma de las preferencias): la sonda bajaba -0,02 a 75 y no segmentaba.
+    App app;
+    app.preferences()->set("geometry_z_pdepth", JsonValue::real(-0.5));
+    app.preferences()->set("geometry_feedrate_probe", JsonValue::real(10.0));
+    CNCJobObject* plain = squareJob(app, "Toolchange_Probe_MACH3");
+    ASSERT_NE(plain, nullptr) << info(app).toStdString();
+    const std::string a = plain->exportText();
+    EXPECT_NE(a.find("G31 Z-0.5000"), std::string::npos) << a;
+    EXPECT_NE(a.find("F10.00"), std::string::npos) << a;
+    app.preferences()->set("geometry_segx", JsonValue::real(1.0));
+    app.preferences()->set("geometry_segy", JsonValue::real(1.0));
+    CNCJobObject* seg = squareJob(app, "default");
+    ASSERT_NE(seg, nullptr);
+    const std::string b = seg->exportText();
+    EXPECT_GT(std::count(b.begin(), b.end(), '\n'), std::count(a.begin(), a.end(), '\n') + 20) << b;
+}
+
+TEST(GuiAudit, ImportedGeometriesUseThePreferredToolDiameter) {
+    // Ronda 15: SVG, DXF y HPGL2 importados como Geometría tenían una herramienta de 2,4 fija (2,4" en pulgadas).
+    App app;
+    app.preferences()->set("geometry_cnctooldia", JsonValue::string("1.5"));
+    const QString data = QString(FLATCAM_TEST_DATA_DIR);
+    for (FlatCAMObj* o : {app.importSvg(data + "/svg/shapes.svg", false), app.importDxf(data + "/dxf/entities.dxf", false),
+                          app.openHpgl2(data + "/hpgl2/basic.plt")}) {
+        auto* geo = dynamic_cast<GeometryObject*>(o);
+        ASSERT_NE(geo, nullptr) << info(app).toStdString();
+        ASSERT_FALSE(geo->tools().empty());
+        for (const auto& [id, t] : geo->tools()) EXPECT_NEAR(t.tooldia, 1.5, 1e-9) << geo->name().toStdString();
+    }
+}

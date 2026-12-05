@@ -1178,7 +1178,9 @@ bool CncJob::generateFromGeometry2(const ShapeList& solid, const Geometry2Settin
         inform("", "Starting G-Code for tool with diameter", ": " + pyFloatRepr(currentDia) + s.units + ".");
 
         GeoContext ctx{*pp, p, ts, &s.exclusionAreas, s.units == "IN", {0, 0}, std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::quiet_NaN(), std::nullopt};
-        ctx.zMoveArg = s.travelZ;  // create_gcode_*(..., z_move=z_move): el pedido, sin corregir
+        // create_gcode_*(..., z_move=z_move): el original pasa el pedido sin corregir, así que con una Z de viaje negativa
+        // las subidas entre trazados van con la fresa enterrada. Corregido: la Z de viaje ya corregida.
+        ctx.zMoveArg = reproduceOriginalBugs() ? s.travelZ : zMove;
         Point2D current{0, 0};
         double totalTravel = 0.0, totalCut = 0.0;
         int pathCount = 0;
@@ -1285,6 +1287,21 @@ bool CncJob::generateFromExcellonByTool(const Excellon& ex, const ExcellonByTool
         }
     }
     const bool fixed = !reproduceOriginalBugs();
+    // Corregido: la Z de viaje no se controlaba (con una negativa todos los viajes iban con la broca enterrada, con 0
+    // arrastrándola): como Perforación, pasa a positiva y con 0 falla.
+    PyNumber zMove = s.zMove;
+    if (fixed && !s.machinist) {
+        if (zMove.value() < 0) {
+            inform("WARNING", "The Travel Z parameter has negative value. It is the height value to travel between "
+                              "cuts.\nThe Z Travel parameter needs to have a positive value, assuming it is a typo "
+                              "therefore the app will convert the value to positive.Check the resulting CNC code "
+                              "(Gcode etc).");
+            zMove = PyNumber(-zMove.value());
+        } else if (zMove.value() == 0) {
+            inform("WARNING", "The Z Travel parameter is zero. This is dangerous, skipping file", ".");
+            return fail("fail");
+        }
+    }
 
     // ---- X,Y de cambio y final
     std::optional<std::vector<double>> xyToolchange = parseXYText(s.xyToolchange);
@@ -1339,7 +1356,7 @@ bool CncJob::generateFromExcellonByTool(const Excellon& ex, const ExcellonByTool
     if (zCut) p.zCut = PyNumber(*zCut);
     p.multidepth = s.multidepth;
     p.zDepthPerCut = s.depthPerCut;
-    p.zMove = s.zMove;
+    p.zMove = zMove;
     p.useUi = false;
     p.toolchange = s.toolchange;
     p.zToolchange = s.zToolchange;
@@ -1423,10 +1440,10 @@ bool CncJob::generateFromExcellonByTool(const Excellon& ex, const ExcellonByTool
         // locations[point] con una tupla (corregido: otro orden es el del archivo)
         if (!optimized && !salesman && !fixed) return false;
         for (const Point2D& pt : path) {
-            g += exclusionTravel(*pp, p, &s.exclusionAreas, {oldx, oldy}, pt, toolDia, s.units == "IN", s.zMove.value());
+            g += exclusionTravel(*pp, p, &s.exclusionAreas, {oldx, oldy}, pt, toolDia, s.units == "IN", zMove.value());
             p.x = pt.x;
             p.y = pt.y;
-            const double zm = std::fabs(s.zMove.value());
+            const double zm = std::fabs(zMove.value());
             if (s.multidepth && std::fabs(*zCut) > std::fabs(s.depthPerCut.value())) {
                 const double doc = *zCut;
                 for (const double z : drillDepths(doc, s.depthPerCut.value())) {

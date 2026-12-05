@@ -105,6 +105,10 @@ PasteGeometry solderPasteGeometry(const ShapeList& solid, const std::vector<std:
 }
 
 std::string solderPasteGcode(const ShapeList& paths, PreprocessorParams p, bool g90) {
+    // Corregido: con cncjob_coords_type = G91 el original escribe coordenadas incrementales (y dentro de cada trazo
+    // las calcula contra el incremento anterior, no contra la posición) bajo el G90 que pone Paste_1 en la cabecera:
+    // la pasta iba a otros lugares. Las coordenadas van siempre absolutas, como en los demás generadores.
+    if (!reproduceOriginalBugs()) g90 = true;
     const SolderPastePreprocessor pp;
     ShapeList flat;
     for (const Shape& s : paths) flatten(s, flat);

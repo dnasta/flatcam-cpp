@@ -4461,6 +4461,7 @@
 "The factor by which to scale the selected aperture.\nValues can be between 0.0000 and 999.9999": "Der Faktor, um den die ausgewählte Blende skaliert werden soll.\nDie Werte können zwischen 0,0000 und 999,9999 liegen",
 "The feedrate used while the probe is probing.": "Der Vorschub während der Sondenmessung.",
 "The file type of the saved film. Can be:\n- 'SVG' -> open-source vectorial format\n- 'PNG' -> raster image\n- 'PDF' -> portable document format": "Der Dateityp in dem gespeichert werden soll:\n- 'SVG' -> open-source vectorial format\n- 'PNG' -> raster image\n- 'PDF' -> portable document format",
+"The fill is too fine: it would have more than a million cells.": "Die Füllung ist zu fein: Sie hätte mehr als eine Million Zellen.",
 "The fill size and spacing can't both be zero.": "Größe und Abstand der Füllung dürfen nicht beide null sein.",
 "The following are coordinates for the copper features that could not be isolated:": "Die folgenden Koordinaten für die Kupfermerkmale konnten nicht isoliert werden:",
 "The font size of the annotation text. In pixels.": "Die Schriftgröße des Anmerkungstextes. In Pixeln.",

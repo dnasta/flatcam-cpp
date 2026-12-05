@@ -28,6 +28,7 @@
 #include "parsers/Excellon.h"
 #include "tools/Film.h"
 #include "tools/CopperThieving.h"
+#include "tools/SolderPaste.h"
 #include "tools/CutOut.h"
 #include "tools/QrCode.h"
 #include "tools/Fiducials.h"
@@ -1392,5 +1393,85 @@ TEST(ExportFixed, Round14InvalidRegionContoursAndNegativeEtch) {
         const double d = reexportedSymDiff(c, etch.solid, &text);
         EXPECT_GE(d, 0.0) << text;
         EXPECT_LT(d, 2e-3) << text;
+    }
+}
+
+TEST(AuditFixed, Round15TravelZSolderPasteG91AndThievingCells) {
+    OriginalBugsScope fixed(false);
+    // cncjob de Tcl (generate_from_geometry_2) con una Z de viaje negativa: las subidas iban a la Z negativa.
+    {
+        Geometry2Settings s;
+        s.toolDia = 1.0;
+        s.cutZ = -1.0;
+        s.travelZ = -2.0;
+        s.feedrate = 100;
+        s.feedrateZ = 100;
+        s.feedrateRapid = 1000;
+        CncJob job;
+        std::vector<CncMessage> msgs;
+        ASSERT_TRUE(job.generateFromGeometry2({Shape::lineString({{0, 0}, {10, 0}}), Shape::lineString({{20, 0}, {30, 0}})},
+                                              s, msgs));
+        EXPECT_EQ(job.gcode().find("Z-2.0000"), std::string::npos) << job.gcode();
+        EXPECT_NE(job.gcode().find("Z2.0000"), std::string::npos) << job.gcode();
+    }
+    // drillcncjob (generate_from_excellon_by_tool): la Z de viaje no se controlaba.
+    {
+        Excellon ex;
+        ASSERT_TRUE(ex.parseLines({"M48", "METRIC", "T1C1.0", "%", "T1", "X10.0Y10.0", "X20.0Y10.0", "M30"}));
+        ExcellonByToolSettings s;
+        s.zCut = PyNumber(-1.7);
+        s.zMove = PyNumber(-2.0);
+        s.feedrate = PyNumber(100);
+        s.zFeedrate = PyNumber(100);
+        s.feedrateRapid = PyNumber(1000);
+        s.endZ = PyNumber(10.0);
+        s.optType = "T";
+        CncJob job;
+        std::vector<CncMessage> msgs;
+        ASSERT_TRUE(job.generateFromExcellonByTool(ex, s, msgs));
+        EXPECT_EQ(job.gcode().find("Z-2.0000"), std::string::npos) << job.gcode();
+        s.zMove = PyNumber(0.0);
+        CncJob zero;
+        EXPECT_FALSE(zero.generateFromExcellonByTool(ex, s, msgs));
+    }
+    // Pasta de soldar con G91: las coordenadas van absolutas (la cabecera de Paste_1 dice G90).
+    {
+        PreprocessorParams p;
+        p.units = "MM";
+        p.coordsDecimals = 4;
+        p.frDecimals = 2;
+        p.tool = 1;
+        p.toolC = PyNumber(1.0);
+        p.zStart = PyNumber(0.05);
+        p.zDispense = PyNumber(0.1);
+        p.zStop = PyNumber(0.05);
+        p.zTravel = PyNumber(0.1);
+        p.zToolchange = PyNumber(1.0);
+        p.xyToolchange = std::array<PyNumber, 2>{PyNumber(0.0), PyNumber(0.0)};
+        p.xyEnd = std::array<PyNumber, 2>{PyNumber(0.0), PyNumber(0.0)};
+        p.frXY = PyNumber(150);
+        p.frZ = PyNumber(150);
+        p.frZDispense = PyNumber(1.0);
+        p.speedFwd = PyNumber(300);
+        p.dwellFwd = PyNumber(1);
+        p.speedRev = PyNumber(200);
+        p.dwellRev = PyNumber(1);
+        const ShapeList paths{Shape::lineString({{10, 10}, {12, 10}}), Shape::lineString({{20, 10}, {22, 10}, {22, 12}})};
+        EXPECT_EQ(solderPasteGcode(paths, p, false), solderPasteGcode(paths, p, true));
+    }
+    // Robo de cobre con un paso válido pero ínfimo: avisa en vez de no terminar.
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "D10*", "X0Y0D03*",
+                                  "X100000000Y100000000D03*", "M02*"}));
+        for (ThievingFill fill : {ThievingFill::Dot, ThievingFill::Square, ThievingFill::Line}) {
+            ThievingParams tp;
+            tp.fill = fill;
+            tp.dotDia = tp.squareSize = tp.lineSize = 0.0001;
+            tp.dotSpacing = tp.squareSpacing = tp.lineSpacing = 0.0001;
+            ShapeList flat;
+            const ThievingResult r = copperThieving(g, tp, {}, {}, flat);
+            EXPECT_EQ(r.error, "The fill is too fine: it would have more than a million cells.");
+        }
     }
 }

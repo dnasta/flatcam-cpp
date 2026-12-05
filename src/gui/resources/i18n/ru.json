@@ -4553,6 +4553,7 @@
 "The factor by which to scale the selected aperture.\nValues can be between 0.0000 and 999.9999": "Коэффициент масштабирования выбранного отверстия.\nЗначения могут быть между 0.0000 и 999.9999",
 "The feedrate used while the probe is probing.": "Скорость подачи, используемая во время зондирования.",
 "The file type of the saved film. Can be:\n- 'SVG' -> open-source vectorial format\n- 'PNG' -> raster image\n- 'PDF' -> portable document format": "Тип файла сохраненной пленки. Может быть:\n- 'SVG' -> векторный формат с открытым исходным кодом\n- 'PNG' -> растровое изображение\n- 'PDF' -> формат портативного документа",
+"The fill is too fine: it would have more than a million cells.": "Заполнение слишком мелкое: в нём было бы больше миллиона ячеек.",
 "The fill size and spacing can't both be zero.": "Размер и шаг заполнения не могут быть одновременно равны нулю.",
 "The following are coordinates for the copper features that could not be isolated:": "Ниже приведены координаты медных элементов, которые не могли быть изолированы:",
 "The font size of the annotation text. In pixels.": "Размер шрифта текста примечаний. В пикселях.",
