@@ -11,6 +11,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 
+#include "gui/ExclusionAreasManager.h"
 #include "gui/tools/PropertiesTool.h"
 #include "core/OriginalBugs.h"
 #include "gui/tools/ToolPanels.h"
@@ -263,6 +264,7 @@ void App::onToggleUnits(bool noPref) {
 }
 
 void App::scaleOpenToolUnits(double factor) {
+    if (excAreas_) excAreas_->scaleUnits(factor);  // las áreas de exclusión que usan todos los CNC Job
     if (drillingTool) drillingTool->scaleUnits(factor);
     if (nccTool) nccTool->scaleUnits(factor);
     if (paintTool) paintTool->scaleUnits(factor);

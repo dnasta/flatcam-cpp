@@ -43,7 +43,12 @@ FlatCAMObj* App::importSvg(const QString& filename, bool asGerber, const QString
     // Las fuentes (las mismas de la herramienta Texto) solo si hay textos: leerlas tarda.
     const FontParser* fonts =
         !reproduceOriginalBugs() && text.find("<text") != std::string::npos ? &GeoTextTool::fonts() : nullptr;
-    SvgImportResult r = asGerber ? importSvgAsGerber(text, 64, fonts) : importSvgAsGeometry(text, 64, fonts);
+    SvgImportResult r;
+    try {
+        r = asGerber ? importSvgAsGerber(text, 64, fonts) : importSvgAsGeometry(text, 64, fonts);
+    } catch (const std::exception&) {
+        r.ok = false;  // un error de GEOS no cierra el programa: la importación falla
+    }
     if (!r.ok) {
         ui_->inform("[ERROR_NOTCL]" + tr_("Import failed."));
         return nullptr;

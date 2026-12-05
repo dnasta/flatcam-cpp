@@ -76,6 +76,16 @@ void ExclusionAreasManager::clearAll() {
     Q_EMIT changed();
 }
 
+void ExclusionAreasManager::scaleUnits(double factor) {
+    if (areas_.empty()) return;
+    for (ExclusionArea& a : areas_) {
+        a.shape = a.shape.scale(factor, factor, Point2D{0, 0});
+        a.overZ *= factor;
+    }
+    redraw();
+    Q_EMIT changed();
+}
+
 void ExclusionAreasManager::deleteRows(std::vector<int> rows) {
     std::sort(rows.rbegin(), rows.rend());
     for (int r : rows)

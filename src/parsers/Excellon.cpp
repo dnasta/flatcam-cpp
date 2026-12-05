@@ -18,6 +18,9 @@ namespace flatcam {
 
 namespace {
 
+/// Tope de copias de la repetición R (como el paso y repetición de Gerber): R2000000000 pedía decenas de GB.
+constexpr int kMaxRepeat = 10000;
+
 // Expresiones regulares del parser original (appParsers/ParseExcellon.py) que no usan lookahead.
 /// Largo máximo de una línea que se pasa por std::regex (ver parseLines).
 constexpr std::size_t kMaxLineLength = 4096;
@@ -374,6 +377,7 @@ bool Excellon::parseLines(const std::vector<std::string>& elines) {
                     std::smatch rep;
                     if (std::regex_search(eline, rep, kRepeat)) {
                         repeat = std::stoi(rep[1].str());
+                        if (repeat > kMaxRepeat) throw std::runtime_error("repeat with " + rep[1].str() + " copies");
                         repeatingX = nc->x && !nc->x->empty() ? parseNumber(*nc->x).value_or(0.0) : 0.0;
                         repeatingY = nc->y && !nc->y->empty() ? parseNumber(*nc->y).value_or(0.0) : 0.0;
                         double coordX = currentX.value_or(0.0), coordY = currentY.value_or(0.0);
@@ -415,7 +419,10 @@ bool Excellon::parseLines(const std::vector<std::string>& elines) {
                 // ---- coordenadas con punto decimal
                 if (const auto pc = matchCoords(eline, true)) {
                     std::smatch rep;
-                    if (std::regex_search(eline, rep, kRepeat)) repeat = std::stoi(rep[1].str());
+                    if (std::regex_search(eline, rep, kRepeat)) {
+                        repeat = std::stoi(rep[1].str());
+                        if (repeat > kMaxRepeat) throw std::runtime_error("repeat with " + rep[1].str() + " copies");
+                    }
                     std::optional<double> x, y;
                     if (pc->x) {
                         x = std::stod(*pc->x);

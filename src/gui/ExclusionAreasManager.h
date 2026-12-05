@@ -59,6 +59,13 @@ public:
     void clearAll();
 
     /**
+     * @brief Cambia las unidades de las zonas (la tecla Q, importar preferencias con otras unidades): escala cada zona
+     * desde el origen y su Z de paso. El original no las convierte (sección 14): con Q quedaban en las unidades viejas.
+     * @param factor Factor (1 / 25,4 o 25,4).
+     */
+    void scaleUnits(double factor);
+
+    /**
      * @brief Borra las de las filas elegidas (`delete_sel_shapes`).
      * @param rows Filas de la tabla.
      */

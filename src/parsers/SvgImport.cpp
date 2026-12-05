@@ -341,6 +341,12 @@ std::vector<Token> tokenize(const std::string& d, std::string& error, bool& ok) 
 void parameterizeArc(SvgSegment& s) {
     if (s.start == s.end) return;
     if (s.radius.x == 0 || s.radius.y == 0) return;
+    // Un radio tan chico que su cuadrado da 0 (1e-300) daba coordenadas NaN y la importación cerraba el programa: es
+    // un tramo recto, como un radio 0 (SVG 1.1, F.6.2).
+    if (s.radius.x * s.radius.x == 0 || s.radius.y * s.radius.y == 0) {
+        s.radius = {0, 0};
+        return;
+    }
     const double cosr = std::cos(radians(s.rotation)), sinr = std::sin(radians(s.rotation));
     const double dx = (s.start.x - s.end.x) / 2, dy = (s.start.y - s.end.y) / 2;
     const double x1prim = cosr * dx + sinr * dy, x1prim_sq = x1prim * x1prim;

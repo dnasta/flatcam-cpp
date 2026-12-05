@@ -1475,3 +1475,58 @@ TEST(AuditFixed, Round15TravelZSolderPasteG91AndThievingCells) {
         }
     }
 }
+
+TEST(AuditFixed, Round16ToolchangeAndEndZTinyArcsAndExcellonRepeat) {
+    OriginalBugsScope fixed(false);
+    // cncjob y drillcncjob de Tcl: la Z de cambio y la final negativas iban con rápidos dentro del material.
+    {
+        Geometry2Settings s;
+        s.toolDia = 1.0;
+        s.cutZ = -1.0;
+        s.travelZ = 2.0;
+        s.feedrate = s.feedrateZ = 100;
+        s.feedrateRapid = 1000;
+        s.toolchange = true;
+        s.toolchangeZ = -5.0;
+        s.endZ = -3.0;
+        CncJob job;
+        std::vector<CncMessage> msgs;
+        ASSERT_TRUE(job.generateFromGeometry2({Shape::lineString({{0, 0}, {10, 0}})}, s, msgs));
+        EXPECT_EQ(job.gcode().find("Z-5."), std::string::npos) << job.gcode();
+        EXPECT_EQ(job.gcode().find("Z-3."), std::string::npos) << job.gcode();
+    }
+    {
+        Excellon ex;
+        ASSERT_TRUE(ex.parseLines({"M48", "METRIC", "T1C1.0", "%", "T1", "X10.0Y10.0", "X20.0Y10.0", "M30"}));
+        ExcellonByToolSettings s;
+        s.zCut = PyNumber(-1.7);
+        s.zMove = PyNumber(2.0);
+        s.feedrate = s.zFeedrate = PyNumber(100);
+        s.feedrateRapid = PyNumber(1000);
+        s.toolchange = true;
+        s.zToolchange = PyNumber(-5.0);
+        s.endZ = PyNumber(-3.0);
+        s.optType = "T";
+        CncJob job;
+        std::vector<CncMessage> msgs;
+        ASSERT_TRUE(job.generateFromExcellonByTool(ex, s, msgs));
+        EXPECT_EQ(job.gcode().find("Z-5."), std::string::npos) << job.gcode();
+        EXPECT_EQ(job.gcode().find("Z-3."), std::string::npos) << job.gcode();
+    }
+    // Un arco SVG de radio ínfimo es un tramo recto (daba NaN y la importación lanzaba una excepción).
+    {
+        SvgImportResult r;
+        EXPECT_NO_THROW(r = importSvgAsGeometry(
+                            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20mm\" height=\"20mm\" viewBox=\"0 0 20 20\">"
+                            "<path d=\"M0 0 A1e-300 1e-300 0 1 1 10 10\" stroke=\"black\" fill=\"none\"/></svg>",
+                            64, nullptr));
+        EXPECT_TRUE(r.ok);
+    }
+    // Excellon: la repetición R tiene tope (R2000000000 pedía decenas de GB).
+    {
+        Excellon ex;
+        EXPECT_FALSE(ex.parseLines({"M48", "METRIC", "T1C1.0", "%", "T1", "X10Y10R2000000000", "M30"}));
+        Excellon ok;
+        EXPECT_TRUE(ok.parseLines({"M48", "METRIC", "T1C1.0", "%", "T1", "X10.0Y10.0", "X1Y1R100", "M30"}));
+    }
+}

@@ -1100,10 +1100,13 @@ bool CncJob::generateFromGeometry2(const ShapeList& solid, const Geometry2Settin
         p.zMove = PyNumber(zMove);
         p.useUi = false;
         p.toolchange = false;  // self.toolchange no se actualiza
-        p.zToolchange = PyNumber(s.toolchangeZ);
+        // Corregido: la Z de cambio y la final negativas (Tcl: la interfaz no las deja) llevaban la fresa con rápidos
+        // dentro del material; pasan a positivas, como la de viaje.
+        const bool positiveZ = !reproduceOriginalBugs() && !s.machinist;
+        p.zToolchange = PyNumber(positiveZ ? std::fabs(s.toolchangeZ) : s.toolchangeZ);
         p.xyToolchange = toPyPair(s.toolchangeXY);
         if (s.startZ) p.startZ = PyNumber(*s.startZ);
-        p.zEnd = PyNumber(s.endZ);
+        p.zEnd = PyNumber(positiveZ ? std::fabs(s.endZ) : s.endZ);
         p.xyEnd = toPyPair(s.endXY);
         p.stepsPerCircle = s.stepsPerCircle;
         p.ppGeometryName = ppName;
@@ -1359,10 +1362,12 @@ bool CncJob::generateFromExcellonByTool(const Excellon& ex, const ExcellonByTool
     p.zMove = zMove;
     p.useUi = false;
     p.toolchange = s.toolchange;
-    p.zToolchange = s.zToolchange;
+    // Corregido: la Z de cambio y la final negativas pasan a positivas (como la de viaje).
+    const bool positiveZ = fixed && !s.machinist;
+    p.zToolchange = positiveZ ? PyNumber(std::fabs(s.zToolchange.value())) : s.zToolchange;
     if (xyToolchange) p.xyToolchange = std::array<PyNumber, 2>{PyNumber((*xyToolchange)[0]), PyNumber((*xyToolchange)[1])};
     p.startZ = s.startZ;
-    p.zEnd = s.endZ;
+    p.zEnd = positiveZ ? PyNumber(std::fabs(s.endZ.value())) : s.endZ;
     if (xyEnd) p.xyEnd = std::array<PyNumber, 2>{PyNumber((*xyEnd)[0]), PyNumber((*xyEnd)[1])};
     p.stepsPerCircle = s.stepsPerCircle;
     p.ppExcellonName = s.preprocessor;

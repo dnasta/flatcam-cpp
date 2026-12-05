@@ -148,7 +148,9 @@ GeometryTool geometryToolFrom(const JsonValue& t) {
     if (data["spindledir"].isString()) s.spindleDir = data["spindledir"].text();
     s.dwell = data["dwell"].toBool(s.dwell);
     s.dwellTime = data["dwelltime"].toDouble(s.dwellTime);
+    // Un null guardado es "sin Z inicial" (antes quedaba la de las preferencias actuales y el G-code cambiaba).
     if (data["startz"].isNumber()) s.startZ = data["startz"].toDouble();
+    else if (data.find("startz")) s.startZ.reset();
     s.endZ = data["endz"].toDouble(s.endZ);
     s.endXY = pairOf(data["endxy"]);
     s.toolchangeZ = data["toolchangez"].toDouble(s.toolchangeZ);

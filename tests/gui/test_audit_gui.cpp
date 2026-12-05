@@ -1128,3 +1128,54 @@ TEST(GuiAudit, ImportedGeometriesUseThePreferredToolDiameter) {
         for (const auto& [id, t] : geo->tools()) EXPECT_NEAR(t.tooldia, 1.5, 1e-9) << geo->name().toStdString();
     }
 }
+
+TEST(GuiAudit, ToggleUnitsScalesTheExclusionAreas) {
+    // Ronda 16: con Q las áreas de exclusión quedaban en las unidades viejas (100 mm pasaba a leerse como 100").
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    app.setUnitsAutoAnswer(true);
+    auto* exc = static_cast<ExcellonObject*>(app.openByExtension(kLuz + "PTH.drl"));
+    ASSERT_NE(exc, nullptr);
+    app.ui()->collection_view->setCurrentIndex(app.collection()->indexOf(exc));
+    DrillingTool* t = app.drillingTool;
+    app.runTool(t, DrillingTool::info());
+    t->setToolUi();
+    t->exclusion_cb->setEnabled(true);
+    t->exclusion_cb->setChecked(true);
+    t->area_shape_radio->setValue("square");
+    PlotCanvas* canvas = app.ui()->plotCanvas();
+    auto click = [&](double x, double y, Qt::MouseButton b) { Q_EMIT canvas->mouseReleased(QPointF(x, y), b, false); };
+    t->add_area_button->click();
+    click(100, 100, Qt::LeftButton);
+    click(110, 110, Qt::LeftButton);
+    click(110, 110, Qt::RightButton);
+    ASSERT_EQ(app.excAreas()->areas().size(), 1u);
+    const double z = app.excAreas()->areas()[0].overZ;
+    app.onToggleUnitsClick();
+    const BoundingBox b = app.excAreas()->areas()[0].shape.bounds().value_or(BoundingBox{});
+    EXPECT_NEAR(b.xmin, 100 / 25.4, 1e-6);
+    EXPECT_NEAR(b.xmax, 110 / 25.4, 1e-6);
+    EXPECT_NEAR(app.excAreas()->areas()[0].overZ, z / 25.4, 1e-9);
+    app.onToggleUnitsClick();
+}
+
+TEST(GuiAudit, ReopenedProjectKeepsANullStartZ) {
+    // Ronda 16: una herramienta guardada sin Z inicial tomaba la geometry_startz de las preferencias al reabrir.
+    QTemporaryDir tmp;
+    const QString file = tmp.path() + "/p.FlatPrj";
+    std::string before;
+    {
+        App app;
+        CNCJobObject* cnc = squareJob(app, "default");
+        ASSERT_NE(cnc, nullptr);
+        before = cnc->exportText();
+        ASSERT_TRUE(app.saveProject(file));
+    }
+    App again;
+    again.preferences()->set("geometry_startz", JsonValue::real(5.0));
+    ASSERT_TRUE(again.openProject(file));
+    auto* geo = dynamic_cast<GeometryObject*>(again.collection()->byName("g"));
+    ASSERT_NE(geo, nullptr);
+    EXPECT_FALSE(geo->tools().begin()->second.data.startZ.has_value());
+}
