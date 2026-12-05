@@ -65,9 +65,9 @@ ExcellonExportFormat excellonFormat(const JsonValue& o) {
 
 QString App::exportedText(FlatCAMObj* obj) const {
     if (auto* g = dynamic_cast<GerberObject*>(obj))
-        return QString::fromStdString(exportGerber(g->gerber(), gerberFormat(appOptions()), headerFor(obj->name())));
+        return QString::fromStdString(exportGerber(g->gerber(), gerberFormat(defaults()), headerFor(obj->name())));
     if (auto* e = dynamic_cast<ExcellonObject*>(obj))
-        return QString::fromStdString(exportExcellon(e->excellon(), excellonFormat(appOptions()), headerFor(obj->name())));
+        return QString::fromStdString(exportExcellon(e->excellon(), excellonFormat(defaults()), headerFor(obj->name())));
     return {};
 }
 
@@ -112,7 +112,7 @@ void App::onFileExport(ObjectKind kind) {
         return;
     }
     const QString filter = QString::fromStdString(
-        appOptions()[gerber ? "gerber_save_filters" : "excellon_save_filters"].text());
+        defaults()[gerber ? "gerber_save_filters" : "excellon_save_filters"].text());
     const QString f = QFileDialog::getSaveFileName(ui_.get(), gerber ? tr_("Export Gerber") : tr_("Export Excellon"),
                                                    lastFolder() + "/" + obj->name(), filter);
     if (f.isEmpty()) {

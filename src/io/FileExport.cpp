@@ -254,6 +254,41 @@ void writeRegionsFixed(const Gerber& g, const std::vector<std::string>& order, G
 }
 
 /**
+ * Parte un polígono con agujeros en polígonos sin agujeros (cortándolo con una vertical por cada agujero). En el flujo
+ * de las aperturas un agujero escrito en polaridad clara borraría también el cobre dibujado antes dentro de él.
+ */
+void splitHoles(const Shape& poly, ShapeList& out, int depth = 0) {
+    if (poly.isEmpty()) return;
+    if (poly.type() != ShapeType::Polygon) {
+        for (const Shape& p : poly.parts()) splitHoles(p, out, depth);
+        return;
+    }
+    const ShapeList holes = poly.interiors();
+    if (holes.empty() || depth > 64) {
+        out.push_back(poly);
+        return;
+    }
+    const BoundingBox b = poly.bounds().value_or(BoundingBox{});
+    const BoundingBox hb = Shape::polygon(holes.front().coordinates()).bounds().value_or(BoundingBox{});
+    const double x = (hb.xmin + hb.xmax) / 2;
+    const double m = 1.0 + (b.xmax - b.xmin) + (b.ymax - b.ymin);
+    for (const Shape& half : {Shape::box(b.xmin - m, b.ymin - m, x, b.ymax + m), Shape::box(x, b.ymin - m, b.xmax + m, b.ymax + m)})
+        for (const Shape& p : poly.intersection(half).parts())
+            if (p.type() == ShapeType::Polygon && p.area() > 0) splitHoles(p, out, depth + 1);
+}
+
+/// Escribe @p shape como regiones sin agujeros (ver splitHoles), en la polaridad que esté.
+void writeRegionsNoHoles(GerberWriter& w, const Shape& shape) {
+    ShapeList pieces;
+    splitHoles(shape, pieces);
+    for (const Shape& p : pieces) {
+        w.out += "G36*\n";
+        w.path(p.exterior().coordinates(), false);
+        w.out += "D02*\nG37*\n";
+    }
+}
+
+/**
  * La figura que da trazar o destellar @p follow con @p ap (C, R y O; nada si no se sabe armarla). Sirve para ver si el
  * elemento se puede escribir como trazo o destello: Restar, el editor (engrosar, escalar, la goma), Compensación de
  * grabado o los fiduciales de tablero dejan elementos cuya figura ya no es la de su apertura.
@@ -280,12 +315,12 @@ std::optional<Shape> apertureShape(const Aperture& ap, const Shape& follow) {
     return std::nullopt;
 }
 
-/// @p shape es (a menos del 2 % del área) lo que da trazar o destellar @p follow con @p ap.
+/// @p shape es (a menos del 0,3 % del área) lo que da trazar o destellar @p follow con @p ap.
 bool apertureReproduces(const Aperture& ap, const Shape& follow, const Shape& shape) {
     const std::optional<Shape> expected = apertureShape(ap, follow);
     if (!expected) return !follow.isEmpty();  // P y trazos con otras aperturas: como siempre
     const double a = shape.area();
-    return expected->symmetricDifference(shape).area() <= std::max(0.02 * a, 1e-9);
+    return expected->symmetricDifference(shape).area() <= std::max(0.003 * a, 1e-9);
 }
 
 /**
@@ -340,7 +375,7 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
         std::stable_sort(pendingParts.begin(), pendingParts.end(),
                          [&](const Shape& a, const Shape& b) { return outerArea(a) > outerArea(b); });
         for (const Shape& part : pendingParts) {
-            if (part.type() == ShapeType::Polygon) writeRegion(w, part);
+            if (part.type() == ShapeType::Polygon) writeRegionsNoHoles(w, part);
             else if (part.type() == ShapeType::Point) w.point(part);
             else w.path(part.coordinates(), true);
         }
@@ -354,11 +389,10 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
                     if (!part.isEmpty()) pendingParts.push_back(part);
             }
             if (r.def->clear) flushParts();
-            if (r.def->clear) for (const Shape& c : r.def->clear->parts()) {
-                if (c.type() != ShapeType::Polygon || c.isEmpty()) continue;
-                w.out += "%LPC*%\nG36*\n";
-                w.path(c.exterior().coordinates(), true);
-                w.out += "D02*\nG37*\n%LPD*%\n";
+            if (r.def->clear) {
+                w.out += "%LPC*%\n";
+                writeRegionsNoHoles(w, *r.def->clear);
+                w.out += "%LPD*%\n";
             }
             continue;
         }
@@ -373,8 +407,7 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
         if (!clearOnly && el.solid && !el.solid->isEmpty() && el.solid->area() > 0 &&
             (!hasFollow || !apertureReproduces(ap, *el.follow, *el.solid))) {
             // La figura ya no es la de la apertura (o no tiene trazo): como región, tal cual.
-            for (const Shape& part : el.solid->parts())
-                if (part.type() == ShapeType::Polygon && !part.isEmpty()) writeRegion(w, part);
+            writeRegionsNoHoles(w, *el.solid);
             if (el.clear && !el.clear->isEmpty() && el.clear->type() == ShapeType::Point) {
                 w.out += "%LPC*%\n";
                 w.point(*el.clear);
@@ -384,12 +417,7 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
         }
         if (clearOnly && el.clear->area() > 0 && (!hasFollow || !apertureReproduces(ap, *el.follow, *el.clear))) {
             w.out += "%LPC*%\n";
-            for (const Shape& c : el.clear->parts()) {
-                if (c.type() != ShapeType::Polygon || c.isEmpty()) continue;
-                w.out += "G36*\n";
-                w.path(c.exterior().coordinates(), true);
-                w.out += "D02*\nG37*\n";
-            }
+            writeRegionsNoHoles(w, *el.clear);
             w.out += "%LPD*%\n";
             continue;
         }

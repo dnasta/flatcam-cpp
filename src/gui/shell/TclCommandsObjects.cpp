@@ -88,8 +88,8 @@ public:
 protected:
     std::optional<QString> execute(const TclArgs& args) override {
         const QString filename = args.str("filename");
-        if (!QFileInfo::exists(filename)) app_->openProject(defStr("global_tcl_path") + "/" + baseName(filename));
-        else app_->openProject(filename);
+        if (!QFileInfo::exists(filename)) app_->openProject(defStr("global_tcl_path") + "/" + baseName(filename), true);
+        else app_->openProject(filename, true);
         return std::nullopt;
     }
 };

@@ -152,6 +152,10 @@ void GrbEditorModel::load(const Gerber& g) {
     for (const std::string& code : g.apertureOrder())
         for (const ApertureGeometry& e : g.apertures().at(code).geometry)
             if (e.clear) clears.push_back(*e.clear);
+    std::vector<std::pair<long long, Shape>> clearsBySeq;
+    for (const std::string& code : g.apertureOrder())
+        for (const ApertureGeometry& e : g.apertures().at(code).geometry)
+            if (e.clear && !e.clear->isEmpty()) clearsBySeq.emplace_back(e.seq, *e.clear);
     ShapeList clearParts;
     if (!clears.empty()) {
         const Shape u = Shape::unaryUnion(clears);
@@ -164,9 +168,23 @@ void GrbEditorModel::load(const Gerber& g) {
         a.ap.geometry.clear();
         for (const ApertureGeometry& e : g.apertures().at(code).geometry) {
             ApertureGeometry n = e;
-            if (e.solid)
+            if (e.solid && !reproduceOriginalBugs()) {
+                // Error del original: le resta al sólido todo lo borrado que queda adentro, también lo dibujado ANTES
+                // (que en la imagen queda tapado por el sólido): al guardar, el pad tenía un agujero. Corregido: solo
+                // lo borrado después (ApertureGeometry::seq; lo agregado sin número va después de lo del archivo).
+                auto later = [&](long long c) { return e.seq < 0 ? c < 0 : (c < 0 || c > e.seq); };
+                ShapeList mine;
+                for (const auto& [cseq, c] : clearsBySeq)
+                    if (later(cseq) && c.intersects(*n.solid)) mine.push_back(c);
+                if (!mine.empty()) {
+                    const Shape u = Shape::unaryUnion(mine);
+                    for (const Shape& c : u.type() == ShapeType::Polygon ? ShapeList{u} : u.parts())
+                        if (c.within(*n.solid)) n.solid = n.solid->difference(c);
+                }
+            } else if (e.solid) {
                 for (const Shape& c : clearParts)
                     if (c.within(*n.solid)) n.solid = n.solid->difference(c);
+            }
             if (n.solid || n.follow || n.clear) a.geometry.push_back(std::make_shared<ApertureGeometry>(n));
         }
         apertures.push_back(std::move(a));

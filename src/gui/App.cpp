@@ -517,7 +517,9 @@ void App::connectSignals() {
             [this](const QItemSelection& selected, const QItemSelection&) {
                 const QModelIndexList idx = selected.indexes();
                 FlatCAMObj* o = idx.isEmpty() ? nullptr : collection_->objectAt(idx.front());
-                showProperties(o);
+                // Error del original: elegir o crear un objeto desde la consola durante una edición reemplaza el panel
+                // del editor (build_ui) y desaparecen sus controles y "Salir del editor". Corregido: el panel queda.
+                if (reproduceOriginalBugs() || !editorActive()) showProperties(o);
                 if (o) {
                     ui_->inform(QString("[selected]<span style=\"color:%1;\">%2</span> %3")
                                     .arg(kindColor(o->kind()), o->name(), tr_("selected")));
@@ -559,8 +561,8 @@ void App::onFileOpenProject() {
     openProject(f);
 }
 
-bool App::openProject(const QString& filename) {
-    ui_->setUiTitle(tr_("Loading Project ... Please Wait ..."));
+bool App::openProject(const QString& filename, bool cli) {
+    if (!cli) ui_->setUiTitle(tr_("Loading Project ... Please Wait ..."));
     JsonValue root;
     std::string error;
     bool ok = false;
@@ -570,12 +572,14 @@ bool App::openProject(const QString& filename) {
     }
     if (!ok || !root["objs"].isArray()) {
         ui_->inform(QString("[ERROR_NOTCL] %1: %2").arg(tr_("Failed to open project file"), filename));
-        ui_->setUiTitle(projectFilename_.isEmpty() ? tr_("New Project - Not saved") : projectFilename_);
+        if (!cli) ui_->setUiTitle(projectFilename_.isEmpty() ? tr_("New Project - Not saved") : projectFilename_);
         return false;
     }
     // Error del port: el original empieza con on_file_new (borra las áreas de exclusión y cierra las pestañas del área de
-    // dibujo); solo se vaciaba la colección y las áreas viejas seguían desviando los viajes de los CNC Job nuevos.
-    onFileNew();
+    // dibujo); solo se vaciaba la colección y las áreas viejas seguían desviando los viajes de los CNC Job nuevos. Desde
+    // la consola (cli) solo borra el recuadro de selección y agrega los objetos al proyecto actual.
+    if (cli) deleteSelectionShape();
+    else onFileNew();
     projectOptions_ = root["options"];
     QStringList failed;
     {
@@ -603,7 +607,7 @@ bool App::openProject(const QString& filename) {
     }
     projectFilename_ = filename;
     lastFolder_ = QFileInfo(filename).absolutePath();
-    ui_->setUiTitle(filename);
+    if (!cli) ui_->setUiTitle(filename);
     registerRecent("project", filename);
     if (!failed.isEmpty()) ui_->inform("[WARNING_NOTCL] " + failed.join("; "));
     else ui_->inform(QString("[success] %1: %2").arg(tr_("Project loaded from"), filename));
@@ -618,8 +622,9 @@ bool App::saveProject(const QString& filename) {
     {
         BusyScope busy(ui_.get());
         const JsonValue root = ProjectIO::projectDict(collection_->objects(), options);
-        ok = ProjectFile::write(filename.toStdString(), root, options["global_save_compressed"].toBool(true),
-                                static_cast<int>(options["global_compression_level"].toDouble(3)), error);
+        // Como el original (self.defaults): las preferencias, no las opciones guardadas en el proyecto abierto.
+        ok = ProjectFile::write(filename.toStdString(), root, defaults()["global_save_compressed"].toBool(true),
+                                static_cast<int>(defaults()["global_compression_level"].toDouble(3)), error);
     }
     if (!ok) {
         ui_->inform(QString("[ERROR_NOTCL] %1").arg(tr_("The object is used by another application.")));

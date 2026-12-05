@@ -238,7 +238,7 @@ public:
 
 protected:
     std::optional<QString> execute(const TclArgs&) override {
-        app_->onFileNew();
+        app_->onFileNew(true);  // on_file_new(cli=True): no cierra las pestañas
         return std::nullopt;
     }
 };

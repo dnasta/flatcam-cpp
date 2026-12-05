@@ -934,3 +934,55 @@ TEST(GuiAudit, SetSysUnitsWithAnEditorOpenIsATclError) {
     EXPECT_EQ(appUnits(), "MM");
     app.editorToObject(false);
 }
+
+TEST(GuiAudit, ExportAndSaveUseThePreferencesAfterOpeningAProject) {
+    // Ronda 11: con un proyecto abierto, exportar y guardar tomaban las opciones guardadas en el proyecto.
+    QTemporaryDir tmp;
+    App app;
+    app.preferences()->set("gerber_exp_zeros", JsonValue::string("T"));
+    app.preferences()->set("gerber_exp_units", JsonValue::string("MM"));
+    app.preferences()->set("global_save_compressed", JsonValue::boolean(false));
+    ASSERT_TRUE(app.openProject(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz_de_noche_reducido.FlatPrj"));
+    FlatCAMObj* grb = nullptr;
+    for (FlatCAMObj* o : app.collection()->objects())
+        if (o->kind() == ObjectKind::Gerber) grb = o;
+    ASSERT_NE(grb, nullptr);
+    const QString text = app.exportedText(grb);
+    EXPECT_TRUE(text.contains("%FST")) << text.left(400).toStdString();
+    EXPECT_TRUE(text.contains("%MOMM*%")) << text.left(400).toStdString();
+    const QString p = tmp.filePath("p.FlatPrj");
+    ASSERT_TRUE(app.saveProject(p));
+    QFile f(p);
+    ASSERT_TRUE(f.open(QIODevice::ReadOnly));
+    EXPECT_EQ(f.read(1), QByteArray("{"));
+}
+
+TEST(GuiAudit, TclOpenProjectAddsToTheCurrentProject) {
+    // Ronda 11: `open_project` de Tcl (cli=True en el original) no empieza un proyecto nuevo: agrega los objetos.
+    AutoAccept accept;
+    App app;
+    bool ok = false;
+    app.shell()->eval("open_gerber {" + kLuz + "Logo.gbr} -outname keepme", &ok);
+    ASSERT_NE(app.collection()->byName("keepme"), nullptr);
+    app.shell()->eval(QString("open_project {%1/luz_de_noche/luz_de_noche_reducido.FlatPrj}").arg(FLATCAM_TEST_DATA_DIR),
+                      &ok);
+    EXPECT_NE(app.collection()->byName("keepme"), nullptr);
+    EXPECT_GT(app.collection()->objects().size(), 1u);
+}
+
+TEST(GuiAudit, TclObjectsDuringAnEditKeepTheEditorPanel) {
+    // Ronda 11: crear o elegir objetos desde la consola durante una edición reemplazaba el panel del editor.
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    select(app, logo);
+    app.objectToEditor();
+    QWidget* panel = app.ui()->properties_scroll_area->widget();
+    ASSERT_NE(panel, nullptr);
+    bool ok = false;
+    app.shell()->eval("new_geometry gg", &ok);
+    app.shell()->eval("set_active gg", &ok);
+    EXPECT_EQ(app.ui()->properties_scroll_area->widget(), panel);
+    app.editorToObject(false);
+}

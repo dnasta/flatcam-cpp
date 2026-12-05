@@ -84,9 +84,11 @@ public:
     /**
      * @brief Abre un proyecto de FlatCAM (`open_project`): borra el proyecto actual y crea sus objetos.
      * @param filename Ruta del `.FlatPrj` (comprimido o no).
+     * @param cli Desde la consola Tcl (`cli=True`): como el original, no empieza un proyecto nuevo (solo borra el
+     * recuadro de selección y agrega los objetos al proyecto actual) ni cambia el título.
      * @return `true` si se pudo leer (los objetos que no se pudieron crear quedan avisados).
      */
-    bool openProject(const QString& filename);
+    bool openProject(const QString& filename, bool cli = false);
 
     /** @brief Pide el proyecto con el diálogo de archivos (`on_file_openproject`). */
     void onFileOpenProject();
@@ -421,8 +423,11 @@ public:
     ///@{
     /** @brief Archivo -> Nuevo proyecto (`on_file_new_click`): si hay objetos pregunta si guardar. */
     void onFileNewClick();
-    /** @brief Vuelve al estado inicial (`on_file_new`): sin objetos, sin proyecto, solo el área de dibujo. */
-    void onFileNew();
+    /**
+     * @brief Vuelve al estado inicial (`on_file_new`): sin objetos, sin proyecto, solo el área de dibujo.
+     * @param cli Desde la consola Tcl (`cli=True`): no cierra las pestañas del área de dibujo.
+     */
+    void onFileNew(bool cli = false);
     /** @brief Muestra los objetos (`enable_plots`). @param objs Objetos. */
     void enablePlots(const std::vector<FlatCAMObj*>& objs);
     /** @brief Oculta los objetos (`disable_plots`). @param objs Objetos. */

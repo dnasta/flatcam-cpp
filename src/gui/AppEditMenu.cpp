@@ -87,16 +87,19 @@ void App::onFileNewClick() {
     ui_->inform("[success] " + tr_("New Project created") + "...");
 }
 
-void App::onFileNew() {
+void App::onFileNew(bool cli) {
     excAreas_->clearAll();
     deleteSelectionShape();
     clearProject();
     projectOptions_ = JsonValue();
     // Se cierran todas las pestañas del área de dibujo y vuelve "Área de dibujo".
-    FCDetachableTab2* area = ui_->plot_tab_area;
-    for (int i = area->count() - 1; i >= 0; --i) area->closeTab(i);
-    area->insertTab(0, ui_->plot_tab, tr_("Plot Area"));
-    area->protectTab(0);
+    // Como el original, desde la consola (cli) no se cierran las pestañas (entre ellas la del script que corre).
+    if (!cli) {
+        FCDetachableTab2* area = ui_->plot_tab_area;
+        for (int i = area->count() - 1; i >= 0; --i) area->closeTab(i);
+        area->insertTab(0, ui_->plot_tab, tr_("Plot Area"));
+        area->protectTab(0);
+    }
     ui_->notebook->setCurrentWidget(ui_->project_tab);
     ui_->setUiTitle(tr_("New Project - Not saved"));
     shouldWeSave_ = false;

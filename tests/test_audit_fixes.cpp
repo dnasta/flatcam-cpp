@@ -1168,3 +1168,45 @@ TEST(ExportFixed, Round10ElementsWhoseShapeIsNoLongerTheAperture) {
     c.restore(etch.solid, etch.follow, etch.apertures, 3, 6, std::string());
     EXPECT_NEAR(reexportedArea(c, &text), unionArea(etch.solid), 0.02) << text;
 }
+
+TEST(ExportFixed, Round11RegionsWithHolesAndEarlierClears) {
+    OriginalBugsScope fixed(false);
+    std::string text;
+    auto editedArea = [&](const GrbEditorModel& m, double* solidArea) {
+        const GrbEditorModel::Out o = m.result();
+        Gerber e;
+        e.restore(o.solid, o.follow, {}, 3, 6, std::string());
+        e.replaceGeometry(e.solidGeometry(), o.apertures, o.order);
+        if (solidArea) *solidArea = unionArea(o.solid);
+        return reexportedArea(e, &text);
+    };
+    // Un trazo cerrado engrosado (con agujero) escrito como región no borra el pad dibujado antes dentro de él.
+    Gerber ring;
+    ASSERT_TRUE(ring.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,0.2*%", "%ADD11C,1.0*%", "D11*",
+                                 "X0Y0D03*", "D10*", "X-3000000Y-3000000D02*", "X3000000Y-3000000D01*",
+                                 "X3000000Y3000000D01*", "X-3000000Y3000000D01*", "X-3000000Y-3000000D01*", "M02*"}));
+    GrbEditorModel m;
+    m.load(ring);
+    m.selected = m.aperture("10")->geometry;
+    m.buffer({"10"}, 0.1, 1);
+    double solid = 0;
+    EXPECT_NEAR(editedArea(m, &solid), solid, 0.01) << text;
+    // Lo borrado que ya no es su apertura y tiene agujeros: la isla de adentro no se borra.
+    Gerber pad;
+    ASSERT_TRUE(pad.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10R,10.0X10.0*%", "%ADD11C,0.4*%", "D10*",
+                                "X0Y0D03*", "%LPC*%", "D11*", "X-3000000Y-3000000D02*", "X3000000Y-3000000D01*",
+                                "X3000000Y3000000D01*", "X-3000000Y3000000D01*", "X-3000000Y-3000000D01*", "%LPD*%",
+                                "M02*"}));
+    const EtchResult etch = etchCompensate(pad, 0.05);
+    Gerber c;
+    c.restore(etch.solid, etch.follow, etch.apertures, 3, 6, std::string());
+    EXPECT_NEAR(reexportedArea(c, &text), unionArea(etch.solid), 0.01) << text;
+    // Lo borrado antes que un pad no le hace un agujero al guardar desde el editor.
+    Gerber before;
+    ASSERT_TRUE(before.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "%ADD11R,2.0X2.0*%", "%LPC*%",
+                                   "D10*", "X0Y0D03*", "%LPD*%", "D11*", "X0Y0D03*", "M02*"}));
+    GrbEditorModel m2;
+    m2.load(before);
+    EXPECT_NEAR(editedArea(m2, &solid), 4.0, 0.01) << text;
+    EXPECT_NEAR(solid, 4.0, 0.01);
+}
