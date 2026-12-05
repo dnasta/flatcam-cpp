@@ -24,6 +24,13 @@ bool App::editorActive() const { return callSource_ != "app"; }
 
 void App::objectToEditor() {
     MainGUI* ui = ui_.get();
+    // Error del original: se puede volver a entrar estando en un editor (el botón Editar de la barra no se deshabilita,
+    // y en el editor de G-code tampoco Editar -> Editar objeto): se recargaba el objeto y se perdía lo editado sin
+    // preguntar, o quedaban dos editores activos. Corregido: se avisa y no se hace nada.
+    if (!reproduceOriginalBugs() && callSource_ != "app") {
+        ui->inform("[WARNING_NOTCL] " + tr_("Save the work in Editor and try again ..."));
+        return;
+    }
     // Como el original, el menú Objetos queda deshabilitado aunque no se pueda editar el objeto elegido (corregido: se
     // deshabilita recién al entrar al editor).
     if (reproduceOriginalBugs()) ui->menuobjects->setDisabled(true);
@@ -111,10 +118,16 @@ bool App::editorToObject(std::optional<bool> save, bool cleanup) {
         ui->notebook->setTabText(2, tr_("Tool"));
     };
     if (cleanup) {
-        if (oldStateOfToolsToolbar_) ui->toolbartools->show();
+        // Error del port: no se devolvía la pestaña Herramienta ni se cerraba la del editor de código (quedaba
+        // protegida, con el texto viejo, al abrir un proyecto o empezar uno nuevo).
+        restoreTools();
         if (callSource_ == "geo_editor") geoEditor->deactivate();
         else if (callSource_ == "grb_editor") grbEditor->deactivate();
         else if (callSource_ == "exc_editor") excEditor->deactivate();
+        else if (callSource_ == "gcode_editor") {
+            gcodeEditor->deactivate();
+            gcodeEditor->closeTab();
+        }
     } else {
         if (!save) {
             QMessageBox box(ui);

@@ -161,6 +161,7 @@ protected:
             const QString u = value.toUpper();
             if (u != "IN" && u != "MM") raiseTclError(QString("Units must be IN or MM, got \"%1\".").arg(value));
             if (u != appUnits()) {
+                if (app_->editorActive()) raiseTclError(tr_("Exit the editor before changing the units."));
                 const std::optional<bool> prev = app_->unitsAutoAnswer();
                 app_->setUnitsAutoAnswer(true);
                 app_->onToggleUnitsClick();

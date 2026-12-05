@@ -254,6 +254,41 @@ void writeRegionsFixed(const Gerber& g, const std::vector<std::string>& order, G
 }
 
 /**
+ * La figura que da trazar o destellar @p follow con @p ap (C, R y O; nada si no se sabe armarla). Sirve para ver si el
+ * elemento se puede escribir como trazo o destello: Restar, el editor (engrosar, escalar, la goma), Compensación de
+ * grabado o los fiduciales de tablero dejan elementos cuya figura ya no es la de su apertura.
+ */
+std::optional<Shape> apertureShape(const Aperture& ap, const Shape& follow) {
+    if (follow.isEmpty()) return std::nullopt;
+    if (follow.type() == ShapeType::Point) {
+        const Point2D c = follow.coordinates().front();
+        if (ap.type == "C" && ap.size && *ap.size > 0) return follow.buffer(*ap.size / 2.0, 16);
+        if (ap.type == "R" && ap.width > 0 && ap.height > 0)
+            return Shape::box(c.x - ap.width / 2, c.y - ap.height / 2, c.x + ap.width / 2, c.y + ap.height / 2);
+        if (ap.type == "O" && ap.width > 0 && ap.height > 0) {
+            const double r = std::min(ap.width, ap.height) / 2, d = std::abs(ap.width - ap.height) / 2;
+            if (d == 0) return follow.buffer(r, 16);
+            return ap.width > ap.height ? Shape::lineString({{c.x - d, c.y}, {c.x + d, c.y}}).buffer(r, 16)
+                                        : Shape::lineString({{c.x, c.y - d}, {c.x, c.y + d}}).buffer(r, 16);
+        }
+        return std::nullopt;
+    }
+    if (ap.type == "C" && ap.size && *ap.size > 0 &&
+        (follow.type() == ShapeType::LineString || follow.type() == ShapeType::MultiLineString ||
+         follow.type() == ShapeType::LinearRing))
+        return follow.buffer(*ap.size / 2.0, 16);
+    return std::nullopt;
+}
+
+/// @p shape es (a menos del 2 % del área) lo que da trazar o destellar @p follow con @p ap.
+bool apertureReproduces(const Aperture& ap, const Shape& follow, const Shape& shape) {
+    const std::optional<Shape> expected = apertureShape(ap, follow);
+    if (!expected) return !follow.isEmpty();  // P y trazos con otras aperturas: como siempre
+    const double a = shape.area();
+    return expected->symmetricDifference(shape).area() <= std::max(0.02 * a, 1e-9);
+}
+
+/**
  * Las aperturas comunes (no la "0" ni las macros, que ya escribió writeRegionsFixed). Errores del original corregidos:
  * de un elemento borrado (polaridad clara, leído de un archivo) escribía el trazo o el destello en polaridad oscura y
  * después el contorno de lo borrado como un trazo de la apertura en polaridad clara (un agujero de radio r quedaba de
@@ -332,7 +367,32 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
             current = r.id;
         }
         const ApertureGeometry& el = *r.el;
+        const Aperture& ap = g.apertures().at(*r.id);
         const bool clearOnly = el.clear && !el.clear->isEmpty() && !el.solid;
+        const bool hasFollow = el.follow && !el.follow->isEmpty();
+        if (!clearOnly && el.solid && !el.solid->isEmpty() && el.solid->area() > 0 &&
+            (!hasFollow || !apertureReproduces(ap, *el.follow, *el.solid))) {
+            // La figura ya no es la de la apertura (o no tiene trazo): como región, tal cual.
+            for (const Shape& part : el.solid->parts())
+                if (part.type() == ShapeType::Polygon && !part.isEmpty()) writeRegion(w, part);
+            if (el.clear && !el.clear->isEmpty() && el.clear->type() == ShapeType::Point) {
+                w.out += "%LPC*%\n";
+                w.point(*el.clear);
+                w.out += "%LPD*%\n";
+            }
+            continue;
+        }
+        if (clearOnly && el.clear->area() > 0 && (!hasFollow || !apertureReproduces(ap, *el.follow, *el.clear))) {
+            w.out += "%LPC*%\n";
+            for (const Shape& c : el.clear->parts()) {
+                if (c.type() != ShapeType::Polygon || c.isEmpty()) continue;
+                w.out += "G36*\n";
+                w.path(c.exterior().coordinates(), true);
+                w.out += "D02*\nG37*\n";
+            }
+            w.out += "%LPD*%\n";
+            continue;
+        }
         if (!clearOnly) {
             if (el.follow && !el.follow->isEmpty()) stroke(*el.follow);
             if (el.clear && !el.clear->isEmpty() && el.clear->type() == ShapeType::Point) {

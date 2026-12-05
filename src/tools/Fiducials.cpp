@@ -113,11 +113,14 @@ std::optional<FiducialsGerber> addFiducials(const Gerber& g, const std::vector<P
                 elements.push_back({s, Shape::point(s.centroid()), std::nullopt});
             }
         }
-        const double diag = std::sqrt(size * size + size * size);
+        // Error del original: la apertura mide size x size, pero cada cuadrado del tablero mide size / 2 (al exportar,
+        // los destellos tenían cuatro veces el área y se superponían). Corregido: la apertura del cuadrado.
+        const double side = reproduceOriginalBugs() ? size : size / 2.0;
+        const double diag = std::sqrt(side * side + side * side);
         const auto found = findAperture([&](const Aperture& a) {
             return a.type == "R" && a.size && roundPy(*a.size, decimals) == roundPy(diag, decimals);
         });
-        Aperture& ap = r.apertures[target(found, "R", diag, size, size)];
+        Aperture& ap = r.apertures[target(found, "R", diag, side, side)];
         ap.hasGeometry = true;
         ap.geometry.insert(ap.geometry.end(), elements.begin(), elements.end());
     }

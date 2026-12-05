@@ -227,8 +227,12 @@ ToolsDBTab* App::openToolsDatabase(std::function<void(const JsonValue&)> onToolR
         return nullptr;
     }
     FCDetachableTab2* area = ui_->plot_tab_area;
+    ToolsDBTab* open = nullptr;
     for (int i = 0; i < area->count(); ++i)
-        if (area->tabText(i) == tr_("Tools Database")) return qobject_cast<ToolsDBTab*>(area->widget(i));
+        if (area->tabText(i) == tr_("Tools Database")) open = qobject_cast<ToolsDBTab*>(area->widget(i));
+    // Error del original: con la pestaña ya abierta se devuelve con el destino de quien la abrió primero ("Agregar
+    // desde la base" de NCC mandaba la herramienta a la Geometría o a otra herramienta). Corregido: el último pedido.
+    if (open && reproduceOriginalBugs()) return open;
     if (!onToolRequest) {
         // on_geometry_tool_add_from_db_executed: a la Geometría activa (solo Fresado o General).
         onToolRequest = [this](const JsonValue& tool) {
@@ -250,6 +254,11 @@ ToolsDBTab* App::openToolsDatabase(std::function<void(const JsonValue&)> onToolR
             showProperties(geo);
             ui_->inform("[success] " + tr_("Tool from DB added in Tool Table."));
         };
+    }
+    if (open) {
+        open->setToolRequest(std::move(onToolRequest));
+        area->setCurrentWidget(open);
+        return open;
     }
     auto* tab = new ToolsDBTab(this, std::move(onToolRequest));
     area->addTab(tab, tr_("Tools Database"));
@@ -564,7 +573,9 @@ bool App::openProject(const QString& filename) {
         ui_->setUiTitle(projectFilename_.isEmpty() ? tr_("New Project - Not saved") : projectFilename_);
         return false;
     }
-    clearProject();
+    // Error del port: el original empieza con on_file_new (borra las áreas de exclusión y cierra las pestañas del área de
+    // dibujo); solo se vaciaba la colección y las áreas viejas seguían desviando los viajes de los CNC Job nuevos.
+    onFileNew();
     projectOptions_ = root["options"];
     QStringList failed;
     {

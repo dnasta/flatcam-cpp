@@ -31,6 +31,8 @@
 #include "tools/CutOut.h"
 #include "tools/QrCode.h"
 #include "tools/Fiducials.h"
+#include "editors/GrbEditorModel.h"
+#include "tools/EtchCompensation.h"
 #include "tools/Paint.h"
 #include "tools/Panelize.h"
 #include "tools/Subtract.h"
@@ -1106,4 +1108,63 @@ TEST(ExportFixed, Round9NegativeQrAndToolCopperUnderTheMask) {
     const QrGerber pos = qrInsert(f, geo, {5, 4}, 3, 4, false, false);
     f.replaceGeometry(pos.solid, pos.apertures, {pos.newAperture, "0"});
     EXPECT_NEAR(reexportedArea(f, &text), Shape::unaryUnion(pos.solid).area(), 1e-3) << text;
+}
+
+namespace {
+/// Una pista C1.0, dos pads R2.0 y un destello LPC C1.0 sobre el primer pad (el archivo de la ronda 10).
+Gerber round10Base() {
+    Gerber g;
+    EXPECT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "%ADD11R,2.0X2.0*%", "D10*",
+                              "X0Y0D02*", "X30000000Y0D01*", "D11*", "X20000000Y10000000D03*",
+                              "X-5000000Y5000000D03*", "%LPC*%", "D10*", "X20000000Y10000000D03*", "%LPD*%",
+                              "M02*"}));
+    return g;
+}
+double unionArea(const ShapeList& s) { return Shape::unaryUnion(s).area(); }
+}  // namespace
+
+TEST(ExportFixed, Round10ElementsWhoseShapeIsNoLongerTheAperture) {
+    OriginalBugsScope fixed(false);
+    std::string text;
+    const Gerber base = round10Base();
+    // Restar: lo que no se tocó se perdía al exportar (sin trazo).
+    Gerber line;
+    ASSERT_TRUE(line.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,0.2*%", "D10*", "X20000000Y-2000000D02*",
+                                 "X20000000Y2000000D01*", "M02*"}));
+    const SubtractGerberResult sub = subtractGerber(base, line);
+    ASSERT_FALSE(sub.failed);
+    Gerber s;
+    s.restore(sub.solid, {}, sub.apertures, 3, 6, std::string());
+    EXPECT_NEAR(reexportedArea(s, &text), unionArea(sub.solid), 0.02) << text;
+    // Editor de Gerber: guardar sin cambios conserva el agujero; engrosar un pad se exporta engrosado.
+    GrbEditorModel m;
+    m.load(base);
+    {
+        const GrbEditorModel::Out o = m.result();
+        Gerber e;
+        e.restore(o.solid, o.follow, {}, 3, 6, std::string());
+        e.replaceGeometry(e.solidGeometry(), o.apertures, o.order);
+        EXPECT_NEAR(reexportedArea(e, &text), unionArea(o.solid), 0.02) << text;
+    }
+    m.selected = m.aperture("11")->geometry;
+    m.buffer({"11"}, 0.5, 2);
+    {
+        const GrbEditorModel::Out o = m.result();
+        Gerber e;
+        e.restore(o.solid, o.follow, {}, 3, 6, std::string());
+        e.replaceGeometry(e.solidGeometry(), o.apertures, o.order);
+        // Los dos pads pasan de 2x2 a 3x3; el destello LPC (que sigue en su apertura) vuelve a borrar el agujero.
+        EXPECT_NEAR(reexportedArea(e, &text), unionArea(base.solidGeometry()) + 10.0, 0.02) << text;
+    }
+    // Fiduciales de tablero: la apertura del cuadrado (era size x size).
+    const auto fid = addFiducials(base, {{40, 10}, {-15, 5}}, 1.0, FiducialType::Chess, 0.25);
+    ASSERT_TRUE(fid.has_value());
+    Gerber f;
+    f.restore(fid->solid, fid->follow, fid->apertures, 3, 6, std::string());
+    EXPECT_NEAR(reexportedArea(f, &text), unionArea(fid->solid), 0.02) << text;
+    // Compensación de grabado: el agujero LPC sale más chico, no más grande.
+    const EtchResult etch = etchCompensate(base, 0.05);
+    Gerber c;
+    c.restore(etch.solid, etch.follow, etch.apertures, 3, 6, std::string());
+    EXPECT_NEAR(reexportedArea(c, &text), unionArea(etch.solid), 0.02) << text;
 }

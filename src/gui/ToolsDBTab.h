@@ -49,6 +49,8 @@ public:
     void save(bool silent = false);
     /** @brief "Transferir la herramienta" (`on_tool_requested_from_app`). */
     void requestTool();
+    /** @brief Cambia a quién se le manda la herramienta pedida. @param f El destino nuevo. */
+    void setToolRequest(std::function<void(const JsonValue&)> f) { onToolRequest_ = std::move(f); }
 
 private:
     void buildDbUi();

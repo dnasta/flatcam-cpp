@@ -232,6 +232,7 @@ void GrbEditorModel::buffer(const std::vector<std::string>& codes, double dist, 
         for (auto& s : a->geometry) {
             if (std::find(selected.begin(), selected.end(), s) == selected.end()) continue;
             ApertureGeometry n;
+            n.seq = s->seq;  // su lugar en el orden del archivo (ApertureGeometry::seq)
             if (s->solid) n.solid = s->solid->buffer(dist, 16, js);
             // corregido: la línea de seguimiento queda como estaba (el original la engrosa y pasa a ser un polígono)
             if (s->follow) n.follow = reproduceOriginalBugs() ? s->follow->buffer(dist, 16, js) : *s->follow;
@@ -248,6 +249,7 @@ void GrbEditorModel::scale(const std::vector<std::string>& codes, double f) {
         for (auto& s : a->geometry) {
             if (std::find(selected.begin(), selected.end(), s) == selected.end()) continue;
             ApertureGeometry n;
+            n.seq = s->seq;
             if (s->solid) n.solid = s->solid->scale(f, f);
             if (s->follow) n.follow = s->follow->scale(f, f);
             if (s->clear) n.clear = s->clear->scale(f, f);
@@ -316,6 +318,7 @@ void GrbEditorModel::move(const std::vector<std::string>& codes, double dx, doub
         for (const auto& s : selected) {
             if (std::find(geo.begin(), geo.end(), s) == geo.end()) continue;
             ApertureGeometry n;
+            if (!copy) n.seq = s->seq;  // una copia es nueva: va encima de lo que había
             if (s->solid) n.solid = s->solid->translate(dx, dy);
             if (s->follow) n.follow = s->follow->translate(dx, dy);
             if (s->clear) n.clear = s->clear->translate(dx, dy);
@@ -352,6 +355,7 @@ GrbEditorModel::Out GrbEditorModel::result() const {
         ap.hasGeometry = true;
         for (const auto& s : a.geometry) {
             ApertureGeometry n;
+            n.seq = s->seq;  // si no, al guardar se perdía el orden del archivo y lo borrado (LPC) quedaba tapado
             if (s->solid) {
                 n.solid = s->solid;
                 polys.push_back(*s->solid);

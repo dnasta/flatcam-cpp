@@ -18,6 +18,11 @@
 #include "gui/App.h"
 #include "gui/CanvasPicker.h"
 #include "gui/MainGUI.h"
+#include "gui/PlotCanvas.h"
+#include "gui/editors/GrbEditor.h"
+#include "gui/editors/GeoEditor.h"
+#include "gui/tools/DrillingTool.h"
+#include "gui/tools/NccTool.h"
 #include "gui/Preferences.h"
 #include "gui/ToolsDBTab.h"
 #include "gui/ToolsDatabase.h"
@@ -826,5 +831,106 @@ TEST(GuiAudit, TclDeleteWithAnEditorOpenKeepsTheEditedObjectActive) {
     app.shell()->eval("delete {" + cut->name() + "}", &ok);
     EXPECT_EQ(app.collection()->objects().size(), 2u);
     EXPECT_EQ(app.activeObject(), logo);
+    app.editorToObject(false);
+}
+
+namespace {
+int codeEditorTabs(App& app) {
+    int n = 0;
+    FCDetachableTab2* area = app.ui()->plot_tab_area;
+    for (int i = 0; i < area->count(); ++i)
+        if (area->tabText(i) == tr_("Code Editor")) ++n;
+    return n;
+}
+}  // namespace
+
+TEST(GuiAudit, OpeningAProjectStartsLikeNewProject) {
+    // Ronda 10: abrir un proyecto no borraba las áreas de exclusión (seguían desviando los viajes de los CNC Job del
+    // proyecto abierto) ni cerraba la pestaña del editor de código (quedaba protegida, con el texto viejo).
+    AutoAccept accept;
+    App app;
+    auto* exc = static_cast<ExcellonObject*>(app.openByExtension(kLuz + "PTH.drl"));
+    ASSERT_NE(exc, nullptr);
+    app.ui()->collection_view->setCurrentIndex(app.collection()->indexOf(exc));
+    DrillingTool* t = app.drillingTool;
+    app.runTool(t, DrillingTool::info());
+    t->setToolUi();
+    t->exclusion_cb->setEnabled(true);
+    t->exclusion_cb->setChecked(true);
+    t->area_shape_radio->setValue("square");
+    PlotCanvas* canvas = app.ui()->plotCanvas();
+    auto click = [&](double x, double y, Qt::MouseButton b) { Q_EMIT canvas->mouseReleased(QPointF(x, y), b, false); };
+    t->add_area_button->click();
+    click(100, 100, Qt::LeftButton);
+    click(110, 110, Qt::LeftButton);
+    click(110, 110, Qt::RightButton);
+    ASSERT_EQ(app.excAreas()->areas().size(), 1u);
+    FlatCAMObj* cnc = app.openGcode(kLuz + "PTH.drl_cnc.nc");
+    ASSERT_NE(cnc, nullptr);
+    select(app, cnc);
+    app.objectToEditor();
+    ASSERT_EQ(codeEditorTabs(app), 1);
+    ASSERT_TRUE(app.openProject(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz_de_noche_reducido.FlatPrj"));
+    EXPECT_TRUE(app.excAreas()->areas().empty());
+    EXPECT_EQ(codeEditorTabs(app), 0);
+    EXPECT_FALSE(app.editorActive());
+}
+
+TEST(GuiAudit, NoSecondEditorWhileEditing) {
+    // Ronda 10: desde el editor de G-code se podía entrar al de Gerber (el menú Editar sigue habilitado); al salir
+    // quedaba la pestaña del editor de código.
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    FlatCAMObj* cnc = app.openGcode(kLuz + "PTH.drl_cnc.nc");
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    ASSERT_TRUE(cnc && logo);
+    select(app, cnc);
+    app.objectToEditor();
+    select(app, logo);
+    app.ui()->menueditedit->trigger();
+    EXPECT_FALSE(app.grbEditor->active());
+    EXPECT_TRUE(info(app).contains(tr_("Save the work in Editor and try again ..."))) << info(app).toStdString();
+    app.editorToObject(false);
+    EXPECT_FALSE(app.editorActive());
+    EXPECT_EQ(codeEditorTabs(app), 0);
+}
+
+TEST(GuiAudit, ToolsDatabaseSendsToTheLastRequester) {
+    // Ronda 10: con la base ya abierta desde el menú, "Agregar desde la base" de NCC mandaba la herramienta a donde se
+    // la abrió primero.
+    OriginalBugsScope fixed(false);
+    QTemporaryDir data;
+    App app;
+    app.setDataPath(data.path());
+    ToolsDatabase::ensureFile(data.path());
+    app.ui()->menuoptions_tools_db->trigger();
+    auto* tab = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->currentWidget());
+    ASSERT_NE(tab, nullptr);
+    tab->addTool();
+    NccTool* ncc = app.nccTool;
+    app.ui()->ncc_btn->trigger();
+    const std::size_t before = ncc->tools().size();
+    ncc->addtool_from_db_btn->click();
+    tab = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->currentWidget());
+    ASSERT_NE(tab, nullptr);
+    tab->tree_widget->clearSelection();
+    tab->tree_widget->topLevelItem(0)->setSelected(true);
+    // Llega a NCC (antes iba a la Geometría activa, que no hay: no pasaba nada).
+    tab->requestTool();
+    EXPECT_EQ(ncc->tools().size(), before + 1);
+}
+
+TEST(GuiAudit, SetSysUnitsWithAnEditorOpenIsATclError) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    select(app, logo);
+    app.objectToEditor();
+    bool ok = true;
+    app.shell()->eval("set_sys units IN", &ok);
+    EXPECT_FALSE(ok);
+    EXPECT_EQ(appUnits(), "MM");
     app.editorToObject(false);
 }

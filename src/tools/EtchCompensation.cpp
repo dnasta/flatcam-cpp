@@ -41,8 +41,12 @@ EtchResult etchCompensate(const Gerber& g, double offset, int steps) {
                 if (ap.size) *ap.size += d;
                 if (ap.type == "P") ap.diam += d;
             }
-            for (ApertureGeometry& el : ap.geometry)
+            for (ApertureGeometry& el : ap.geometry) {
                 if (el.solid) el.solid = el.solid->buffer(offset, steps);
+                // Lo borrado (LPC) se achica lo que crece el cobre (antes quedaba igual, y al exportarlo con la apertura
+                // agrandada el agujero salía más grande).
+                if (el.clear && el.clear->area() > 0) el.clear = el.clear->buffer(-offset, steps);
+            }
         }
         r.follow = g.followGeometry();
         return r;
