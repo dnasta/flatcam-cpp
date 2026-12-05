@@ -257,6 +257,14 @@ public:
                          const std::vector<std::string>& added);
 
 private:
+    /**
+     * @brief Solo con las correcciones: a los elementos agregados después de leer el archivo (seq -1: fiduciales,
+     * marcas, robo de cobre, código QR...) les da un ApertureGeometry::seq creciente desde el mayor que haya, en el
+     * orden de las aperturas por número. Así, al exportar, lo que agrega una herramienta queda después de lo que había
+     * (la máscara de un código QR tapa un fiducial agregado antes).
+     */
+    void stampAddedElements();
+
     /** @brief Aplica @p fn a la geometría sólida, la de seguimiento y la de cada apertura. */
     template <typename Fn>
     void transformAll(Fn fn);

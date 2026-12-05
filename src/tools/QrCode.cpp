@@ -706,7 +706,11 @@ QrGerber qrInsert(const Gerber& g, const QrGeometry& qr, const Point2D& pos, int
             if (!repeated) solid.push_back(poly);
         }
     }
-    const Shape working = negative ? mask.difference(qr.utility) : qr.utility;
+    // Corregido, en negativo: la máscara menos la unión exacta de los módulos. La de `utility` (engrosada y achicada
+    // 1e-7) deja vértices a 1e-7 que al escribir el Gerber con 6 decimales se juntan y los agujeros quedaban mal.
+    const Shape working = negative ? mask.difference(fixed && !qr.modules.empty() ? Shape::unaryUnion(qr.modules)
+                                                                                    : qr.utility)
+                                   : qr.utility;
     const ShapeList parts = working.parts();
     for (const Shape& p : parts.empty() ? ShapeList{working} : parts) solid.push_back(p.translate(pos.x, pos.y));
     if (fixed) {
@@ -735,7 +739,7 @@ QrGerber qrInsert(const Gerber& g, const QrGeometry& qr, const Point2D& pos, int
         }
         newId = mx >= 10 ? std::to_string(mx + 1) : "10";
     }
-    if (!out.apertures.count(newId)) {
+    if (!out.apertures.count(newId) && !(fixed && negative)) {
         Aperture ap;
         ap.type = "R";
         ap.hasGeometry = true;
@@ -757,6 +761,18 @@ QrGerber qrInsert(const Gerber& g, const QrGeometry& qr, const Point2D& pos, int
     clear.clear = offsetMask;
     out.apertures["0"].hasGeometry = true;
     out.apertures["0"].geometry.push_back(clear);
+    if (fixed && negative) {
+        // Error del original: en negativo la geometría sólida es la máscara menos los módulos, pero las aperturas
+        // llevan los módulos en positivo: el Gerber exportado tenía el código al revés. Corregido: el negativo como
+        // región de la "0", después del borrado, y sin la apertura de los módulos.
+        for (const Shape& part : parts.empty() ? ShapeList{working} : parts) {
+            ApertureGeometry neg;
+            neg.solid = part.translate(pos.x, pos.y);
+            out.apertures["0"].geometry.push_back(neg);
+        }
+        out.newAperture.clear();
+        return out;
+    }
     Aperture& ap = out.apertures[newId];
     for (const Shape& m : qr.modules) {
         ApertureGeometry el;

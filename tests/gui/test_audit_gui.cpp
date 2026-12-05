@@ -33,6 +33,8 @@
 #include "gui/tools/ToolPanels.h"
 #include "gui/objects/GeometryObject.h"
 #include "io/ProjectFile.h"
+#include "io/JsonValue.h"
+#include <algorithm>
 #include "gui/widgets/FCLabel.h"
 
 using namespace flatcam;
@@ -749,5 +751,80 @@ TEST(GuiAudit, PreferencesAreNotImportedOrRestoredWithAnEditorOpen) {
     app.preferences()->set("tools_cutout_tooldia", flatcam::JsonValue::real(1.0));
     app.preferences()->onRestoreDefaults();
     EXPECT_DOUBLE_EQ(defNum("tools_cutout_tooldia"), 1.0);
+    app.editorToObject(false);
+}
+
+TEST(GuiAudit, EditorSavesIntoTheEditedObjectAfterSetActive) {
+    // Ronda 9: al salir del editor se guardaba en el objeto activo; un `set_active` durante la edición mandaba lo
+    // editado a otro objeto.
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    bool ok = false;
+    for (const char* cmd : {"new_geometry a", "add_rectangle a 0 0 1 1", "new_geometry b", "add_circle b 5 5 1"})
+        app.shell()->eval(cmd, &ok);
+    auto* a = dynamic_cast<GeometryObject*>(app.collection()->byName("a"));
+    auto* b = dynamic_cast<GeometryObject*>(app.collection()->byName("b"));
+    ASSERT_TRUE(a && b);
+    const double circle = Shape::unaryUnion(b->solidGeometry()).length();
+    const double rect = Shape::unaryUnion(a->solidGeometry()).length();
+    ASSERT_GT(circle, 0.0);
+    ASSERT_GT(rect, 0.0);
+    select(app, a);
+    app.objectToEditor();
+    ASSERT_TRUE(app.editorActive());
+    // `set_active` suma b a la selección; con a fuera de ella (como si b fuera antes en la lista) el activo es b.
+    app.shell()->eval("set_active b", &ok);
+    app.setActive(a, false);
+    ASSERT_EQ(app.activeObject(), b);
+    app.editorToObject(true);
+    EXPECT_FALSE(app.editorActive());
+    EXPECT_NEAR(Shape::unaryUnion(b->solidGeometry()).length(), circle, 1e-9);
+    EXPECT_NEAR(Shape::unaryUnion(a->solidGeometry()).length(), rect, 1e-9);
+}
+
+TEST(GuiAudit, ToolsDatabaseRenumbersAKeyGapWhenOpened) {
+    // Ronda 9: una base con huecos (borrados en otra versión o a mano) dejaba filas que no apuntaban a nada.
+    OriginalBugsScope fixed(false);
+    QTemporaryDir data;
+    App app;
+    app.setDataPath(data.path());
+    ToolsDatabase::ensureFile(data.path());
+    app.ui()->menuoptions_tools_db->trigger();
+    auto* tab = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->currentWidget());
+    ASSERT_NE(tab, nullptr);
+    for (int i = 0; i < 3; ++i) tab->addTool();
+    tab->save(true);
+    app.ui()->plot_tab_area->closeTab(app.ui()->plot_tab_area->indexOf(tab));
+    JsonValue db;
+    QString error;
+    const QString file = ToolsDatabase::fileName(data.path());
+    ASSERT_TRUE(ToolsDatabase::load(file, db, error)) << error.toStdString();
+    auto& m = db.members();
+    m.erase(std::remove_if(m.begin(), m.end(), [](const auto& kv) { return kv.first == "2"; }), m.end());
+    ASSERT_TRUE(ToolsDatabase::save(file, db));
+    app.ui()->menuoptions_tools_db->trigger();
+    tab = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->currentWidget());
+    ASSERT_NE(tab, nullptr);
+    ASSERT_EQ(tab->tree_widget->topLevelItemCount(), 2);
+    EXPECT_NE(tab->tools().find("2"), nullptr);
+    EXPECT_EQ(tab->tools().find("3"), nullptr);
+}
+
+TEST(GuiAudit, TclDeleteWithAnEditorOpenKeepsTheEditedObjectActive) {
+    // Ronda 9: `delete` de otro objeto con un editor abierto lo elegía antes de negarse, y al salir del editor se
+    // guardaba en ese objeto.
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    FlatCAMObj* cut = app.openByExtension(kLuz + "Edge_Cuts.gbr");
+    ASSERT_TRUE(logo && cut);
+    select(app, logo);
+    app.objectToEditor();
+    bool ok = false;
+    app.shell()->eval("delete {" + cut->name() + "}", &ok);
+    EXPECT_EQ(app.collection()->objects().size(), 2u);
+    EXPECT_EQ(app.activeObject(), logo);
     app.editorToObject(false);
 }

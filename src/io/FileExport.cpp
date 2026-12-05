@@ -294,16 +294,31 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
         else if (s.type() == ShapeType::MultiLineString) for (const Shape& part : s.parts()) w.path(part.coordinates(), true);
         else w.path(s.coordinates(), true);
     };
+    // Las figuras diferidas seguidas (sin borrado entre ellas) se escriben de afuera hacia adentro: un polígono con
+    // agujeros antes que lo que está dentro de ellos (el negativo de un código QR y sus islas), porque los agujeros se
+    // escriben en polaridad clara y borrarían lo de adentro escrito antes.
+    std::vector<Shape> pendingParts;
+    auto flushParts = [&] {
+        auto outerArea = [](const Shape& s) {
+            return s.type() == ShapeType::Polygon ? Shape::polygon(s.exterior().coordinates()).area() : 0.0;
+        };
+        std::stable_sort(pendingParts.begin(), pendingParts.end(),
+                         [&](const Shape& a, const Shape& b) { return outerArea(a) > outerArea(b); });
+        for (const Shape& part : pendingParts) {
+            if (part.type() == ShapeType::Polygon) writeRegion(w, part);
+            else if (part.type() == ShapeType::Point) w.point(part);
+            else w.path(part.coordinates(), true);
+        }
+        pendingParts.clear();
+    };
     for (const Ref& r : refs) {
+        if (!r.def || r.def->clear) flushParts();
         if (r.def) {
             if (r.def->solid) {
-                for (const Shape& part : r.def->solid->parts()) {
-                    if (part.isEmpty()) continue;
-                    if (part.type() == ShapeType::Polygon) writeRegion(w, part);
-                    else if (part.type() == ShapeType::Point) w.point(part);
-                    else w.path(part.coordinates(), true);
-                }
+                for (const Shape& part : r.def->solid->parts())
+                    if (!part.isEmpty()) pendingParts.push_back(part);
             }
+            if (r.def->clear) flushParts();
             if (r.def->clear) for (const Shape& c : r.def->clear->parts()) {
                 if (c.type() != ShapeType::Polygon || c.isEmpty()) continue;
                 w.out += "%LPC*%\nG36*\n";
@@ -342,6 +357,7 @@ void writeAperturesFixed(const Gerber& g, const std::vector<std::string>& order,
         }
         w.out += "%LPD*%\n";
     }
+    flushParts();
 }
 
 }  // namespace

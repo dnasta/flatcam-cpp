@@ -77,6 +77,7 @@ void App::objectToEditor() {
         ui->inform("[WARNING_NOTCL] " + tr_("Select a Geometry, Gerber, Excellon or CNCJob Object to edit."));
         return;
     }
+    editedObject_ = obj;
     ui->project_frame->setDisabled(true);
     QTabBar* bar = ui->notebook->tabBar();
     for (int i = 0; i < ui->notebook->count(); ++i) {
@@ -100,7 +101,9 @@ bool App::editorToObject(std::optional<bool> save, bool cleanup) {
     MainGUI* ui = ui_.get();
     ui->menuobjects->setDisabled(false);
     if (callSource_ == "app") return false;
-    FlatCAMObj* obj = activeObject();
+    // Error del original: guarda en el objeto activo al salir (get_active), que un `set_active` de Tcl o un cambio de
+    // selección durante la edición pueden cambiar: lo editado iba a otro objeto. Corregido: el objeto que se editó.
+    FlatCAMObj* obj = reproduceOriginalBugs() ? activeObject() : editedObject_.data();
     auto restoreTools = [this, ui] {
         if (oldStateOfToolsToolbar_) ui->toolbartools->show();
         ui->tool_scroll_area->takeWidget();
@@ -191,6 +194,7 @@ bool App::editorToObject(std::optional<bool> save, bool cleanup) {
         if (ui->notebook->tabText(i) == tr_("Project")) bar->setTabEnabled(i, true);
     }
     callSource_ = "app";
+    editedObject_.clear();
     ui->plot_tab_area->setTabText(0, tr_("Plot Area"));
     ui->plot_tab_area->protectTab(0);
     ui->project_frame->setDisabled(false);

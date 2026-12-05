@@ -30,6 +30,7 @@
 #include "tools/CopperThieving.h"
 #include "tools/CutOut.h"
 #include "tools/QrCode.h"
+#include "tools/Fiducials.h"
 #include "tools/Paint.h"
 #include "tools/Panelize.h"
 #include "tools/Subtract.h"
@@ -1084,4 +1085,25 @@ TEST(ExportFixed, Round8DeferredClearsKeepLaterCopperAndTheQrCode) {
     Gerber withQr;
     withQr.restore(q.solid, {}, q.apertures, 3, 6, std::string());
     EXPECT_NEAR(reexportedArea(withQr, &text), Shape::unaryUnion(q.solid).area(), 1e-3);
+}
+
+TEST(ExportFixed, Round9NegativeQrAndToolCopperUnderTheMask) {
+    OriginalBugsScope fixed(false);
+    std::string text;
+    Gerber t;
+    ASSERT_TRUE(t.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.0*%", "D10*", "X0Y0D02*", "X40000000Y0D01*", "M02*"}));
+    const QrGeometry geo = qrGeometry(qrMake("HELLO", 1, QrErrorCorrection::L), 3, 4);
+    // Un código QR negativo: el Gerber exportado lleva el negativo (antes, los módulos en positivo).
+    const QrGerber neg = qrInsert(t, geo, {5, -7}, 3, 4, false, true);
+    Gerber n;
+    n.restore(neg.solid, {}, neg.apertures, 3, 6, std::string());
+    EXPECT_NEAR(reexportedArea(n, &text), Shape::unaryUnion(neg.solid).area(), 1e-3) << text;
+    // Un fiducial agregado antes y tapado por el código: no reaparece debajo de la máscara.
+    const auto fid = addFiducials(t, {{6, 10}}, 1.0, FiducialType::Circular, 0.25);
+    ASSERT_TRUE(fid.has_value());
+    Gerber f;
+    f.restore(fid->solid, fid->follow, fid->apertures, 3, 6, std::string());
+    const QrGerber pos = qrInsert(f, geo, {5, 4}, 3, 4, false, false);
+    f.replaceGeometry(pos.solid, pos.apertures, {pos.newAperture, "0"});
+    EXPECT_NEAR(reexportedArea(f, &text), Shape::unaryUnion(pos.solid).area(), 1e-3) << text;
 }

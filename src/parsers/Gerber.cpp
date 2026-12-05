@@ -1202,16 +1202,40 @@ void Gerber::restore(ShapeList solid, ShapeList follow, std::map<std::string, Ap
     intDigits_ = intDigits;
     fracDigits_ = fracDigits;
     sourceFile_ = std::move(source);
+    stampAddedElements();
+}
+
+void Gerber::stampAddedElements() {
+    if (reproduceOriginalBugs()) return;
+    long long next = -1;
+    for (const auto& [id, ap] : apertures_)
+        for (const ApertureGeometry& el : ap.geometry) next = std::max(next, el.seq);
+    std::vector<std::pair<int, std::string>> ids;  // por número: "0" (la máscara del QR) antes que "11" (sus módulos)
+    for (const auto& [id, ap] : apertures_) {
+        int n = 0;
+        try {
+            n = std::stoi(id);
+        } catch (...) {
+            n = 0;
+        }
+        ids.emplace_back(n, id);
+    }
+    std::stable_sort(ids.begin(), ids.end());
+    for (const auto& [n, id] : ids)
+        for (ApertureGeometry& el : apertures_[id].geometry)
+            if (el.seq < 0) el.seq = ++next;
 }
 
 void Gerber::replaceGeometry(ShapeList solid, std::map<std::string, Aperture> apertures,
                              const std::vector<std::string>& added) {
     std::vector<std::string> order = apertureOrder();
     for (const std::string& id : added)
-        if (!apertures_.count(id) && apertures.count(id)) order.push_back(id);
+        if (!apertures_.count(id) && apertures.count(id) && std::find(order.begin(), order.end(), id) == order.end())
+            order.push_back(id);
     solidGeometry() = std::move(solid);
     apertures_ = std::move(apertures);
     apertureOrder_ = order;
+    stampAddedElements();
 }
 
 std::string Gerber::newApertureId(const std::map<std::string, Aperture>& apertures) {

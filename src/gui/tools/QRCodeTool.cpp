@@ -168,7 +168,10 @@ void QRCodeTool::make(const QPointF& pos) {
     Gerber& g = static_cast<GerberObject*>(grb_.data())->gerber();
     QrGerber r = qrInsert(g, *geo_, {pos.x(), pos.y()}, bsize_entry->value(), border_size_entry->value(),
                           bb_radio->value().toString() == "r", pol_radio->value().toString() != "pos");
-    g.replaceGeometry(std::move(r.solid), std::move(r.apertures), {r.newAperture, "0"});
+    std::vector<std::string> added;
+    if (!r.newAperture.empty()) added.push_back(r.newAperture);
+    added.push_back("0");
+    g.replaceGeometry(std::move(r.solid), std::move(r.apertures), added);
     app_->refreshSourceFile(grb_);
     app_->objectChanged(grb_);
     app_->ui()->inform("[success] " + tr_("QRCode Tool done."));

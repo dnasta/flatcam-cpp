@@ -731,6 +731,7 @@ private:
     void setupBookmarks();
     bool shouldWeSave_{false};  ///< `should_we_save`: hay cambios sin guardar.
     QString callSource_{"app"};          ///< `call_source`.
+    QPointer<FlatCAMObj> editedObject_;  ///< El objeto que está en el editor (el original usa el activo al salir).
     QColor oldTabTextColor_;             ///< `old_tab_text_color`.
     bool oldStateOfToolsToolbar_{false}; ///< `old_state_of_tools_toolbar`.
     bool pendingDelete_{false};
