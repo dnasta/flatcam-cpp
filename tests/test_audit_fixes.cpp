@@ -32,6 +32,7 @@
 #include "tools/QrCode.h"
 #include "tools/Fiducials.h"
 #include "editors/GrbEditorModel.h"
+#include "tools/PunchGerber.h"
 #include "tools/EtchCompensation.h"
 #include "tools/Paint.h"
 #include "tools/Panelize.h"
@@ -1301,5 +1302,56 @@ TEST(ExportFixed, Round12OneStreamManyHolesSliversAndVanishedClears) {
         Gerber s;
         s.restore(r.solid, {}, r.apertures, 3, 6, std::string());
         EXPECT_NEAR(reexportedSymDiff(s, r.solid, &text), 0.0, 1e-3) << text;
+    }
+}
+
+TEST(ExportFixed, Round13ErasedPadsPolygonAperturesAndEtchedPunches) {
+    OriginalBugsScope fixed(false);
+    std::string text;
+    auto editedSymDiff = [&](const GrbEditorModel& m) {
+        const GrbEditorModel::Out o = m.result();
+        Gerber e;
+        e.restore(o.solid, o.follow, {}, 3, 6, std::string());
+        e.replaceGeometry(e.solidGeometry(), o.apertures, o.order);
+        return reexportedSymDiff(e, o.solid, &text);
+    };
+    // La goma del editor borra también el pad elegido: no tiene que volver al exportar.
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,4.0*%", "%ADD11C,1.0*%", "D10*", "X0Y0D03*",
+                                  "D11*", "X1000000Y0D03*", "M02*"}));
+        GrbEditorModel m;
+        m.load(g);
+        m.selected = m.aperture("11")->geometry;
+        m.erase(0, 0);
+        EXPECT_NEAR(editedSymDiff(m), 0.0, 1e-3) << text;
+    }
+    // Una P agujereada con la goma no se destella entera.
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10P,4.0X6*%", "%ADD11C,1.0*%", "D10*",
+                                  "X0Y0D03*", "D11*", "X8000000Y0D03*", "M02*"}));
+        GrbEditorModel m;
+        m.load(g);
+        m.selected = m.aperture("11")->geometry;
+        m.erase(-8, 0);
+        EXPECT_NEAR(editedSymDiff(m), 0.0, 1e-3) << text;
+    }
+    // Compensación de grabado después de Perforar Gerber: los agujeros se achican.
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,2.0*%", "D10*", "X0Y0D03*",
+                                  "X5000000Y0D03*", "M02*"}));
+        PunchSettings ps;
+        ps.method = PunchSettings::Method::Fixed;
+        ps.fixedDia = 0.5;
+        const PunchResult pr = punchGerber(g, {"10"}, ps);
+        ASSERT_TRUE(pr.ok());
+        Gerber pg;
+        pg.restore(pr.solid, {}, pr.apertures, 3, 6, std::string());
+        const EtchResult etch = etchCompensate(pg, 0.1);
+        Gerber c;
+        c.restore(etch.solid, etch.follow, etch.apertures, 3, 6, std::string());
+        EXPECT_NEAR(reexportedSymDiff(c, etch.solid, &text), 0.0, 2e-3) << text;
     }
 }

@@ -220,7 +220,7 @@ void App::runTool(QWidget* panel, const ToolInfo& info, bool toggle) {
     ui_->notebook->setTabText(2, info.tabText);
 }
 
-ToolsDBTab* App::openToolsDatabase(std::function<void(const JsonValue&)> onToolRequest) {
+ToolsDBTab* App::openToolsDatabase(std::function<void(const JsonValue&)> onToolRequest, bool fromTool) {
     const QString path = ToolsDatabase::fileName(dataPath());
     if (!QFile::exists(path)) {
         ui_->inform("[ERROR] " + tr_("Could not load the file."));
@@ -233,6 +233,12 @@ ToolsDBTab* App::openToolsDatabase(std::function<void(const JsonValue&)> onToolR
     // Error del original: con la pestaña ya abierta se devuelve con el destino de quien la abrió primero ("Agregar
     // desde la base" de NCC mandaba la herramienta a la Geometría o a otra herramienta). Corregido: el último pedido.
     if (open && reproduceOriginalBugs()) return open;
+    if (onToolRequest) fromTool = true;
+    // Abierta desde el menú o con Ctrl+D: no es un pedido; si ya está abierta, conserva el destino que tenía.
+    if (open && !fromTool) {
+        area->setCurrentWidget(open);
+        return open;
+    }
     if (!onToolRequest) {
         // on_geometry_tool_add_from_db_executed: a la Geometría activa (solo Fresado o General).
         onToolRequest = [this](const JsonValue& tool) {
@@ -251,16 +257,18 @@ ToolsDBTab* App::openToolsDatabase(std::function<void(const JsonValue&)> onToolR
             const int uid = geo->tools().empty() ? 1 : geo->tools().rbegin()->first + 1;
             geo->tools()[uid] = ct.geo;
             closeToolsDatabase();
-            showProperties(geo);
+            if (!editorActive()) showProperties(geo);
             ui_->inform("[success] " + tr_("Tool from DB added in Tool Table."));
         };
     }
     if (open) {
         open->setToolRequest(std::move(onToolRequest));
+        open->setOkToAdd(true);
         area->setCurrentWidget(open);
         return open;
     }
     auto* tab = new ToolsDBTab(this, std::move(onToolRequest));
+    tab->setOkToAdd(fromTool);
     area->addTab(tab, tr_("Tools Database"));
     tab->setObjectName("database_tab");
     ui_->coords_toolbar->hide();
@@ -836,7 +844,8 @@ FlatCAMObj* App::openByExtension(const QString& filename) {
 void App::objectChanged(FlatCAMObj* obj) {
     shouldWeSave_ = true;
     ui_->plotCanvas()->setLayer(obj->id(), obj->plotData());
-    if (obj == activeObject()) showProperties(obj);  // las tablas y los límites cambiaron
+    // Las tablas y los límites cambiaron; con un editor abierto su panel queda (el original no llama a build_ui).
+    if (obj == activeObject() && !editorActive()) showProperties(obj);
 }
 
 const JsonValue& App::appOptions() const {
@@ -1151,7 +1160,7 @@ void App::showProperties(FlatCAMObj* obj) {
         gui->onGenerateCnc = [this, geo, gui] { generateCncJob(geo, gui->toolsForCnc(), gui); };
         gui->inform = [this](const QString& m) { ui_->inform(m); };
         gui->dataPath = dataPath();
-        gui->onAddFromDb = [this] { openToolsDatabase(); };
+        gui->onAddFromDb = [this] { openToolsDatabase({}, true); };
         gui->onToolsChanged = [this, geo] {
             ui_->plotCanvas()->setLayer(geo->id(), geo->plotData());
         };

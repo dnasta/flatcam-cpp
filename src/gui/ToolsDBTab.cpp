@@ -178,7 +178,11 @@ ToolsDBTab::ToolsDBTab(App* app, std::function<void(const JsonValue&)> onToolReq
         if (column == 1) name_entry->setText(item->text(1));  // on_list_item_edited
     });
     connect(tree_widget, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem*, int column) {
-        if (column == 0 && onToolRequest_) requestTool();  // ok_to_add: abierta desde una herramienta
+        // on_item_double_clicked: solo si la pidió una herramienta (ok_to_add), y una vez.
+        if (column == 0 && okToAdd_ && onToolRequest_) {
+            okToAdd_ = false;
+            requestTool();
+        }
     });
     tree_widget->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(tree_widget, &QWidget::customContextMenuRequested, this, [this](const QPoint& pos) {

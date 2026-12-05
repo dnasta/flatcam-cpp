@@ -51,6 +51,10 @@ public:
     void requestTool();
     /** @brief Cambia a quién se le manda la herramienta pedida. @param f El destino nuevo. */
     void setToolRequest(std::function<void(const JsonValue&)> f) { onToolRequest_ = std::move(f); }
+    /** @brief `ok_to_add`: si un doble clic en una fila transfiere la herramienta (una vez). @param ok El valor. */
+    void setOkToAdd(bool ok) { okToAdd_ = ok; }
+    /** @brief `ok_to_add`. @return Si un doble clic transfiere la herramienta. */
+    bool okToAdd() const { return okToAdd_; }
 
 private:
     void buildDbUi();
@@ -63,6 +67,7 @@ private:
 
     App* app_;
     std::function<void(const JsonValue&)> onToolRequest_;
+    bool okToAdd_ = false;
     JsonValue db_ = JsonValue::object();
     int currentId_{0};
     bool changed_{false};

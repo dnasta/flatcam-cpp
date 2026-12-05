@@ -34,6 +34,7 @@ EtchResult etchCompensate(const Gerber& g, double offset, int steps) {
         // (tamaño 0) y las macros no tienen medida que cambiar, y las P cambian también su diámetro.
         const double d = 2 * offset;
         for (auto& [id, ap] : r.apertures) {
+            const Aperture before = ap;
             if (ap.type == "R" || ap.type == "O") {
                 ap.width += d;
                 ap.height += d;
@@ -47,6 +48,12 @@ EtchResult etchCompensate(const Gerber& g, double offset, int steps) {
                 // Lo borrado (LPC) se achica lo que crece el cobre (antes quedaba igual, y al exportarlo con la apertura
                 // agrandada el agujero salía más grande).
                 if (el.clear && el.clear->area() > 0) el.clear = el.clear->buffer(-offset, steps);
+                // Un borrado que es un destello (los agujeros de Perforar Gerber) se achica también: pasa a ser la
+                // figura de la apertura de antes, achicada (antes la apertura crecía y el agujero salía más grande).
+                else if (el.clear && el.clear->type() == ShapeType::Point && !el.clear->isEmpty() &&
+                         (before.type == "C" || before.type == "R" || before.type == "O" || before.type == "P"))
+                    el.clear = Gerber::createFlashGeometry(el.clear->coordinates().front(), before, steps)
+                                   .buffer(-offset, steps);
             }
             // Un borrado que desaparece al achicarse (más chico que dos veces el desplazamiento) ya no borra nada.
             ap.geometry.erase(std::remove_if(ap.geometry.begin(), ap.geometry.end(),

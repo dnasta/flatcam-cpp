@@ -326,9 +326,11 @@ public:
      * @brief Abre la pestaña "Base de datos de herramientas" (`on_tools_database`); si ya está abierta no hace nada.
      * @param onToolRequest Qué hacer con la herramienta que se transfiere (la herramienta que la abrió); vacío: la
      *        Geometría activa (`on_geometry_tool_add_from_db_executed`).
+     * @param fromTool La pidió una herramienta o el botón "Agregar desde la base" de la Geometría (`ok_to_add = True`):
+     *        un doble clic en una fila transfiere la herramienta. Desde el menú o con Ctrl+D, no.
      * @return La pestaña, o `nullptr` si no se pudo leer la base.
      */
-    class ToolsDBTab* openToolsDatabase(std::function<void(const JsonValue&)> onToolRequest = {});
+    class ToolsDBTab* openToolsDatabase(std::function<void(const JsonValue&)> onToolRequest = {}, bool fromTool = false);
     /** @brief Cierra la pestaña de la base, si está abierta. */
     void closeToolsDatabase();
 

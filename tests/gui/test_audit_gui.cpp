@@ -988,3 +988,62 @@ TEST(GuiAudit, TclObjectsDuringAnEditKeepTheEditorPanel) {
     EXPECT_EQ(app.ui()->properties_scroll_area->widget(), panel);
     app.editorToObject(false);
 }
+
+TEST(GuiAudit, TclCommandsOnTheEditedObjectKeepTheEditorPanel) {
+    // Ronda 13: offset, scale, mirror, add_*, geo_union y subtract_* sobre el objeto activo durante una edición
+    // reemplazaban el panel del editor por las Propiedades.
+    AutoAccept accept;
+    App app;
+    bool ok = false;
+    app.shell()->eval("new_geometry a", &ok);
+    app.shell()->eval("add_rectangle a 0 0 1 1", &ok);
+    FlatCAMObj* a = app.collection()->byName("a");
+    ASSERT_NE(a, nullptr);
+    select(app, a);
+    app.objectToEditor();
+    QWidget* panel = app.ui()->properties_scroll_area->widget();
+    ASSERT_NE(panel, nullptr);
+    for (const char* cmd : {"offset a 1 1", "scale a 2", "mirror a -axis X -origin 0,0", "add_circle a 0 0 1",
+                            "geo_union a", "subtract_rectangle a 0 0 0.5 0.5"}) {
+        app.shell()->eval(cmd, &ok);
+        EXPECT_EQ(app.ui()->properties_scroll_area->widget(), panel) << cmd;
+    }
+    app.editorToObject(false);
+}
+
+TEST(GuiAudit, ToolsDatabaseFromTheMenuDoesNotAddOnDoubleClick) {
+    // Ronda 13: abierta desde el menú, un doble clic agregaba la herramienta a la Geometría activa y cerraba la base
+    // (el original solo lo hace con ok_to_add, que ponen las herramientas al pedirla, y una vez).
+    OriginalBugsScope fixed(false);
+    QTemporaryDir data;
+    App app;
+    app.setDataPath(data.path());
+    ToolsDatabase::ensureFile(data.path());
+    bool ok = false;
+    app.shell()->eval("new_geometry a", &ok);
+    app.shell()->eval("add_rectangle a 0 0 1 1", &ok);
+    auto* a = dynamic_cast<GeometryObject*>(app.collection()->byName("a"));
+    ASSERT_NE(a, nullptr);
+    select(app, a);
+    app.ui()->menuoptions_tools_db->trigger();
+    auto* tab = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->currentWidget());
+    ASSERT_NE(tab, nullptr);
+    tab->addTool();
+    const std::size_t before = a->tools().size();
+    Q_EMIT tab->tree_widget->itemDoubleClicked(tab->tree_widget->topLevelItem(0), 0);
+    EXPECT_EQ(a->tools().size(), before);
+    EXPECT_EQ(app.ui()->plot_tab_area->currentWidget(), tab);
+    // Pedida desde NCC y vuelta a abrir desde el menú: el destino sigue siendo NCC.
+    NccTool* ncc = app.nccTool;
+    app.ui()->ncc_btn->trigger();
+    const std::size_t nccBefore = ncc->tools().size();
+    ncc->addtool_from_db_btn->click();
+    app.ui()->menuoptions_tools_db->trigger();
+    tab = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->currentWidget());
+    ASSERT_NE(tab, nullptr);
+    tab->tree_widget->clearSelection();
+    tab->tree_widget->topLevelItem(0)->setSelected(true);
+    Q_EMIT tab->tree_widget->itemDoubleClicked(tab->tree_widget->topLevelItem(0), 0);
+    EXPECT_EQ(ncc->tools().size(), nccBefore + 1);
+    EXPECT_EQ(a->tools().size(), before);
+}

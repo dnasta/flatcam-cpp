@@ -186,7 +186,20 @@ std::optional<Shape> apertureShape(const Aperture& ap, const Shape& follow) {
             return ap.width > ap.height ? Shape::lineString({{c.x - d, c.y}, {c.x + d, c.y}}).buffer(r, 16)
                                         : Shape::lineString({{c.x, c.y - d}, {c.x, c.y + d}}).buffer(r, 16);
         }
+        if (ap.type == "P" && ap.diam > 0 && ap.nVertices >= 3) return Gerber::createFlashGeometry(c, ap, 64);
         return std::nullopt;
+    }
+    if (ap.type == "R" && ap.width > 0 && ap.height > 0 &&
+        (follow.type() == ShapeType::LineString || follow.type() == ShapeType::LinearRing)) {
+        // Un trazo con una apertura rectangular: el rectángulo arrastrado por cada tramo.
+        const std::vector<Point2D> pts = follow.coordinates();
+        const double hw = ap.width / 2, hh = ap.height / 2;
+        auto rect = [&](const Point2D& p) { return Shape::box(p.x - hw, p.y - hh, p.x + hw, p.y + hh); };
+        ShapeList parts;
+        for (std::size_t i = 0; i + 1 < pts.size(); ++i)
+            parts.push_back(Shape::unaryUnion({rect(pts[i]), rect(pts[i + 1])}).convexHull());
+        if (parts.empty() && !pts.empty()) parts.push_back(rect(pts.front()));
+        return Shape::unaryUnion(parts);
     }
     if (ap.type == "C" && ap.size && *ap.size > 0 &&
         (follow.type() == ShapeType::LineString || follow.type() == ShapeType::MultiLineString ||
@@ -198,7 +211,7 @@ std::optional<Shape> apertureShape(const Aperture& ap, const Shape& follow) {
 /// @p shape es (a menos del 0,3 % del área) lo que da trazar o destellar @p follow con @p ap.
 bool apertureReproduces(const Aperture& ap, const Shape& follow, const Shape& shape) {
     const std::optional<Shape> expected = apertureShape(ap, follow);
-    if (!expected) return !follow.isEmpty();  // P y trazos con otras aperturas: como siempre
+    if (!expected) return false;  // no se sabe armar su figura: como región, que siempre es exacta
     const double a = shape.area();
     return expected->symmetricDifference(shape).area() <= std::max(0.003 * a, 1e-9);
 }
@@ -266,8 +279,9 @@ void writeGerberFixed(const Gerber& g, const std::vector<std::string>& order, Ge
             } else if (el.solid->type() != ShapeType::MultiLineString) {
                 w.path(el.solid->coordinates(), true);
             }
-        } else if (!el.clear && !special && hasFollow) {
-            select(r.id);  // solo el trazo
+        } else if (!el.solid && !el.clear && !special && hasFollow) {
+            // Solo el trazo. Un elemento con la figura vacía (borrado con la goma del editor) no se escribe.
+            select(r.id);
             stroke(*el.follow);
         }
         if (!hasClear) continue;  // un borrado que quedó vacío (achicado) no se escribe
