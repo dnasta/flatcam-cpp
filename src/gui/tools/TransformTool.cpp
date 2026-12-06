@@ -249,7 +249,10 @@ void TransformTool::onOffsetY() {
 void TransformTool::bufferAction(double value, bool rounded, bool factor) {
     const JoinStyle join = rounded ? JoinStyle::Round : JoinStyle::Mitre;
     if (forSelected(app_, tr_("CNCJob objects can't be buffered."),
-                    [&](FlatCAMObj* o) { o->buffer(value, join, factor); }))
+                    [&](FlatCAMObj* o) {
+                        o->buffer(value, join, factor);
+                        app_->refreshSourceFile(o);  // como el original: source_file = export_gerber(local_use=...)
+                    }))
         app_->ui()->inform("[success] " + tr_("Buffer done") + "...");
 }
 

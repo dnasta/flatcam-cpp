@@ -143,6 +143,14 @@ void GeometryObject::setSingleGeo(bool sharesList) {
     syncSingleGeo();
 }
 
+void GeometryObject::setSingleGeoFromDict() {
+    singleGeo_ = true;
+    aliased_ = false;
+    toolAppendError_.clear();
+    solidNotList_ = false;
+    syncSingleGeo();
+}
+
 void GeometryObject::setSingleGeoShape(const Shape& shape) {
     static const char* const names[] = {"Point", "LineString", "LinearRing", "Polygon", "MultiPoint",
                                          "MultiLineString", "MultiPolygon", "GeometryCollection"};

@@ -338,16 +338,27 @@ void dumpString(std::string& out, const std::string& s) {
         }
         if (c < 0x20) {
             u(c);
-        } else if (c < 0x80) {
+        } else if (c < 0x7F) {
             out += static_cast<char>(c);
+        } else if (c == 0x7F) {
+            u(c);  // json.dumps(ensure_ascii=True) escapa todo lo que no está entre ' ' y '~'
         } else {
-            // Decodifica UTF-8.
-            unsigned cp = 0;
+            // Decodifica UTF-8; un byte que no forma una secuencia válida (un comentario en latin-1) se escribe como
+            // ese carácter de latin-1, sin comerse los siguientes.
+            unsigned cp = c;
             int extra = 0;
-            if ((c & 0xE0) == 0xC0) cp = c & 0x1F, extra = 1;
+            if (c >= 0xC2 && c <= 0xDF) cp = c & 0x1F, extra = 1;
             else if ((c & 0xF0) == 0xE0) cp = c & 0x0F, extra = 2;
-            else cp = c & 0x07, extra = 3;
-            for (int k = 0; k < extra && i + 1 < s.size(); ++k) cp = (cp << 6) | (static_cast<unsigned char>(s[++i]) & 0x3F);
+            else if (c >= 0xF0 && c <= 0xF4) cp = c & 0x07, extra = 3;
+            bool valid = extra > 0 && i + extra < s.size();
+            for (int k = 1; valid && k <= extra; ++k) valid = (static_cast<unsigned char>(s[i + k]) & 0xC0) == 0x80;
+            if (valid) {
+                for (int k = 1; k <= extra; ++k) cp = (cp << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3F);
+                const unsigned minCp = extra == 1 ? 0x80 : extra == 2 ? 0x800 : 0x10000;
+                valid = cp >= minCp && cp <= 0x10FFFF && !(cp >= 0xD800 && cp <= 0xDFFF);
+            }
+            if (valid) i += extra;
+            else cp = c;
             if (cp >= 0x10000) {
                 cp -= 0x10000;
                 u(0xD800 + (cp >> 10));

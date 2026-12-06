@@ -64,11 +64,22 @@ ExcellonExportFormat excellonFormat(const JsonValue& o) {
 }  // namespace
 
 QString App::exportedText(FlatCAMObj* obj) const {
-    if (auto* g = dynamic_cast<GerberObject*>(obj))
-        return QString::fromStdString(exportGerber(g->gerber(), gerberFormat(defaults()), headerFor(obj->name())));
-    if (auto* e = dynamic_cast<ExcellonObject*>(obj))
-        return QString::fromStdString(exportExcellon(e->excellon(), excellonFormat(defaults()), headerFor(obj->name())));
+    // Una geometría que el exportador no sabe escribir (un error de GEOS) no cierra el programa: no hay texto.
+    try {
+        if (auto* g = dynamic_cast<GerberObject*>(obj))
+            return QString::fromStdString(exportGerber(g->gerber(), gerberFormat(defaults()), headerFor(obj->name())));
+        if (auto* e = dynamic_cast<ExcellonObject*>(obj))
+            return QString::fromStdString(
+                exportExcellon(e->excellon(), excellonFormat(defaults()), headerFor(obj->name())));
+    } catch (const std::exception&) {
+    }
     return {};
+}
+
+FlatCAMObj* App::addObjectWithSource(std::unique_ptr<FlatCAMObj> obj) {
+    FlatCAMObj* added = addObject(std::move(obj));
+    if (added) refreshSourceFile(added);
+    return added;
 }
 
 void App::refreshSourceFile(FlatCAMObj* obj) {

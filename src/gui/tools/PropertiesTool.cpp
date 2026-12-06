@@ -6,6 +6,7 @@
 #include <limits>
 
 #include "gui/App.h"
+#include "gui/Preferences.h"
 #include "gui/MainGUI.h"
 #include "gui/ProjectIO.h"
 #include "gui/Translation.h"
@@ -140,18 +141,22 @@ void PropertiesTool::addItems(FlatCAMObj* obj) {
 
     // ---- job_thread: dimensiones y áreas
     double length = 0, width = 0, area = 0, copper = 0, chull = 0;
+    // Las unidades de la aplicación (antes siempre "mm" y cm2, también en pulgadas).
+    const bool mm = appUnitsKind() == Units::Millimeters;
+    const QString u = mm ? " mm" : " in";
+    const QString u2 = mm ? " cm2" : " in2";
     const ShapeList geo = obj->solidShapes();
     auto setBox = [&](double x0, double y0, double x1, double y1) {
         length = std::abs(x1 - x0);
         width = std::abs(y1 - y0);
-        area = length * width / 100;  // mm -> cm2
+        area = mm ? length * width / 100 : length * width;  // mm2 -> cm2
     };
     if (!geo.empty()) {
         const QRectF b = obj->bounds();
         setBox(b.left(), b.top(), b.right(), b.bottom());
         if (kind == "gerber") {
             for (const Shape& s : geo) copper += s.area();
-            copper /= 100;
+            if (mm) copper /= 100;
         }
         if (kind != "cncjob") chull = Shape::unaryUnion(geo).convexHull().area();
     } else {
@@ -177,10 +182,11 @@ void PropertiesTool::addItems(FlatCAMObj* obj) {
             if (!hulls.empty()) chull = *std::max_element(hulls.begin(), hulls.end());
         }
     }
-    chull /= 100;
+    if (mm) chull /= 100;
 
-    t->addChild(units, {"FlatCAM units:", tr_("Metric")}, true);
-    t->addChild(units, {"Object units:", tr_("Metric")}, true);
+    t->addChild(units, {"FlatCAM units:", mm ? tr_("Metric") : tr_("Inch")}, true);
+    const Units objUnits = obj->objectUnits().value_or(appUnitsKind());
+    t->addChild(units, {"Object units:", objUnits == Units::Millimeters ? tr_("Metric") : tr_("Inch")}, true);
 
     for (const auto& [k, v] : d["options"].members()) {
         if (k == "name") continue;
@@ -220,7 +226,7 @@ void PropertiesTool::addItems(FlatCAMObj* obj) {
             const int ns = static_cast<int>(value["slots"].items().size());
             totDrills += nd;
             totSlots += ns;
-            t->addChild(toolid, {tr_("Diameter"), fmt(value["tooldia"].toDouble()) + " mm"}, true);
+            t->addChild(toolid, {tr_("Diameter"), fmt(value["tooldia"].toDouble()) + u}, true);
             t->addChild(toolid, {tr_("Drills number"), QString::number(nd)}, true);
             t->addChild(toolid, {tr_("Slots number"), QString::number(ns)}, true);
         }
@@ -267,7 +273,7 @@ void PropertiesTool::addItems(FlatCAMObj* obj) {
         }
         for (const auto& [dia, value] : d["exc_cnc_tools"].members()) {
             QTreeWidgetItem* excTool = t->addParent(tools, pyStr(value["tool"]), false, pColor, font);
-            t->addChild(excTool, {tr_("Diameter"), fmt(std::stod(dia)) + " mm"}, true);
+            t->addChild(excTool, {tr_("Diameter"), fmt(std::stod(dia)) + u}, true);
             for (const auto& [k, v] : value.members()) {
                 if (k == "solid_geometry") t->addChild(excTool, {tr_("Solid Geometry"), present(v)}, true);
                 else if (k == "nr_drills") t->addChild(excTool, {tr_("Drills number"), pyStr(v)}, true);
@@ -276,9 +282,9 @@ void PropertiesTool::addItems(FlatCAMObj* obj) {
                 else if (k == "gcode_parsed") t->addChild(excTool, {tr_("GCode Geometry"), present(v)}, true);
             }
             const double offset = std::abs(value["data"]["tools_drill_offset"].toDouble(0));
-            t->addChild(excTool, {tr_("Depth of Cut"), fmt(d["z_cut"].toDouble() - offset) + " mm"}, true);
-            t->addChild(excTool, {tr_("Clearance Height"), fmt(d["z_move"].toDouble()) + " mm"}, true);
-            t->addChild(excTool, {tr_("Feedrate"), fmt(d["feedrate"].toDouble()) + " mm/min"}, true);
+            t->addChild(excTool, {tr_("Depth of Cut"), fmt(d["z_cut"].toDouble() - offset) + u}, true);
+            t->addChild(excTool, {tr_("Clearance Height"), fmt(d["z_move"].toDouble()) + u}, true);
+            t->addChild(excTool, {tr_("Feedrate"), fmt(d["feedrate"].toDouble()) + u + "/min"}, true);
             QTreeWidgetItem* data = t->addParent(excTool, tr_("Tool Data"), false, pColor, font);
             for (const auto& [dk, dv] : value["data"].members()) t->addChild(data, {capitalize(dk), pyStr(dv)}, true);
         }
@@ -292,16 +298,16 @@ void PropertiesTool::addItems(FlatCAMObj* obj) {
         }
         rTime = std::ceil(rTime);
         t->addChild(others, {tr_("Routing time") + ":", fmt(rTime) + " " + unitsLbl}, true);
-        t->addChild(others, {tr_("Travelled distance") + ":", fmt(job.travelDistance()) + " mm"}, true);
+        t->addChild(others, {tr_("Travelled distance") + ":", fmt(job.travelDistance()) + u}, true);
     }
     t->addChild(separator, {""});
 
     // show_area_chull (al terminar job_thread): debajo de Dimensiones.
-    t->addChild(dims, {tr_("Length") + ":", fmt(length) + " mm"}, true);
-    t->addChild(dims, {tr_("Width") + ":", fmt(width) + " mm"}, true);
-    t->addChild(dims, {tr_("Box Area") + ":", fmt(area) + " cm2"}, true);
-    t->addChild(dims, {tr_("Convex_Hull Area") + ":", fmt(chull) + " cm2"}, true);
-    t->addChild(dims, {tr_("Copper Area") + ":", fmt(copper) + " cm2"}, true);
+    t->addChild(dims, {tr_("Length") + ":", fmt(length) + u}, true);
+    t->addChild(dims, {tr_("Width") + ":", fmt(width) + u}, true);
+    t->addChild(dims, {tr_("Box Area") + ":", fmt(area) + u2}, true);
+    t->addChild(dims, {tr_("Convex_Hull Area") + ":", fmt(chull) + u2}, true);
+    t->addChild(dims, {tr_("Copper Area") + ":", fmt(copper) + u2}, true);
 }
 
 }  // namespace flatcam::gui

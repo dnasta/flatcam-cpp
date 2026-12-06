@@ -182,7 +182,7 @@ FlatCAMObj* CutOutTool::cutout(bool rectangular) {
             auto exc = std::make_unique<Excellon>();
             exc->addDrillTool(1, o.mbDia, r.mouseBiteHoles);
             exc->createGeometry();
-            app_->addObject(std::make_unique<ExcellonObject>(src->name() + "_mouse_bites", std::move(exc)));
+            app_->addObjectWithSource(std::make_unique<ExcellonObject>(src->name() + "_mouse_bites", std::move(exc)));
         }
     }
     // geo_init: una herramienta con cut_tool_dict (geometry_* de fábrica) y la Z del panel.
@@ -202,7 +202,7 @@ FlatCAMObj* CutOutTool::cutout(bool rectangular) {
         thin.solidGeometry = r.gapsSolidGeometry;
         obj->tools()[9999] = thin;
     }
-    FlatCAMObj* added = app_->addObject(std::move(obj));
+    FlatCAMObj* added = app_->addObjectWithSource(std::move(obj));
     app_->ui()->inform("[success] " + (rectangular ? tr_("Rectangular CutOut operation finished.")
                                                    : tr_("Any-form Cutout operation finished.")));
     return added;

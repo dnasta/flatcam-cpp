@@ -157,7 +157,7 @@ FlatCAMObj* FiducialsTool::addGeo(FlatCAMObj* obj, double size, const QString& t
     out->restore(std::move(r->solid), std::move(r->follow), std::move(r->apertures), g.intDigits(), g.fracDigits(),
                  std::string());
     auto o = std::make_unique<GerberObject>(obj->name() + "_fid", std::move(out));
-    lastCreated_ = app_->addObject(std::move(o));
+    lastCreated_ = app_->addObjectWithSource(std::move(o));
     return lastCreated_;
 }
 

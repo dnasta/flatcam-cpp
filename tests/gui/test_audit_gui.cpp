@@ -32,6 +32,10 @@
 #include "gui/editors/GCodeEditor.h"
 #include "gui/objects/CNCJobObject.h"
 #include "gui/objects/ObjectUIs.h"
+#include "gui/objects/CNCAutolevel.h"
+#include "gui/tools/InvertTool.h"
+#include "gui/tools/PropertiesTool.h"
+#include <QTreeWidgetItemIterator>
 #include "gui/tools/ClearingTools.h"
 #include "gui/shell/FCShell.h"
 #include "gui/objects/ObjectCollection.h"
@@ -1189,4 +1193,62 @@ TEST(GuiAudit, TclMillCommandsWithAMissingObjectAreTclErrors) {
         app.shell()->eval(cmd, &ok);
         EXPECT_FALSE(ok) << cmd.toStdString();
     }
+}
+
+TEST(GuiAudit, Round18SourceFilePropertiesUnitsSingleGeoCopyAndProbingPoints) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    app.setUnitsAutoAnswer(true);
+    // Los Gerber que crean las herramientas quedaban sin texto fuente ("Guardar" y "Ver fuente" vacíos).
+    FlatCAMObj* edge = app.openGerber(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-Edge_Cuts.gbr");
+    ASSERT_NE(edge, nullptr);
+    select(app, edge);
+    app.runTool(app.invertTool, InvertTool::info());
+    app.invertTool->setToolUi();
+    auto* inv = static_cast<GerberObject*>(app.invertTool->invert());
+    ASSERT_NE(inv, nullptr);
+    EXPECT_FALSE(inv->gerber().sourceFile().empty());
+    // Propiedades en pulgadas: decía "mm" y cm2.
+    app.onToggleUnitsClick();
+    select(app, edge);
+    app.propertiesTool->run(false);
+    QString all;
+    QTreeWidgetItemIterator it(app.propertiesTool->treeWidget);
+    for (; *it; ++it) all += (*it)->text(0) + "=" + (*it)->text(1) + "\n";
+    EXPECT_TRUE(all.contains(" in\n")) << all.toStdString();
+    EXPECT_TRUE(all.contains(" in2\n")) << all.toStdString();
+    EXPECT_FALSE(all.contains(" mm\n")) << all.toStdString();
+    app.onToggleUnitsClick();
+    // Una Geometría de una sola geometría sigue siéndolo al copiarla: el mismo G-code de cncjob.
+    bool ok = false;
+    app.shell()->eval("new_geometry g", &ok);
+    app.shell()->eval("add_rectangle g 10 10 20 15", &ok);
+    app.shell()->eval("cncjob g -dia 1 -z_cut -1 -outname g_cnc", &ok);
+    ASSERT_TRUE(ok);
+    auto* cnc1 = dynamic_cast<CNCJobObject*>(app.collection()->byName("g_cnc"));
+    ASSERT_NE(cnc1, nullptr);
+    select(app, app.collection()->byName("g"));
+    const std::vector<FlatCAMObj*> copies = app.copySelected();
+    ASSERT_EQ(copies.size(), 1u);
+    auto* copy = dynamic_cast<GeometryObject*>(copies[0]);
+    ASSERT_NE(copy, nullptr);
+    EXPECT_TRUE(copy->isSingleGeo());
+    app.shell()->eval("cncjob {" + copy->name() + "} -dia 1 -z_cut -1 -outname g_cnc2", &ok);
+    ASSERT_TRUE(ok);
+    auto* cnc2 = dynamic_cast<CNCJobObject*>(app.collection()->byName("g_cnc2"));
+    ASSERT_NE(cnc2, nullptr);
+    EXPECT_EQ(cnc2->job().gcode(), cnc1->job().gcode());
+    // Los puntos de sondeo quedaban dibujados después de borrar el CNC Job.
+    FlatCAMObj* nc = app.openGcode(QString(FLATCAM_TEST_DATA_DIR) + "/DosCau_PPal-Edge_Cuts.nc");
+    ASSERT_NE(nc, nullptr);
+    app.showProperties(nc);
+    auto* ncui = static_cast<CNCObjectUI*>(nc->propertiesUi());
+    ncui->plot_probing_pts_cb->setChecked(true);
+    static_cast<CNCJobObject*>(nc)->autolevel(&app)->addProbePoints();
+    PlotCanvas* canvas = app.ui()->plotCanvas();
+    ASSERT_TRUE(canvas->hasLayer(-16));
+    select(app, nc);
+    app.deleteSelected();
+    EXPECT_FALSE(canvas->hasLayer(-16));
 }

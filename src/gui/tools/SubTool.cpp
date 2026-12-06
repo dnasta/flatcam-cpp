@@ -62,7 +62,7 @@ FlatCAMObj* SubTool::subtractGerber() {
     const QString outname = targetName + "_sub";
     auto g = std::make_unique<Gerber>();
     g->restore(std::move(r.solid), {}, std::move(r.apertures), tg.intDigits(), tg.fracDigits(), std::string());
-    FlatCAMObj* out = app_->addObject(std::make_unique<GerberObject>(outname, std::move(g)));
+    FlatCAMObj* out = app_->addObjectWithSource(std::make_unique<GerberObject>(outname, std::move(g)));
     app_->ui()->inform(QString("[success] %1: %2").arg(tr_("Created"), outname));
     if (delete_sources_cb->isChecked()) {
         app_->deleteByName(targetName);
@@ -102,7 +102,7 @@ FlatCAMObj* SubTool::subtractGeometry() {
         geo->solidGeometry().insert(geo->solidGeometry().end(), nt.solidGeometry.begin(), nt.solidGeometry.end());
         geo->tools()[id] = nt;
     }
-    FlatCAMObj* out = app_->addObject(std::move(geo));
+    FlatCAMObj* out = app_->addObjectWithSource(std::move(geo));
     app_->ui()->inform(QString("[success] %1: %2").arg(tr_("Created"), outname));
     if (delete_sources_cb->isChecked()) {
         app_->deleteByName(targetName);

@@ -121,7 +121,7 @@ FlatCAMObj* PanelizeTool::panelize() {
     FlatCAMObj* out = nullptr;
     if (src->kind() == ObjectKind::Excellon) {
         auto exc = panelizeExcellon(static_cast<ExcellonObject*>(src)->excellon(), l);
-        out = app_->addObject(std::make_unique<ExcellonObject>(outname, std::move(exc)));
+        out = app_->addObjectWithSource(std::make_unique<ExcellonObject>(outname, std::move(exc)));
     } else if (panelType == "gerber") {
         ShapeList solid;
         std::map<std::string, Aperture> aps;
@@ -157,7 +157,7 @@ FlatCAMObj* PanelizeTool::panelize() {
         const Gerber* sg = src->kind() == ObjectKind::Gerber ? &static_cast<GerberObject*>(src)->gerber() : nullptr;
         g->restore(std::move(solid), {}, std::move(aps), sg ? sg->intDigits() : 3, sg ? sg->fracDigits() : 4,
                    std::string());
-        out = app_->addObject(std::make_unique<GerberObject>(outname, std::move(g)));
+        out = app_->addObjectWithSource(std::make_unique<GerberObject>(outname, std::move(g)));
     } else {
         auto geo = std::make_unique<GeometryObject>(outname);
         if (src->kind() == ObjectKind::Geometry) {
@@ -179,7 +179,7 @@ FlatCAMObj* PanelizeTool::panelize() {
             t.solidGeometry = solid;
             geo->tools()[1] = t;
         }
-        out = app_->addObject(std::move(geo));
+        out = app_->addObjectWithSource(std::move(geo));
     }
     if (!l.constrained) {
         app_->ui()->inform("[success] " + tr_("Done."));

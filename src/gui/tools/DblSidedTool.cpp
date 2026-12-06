@@ -249,7 +249,7 @@ FlatCAMObj* DblSidedTool::createAlignmentHoles() {
     }
     const Axis axis = align_axis_radio->value().toString() == "X" ? Axis::X : Axis::Y;
     auto exc = std::make_unique<Excellon>(DoubleSided::alignmentExcellon(holes, axis, {p.x(), p.y()}, drill_dia->value()));
-    FlatCAMObj* obj = app_->addObject(std::make_unique<ExcellonObject>(tr_("Alignment Drills"), std::move(exc)));
+    FlatCAMObj* obj = app_->addObjectWithSource(std::make_unique<ExcellonObject>(tr_("Alignment Drills"), std::move(exc)));
     drillValues_.clear();
     app_->ui()->inform("[success] " + tr_("Excellon object with alignment drills created..."));
     return obj;

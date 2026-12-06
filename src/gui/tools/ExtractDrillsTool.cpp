@@ -97,7 +97,7 @@ FlatCAMObj* ExtractDrillsTool::extract() {
     const int dot = name.lastIndexOf('.');
     // Sin punto el original deja el nombre vacío (corregido: el nombre entero).
     const QString outname = dot >= 0 ? name.left(dot) : reproduceOriginalBugs() ? QString() : name;
-    return app_->addObject(std::make_unique<ExcellonObject>(outname, std::move(exc)));
+    return app_->addObjectWithSource(std::make_unique<ExcellonObject>(outname, std::move(exc)));
 }
 
 }  // namespace flatcam::gui

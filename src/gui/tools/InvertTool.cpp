@@ -58,7 +58,7 @@ FlatCAMObj* InvertTool::invert() {
     // El mismo color de relleno y de contorno que el Gerber original.
     obj->fillColor = src->fillColor;
     obj->outlineColor = src->outlineColor;
-    return app_->addObject(std::move(obj));
+    return app_->addObjectWithSource(std::move(obj));
 }
 
 }  // namespace flatcam::gui

@@ -85,6 +85,8 @@ public:
 
     /** @brief Geometría de todo el objeto (`solid_geometry`). @return Las figuras. */
     ShapeList& solidGeometry() { return solid_; }
+    /** @brief Geometría de todo el objeto (`solid_geometry`). @return Las figuras. */
+    const ShapeList& solidGeometry() const { return solid_; }
 
     /** @brief Líneas de todas las herramientas. @return Datos. */
     PlotLayerData plotData() const override;
@@ -164,6 +166,11 @@ public:
      * @param shape La figura.
      */
     void setSingleGeoShape(const Shape& shape);
+    /**
+     * @brief Marca como de una sola geometría un objeto leído de un proyecto o copiado (`multigeo = False` en su
+     * diccionario): `solid_geometry` y la herramienta 1 son listas aparte, como las que arma `from_dict`.
+     */
+    void setSingleGeoFromDict();
     /** @brief Si es de una sola geometría (@ref setSingleGeo). @return `true` si lo es. */
     bool isSingleGeo() const { return singleGeo_; }
     /** @brief Si `solid_geometry` es una lista (y no una figura sola, @ref setSingleGeoShape). @return `true` si lo es. */

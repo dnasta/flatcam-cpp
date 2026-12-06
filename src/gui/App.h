@@ -236,6 +236,15 @@ public:
     FlatCAMObj* addObject(std::unique_ptr<FlatCAMObj> obj, bool plot = true);
 
     /**
+     * @brief Agrega un Gerber o Excellon que crea una herramienta y le pone como texto fuente el exportado, como el
+     * original (`source_file = export_gerber/export_excellon(local_use=...)`); sin eso "Guardar", "Ver fuente" y el
+     * proyecto quedaban con el texto vacío.
+     * @param obj Objeto nuevo.
+     * @return El objeto agregado.
+     */
+    FlatCAMObj* addObjectWithSource(std::unique_ptr<FlatCAMObj> obj);
+
+    /**
      * @brief Lleva el cursor a un punto (`on_jump_to` con `custom_location`): mueve el puntero, opcionalmente centra la
      * vista y actualiza las etiquetas de posición de la barra de estado.
      * @param location Punto en mm.

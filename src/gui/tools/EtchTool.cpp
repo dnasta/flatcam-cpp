@@ -78,7 +78,7 @@ FlatCAMObj* EtchTool::compensate() {
     auto obj = std::make_unique<GerberObject>(name + "_comp", std::move(out));
     obj->fillColor = src->fillColor;
     obj->outlineColor = src->outlineColor;
-    return app_->addObject(std::move(obj));
+    return app_->addObjectWithSource(std::move(obj));
 }
 
 }  // namespace flatcam::gui

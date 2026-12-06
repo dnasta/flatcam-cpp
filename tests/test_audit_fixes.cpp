@@ -32,6 +32,7 @@
 #include "tools/CutOut.h"
 #include "tools/QrCode.h"
 #include "tools/Fiducials.h"
+#include "editors/GeoEditorModel.h"
 #include "editors/GrbEditorModel.h"
 #include "tools/PunchGerber.h"
 #include "tools/EtchCompensation.h"
@@ -1592,4 +1593,18 @@ TEST(AuditFixed, Round17OverAreasStartZAndZeroDepthPerPass) {
         ASSERT_TRUE(job.generateFromGeometry({Shape::lineString({{0, 0}, {10, 0}})}, js)) << job.lastError();
         EXPECT_NE(job.startGcode().find("<=>1 passes"), std::string::npos) << job.startGcode();
     }
+}
+
+TEST(AuditFixed, Round18ArcWithTwoEqualPointsAndNonUtf8SourceInProjects) {
+    OriginalBugsScope fixed(false);
+    // "12c" con los dos primeros puntos iguales: el arco salía con NaN (G-code con Xnan) y el semidisco del editor de
+    // Gerber lanzaba una excepción que cerraba el programa.
+    const Point2D a{5, 5}, c{8, 9};
+    EXPECT_FALSE(geodraw::arc(geodraw::ArcMode::P12C, a, a, c, ArcDirection::Clockwise, 64).has_value());
+    EXPECT_NO_THROW(EXPECT_FALSE(grbdraw::semiDisc(2, a, a, c, true, 0.2, 64).has_value()));
+    // Un texto fuente con un byte de latin-1: se comía los tres caracteres siguientes.
+    const std::string dumped = ProjectFile::dump(JsonValue::string("G04 Dise\xF1" "ado por Juan*\x7F"));
+    EXPECT_EQ(dumped, "\"G04 Dise\\u00f1ado por Juan*\\u007f\"");
+    // UTF-8 válido sigue igual.
+    EXPECT_EQ(ProjectFile::dump(JsonValue::string("\xC3\xB1\xF0\x9F\x98\x80")), "\"\\u00f1\\ud83d\\ude00\"");
 }

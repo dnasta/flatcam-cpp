@@ -91,6 +91,9 @@ std::optional<Point2D> arcCenter(ArcMode mode, const Point2D& a, const Point2D& 
     const Point2D cv{b.x - a.x, b.y - a.y};
     Point2D bv{cv.y, -cv.x};
     const double n = std::sqrt(bv.x * bv.x + bv.y * bv.y);
+    // Corregido (sección 14): con los dos primeros puntos iguales el original divide por 0 y el arco sale con NaN
+    // (un G-code con "Xnan"): no hay arco.
+    if (n == 0 && !reproduceOriginalBugs()) return std::nullopt;
     bv = {bv.x / n, bv.y / n};
     double t = distance(c, mid);
     const double side = (c.x - a.x) * cv.y - (c.y - a.y) * cv.x;
@@ -116,7 +119,9 @@ std::optional<Shape> arc(ArcMode mode, const Point2D& a, const Point2D& b, const
         p1 = a;
         p2 = b;
     } else {
-        center = *arcCenter(mode, a, b, c);
+        const auto ac = arcCenter(mode, a, b, c);
+        if (!ac) return std::nullopt;
+        center = *ac;
         p1 = a;
         p2 = b;
         radius = std::sqrt((center.x - p1.x) * (center.x - p1.x) + (center.y - p1.y) * (center.y - p1.y));

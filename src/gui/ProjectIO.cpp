@@ -184,6 +184,7 @@ std::unique_ptr<FlatCAMObj> geometryFrom(const JsonValue& d, const QString& name
         t.solidGeometry = obj->solidGeometry();
         obj->tools()[1] = t;
     }
+    if (d["multigeo"].isBool() && !d["multigeo"].toBool(true)) obj->setSingleGeoFromDict();
     return obj;
 }
 
@@ -614,7 +615,9 @@ JsonValue geometryDict(const GeometryObject& obj, const JsonValue& app) {
     setIfMissing(d, "outline_color", JsonValue::string(defStr("geometry_plot_line").toStdString()));
     d.set("units", unitsText(obj));
     setIfMissing(d, "follow_geometry", JsonValue());
-    d.set("multigeo", JsonValue::boolean(true));
+    // Las de una sola geometría (new_geometry, exteriors, interiors de Tcl) siguen siéndolo al reabrir o copiar: antes
+    // pasaban a multiherramienta y cncjob tomaba otro camino (cambio de herramienta, sin -dia).
+    d.set("multigeo", JsonValue::boolean(!obj.isSingleGeo()));
     JsonValue tools = JsonValue::object();
     ShapeList all;
     for (const auto& [uid, t] : obj.tools()) {
@@ -632,7 +635,7 @@ JsonValue geometryDict(const GeometryObject& obj, const JsonValue& app) {
         all.insert(all.end(), t.solidGeometry.begin(), t.solidGeometry.end());
     }
     d.set("tools", tools);
-    d.set("solid_geometry", shpList(all));
+    d.set("solid_geometry", shpList(obj.isSingleGeo() ? obj.solidGeometry() : all));
     d.set("kind", JsonValue::string("geometry"));
     d.set("options", objectOptions(obj, "geometry", app, {"tools_mill_"}));
     return d;

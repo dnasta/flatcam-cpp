@@ -163,6 +163,8 @@ public:
 
     /** @brief Borra lo dibujado de un objeto. @param id Identificador. */
     void removeLayer(int id);
+    /** @brief Si hay una capa con ese identificador. @param id Identificador. @return `true` si la hay. */
+    bool hasLayer(int id) const { return layers_.count(id) > 0; }
 
     /**
      * @brief Fija el orden de dibujo (cada capa tapa a las anteriores); las capas que no estén en la lista se dibujan

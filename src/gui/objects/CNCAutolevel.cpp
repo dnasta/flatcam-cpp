@@ -9,6 +9,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGridLayout>
+#include <QPointer>
 #include <QHeaderView>
 #include <QLocale>
 #include <QPlainTextEdit>
@@ -42,6 +43,11 @@ namespace {
 
 constexpr int kProbingLayer = -16;  ///< `probing_shapes`
 
+/// El que dibujó los puntos de sondeo y su canvas: al borrar ese CNC Job se borran (`probing_shapes.clear` de
+/// `on_delete`); antes quedaban dibujados.
+const CNCAutolevel* gProbingOwner = nullptr;
+QPointer<PlotCanvas> gProbingCanvas;
+
 QString timeStr() { return QLocale::c().toString(QDateTime::currentDateTime(), "dddd, dd MMMM yyyy 'at' HH:mm"); }
 
 FCDoubleSpinner* sliderSpin(QWidget* w) { return w ? w->findChild<FCDoubleSpinner*>() : nullptr; }
@@ -58,6 +64,10 @@ CNCAutolevel::CNCAutolevel(App* app, CNCJobObject* job) : QObject(job), app_(app
 
 CNCAutolevel::~CNCAutolevel() {
     if (picking_) finishPicking(false);
+    if (gProbingOwner == this) {
+        if (gProbingCanvas) gProbingCanvas->removeLayer(kProbingLayer);
+        gProbingOwner = nullptr;
+    }
 }
 
 bool CNCAutolevel::mm() const { return job_->header().units != "IN"; }
@@ -427,6 +437,8 @@ void CNCAutolevel::showProbingGeo(bool state) {
     if (!dots.lines.empty()) d.groups.push_back(std::move(dots));
     d.bounds = bounds;
     canvas->setLayer(kProbingLayer, std::move(d));
+    gProbingOwner = this;
+    gProbingCanvas = canvas;
 }
 
 bool CNCAutolevel::importHeightMap(const QString& filename) {

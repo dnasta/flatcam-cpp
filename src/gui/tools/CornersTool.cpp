@@ -65,7 +65,7 @@ FlatCAMObj* CornersTool::addMarkers() {
     auto out = std::make_unique<Gerber>();
     out->restore(std::move(r.solid), std::move(r.follow), std::move(r.apertures), g.intDigits(), g.fracDigits(),
                  std::string());
-    FlatCAMObj* obj = app_->addObject(std::make_unique<GerberObject>(src->name() + "_corners", std::move(out)));
+    FlatCAMObj* obj = app_->addObjectWithSource(std::make_unique<GerberObject>(src->name() + "_corners", std::move(out)));
     app_->ui()->inform("[success] " + tr_("A Gerber object with corner markers was created."));
     return obj;
 }
@@ -91,7 +91,7 @@ FlatCAMObj* CornersTool::createDrills() {
     exc->addDrillTool(1, dia, cornerDrills({b.left(), b.top(), b.right(), b.bottom()}, sel, thick_entry->value(),
                                            margin_entry->value()));
     exc->createGeometry();
-    FlatCAMObj* obj = app_->addObject(std::make_unique<ExcellonObject>(src->name() + "_corner_drills", std::move(exc)));
+    FlatCAMObj* obj = app_->addObjectWithSource(std::make_unique<ExcellonObject>(src->name() + "_corner_drills", std::move(exc)));
     app_->ui()->inform("[success] " + tr_("Excellon object with corner drills created."));
     return obj;
 }

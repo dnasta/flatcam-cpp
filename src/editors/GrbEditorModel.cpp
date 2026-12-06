@@ -99,7 +99,8 @@ std::optional<ApertureGeometry> semiDisc(int mode, const Point2D& a, const Point
                                          double buf, int steps) {
     const geodraw::ArcMode m = mode == 0 ? geodraw::ArcMode::C12 : mode == 1 ? geodraw::ArcMode::P132 : geodraw::ArcMode::P12C;
     const auto center = geodraw::arcCenter(m, a, b, c);
-    if (!center) return std::nullopt;
+    // Dos puntos iguales en "12c" daban un centro NaN y la excepción de GEOS cerraba el programa: no hay figura.
+    if (!center || !std::isfinite(center->x) || !std::isfinite(center->y)) return std::nullopt;
     double radius;
     ArcDirection dir = cw ? ArcDirection::Clockwise : ArcDirection::CounterClockwise;
     Point2D p1 = a, p2 = (mode == 0) ? c : b;
