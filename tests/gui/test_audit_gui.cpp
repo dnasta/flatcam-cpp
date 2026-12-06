@@ -1179,3 +1179,14 @@ TEST(GuiAudit, ReopenedProjectKeepsANullStartZ) {
     ASSERT_NE(geo, nullptr);
     EXPECT_FALSE(geo->tools().begin()->second.data.startZ.has_value());
 }
+
+TEST(GuiAudit, TclMillCommandsWithAMissingObjectAreTclErrors) {
+    // Ronda 17: milldrills / millslots con un nombre que no existe tiraban la aplicación (pyType de un nulo).
+    OriginalBugsScope fixed(false);
+    App app;
+    for (const QString cmd : {"milldrills noexiste", "millslots noexiste", "milldrills {}"}) {
+        bool ok = true;
+        app.shell()->eval(cmd, &ok);
+        EXPECT_FALSE(ok) << cmd.toStdString();
+    }
+}

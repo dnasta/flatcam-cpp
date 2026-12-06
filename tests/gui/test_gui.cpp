@@ -42,6 +42,7 @@
 #include <QFile>
 #include <QMimeData>
 #include <QKeyEvent>
+#include <QDir>
 #include <QStandardPaths>
 #include <QPlainTextEdit>
 #include <QRegularExpression>
@@ -582,13 +583,20 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
     // Los recientes y demás datos de la aplicación van a una carpeta de prueba, no a la del usuario.
     QStandardPaths::setTestModeEnabled(true);
+    // Una carpeta propia por proceso, que se borra al terminar: las preferencias o recientes que guarda un test (o
+    // otra copia de gui_tests corriendo al mismo tiempo) no cambian lo que lee el siguiente.
+    QCoreApplication::setApplicationName(QString("gui_tests-%1").arg(QCoreApplication::applicationPid()));
+    const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir(dataDir).removeRecursively();
     Q_INIT_RESOURCE(flatcam);
     // Los tests comparan los textos en español (los oráculos vuelcan el original en español).
     flatcam::gui::setLanguage("es");
     ::testing::InitGoogleTest(&argc, argv);
     // Los tests comparan con el original: reproducen sus errores (los de las correcciones usan OriginalBugsScope).
     flatcam::setReproduceOriginalBugs(true);
-    return RUN_ALL_TESTS();
+    const int result = RUN_ALL_TESTS();
+    QDir(dataDir).removeRecursively();
+    return result;
 }
 
 // Agregado pedido por el usuario: los objetos de un grupo se reordenan arrastrándolos y el orden del árbol es el de dibujo.

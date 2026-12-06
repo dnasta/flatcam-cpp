@@ -316,6 +316,11 @@ bool CncJob::toolGcode(int tool, const std::vector<Point2D>& points, const Excel
     if (!reproduceOriginalBugs() && !settings_.machinist) {
         if (checked.cutZ.value() > 0) checked.cutZ = PyNumber(-checked.cutZ.value());
         if (checked.travelZ.value() < 0) checked.travelZ = PyNumber(-checked.travelZ.value());
+        // La Z inicial, la de cambio y la final negativas (un proyecto, las preferencias) llevaban la broca con rápidos
+        // dentro del material: pasan a positivas, como la de viaje.
+        if (checked.startZ && checked.startZ->value() < 0) checked.startZ = PyNumber(-checked.startZ->value());
+        if (checked.toolchangeZ.value() < 0) checked.toolchangeZ = PyNumber(-checked.toolchangeZ.value());
+        if (checked.endZ.value() < 0) checked.endZ = PyNumber(-checked.endZ.value());
         if (checked.travelZ.value() == 0) {
             lastError_ = "The Z Travel parameter is zero. This is dangerous, skipping file";
             return false;
@@ -341,6 +346,13 @@ bool CncJob::toolGcode(int tool, const std::vector<Point2D>& points, const Excel
     for (const auto& [id, t] : ex.drillTools())
         summary.push_back({id, t.tooldia, static_cast<int>(t.drills.size()), static_cast<int>(t.slots.size())});
     PreprocessorParams p = drillParams(settings_, tool, summary, boundsOf(ex.solidGeometry()));
+    if (!reproduceOriginalBugs()) {  // los valores ya controlados (también en la cabecera y en el cambio de herramienta)
+        p.zCut = ts.cutZ;
+        p.zMove = ts.travelZ;
+        p.zToolchange = ts.toolchangeZ;
+        p.startZ = ts.startZ;
+        p.zEnd = ts.endZ;
+    }
 
     // ---- orden de los agujeros
     std::vector<Point2D> ordered;
@@ -547,13 +559,16 @@ std::string exclusionTravel(const Preprocessor& pp, PreprocessorParams& p, const
         if (t.z) {
             p.zMove = PyNumber(*t.z);  // sube a la Z segura del área
             g += pp.liftCode(p) + "\n";
-            p.zMove = PyNumber(travelZ);
+            // Corregido: el rápido siguiente lleva Z en algunos postprocesadores (line_xyz, Roland_MDX_20) y bajaba a
+            // la de viaje sobre el área; la Z del área sigue hasta el punto de salida.
+            if (reproduceOriginalBugs()) p.zMove = PyNumber(travelZ);
         } else if (prevZ) {
             p.zMove = PyNumber(travelZ);  // vuelve a la Z de viaje
             g += pp.liftCode(p) + "\n";
         }
         prevZ = t.z;
     }
+    p.zMove = PyNumber(travelZ);
     return g;
 }
 
@@ -783,6 +798,10 @@ bool CncJob::geometryToolGcode(const ShapeList& geometry, const GeometryJobSetti
             if (!toolMessages_.empty()) toolMessages_.back().push_back({level, text, suffix, "", ""});
         };
         const bool laser = js.preprocessor.find("laser") != std::string::npos;
+        // La Z inicial, la de cambio y la final negativas llevaban la fresa con rápidos dentro del material.
+        if (checked.startZ && *checked.startZ < 0) checked.startZ = -*checked.startZ;
+        checked.toolchangeZ = std::fabs(checked.toolchangeZ);
+        checked.endZ = std::fabs(checked.endZ);
         if (checked.cutZ > 0) {
             warn("WARNING", "The Cut Z parameter has positive value. It is the depth value to cut into material.\n"
                             "The Cut Z parameter needs to have a negative value, assuming it is a typo therefore "
@@ -890,6 +909,14 @@ bool CncJob::geometryToolGcode(const ShapeList& geometry, const GeometryJobSetti
 
         // ---- parámetros del postprocesador
         PreprocessorParams p = geometryParams(js, geometry);
+        if (!reproduceOriginalBugs()) {  // los valores ya controlados (también en la cabecera y el cambio de herramienta)
+            p.zCut = PyNumber(ts.cutZ);
+            p.zMove = PyNumber(ts.travelZ);
+            p.zToolchange = PyNumber(ts.toolchangeZ);
+            p.startZ.reset();
+            if (ts.startZ) p.startZ = PyNumber(*ts.startZ);
+            p.zEnd = PyNumber(ts.endZ);
+        }
 
         // ---- G-code
         const bool laser = js.preprocessor.find("laser") != std::string::npos;
@@ -1105,7 +1132,7 @@ bool CncJob::generateFromGeometry2(const ShapeList& solid, const Geometry2Settin
         const bool positiveZ = !reproduceOriginalBugs() && !s.machinist;
         p.zToolchange = PyNumber(positiveZ ? std::fabs(s.toolchangeZ) : s.toolchangeZ);
         p.xyToolchange = toPyPair(s.toolchangeXY);
-        if (s.startZ) p.startZ = PyNumber(*s.startZ);
+        if (s.startZ) p.startZ = PyNumber(positiveZ ? std::fabs(*s.startZ) : *s.startZ);
         p.zEnd = PyNumber(positiveZ ? std::fabs(s.endZ) : s.endZ);
         p.xyEnd = toPyPair(s.endXY);
         p.stepsPerCircle = s.stepsPerCircle;
@@ -1367,6 +1394,7 @@ bool CncJob::generateFromExcellonByTool(const Excellon& ex, const ExcellonByTool
     p.zToolchange = positiveZ ? PyNumber(std::fabs(s.zToolchange.value())) : s.zToolchange;
     if (xyToolchange) p.xyToolchange = std::array<PyNumber, 2>{PyNumber((*xyToolchange)[0]), PyNumber((*xyToolchange)[1])};
     p.startZ = s.startZ;
+    if (positiveZ && p.startZ && p.startZ->value() < 0) p.startZ = PyNumber(-p.startZ->value());
     p.zEnd = positiveZ ? PyNumber(std::fabs(s.endZ.value())) : s.endZ;
     if (xyEnd) p.xyEnd = std::array<PyNumber, 2>{PyNumber((*xyEnd)[0]), PyNumber((*xyEnd)[1])};
     p.stepsPerCircle = s.stepsPerCircle;

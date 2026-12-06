@@ -20,6 +20,7 @@ inline QString baseName(const QString& f) { return f.section('/', -1).section('\
 
 /** @brief El tipo de un objeto como lo escribe `type(obj)` en los mensajes. @param o Objeto. @return El texto. */
 inline QString pyType(const FlatCAMObj* o) {
+    if (!o) return "<class 'NoneType'>";
     switch (o->kind()) {
         case ObjectKind::Gerber: return "<class 'appObjects.FlatCAMGerber.GerberObject'>";
         case ObjectKind::Excellon: return "<class 'appObjects.FlatCAMExcellon.ExcellonObject'>";

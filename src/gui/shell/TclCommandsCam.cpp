@@ -652,6 +652,7 @@ protected:
         if (args.has("use_thread") && args.hasValue("use_thread")) pyTruthCapitalized(args.str("use_thread"));
         if (!reproduceOriginalBugs()) {
             // Corregido: fresa los agujeros (o las ranuras) de las herramientas pedidas, como el panel del Excellon.
+            if (!o) raiseTclError("Object not found: " + args.str("name"));  // se caía con un nombre que no existe
             auto* exc = dynamic_cast<ExcellonObject*>(o);
             if (!exc) raiseTclError(QString("Expected ExcellonObject, got %1 %2.").arg(args.str("name"), pyType(o)));
             const double tooldia = args.has("tooldia") ? args.num("tooldia") : defNum("tools_mill_tooldia", 0.1);

@@ -1530,3 +1530,66 @@ TEST(AuditFixed, Round16ToolchangeAndEndZTinyArcsAndExcellonRepeat) {
         EXPECT_TRUE(ok.parseLines({"M48", "METRIC", "T1C1.0", "%", "T1", "X10.0Y10.0", "X1Y1R100", "M30"}));
     }
 }
+
+TEST(AuditFixed, Round17OverAreasStartZAndZeroDepthPerPass) {
+    OriginalBugsScope fixed(false);
+    // line_xyz lleva la Z en cada rápido: el cruce de un área "over" bajaba a la Z de viaje sobre el área.
+    {
+        GeometryJobSettings js = multiDepthJob("line_xyz", "over");
+        js.toolSettings.multidepth = false;
+        CncJob job;
+        ASSERT_TRUE(job.generateFromGeometry({Shape::lineString({{0, 0}, {10, 0}}), Shape::lineString({{20, 0}, {30, 0}})},
+                                             js))
+            << job.lastError();
+        int atOverZ = 0;
+        std::istringstream in(job.gcode());
+        for (std::string l; std::getline(in, l);)
+            if (l.rfind("G00", 0) == 0 && l.find("Z5.0000") != std::string::npos) ++atOverZ;
+        EXPECT_GE(atOverZ, 2) << job.gcode();  // la subida y el rápido hasta la salida del área
+    }
+    // Una Z inicial (y de cambio y final) negativa: rápidos dentro del material.
+    {
+        GeometryJobSettings js = multiDepthJob("default", "over");
+        js.exclusionAreas.clear();
+        js.toolchange = true;
+        js.toolSettings.startZ = -1.0;
+        js.toolSettings.toolchangeZ = -5.0;
+        js.toolSettings.endZ = -3.0;
+        CncJob job;
+        ASSERT_TRUE(job.generateFromGeometry({Shape::lineString({{0, 0}, {10, 0}})}, js)) << job.lastError();
+        EXPECT_EQ(rapidsBelowZero(job.gcode()), 0) << job.gcode();
+        EXPECT_EQ(job.gcode().find("G00 Z-"), std::string::npos) << job.gcode();
+    }
+    {
+        ExcellonOptions opt;
+        Excellon ex(opt);
+        ASSERT_TRUE(ex.parseLines({"M48", "METRIC", "T1C1.0", "%", "T1", "X10.0Y10.0", "X20.0Y10.0", "M30"}));
+        DrillJobSettings s;
+        s.order = DrillOrder::FileOrder;
+        s.toolchange = true;
+        DrillToolSettings t;
+        t.cutZ = PyNumber(-1.7);
+        t.feedrateZ = PyNumber(100.0);
+        t.feedrateRapid = PyNumber(1000.0);
+        t.travelZ = PyNumber(2.0);
+        t.depthPerPass = PyNumber(0.5);
+        t.offsetZ = PyNumber(0.0);
+        t.startZ = PyNumber(-1.0);
+        t.toolchangeZ = PyNumber(-5.0);
+        t.endZ = PyNumber(-3.0);
+        t.spindleSpeed = PyNumber(1000.0);
+        s.tools[1] = t;
+        CncJob job(s);
+        ASSERT_TRUE(job.generateFromExcellon(ex)) << job.lastError();
+        EXPECT_EQ(job.gcode().find("G00 Z-"), std::string::npos) << job.gcode();
+    }
+    // Profundidad múltiple con 0 por pasada: la cabecera hacía ceil(inf) -> long (comportamiento indefinido).
+    {
+        GeometryJobSettings js = multiDepthJob("default", "over");
+        js.exclusionAreas.clear();
+        js.toolSettings.depthPerPass = 0;
+        CncJob job;
+        ASSERT_TRUE(job.generateFromGeometry({Shape::lineString({{0, 0}, {10, 0}})}, js)) << job.lastError();
+        EXPECT_NE(job.startGcode().find("<=>1 passes"), std::string::npos) << job.startGcode();
+    }
+}

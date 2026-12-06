@@ -31,7 +31,12 @@ std::string defaultLikeStart(const PreprocessorParams& p, const StartStyle& st) 
         gcode += c("Feedrate rapids " + p.feedrateRapid.str() + units + "/min") + "\n";
         gcode += c("Z_Cut: " + p.zCut.str() + units);
         if (p.multidepth) {
-            const long passes = static_cast<long>(std::ceil(std::fabs(p.zCut.value()) / p.zDepthPerCut.value()));
+            // Con 0 por pasada la cuenta era ceil(inf) convertido a long (comportamiento indefinido): una sola pasada.
+            const double dpc = p.zDepthPerCut.value();
+            const long passes = dpc > 0 ? static_cast<long>(std::ceil(std::fabs(p.zCut.value()) / dpc))
+                                        : (reproduceOriginalBugs() && dpc < 0
+                                               ? static_cast<long>(std::ceil(std::fabs(p.zCut.value()) / dpc))
+                                               : 1);
             gcode += c("DepthPerCut: " + p.zDepthPerCut.str() + units + " <=>" + std::to_string(passes) + " passes");
         }
         gcode += c("Z_Move: " + p.zMove.str() + units);
