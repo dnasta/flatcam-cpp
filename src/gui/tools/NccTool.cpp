@@ -24,6 +24,8 @@ NccTool::NccTool(App* app, QWidget* parent) : NccToolUIBase(parent), app_(app) {
     // FCTable(drag_drop=True): arrastrar filas renumera las herramientas en ese orden (rebuild_ui) y, a los 20 ms,
     // vuelve a armar la tabla (build_ui).
     tools_table->setDragDrop(true);
+    // on_tool_edit / on_tooltable_cellwidget_change: el diámetro y la forma que se editan en la tabla.
+    connectClearingTableEdits(tools_table, &tools_, app_->ui(), [this] { rebuild(); });
     connect(tools_table, &FCTable::dragDropped, this, [this] {
         if (auto t = reorderToolsByTable(tools_table, 3, tools_)) tools_ = std::move(*t);
         QTimer::singleShot(20, this, [this] { rebuild(); });

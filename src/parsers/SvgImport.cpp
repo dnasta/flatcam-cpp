@@ -207,12 +207,26 @@ const std::string kNumber = R"((?:[+-]?[0-9]*\.[0-9]+(?:[Ee])" + kInteger + R"()
                             R"()?))";
 
 /// `svgparselength`: el primer número del texto (las unidades no se usan). Sin texto da 0.
+/// Si se convierten las unidades de los atributos mientras se leen los elementos (corregido); si no, se ignoran (como
+/// el original, que toma "10mm" como 10).
+thread_local bool tAttrUnits = false;
+
 double svgLength(const std::optional<std::string>& s) {
     if (!s || s->empty()) return 0;
     static const std::regex re("(" + kNumber + ")(em|ex|px|in|cm|mm|pt|pc|%)?");
     std::smatch m;
     if (!std::regex_search(*s, m, re)) throw SvgError("'NoneType' object is not subscriptable");
-    return pyFloat(m[1].str());
+    const double v = pyFloat(m[1].str());
+    // Corregido: una unidad física en el atributo (x="3mm", width="10mm") se pasa a unidades de usuario, como dice
+    // SVG: el px es la unidad de usuario y 1 in = 96 px. Antes "10mm" valía 10 px y un SVG en mm sin viewBox (el del
+    // código QR) salía 3,78 veces más chico.
+    if (tAttrUnits && m[2].matched) {
+        const std::string u = m[2].str();
+        const double px = u == "mm" ? 96 / 25.4 : u == "cm" ? 960 / 25.4 : u == "in" ? 96 : u == "pt" ? 96.0 / 72
+                        : u == "pc" ? 16 : 1;
+        return v * px;
+    }
+    return v;
 }
 
 // ------------------------------------------------------------------------------------------------ svg.path
@@ -1018,7 +1032,10 @@ SvgImportResult readSvg(const std::string& text, int res, ShapeList& geos, const
     tFonts = fonts;
     tTextsSkipped = 0;
     struct Reset {
-        ~Reset() { tFonts = nullptr; }
+        ~Reset() {
+            tFonts = nullptr;
+            tAttrUnits = false;
+        }
     } reset;
     const auto root = parseXml(text, r.error);
     if (!root) return r;
@@ -1056,6 +1073,7 @@ SvgImportResult readSvg(const std::string& text, int res, ShapeList& geos, const
             factor = svgLength(root->get("width")) * (wUnit > 0 ? wUnit : 1.0) / v[2];
             if (fixed && v.size() >= 2) origin = {v[0] * factor, v[1] * factor};
         }
+        tAttrUnits = fixed;
         const Geos g = getsvggeo(*root, *root, res, factor);
         if (!g) throw SvgError("'NoneType' object is not iterable");
         for (const Shape& s : *g)

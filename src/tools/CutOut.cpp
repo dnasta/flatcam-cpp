@@ -306,6 +306,15 @@ ShapeList rectHandler(const Shape& geom, double gapsize, CutoutGaps gaps, double
     const double py = fix ? 0.5 * (gb.ymin + gb.ymax) : 0.5 * (ymin + ymax) + margin;
     const double lenx = fix ? gb.xmax - gb.xmin : (xmax - xmin) + (margin * 2);
     const double leny = fix ? gb.ymax - gb.ymin : (ymax - ymin) + (margin * 2);
+    // Corregido: las franjas de los puentes cruzan todo el rectángulo que se corta; el original las extiende desde
+    // los límites del objeto sin el margen ni el radio, y con un margen de más de medio puente no llegaban a los
+    // lados: la placa quedaba cortada sin puentes.
+    if (fix) {
+        xmin = std::min(xmin, gb.xmin) - 1.0;
+        ymin = std::min(ymin, gb.ymin) - 1.0;
+        xmax = std::max(xmax, gb.xmax) + 1.0;
+        ymax = std::max(ymax, gb.ymax) + 1.0;
+    }
     ShapeList current{geom};
     bool fromUnion = false;
     auto cut = [&](double x0, double y0, double x1, double y1) {

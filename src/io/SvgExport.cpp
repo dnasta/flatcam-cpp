@@ -9,6 +9,13 @@
 namespace flatcam {
 
 namespace {
+/// El min-y del viewBox con `scale(1,-1)`: el contenido queda entre -ymax y -ymin. El original usa `ymin - h`, que solo
+/// coincide si ymin = 0 (con otro ymin el dibujo queda fuera de la vista y no se puede volver a importar igual).
+double svgMinY(double ymin, double ymax, double h) { return reproduceOriginalBugs() ? ymin - h : -ymax; }
+}  // namespace
+
+
+namespace {
 
 /// "{},{}".format(*c)
 std::string pt(const Point2D& c) { return pyFloatRepr(c.x) + "," + pyFloatRepr(c.y); }
@@ -172,7 +179,7 @@ std::string exportCncSvg(const ShapeList& travels, const ShapeList& cuts, const 
     const std::string svgw = pyFloatRepr(w), svgh = pyFloatRepr(h);
     std::string doc = "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" ";
     doc += "width=\"" + svgw + units + "\" height=\"" + svgh + units + "\" viewBox=\"" + pyFloatRepr(b.xmin) + " " +
-           pyFloatRepr(b.ymin - h) + " " + svgw + " " + svgh + "\">";
+           pyFloatRepr(svgMinY(b.ymin, b.ymax, h)) + " " + svgw + " " + svgh + "\">";
     doc += "<g transform=\"scale(1,-1)\">" + elem + "</g> </svg>";
     return prettyMiniXml(parseMiniXml(doc));
 }
@@ -189,7 +196,7 @@ std::string exportCncSvg(const std::vector<CncSvgTool>& tools, const BoundingBox
     const std::string svgw = pyFloatRepr(w), svgh = pyFloatRepr(h);
     std::string doc = "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" ";
     doc += "width=\"" + svgw + units + "\" height=\"" + svgh + units + "\" viewBox=\"" + pyFloatRepr(b.xmin) + " " +
-           pyFloatRepr(b.ymin - h) + " " + svgw + " " + svgh + "\">";
+           pyFloatRepr(svgMinY(b.ymin, b.ymax, h)) + " " + svgw + " " + svgh + "\">";
     doc += "<g transform=\"scale(1,-1)\">" + travels + cuts + "</g> </svg>";
     return prettyMiniXml(parseMiniXml(doc));
 }
@@ -291,7 +298,7 @@ std::string exportSvg(const ShapeList& shapes, const std::string& units, double 
     const std::string svgw = pyFloatRepr(w), svgh = pyFloatRepr(h);
     std::string doc = "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" ";
     doc += "width=\"" + svgw + units + "\" height=\"" + svgh + units + "\" viewBox=\"" + pyFloatRepr(b->xmin) + " " +
-           pyFloatRepr(b->ymin - h) + " " + svgw + " " + svgh + "\">";
+           pyFloatRepr(svgMinY(b->ymin, b->ymax, h)) + " " + svgw + " " + svgh + "\">";
     doc += "<g transform=\"scale(1,-1)\">" + shapelySvg(geom, scaleStrokeFactor) + "</g> </svg>";
     MiniParser p{doc};
     const Node root = p.parseElement();

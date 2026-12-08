@@ -142,9 +142,28 @@ void DrillingTool::setToolUi() {
     last_drill_cb->setVisible(showSlotParams);
     drill_slots_cb->setVisible(!basic);
     drill_slots_cb->setChecked(basic ? false : defBool("tools_drill_drill_slots"));
+    // set_tool_ui: los parámetros comunes salen de las preferencias (antes los campos quedaban con los valores de
+    // fábrica del panel y el G-code usaba los de las preferencias).
+    toolchange_cb->setChecked(defBool("tools_drill_toolchange"));
+    commonToForm(defaultToolData());
     muted_ = false;
     onPpChanged();
     onObjectChanged();
+}
+
+void DrillingTool::commonToForm(const ToolData& d) {
+    const bool wasMuted = muted_;
+    muted_ = true;
+    const DrillToolSettings& s = d.s;
+    toolchangez_entry->setValue(s.toolchangeZ.value());
+    endz_entry->setValue(s.endZ.value());
+    pdepth_entry->setValue(s.zPdepth.value());
+    feedrate_probe_entry->setValue(s.feedrateProbe.value());
+    estartz_entry->setText(s.startZ ? QString::fromStdString(s.startZ->str()) : QString("None"));
+    endxy_entry->setText(s.endXY ? QString::fromStdString(PyNumber((*s.endXY)[0]).str() + ", " +
+                                                          PyNumber((*s.endXY)[1]).str())
+                                 : trUi_(QString::fromUtf8("None")));
+    muted_ = wasMuted;
 }
 
 void DrillingTool::onPpChanged() {
@@ -161,11 +180,30 @@ void DrillingTool::onObjectChanged() {
     if (muted_) return;
     FlatCAMObj* o = app_->collection()->byName(object_combo->currentText());
     excellon_ = (o && o->kind() == ObjectKind::Excellon) ? static_cast<ExcellonObject*>(o) : nullptr;
+    const bool fixed = !reproduceOriginalBugs();
+    if (fixed && storageOwner_ >= 0 && !storage_.empty()) storageCache_[storageOwner_] = storage_;
     storage_.clear();
     baseOrder_.clear();
     if (excellon_) {
         for (const auto& [id, t] : excellon_->excellon().drillTools()) storage_[id] = defaultToolData();
+        // Corregido: los parámetros de un objeto ya visto se conservan (en el original quedan en excellon_obj.tools).
+        if (fixed)
+            if (const auto c = storageCache_.find(excellon_->id()); c != storageCache_.end()) {
+                bool same = c->second.size() == storage_.size();
+                for (const auto& [id, d] : storage_) same = same && c->second.count(id);
+                if (same) storage_ = c->second;
+            }
+        // Los comunes son los del formulario (lo que se ve es lo que se usa).
+        if (fixed)
+            for (QObject* w : std::initializer_list<QObject*>{toolchangez_entry, endz_entry, pdepth_entry,
+                                                              feedrate_probe_entry, estartz_entry, endxy_entry}) {
+                const bool m = muted_;
+                muted_ = false;
+                formToStorage(w);
+                muted_ = m;
+            }
     }
+    storageOwner_ = excellon_ ? excellon_->id() : -1;
     diaOverride_.clear();
     // excellon_autoload_db ("Cargar automáticamente de la base", nivel Avanzado): on_tool_db_load + replace_tools.
     if (excellon_ && defBool("excellon_autoload_db")) loadToolsFromDb();
@@ -546,6 +584,18 @@ void DrillingTool::scaleUnits(double f) {
         pair(s.endXY);
     }
     for (auto& [id, dia] : diaOverride_) dia *= f;
+    for (auto& [owner, st] : storageCache_)
+        for (auto& [id, d] : st) {
+            DrillToolSettings& s = d.s;
+            for (PyNumber* n : {&s.cutZ, &s.feedrateZ, &s.feedrateRapid, &s.travelZ, &s.depthPerPass, &s.offsetZ,
+                                &s.toolchangeZ, &s.endZ, &s.zPdepth, &s.feedrateProbe})
+                num(*n);
+            if (s.startZ) num(*s.startZ);
+            pair(s.toolchangeXY);
+            pair(s.endXY);
+        }
+    // Los campos comunes siguen a las unidades (antes quedaban en mm y el G-code usaba los valores convertidos).
+    commonToForm(storage_.empty() ? defaultToolData() : storage_.begin()->second);
     buildToolUi();
     onRowSelectionChange();
 }

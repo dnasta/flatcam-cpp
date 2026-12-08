@@ -273,7 +273,13 @@ QString FilmTool::positivePunched(const QString& name, const QString& boxname, d
         auto* e = dynamic_cast<ExcellonObject*>(exc);
         if (!e || !film) return QString();  // el original falla (AttributeError)
         const ShapeList filmSolid = grb ? grb->gerber().solidGeometry() : shapesOf(film);
-        punched = filmPunchExcellon(filmSolid, e->excellon().solidGeometry());
+        try {
+            punched = filmPunchExcellon(filmSolid, e->excellon().solidGeometry());
+        } catch (const std::exception&) {
+            // Un error de GEOS no puede salir de la ranura de Qt (terminaba el programa).
+            ui->inform("[ERROR_NOTCL] " + tr_("Operation could not be done."));
+            return QString();
+        }
     } else {
         if (!grb) return QString();
         std::string err;

@@ -82,6 +82,8 @@ TEST(GuiDrillRenumber, TableAndToolNumbersLikeTheOriginal) {
         // Como en el oráculo: se vuelve a abrir el objeto (el orden del archivo) y se elige el orden.
         app.ui()->drill_btn->trigger();
         app.ui()->drill_btn->trigger();
+        // set_tool_ui vuelve a poner el cambio de herramienta de las preferencias (como el original): se marca después.
+        t->toolchange_cb->setChecked(true);
         setOrder(t, name);
         t->tools_table->selectAll();
         auto* job = dynamic_cast<CNCJobObject*>(t->generateCnc());

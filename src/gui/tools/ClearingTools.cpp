@@ -1,12 +1,15 @@
 #include "gui/tools/ClearingTools.h"
 
 #include <QApplication>
+#include <QTimer>
 #include <QHeaderView>
 #include <QItemSelectionModel>
 #include <QTableWidget>
 #include <algorithm>
 
 #include "gui/MainGUI.h"
+#include "gui/Preferences.h"
+#include "core/OriginalBugs.h"
 #include "gui/Translation.h"
 #include "gui/widgets/FCComboBox.h"
 #include "gui/widgets/FCSpinners.h"
@@ -55,6 +58,14 @@ void buildClearingTable(QTableWidget* table, const std::map<int, ClearingTool>& 
         tt->addItems({"C1", "C2", "C3", "C4", "B", "V"});
         tt->setCurrentIndex(tt->findText(t.geo.toolType));
         table->setCellWidget(row, 2, tt);
+        // on_tooltable_cellwidget_change: la forma y el tipo ("Iso" con la V) pasan a la herramienta.
+        if (auto* store = static_cast<std::map<int, ClearingTool>*>(table->property("clearingTools").value<void*>()))
+            QObject::connect(tt, &QComboBox::currentTextChanged, table, [store, id](const QString& text) {
+                const auto f = store->find(id);
+                if (f == store->end()) return;
+                f->second.geo.toolType = text;
+                f->second.geo.type = text == "V" ? QString("Iso") : QString("Rough");
+            });
         table->setItem(row, 3, new QTableWidgetItem(QString::number(id)));
         ++row;
     }
@@ -71,6 +82,47 @@ void buildClearingTable(QTableWidget* table, const std::map<int, ClearingTool>& 
         table->setMinimumHeight(fc->contentHeight());
         table->setMaximumHeight(fc->contentHeight());
     }
+}
+
+void connectClearingTableEdits(QTableWidget* table, std::map<int, ClearingTool>* tools, MainGUI* ui,
+                               std::function<void()> rebuild) {
+    QObject::connect(table, &QTableWidget::itemChanged, table, [=](QTableWidgetItem* item) {
+        if (!item || item->column() != 1) return;
+        const int row = item->row();
+        const QTableWidgetItem* idItem = table->item(row, 3);
+        if (!idItem) return;
+        const int uid = idItem->text().toInt();
+        const auto it = tools->find(uid);
+        if (it == tools->end()) return;
+        bool ok = false;
+        double d = item->text().trimmed().toDouble(&ok);
+        if (!ok) d = item->text().trimmed().replace(',', '.').toDouble(&ok);
+        if (!ok) {
+            ui->inform("[ERROR_NOTCL] " + tr_("Wrong value format entered, use a number."));
+            QTimer::singleShot(0, table, rebuild);
+            return;
+        }
+        const int dec = appDecimals();
+        auto rounded = [dec](double x) { return QString::number(x, 'f', dec).toDouble(); };
+        // El original compara solo con el diámetro de la última herramienta (pisa la lista en cada vuelta); corregido:
+        // con el de todas las otras.
+        bool repeated = false;
+        if (reproduceOriginalBugs()) {
+            if (!tools->empty()) repeated = rounded(tools->rbegin()->second.geo.tooldia) == d;
+        } else {
+            for (const auto& [id, t] : *tools)
+                if (id != uid && rounded(t.geo.tooldia) == rounded(d)) repeated = true;
+        }
+        if (!repeated) {
+            it->second.geo.tooldia = rounded(d);
+            ui->inform("[success] " + tr_("Tool from Tool Table was edited."));
+        } else {
+            ui->inform("[WARNING_NOTCL] " + tr_("Cancelled. New diameter value is already in the Tool Table."));
+        }
+        // build_ui después de la señal (rearmar la tabla dentro de itemChanged borra el ítem en uso).
+        QTimer::singleShot(0, table, rebuild);
+    });
+    table->setProperty("clearingTools", QVariant::fromValue(static_cast<void*>(tools)));
 }
 
 std::vector<int> selectedClearingTools(const QTableWidget* table) {

@@ -160,6 +160,10 @@ FilmResult filmSvg(const ShapeList& obj, const ShapeList& box, const BoundingBox
 }
 
 Shape filmPunchExcellon(const ShapeList& film, const ShapeList& drills) {
+    // Corregido: la unión de cada lista. MultiPolygon(...) con figuras superpuestas (agujeros repetidos, un taladro
+    // en la punta de una ranura, una Geometría) es inválido y GEOS falla con "side location conflict"; además se
+    // quedaba con la primera parte de cada MultiPolygon de la lista.
+    if (!reproduceOriginalBugs()) return Shape::unaryUnion(film).difference(Shape::unaryUnion(drills));
     return multiPolygon(film).difference(multiPolygon(drills));
 }
 

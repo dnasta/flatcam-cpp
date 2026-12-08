@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include <set>
 #include "cam/Autolevel.h"
 #include "cam/CncJob.h"
 #include "parsers/ApertureMacro.h"
@@ -1779,4 +1780,70 @@ TEST(AuditFixed, Round21TravelsFromInsideTheGrownAreaAndDrillingFromTheToolChang
     EXPECT_TRUE(travel.find("Y-5.") != std::string::npos || travel.find("Y5.") != std::string::npos ||
                 travel.find("Y-6.") != std::string::npos || travel.find("Y6.") != std::string::npos)
         << travel;
+}
+
+TEST(AuditFixed, Round22SvgUnitsQrCutoutBridgesFilmPunchLpcAndSvgViewBox) {
+    OriginalBugsScope fixed(false);
+    // Unidades físicas en los atributos de un SVG sin viewBox (el del código QR): antes se tomaban como px.
+    const SvgImportResult svg = importSvgShapes(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20mm\" height=\"20mm\"><rect x=\"0mm\" y=\"0mm\" "
+        "width=\"10mm\" height=\"10mm\"/></svg>",
+        16, nullptr);
+    ASSERT_TRUE(svg.ok);
+    const auto sb = Shape::unaryUnion(svg.geometry).bounds();
+    ASSERT_TRUE(sb);
+    EXPECT_NEAR(sb->xmax - sb->xmin, 10.0, 1e-9);
+    const QrGeometry qr = qrGeometry(qrMake("HELLO", 1, QrErrorCorrection::M), 3, 4, 64);
+    const auto mb = qr.modules.front().bounds();
+    ASSERT_TRUE(mb);
+    EXPECT_NEAR(mb->xmax - mb->xmin, 0.3, 1e-6);  // boxSize / 10, como el original
+
+    // Corte rectangular con un margen de más de medio puente: siguen los cuatro puentes.
+    for (const double margin : {0.0, 1.0, 3.0}) {
+        CutoutOptions o;
+        o.toolDia = 1.0;
+        o.margin = margin;
+        o.gapSize = 1.0;
+        o.gaps = CutoutGaps::Four;
+        CutoutResult r;
+        std::string err;
+        ASSERT_TRUE(CutOut::rectangular({Shape::box(0, 0, 50, 30)}, true, o, r, err)) << err;
+        EXPECT_EQ(r.solidGeometry.parts().size(), 4u) << margin;
+    }
+
+    // Film perforado con agujeros superpuestos: antes GEOS fallaba ("side location conflict").
+    const ShapeList drills{Shape::point({5, 5}).buffer(1), Shape::point({5.5, 5}).buffer(1)};
+    const Shape punched = filmPunchExcellon({Shape::box(0, 0, 10, 10)}, drills);
+    EXPECT_NEAR(punched.area(), 100.0 - Shape::unaryUnion(drills).area(), 1e-6);
+    EXPECT_NEAR(filmPunchExcellon({Shape::box(0, 0, 10, 10), Shape::box(5, 0, 15, 10)}, {Shape::point({20, 20}).buffer(1)})
+                    .area(),
+                150.0, 1e-6);
+
+    // Perforar Gerber con un Excellon: lo borrado (LPC) no vuelve a ser cobre.
+    Gerber g;
+    ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1.000000*%", "%ADD11C,4.000000*%", "%LPD*%", "G36*",
+                              "X0Y0D02*", "X20000000Y0D01*", "X20000000Y20000000D01*", "X0Y20000000D01*", "X0Y0D01*",
+                              "G37*", "%LPC*%", "D11*", "X10000000Y10000000D03*", "%LPD*%", "D10*",
+                              "X30000000Y30000000D03*", "M02*"}));
+    const double before = Shape::unaryUnion(g.solidGeometry()).area();
+    Excellon ex;
+    ex.addDrillTool(1, 0.5, {{30, 30}});
+    ex.createGeometry();
+    std::set<std::string> sel;
+    for (const auto& [id, ap] : g.apertures()) sel.insert(id);
+    PunchSettings ps;
+    ps.method = PunchSettings::Method::Excellon;
+    const PunchResult pr = punchGerber(g, sel, ps, &ex);
+    EXPECT_NEAR(Shape::unaryUnion(pr.solid).area(), before - M_PI * 0.25 * 0.25, 0.01);
+
+    // SVG exportado: el viewBox contiene el dibujo y se vuelve a importar con la misma forma.
+    const std::string out = exportSvg({Shape::box(10, 10, 20, 15)}, "mm", 0.01);
+    EXPECT_NE(out.find("viewBox=\"10.0 -15.0 10.0 5.0\""), std::string::npos) << out;
+    const SvgImportResult back = importSvgAsGeometry(out, 16, nullptr);
+    ASSERT_TRUE(back.ok);
+    const auto bb = Shape::unaryUnion(back.geometry).bounds();
+    ASSERT_TRUE(bb);
+    EXPECT_NEAR(bb->xmax - bb->xmin, 10.0, 1e-6);
+    EXPECT_NEAR(bb->ymax - bb->ymin, 5.0, 1e-6);
+    EXPECT_NEAR(bb->ymin, 0.0, 1e-6);
 }

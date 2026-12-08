@@ -1434,3 +1434,64 @@ TEST(GuiAudit, Round21GeometryToolPreferencesVTipInInchesPlotToggleAndMarks) {
     gui->aperture_table_visibility_cb->setChecked(false);
     EXPECT_TRUE(static_cast<GerberObject*>(edge)->markedApertures().empty());
 }
+
+TEST(GuiAudit, Round22ClearingTableEditsAndDrillingCommonFields) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    const QString luz = QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-";
+    // El diámetro y la forma que se editan en la tabla de NCC, Paint e Isolation llegan a la herramienta.
+    FlatCAMObj* logo = app.openByExtension(luz + "Logo.gbr");
+    ASSERT_NE(logo, nullptr);
+    select(app, logo);
+    app.ui()->ncc_btn->trigger();
+    app.ui()->paint_btn->trigger();
+    app.ui()->isolation_btn->trigger();
+    auto edit = [](QTableWidget* t, const std::map<int, ClearingTool>& tools, const char* who) {
+        ASSERT_GT(t->rowCount(), 0) << who;
+        const int uid = t->item(0, 3)->text().toInt();
+        t->item(0, 1)->setText("0.7777");
+        EXPECT_NEAR(tools.at(uid).geo.tooldia, 0.7777, 1e-9) << who;
+        QCoreApplication::processEvents();  // build_ui
+        const int row = [&] {
+            for (int r = 0; r < t->rowCount(); ++r)
+                if (t->item(r, 3)->text().toInt() == uid) return r;
+            return -1;
+        }();
+        ASSERT_GE(row, 0) << who;
+        auto* cb = qobject_cast<QComboBox*>(t->cellWidget(row, 2));
+        ASSERT_NE(cb, nullptr) << who;
+        cb->setCurrentText("V");
+        EXPECT_EQ(tools.at(uid).geo.toolType, QString("V")) << who;
+        EXPECT_EQ(tools.at(uid).geo.type, QString("Iso")) << who;
+    };
+    edit(app.nccTool->tools_table, app.nccTool->tools(), "ncc");
+    edit(app.paintTool->tools_table, app.paintTool->tools(), "paint");
+    edit(app.isolationTool->tools_table, app.isolationTool->tools(), "iso");
+
+    // Perforación: los campos comunes muestran las preferencias y lo que se ve es lo que va al G-code.
+    app.preferences()->set("tools_drill_toolchangez", JsonValue::real(30.0));
+    app.preferences()->set("tools_drill_endz", JsonValue::real(3.3));
+    FlatCAMObj* pth = app.openExcellon(luz + "PTH.drl");
+    FlatCAMObj* other = app.openExcellon(QString(FLATCAM_TEST_DATA_DIR) + "/excellon_samples/renumber.drl");
+    ASSERT_TRUE(pth && other);
+    select(app, pth);
+    app.ui()->drill_btn->trigger();
+    DrillingTool* d = app.drillingTool;
+    EXPECT_DOUBLE_EQ(d->toolchangez_entry->value(), 30.0);
+    EXPECT_DOUBLE_EQ(d->endz_entry->value(), 3.3);
+    // Cambiar de objeto y volver conserva lo escrito.
+    d->endz_entry->setValue(7.25);
+    d->object_combo->setCurrentText(other->name());
+    d->object_combo->setCurrentText(pth->name());
+    EXPECT_DOUBLE_EQ(d->endz_entry->value(), 7.25);
+    auto* cnc = dynamic_cast<CNCJobObject*>(d->generateCnc());
+    ASSERT_NE(cnc, nullptr);
+    EXPECT_NE(cnc->exportText().find("Z7.25"), std::string::npos);
+    // Con Q, los campos comunes siguen a las unidades.
+    app.setUnitsAutoAnswer(true);
+    app.onToggleUnitsClick();
+    EXPECT_NEAR(d->endz_entry->value(), 7.25 / 25.4, 1e-3);
+    EXPECT_NEAR(d->toolchangez_entry->value(), 30.0 / 25.4, 1e-3);
+    app.onToggleUnitsClick();
+}

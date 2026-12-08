@@ -71,6 +71,18 @@ struct ClearingTool {
 void buildClearingTable(QTableWidget* table, const std::map<int, ClearingTool>& tools, const QString& order);
 
 /**
+ * @brief Conecta lo que se edita en la tabla (una sola vez por tabla): el diámetro (`on_tool_edit`: se guarda con los
+ * decimales de la aplicación si no está repetido; si no, se restaura y avisa) y la forma de la herramienta
+ * (`on_tooltable_cellwidget_change`: `tool_type` y `type`, "Iso" con la V).
+ * @param table Tabla.
+ * @param tools Herramientas (las de la herramienta, que viven más que la tabla).
+ * @param ui Ventana (para los avisos).
+ * @param rebuild Vuelve a armar la tabla (`build_ui`).
+ */
+void connectClearingTableEdits(QTableWidget* table, std::map<int, ClearingTool>* tools, MainGUI* ui,
+                               std::function<void()> rebuild);
+
+/**
  * @brief Cambia de unidades las herramientas de Paint, NCC o Isolation: la herramienta de la Geometría (diámetro, Z y
  * avances), el margen y el desplazamiento.
  * @param tools Herramientas. @param factor 25,4 o 1 / 25,4. @param decimals Decimales de la aplicación.

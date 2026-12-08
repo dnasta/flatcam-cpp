@@ -65,6 +65,8 @@ private:
     void buildToolUi();
     void onRowSelectionChange();
     void storageToForm(const ToolData& d);
+    /** Los campos comunes (Z de cambio, Z y X,Y finales, Z de inicio, sonda) desde unos parámetros. */
+    void commonToForm(const ToolData& d);
     void formToStorage(QObject* sender);
     void onPpChanged();
     std::vector<int> selectedToolIds() const;
@@ -80,6 +82,10 @@ private:
     void loadToolsFromDb();
     double toolDia(int id) const;
     std::map<int, double> diaOverride_;  ///< Diámetros que cambió la base de herramientas (replace_tools).
+    /// Los parámetros de cada objeto ya visto (por su id): el original los guarda en `excellon_obj.tools`, así que volver
+    /// a elegir un objeto conserva lo editado.
+    std::map<int, std::map<int, ToolData>> storageCache_;
+    int storageOwner_{-1};  ///< Id del objeto de `storage_`.
 
 public:
     /**

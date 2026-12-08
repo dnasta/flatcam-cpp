@@ -76,10 +76,18 @@ PunchResult punchGerber(const Gerber& g, const std::set<std::string>& selected, 
         ShapeList excSolid;
         if (exc)
             for (const auto& [id, t] : exc->drillTools()) excSolid.insert(excSolid.end(), t.solidGeometry.begin(), t.solidGeometry.end());
-        const Shape punched = unionOf(target).difference(unionOf(excSolid));
-        ShapeList all = partsOf(punched);
-        all.insert(all.end(), other.begin(), other.end());
-        r.solid = partsOf(unionOf(all));
+        if (!reproduceOriginalBugs()) {
+            // Corregido: se parte de la geometría sólida del Gerber (con lo borrado en polaridad clara ya restado) y se
+            // le quitan los agujeros que caen en las aperturas elegidas; el original rearmaba el cobre con los sólidos
+            // de los elementos y lo borrado (LPC) volvía a ser cobre para Isolation y NCC.
+            const Shape holesIn = unionOf(target).intersection(unionOf(excSolid)).difference(unionOf(other));
+            r.solid = partsOf(unionOf(g.solidGeometry()).difference(holesIn));
+        } else {
+            const Shape punched = unionOf(target).difference(unionOf(excSolid));
+            ShapeList all = partsOf(punched);
+            all.insert(all.end(), other.begin(), other.end());
+            r.solid = partsOf(unionOf(all));
+        }
         for (const std::string& id : order) {
             if (!selected.count(id)) continue;
             for (const ApertureGeometry& el : g.apertures().at(id).geometry) {
