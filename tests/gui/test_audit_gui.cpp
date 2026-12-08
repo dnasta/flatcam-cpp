@@ -1371,3 +1371,66 @@ TEST(GuiAudit, Round20PanelOptionsVTipAndDisplayControls) {
     static_cast<QCheckBox*>(cui->cnc_tools_table->cellWidget(0, 6))->setChecked(false);
     EXPECT_TRUE(cnc->plotData().fill.empty());
 }
+
+TEST(GuiAudit, Round21GeometryToolPreferencesVTipInInchesPlotToggleAndMarks) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    app.setUnitsAutoAnswer(true);
+    // Las herramientas nuevas de Geometría toman de las preferencias el postprocesador, la punta en V y el cambio de
+    // herramienta (antes, fijos en "default", 0,1, 30 y sin cambio: el NCC del láser salía con Mach3).
+    app.preferences()->set("geometry_ppname_g", JsonValue::string("GRBL_laser"));
+    app.preferences()->set("geometry_vtipdia", JsonValue::real(0.25));
+    app.preferences()->set("geometry_vtipangle", JsonValue::real(45.0));
+    app.preferences()->set("geometry_toolchange", JsonValue::boolean(true));
+    auto* fresh = dynamic_cast<GeometryObject*>(app.newGeometryObject());
+    ASSERT_NE(fresh, nullptr);
+    ASSERT_FALSE(fresh->tools().empty());
+    const GeometryTool& t = fresh->tools().begin()->second;
+    EXPECT_EQ(t.ppname, QString("GRBL_laser"));
+    EXPECT_DOUBLE_EQ(t.vtipDia, 0.25);
+    EXPECT_DOUBLE_EQ(t.vtipAngle, 45.0);
+    EXPECT_TRUE(t.toolchange);
+    app.preferences()->set("geometry_ppname_g", JsonValue::string("default"));
+    app.preferences()->set("geometry_vtipdia", JsonValue::real(0.1));
+    app.preferences()->set("geometry_vtipangle", JsonValue::real(30.0));
+
+    // En pulgadas, una herramienta en V corta (antes la punta quedaba en 0,1" y la Z de corte en 0).
+    app.onToggleUnitsClick();
+    bool ok = false;
+    app.shell()->eval("new_geometry g", &ok);
+    app.shell()->eval("add_rectangle g 0.1 0.1 1 1", &ok);
+    auto* geo = dynamic_cast<GeometryObject*>(app.collection()->byName("g"));
+    ASSERT_NE(geo, nullptr);
+    select(app, geo);
+    auto* m = static_cast<GeometryObjectUI*>(geo->propertiesUi());
+    ASSERT_GT(m->geo_tools_table->rowCount(), 0);
+    const int uid = m->geo_tools_table->item(0, 5)->text().toInt();
+    static_cast<QComboBox*>(m->geo_tools_table->cellWidget(0, 4))->setCurrentText("V");
+    m->geo_tools_table->clearSelection();
+    m->geo_tools_table->selectRow(0);
+    EXPECT_LT(geo->tools()[uid].data.cutZ, -0.1);
+    app.onToggleUnitsClick();
+
+    // Apagar "Dibujar" y volver a encenderlo desde Ver no deja las herramientas ocultas.
+    FlatCAMObj* exc = app.openExcellon(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-PTH.drl");
+    ASSERT_NE(exc, nullptr);
+    select(app, exc);
+    auto* eui = static_cast<ExcellonObjectUI*>(exc->propertiesUi());
+    const auto before = exc->plotData().fill.size();
+    ASSERT_GT(before, 0u);
+    eui->plot_cb->setChecked(false);
+    app.enablePlots({exc});
+    EXPECT_EQ(exc->plotData().fill.size(), before);
+
+    // Esconder la tabla de aperturas desmarca todas.
+    FlatCAMObj* edge = app.openGerber(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-Edge_Cuts.gbr");
+    ASSERT_NE(edge, nullptr);
+    select(app, edge);
+    auto* gui = static_cast<GerberObjectUI*>(edge->propertiesUi());
+    gui->aperture_table_visibility_cb->setChecked(true);
+    static_cast<QCheckBox*>(gui->apertures_table->cellWidget(0, 5))->setChecked(true);
+    ASSERT_FALSE(static_cast<GerberObject*>(edge)->markedApertures().empty());
+    gui->aperture_table_visibility_cb->setChecked(false);
+    EXPECT_TRUE(static_cast<GerberObject*>(edge)->markedApertures().empty());
+}

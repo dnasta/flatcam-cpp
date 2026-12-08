@@ -1,4 +1,5 @@
 #include "cam/ExclusionAreas.h"
+#include "core/OriginalBugs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -65,12 +66,29 @@ std::vector<ExclusionTravel> ExclusionAreas::travelCoordinates(const std::vector
     for (const auto& [d, area] : tmp) {
         (void)d;
         const Shape outline = area.shape.exterior();
-        if (!travelLine.intersects(outline)) continue;
-        const Shape inter = travelLine.intersection(outline);
-        if (inter.type() == ShapeType::Point) continue;  // solo toca el contorno
-        if (inter.type() != ShapeType::MultiPoint) continue;  // tramo sobre el contorno: el original falla al iterarlo
         std::vector<Point2D> pts;
-        for (const Shape& p : inter.parts()) pts.push_back(p.coordinates().front());
+        if (reproduceOriginalBugs()) {
+            if (!travelLine.intersects(outline)) continue;
+            const Shape inter = travelLine.intersection(outline);
+            if (inter.type() == ShapeType::Point) continue;  // solo toca el contorno
+            if (inter.type() != ShapeType::MultiPoint) continue;  // tramo sobre el contorno: el original falla al iterarlo
+            for (const Shape& p : inter.parts()) pts.push_back(p.coordinates().front());
+        } else {
+            // Corregido: un inicio o un final dentro del área agrandada (un agujero o un trazado a menos de
+            // tooldia / 2 + 0,1 del área) es la entrada o la salida; el original veía un solo cruce con el contorno,
+            // lo tomaba por un toque y pasaba en línea recta por el área. También los tramos que corren sobre el
+            // contorno (áreas no convexas) aportan sus puntos en vez de ignorar el área.
+            if (travelLine.intersects(outline))
+                for (const Shape& part : travelLine.intersection(outline).parts())
+                    for (const Point2D& c : part.coordinates()) pts.push_back(c);
+            if (area.shape.contains(Shape::point(start))) pts.push_back(start);
+            if (area.shape.contains(Shape::point(end))) pts.push_back(end);
+            std::sort(pts.begin(), pts.end(), [](const Point2D& a, const Point2D& b) {
+                return a.x < b.x || (a.x == b.x && a.y < b.y);
+            });
+            pts.erase(std::unique(pts.begin(), pts.end()), pts.end());
+            if (pts.size() < 2) continue;  // solo toca el contorno
+        }
         const Point2D entry = *nearestPoint(start, pts);
         const Point2D exitPt = *farthestPoint(start, pts);
         std::vector<ExclusionTravel> pathCoords;

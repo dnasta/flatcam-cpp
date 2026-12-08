@@ -78,9 +78,23 @@ GerberObjectUI::GerberObjectUI(QWidget* parent) : GerberObjectUIBase(parent) {
     // util_button: muestra u oculta las utilidades (caja delimitadora, regiones sin cobre).
     connect(util_button, &QPushButton::clicked, this, [this](bool on) { util_frame->setVisible(on); });
     connect(aperture_table_visibility_cb, &QCheckBox::toggled, this, [this](bool on) {
-        // on_aperture_table_visibility_change: muestra la tabla (y la arma la primera vez).
+        // on_aperture_table_visibility_change: muestra la tabla (y la arma la primera vez); al esconderla desmarca
+        // todas las aperturas (clear_plot_apertures) y esconde "Marcar todas".
         apertures_table->setVisible(on);
+        mark_all_cb->setVisible(on);
         if (on && obj_) buildAperturesTable(*obj_);
+        if (!on && obj_) {
+            for (int r = 0; r < apertures_table->rowCount(); ++r)
+                if (auto* cb = qobject_cast<QCheckBox*>(apertures_table->cellWidget(r, 5))) {
+                    const QSignalBlocker block(cb);
+                    cb->setChecked(false);
+                }
+            const QSignalBlocker block(mark_all_cb);
+            mark_all_cb->setChecked(false);
+            const bool hadMarks = !obj_->markedApertures().empty();
+            obj_->clearMarkedApertures();
+            if (hadMarks && onReplot) onReplot();
+        }
     });
 }
 

@@ -37,6 +37,14 @@ GeometryTool defaultGeometryTool() {
     d.extracut = defBool("geometry_extracut");
     d.extracutLength = defNum("geometry_extracut_length");
     d.tolerance = defNum("global_tolerance", 0.005) / 20;  // 0,00025, en mtool_gen_cncjob
+    // default_data del original: la punta en V, el postprocesador, el cambio de herramienta y la optimización (antes
+    // quedaban fijos en 0,1, 30, "default", sin cambio y "R": con GRBL_laser en las preferencias el NCC y el Paint
+    // salían con el postprocesador de Mach3, y en pulgadas la punta de 0,1 daba una Z de corte en 0).
+    t.vtipDia = defNum("geometry_vtipdia", 0.1);
+    t.vtipAngle = defNum("geometry_vtipangle", 30.0);
+    if (const QString pp = defStr("geometry_ppname_g"); !pp.isEmpty()) t.ppname = pp;
+    t.toolchange = defBool("geometry_toolchange");
+    if (const QString opt = defStr("geometry_optimization_type"); !opt.isEmpty()) t.optimization = opt;
     return t;
 }
 

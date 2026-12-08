@@ -1718,3 +1718,65 @@ TEST(AuditFixed, Round20NextToolWithLineXyzAndMacroRotations) {
     ASSERT_TRUE(r.has_value());
     EXPECT_LT(r->xmax, 1.8);
 }
+
+TEST(AuditFixed, Round21TravelsFromInsideTheGrownAreaAndDrillingFromTheToolChangeXY) {
+    OriginalBugsScope fixed(false);
+    // Un viaje que arranca a 0,3 mm del área (dentro del área agrandada tooldia / 2 + 0,1) la cruzaba en línea recta.
+    ExclusionArea a;
+    a.strategy = "over";
+    a.overZ = 30;
+    a.shape = Shape::box(10, -5, 20, 5);
+    for (const bool reversed : {false, true}) {
+        const Point2D from = reversed ? Point2D{40, 0} : Point2D{9.7, 0};
+        const Point2D to = reversed ? Point2D{9.7, 0} : Point2D{40, 0};
+        const auto over = ExclusionAreas::travelCoordinates({a}, from, to, 1.0);
+        ASSERT_EQ(over.size(), 3u);
+        EXPECT_EQ(over[0].z, std::optional<double>(30.0));  // sube antes de pasar por encima
+        EXPECT_EQ(over.back().point, to);
+    }
+    a.strategy = "around";
+    const auto around = ExclusionAreas::travelCoordinates({a}, {9.7, 0}, {40, 0}, 1.0);
+    ASSERT_GT(around.size(), 2u);
+    for (std::size_t i = 0; i + 1 < around.size(); ++i)  // el rodeo no entra en el área
+        EXPECT_FALSE(Shape::lineString({around[i].point, around[i + 1].point}).crosses(a.shape));
+
+    // Taladrado: con X,Y de cambio, el primer viaje de la segunda herramienta sale de ese punto (antes, del último
+    // agujero de la anterior, y el rápido de (0, 0) a (90, 0) cruzaba el área).
+    Excellon ex;
+    ex.addDrillTool(1, 0.8, {{100, 50}});
+    ex.addDrillTool(2, 1.0, {{90, 0}});
+    ex.createGeometry();
+    DrillJobSettings s;
+    s.order = DrillOrder::FileOrder;
+    s.toolchange = true;
+    ExclusionArea b;
+    b.strategy = "around";
+    b.shape = Shape::box(40, -5, 60, 5);
+    s.exclusionAreas = {b};
+    DrillToolSettings t;
+    t.cutZ = PyNumber(-2.0);
+    t.feedrateZ = PyNumber(100.0);
+    t.feedrateRapid = PyNumber(1000.0);
+    t.travelZ = PyNumber(2.0);
+    t.depthPerPass = PyNumber(1.0);
+    t.offsetZ = PyNumber(0.0);
+    t.dwellTime = PyNumber(0.0);
+    t.toolchangeZ = PyNumber(15.0);
+    t.endZ = PyNumber(15.0);
+    t.toolchangeXY = std::array<double, 2>{0, 0};
+    s.tools[1] = t;
+    s.tools[2] = t;
+    CncJob job(s);
+    ASSERT_TRUE(job.generateFromExcellon(ex)) << job.lastError();
+    const std::string g = job.gcode();
+    const std::size_t t2 = g.find("T2");
+    ASSERT_NE(t2, std::string::npos);
+    const std::string after = g.substr(t2);
+    // Después del cambio en (0, 0) hay un rodeo (un rápido a una Y fuera de [-5, 5]) antes de llegar a (90, 0).
+    const std::size_t hole = after.find("X90.0000 Y0.0000");
+    ASSERT_NE(hole, std::string::npos);
+    const std::string travel = after.substr(0, hole);
+    EXPECT_TRUE(travel.find("Y-5.") != std::string::npos || travel.find("Y5.") != std::string::npos ||
+                travel.find("Y-6.") != std::string::npos || travel.find("Y6.") != std::string::npos)
+        << travel;
+}

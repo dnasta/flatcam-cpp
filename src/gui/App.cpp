@@ -1124,21 +1124,28 @@ void App::showProperties(FlatCAMObj* obj) {
     // panel.
     if (obj && panel && !panel->property("plotConnected").toBool()) {
         QCheckBox* plot = nullptr;
-        QTableWidget* table = nullptr;
+        QTableWidget *table = nullptr, *table2 = nullptr;
         int column = -1;
         if (auto* g = qobject_cast<GerberObjectUI*>(panel)) plot = g->plot_cb;
         else if (auto* e = qobject_cast<ExcellonObjectUI*>(panel)) plot = e->plot_cb, table = e->tools_table, column = 5;
         else if (auto* m = qobject_cast<GeometryObjectUI*>(panel)) plot = m->plot_cb, table = m->geo_tools_table, column = 6;
-        else if (auto* c = qobject_cast<CNCObjectUI*>(panel)) plot = c->plot_cb, table = c->cnc_tools_table, column = 6;
+        else if (auto* c = qobject_cast<CNCObjectUI*>(panel))
+            plot = c->plot_cb, table = c->cnc_tools_table, table2 = c->exc_cnc_tools_table, column = 6;
         if (plot) {
             panel->setProperty("plotConnected", true);
-            connect(plot, &QCheckBox::toggled, this, [this, obj, table, column](bool on) {
+            connect(plot, &QCheckBox::toggled, this, [this, obj, table, table2, column](bool on) {
                 if (on == obj->plotEnabled()) return;  // build_ui (muted_ui)
                 obj->setPlotEnabled(on);
                 ui_->plotCanvas()->setLayerVisible(obj->id(), on);
-                if (table)
-                    for (int r = 0; r < table->rowCount(); ++r)
-                        if (auto* cb = qobject_cast<QCheckBox*>(table->cellWidget(r, column))) cb->setChecked(on);
+                // on_plot_cb_click: las casillas de las filas siguen a "Dibujar" sin sus señales (ui_disconnect), así
+                // no cambia qué herramientas están ocultas.
+                for (QTableWidget* tw : {table, table2})
+                    if (tw)
+                        for (int r = 0; r < tw->rowCount(); ++r)
+                            if (auto* cb = qobject_cast<QCheckBox*>(tw->cellWidget(r, column))) {
+                                const QSignalBlocker block(cb);
+                                cb->setChecked(on);
+                            }
             });
         }
         auto replot = [this, obj] { ui_->plotCanvas()->setLayer(obj->id(), obj->plotData()); };

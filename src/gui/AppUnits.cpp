@@ -155,6 +155,11 @@ void App::scaleDefaults(double factor) {
             if (auto f = toFloat(v)) p->set(dim, decFormat(*f * factor, dec));
         }
     }
+    // Corregido: el original no escala la punta en V de las Geometrías (`geometry_vtipdia` no está en `dimensions`):
+    // en pulgadas quedaba 0,1" (2,54 mm), más ancha que la fresa, y la Z de corte de una herramienta en V salía en 0.
+    if (!reproduceOriginalBugs())
+        if (const auto f = toFloat(p->value("geometry_vtipdia")); f && *f != 0)
+            p->set("geometry_vtipdia", decFormat(*f * factor, dec));
 }
 
 void App::setScreenUnits(const QString& units) { ui_->units_label->setText("[" + units.toLower() + "]"); }

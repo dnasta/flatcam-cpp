@@ -354,6 +354,11 @@ bool CncJob::toolGcode(int tool, const std::vector<Point2D>& points, const Excel
         p.zEnd = ts.endZ;
     }
 
+    // Corregido: con cambio de herramienta y su X,Y, la máquina va a ese punto en cada cambio, así que el primer viaje
+    // (y el orden de los agujeros) sale de ahí; el original lo calculaba desde el último agujero de la herramienta
+    // anterior y el rápido real cruzaba las áreas de exclusión sin rodearlas.
+    if (!reproduceOriginalBugs() && settings_.toolchange && ts.toolchangeXY) firstPoint = *ts.toolchangeXY;
+
     // ---- orden de los agujeros
     std::vector<Point2D> ordered;
     if (settings_.order != DrillOrder::FileOrder) {  // `RTree` solo existe para geometrías: aquí equivale a `Optimized`
