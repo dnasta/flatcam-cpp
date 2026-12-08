@@ -18,6 +18,7 @@ class GerberObject;
 class ExcellonObject;
 class CNCJobObject;
 class GeometryObject;
+struct GeometryTool;
 
 /** @brief Propiedades de un Gerber (`GerberObjectUI`). */
 class GerberObjectUI : public GerberObjectUIBase {
@@ -103,7 +104,14 @@ public:
 private:
     void updateUi();
     void formToStorage();
+    void formToTool(GeometryTool& t);
     void commonToStorage();
+    void onToolEdit(QTableWidgetItem* item);
+    void onCellWidgetChange(QComboBox* cw);
+    void onOffsetValueEdited();
+    void applyParamToAll();
+    void updateCutz();
+    void updateVShape(const QString& toolType);
     /// `on_pp_changed`; @p fromBuild al cargar el panel (no restaura las casillas que hpgl fuerza).
     void onPpChanged(bool fromBuild = false);
     std::vector<int> selectedRows() const;
@@ -111,6 +119,7 @@ private:
     GeometryObject* obj_{nullptr};
     bool oldPpState_{false};          ///< `old_pp_state`: profundidad múltiple antes de elegir hpgl.
     bool oldToolchangeState_{false};  ///< `old_toolchangeg_state`: cambio de herramienta antes de elegir hpgl.
+    double oldCutz_{0};               ///< `old_cutz`: la Z de corte antes de elegir una punta en V.
     bool muted_{false};
 };
 

@@ -1252,3 +1252,49 @@ TEST(GuiAudit, Round18SourceFilePropertiesUnitsSingleGeoCopyAndProbingPoints) {
     app.deleteSelected();
     EXPECT_FALSE(canvas->hasLayer(-16));
 }
+
+TEST(GuiAudit, Round19PanelButtonsAndGeometryToolTableEdits) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    // Los botones de los paneles de Propiedades no estaban conectados.
+    FlatCAMObj* edge = app.openGerber(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-Edge_Cuts.gbr");
+    ASSERT_NE(edge, nullptr);
+    select(app, edge);
+    auto* gui = static_cast<GerberObjectUI*>(edge->propertiesUi());
+    gui->util_button->click();
+    EXPECT_FALSE(gui->util_frame->isHidden());
+    gui->iso_button->click();
+    EXPECT_EQ(app.ui()->tool_scroll_area->widget(), app.isolationTool);
+    gui->properties_button->click();
+    EXPECT_FALSE(gui->properties_frame->isHidden());
+    EXPECT_GT(gui->treeWidget->topLevelItemCount(), 0);
+    gui->generate_bb_button->click();
+    auto* geo = dynamic_cast<GeometryObject*>(app.collection()->byName(edge->name() + "_bbox"));
+    ASSERT_NE(geo, nullptr);
+    FlatCAMObj* drl = app.openExcellon(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-PTH.drl");
+    ASSERT_NE(drl, nullptr);
+    select(app, drl);
+    auto* eui = static_cast<ExcellonObjectUI*>(drl->propertiesUi());
+    eui->util_button->click();
+    EXPECT_FALSE(eui->util_frame->isHidden());  // el fresado estaba escondido para siempre
+    eui->drill_button->click();
+    EXPECT_EQ(app.ui()->tool_scroll_area->widget(), app.drillingTool);
+    // La tabla de herramientas de la Geometría: el diámetro, los combos y "aplicar a todas" no llegaban a la herramienta.
+    select(app, geo);
+    auto* m = static_cast<GeometryObjectUI*>(geo->propertiesUi());
+    m->addTool(1.5);
+    ASSERT_EQ(geo->tools().size(), 2u);
+    const int uid0 = m->geo_tools_table->item(0, 5)->text().toInt();
+    const int uid1 = m->geo_tools_table->item(1, 5)->text().toInt();
+    m->geo_tools_table->item(0, 1)->setText("3.0");
+    QCoreApplication::processEvents();
+    EXPECT_DOUBLE_EQ(geo->tools()[uid0].tooldia, 3.0);
+    static_cast<QComboBox*>(m->geo_tools_table->cellWidget(0, 2))->setCurrentText("Out");
+    EXPECT_EQ(geo->tools()[uid0].offset, "Out");
+    m->geo_tools_table->selectRow(0);
+    m->cutz_entry->setValue(-3.3);
+    m->apply_param_to_all->click();
+    EXPECT_DOUBLE_EQ(geo->tools()[uid1].data.cutZ, -3.3);
+    EXPECT_DOUBLE_EQ(geo->tools()[uid1].tooldia, 1.5);  // corregido: no copia el diámetro
+}

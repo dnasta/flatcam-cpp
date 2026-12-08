@@ -47,9 +47,15 @@ public:
      */
     static QString pyStr(const JsonValue& v, bool nested = false);
 
+    /**
+     * @brief add_properties_items: los datos del objeto en un árbol (el de la herramienta o el del botón
+     *        "Propiedades" del panel de cada objeto, on_properties).
+     * @param obj El objeto. @param tree El árbol, o nullptr para el de la herramienta.
+     */
+    void addItems(FlatCAMObj* obj, FCTree* tree = nullptr);
+
 private:
     void properties();
-    void addItems(FlatCAMObj* obj);
     App* app_;
 };
 

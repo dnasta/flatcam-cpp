@@ -1196,6 +1196,82 @@ void App::showProperties(FlatCAMObj* obj) {
         else if (auto* p2 = qobject_cast<ExcellonObjectUI*>(panel)) connectTransformations(p2, obj);
         else if (auto* p3 = qobject_cast<GeometryObjectUI*>(panel)) connectTransformations(p3, obj);
         else if (auto* p4 = qobject_cast<CNCObjectUI*>(panel)) connectTransformations(p4, obj);
+        connectPanelButtons(panel, obj);
+    }
+}
+
+void App::connectPanelButtons(QWidget* panel, FlatCAMObj* obj) {
+    // set_ui de cada objeto: los botones del editor, de las propiedades y de las herramientas (faltaban en el port:
+    // no hacían nada, y el fresado del Excellon quedaba escondido en "Utilidades").
+    auto editor = [this](QPushButton* b) {
+        connect(b, &QPushButton::clicked, this, [this] { objectToEditor(); });
+    };
+    // on_properties: muestra el marco y llena su árbol (add_properties_items).
+    auto properties = [this, obj](QPushButton* b, QFrame* frame, FCTree* tree) {
+        connect(b, &QPushButton::toggled, this, [this, obj, frame, tree](bool on) {
+            if (!on) {
+                frame->hide();
+                return;
+            }
+            frame->show();
+            tree->clear();
+            propertiesTool->addItems(obj, tree);
+            tree->onResize();
+        });
+    };
+    // Las herramientas del panel: run(toggle=False) (clicked manda False) salvo Perforación (toggle=True).
+    auto tool = [this](QPushButton* b, auto* panelTool, const ToolInfo& info, bool toggle) {
+        connect(b, &QPushButton::clicked, this, [this, panelTool, info, toggle] {
+            runTool(panelTool, info, toggle);
+            panelTool->setToolUi();
+        });
+    };
+    if (auto* g = qobject_cast<GerberObjectUI*>(panel)) {
+        editor(g->editor_button);
+        properties(g->properties_button, g->properties_frame, g->treeWidget);
+        tool(g->iso_button, isolationTool, IsolationTool::info(), false);
+        tool(g->generate_ncc_button, nccTool, NccTool::info(), false);
+        tool(g->generate_cutout_button, cutoutTool, CutOutTool::info(), false);
+        connect(g->generate_bb_button, &QPushButton::clicked, this, [this, obj, g] {
+            generateBoxRegion(obj, false, g->bbmargin_entry->value(), g->bbrounded_cb->isChecked());
+        });
+        connect(g->generate_noncopper_button, &QPushButton::clicked, this, [this, obj, g] {
+            generateBoxRegion(obj, true, g->noncopper_margin_entry->value(), g->noncopper_rounded_cb->isChecked());
+        });
+    } else if (auto* e = qobject_cast<ExcellonObjectUI*>(panel)) {
+        editor(e->editor_button);
+        properties(e->properties_button, e->properties_frame, e->treeWidget);
+        tool(e->drill_button, drillingTool, DrillingTool::info(), true);
+    } else if (auto* m = qobject_cast<GeometryObjectUI*>(panel)) {
+        editor(m->editor_button);
+        properties(m->properties_button, m->properties_frame, m->treeWidget);
+        tool(m->paint_tool_button, paintTool, PaintTool::info(), false);
+        tool(m->generate_ncc_button, nccTool, NccTool::info(), false);
+    } else if (auto* c = qobject_cast<CNCObjectUI*>(panel)) {
+        properties(c->properties_button, c->properties_frame, c->treeWidget);
+    }
+}
+
+void App::generateBoxRegion(FlatCAMObj* obj, bool noncopper, double margin, bool rounded) {
+    // on_generatebb_button_click / on_generatenoncopper_button_click: la caja del cobre agrandada el margen (sin
+    // las esquinas redondeadas, su caja), o esa caja menos el cobre, en "<nombre>_bbox" / "<nombre>_noncopper".
+    auto* g = dynamic_cast<GerberObject*>(obj);
+    if (!g) return;
+    try {
+        const Shape copper = Shape::unaryUnion(g->gerber().solidGeometry());
+        Shape box = copper.envelope().buffer(margin);
+        if (!rounded) box = box.envelope();
+        const Shape result = noncopper ? box.difference(copper) : box;
+        if (result.isEmpty()) {
+            ui_->inform("[ERROR_NOTCL] " + tr_("Operation could not be done."));
+            return;
+        }
+        auto out = std::make_unique<GeometryObject>(obj->name() + (noncopper ? "_noncopper" : "_bbox"));
+        out->tools()[1] = defaultGeometryTool();
+        out->setSingleGeoShape(result);
+        addObject(std::move(out));
+    } catch (const std::exception&) {
+        ui_->inform("[ERROR_NOTCL] " + tr_("Operation could not be done."));
     }
 }
 

@@ -106,7 +106,7 @@ void PropertiesTool::properties() {
     ui->notebook->setTabText(2, tr_("Properties Tool"));
 }
 
-void PropertiesTool::addItems(FlatCAMObj* obj) {
+void PropertiesTool::addItems(FlatCAMObj* obj, FCTree* tree) {
     const JsonValue& appOptions = app_->appOptions();
     const JsonValue d = ProjectIO::toDict(*obj, appOptions);
     QFont font;
@@ -115,7 +115,7 @@ void PropertiesTool::addItems(FlatCAMObj* obj) {
     static const char* kKinds[] = {"gerber", "excellon", "geometry", "cncjob", "script", "document"};
     const QString kind = kKinds[static_cast<int>(obj->kind())];
 
-    FCTree* t = treeWidget;
+    FCTree* t = tree ? tree : treeWidget;
     QTreeWidgetItem* objType = t->addParent(nullptr, tr_("TYPE"), true, pColor, font);
     QTreeWidgetItem* objName = t->addParent(nullptr, tr_("NAME"), true, pColor, font);
     QTreeWidgetItem* dims = t->addParent(nullptr, tr_("Dimensions"), true, pColor, font);

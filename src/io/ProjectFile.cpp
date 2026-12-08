@@ -355,7 +355,8 @@ void dumpString(std::string& out, const std::string& s) {
             if (valid) {
                 for (int k = 1; k <= extra; ++k) cp = (cp << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3F);
                 const unsigned minCp = extra == 1 ? 0x80 : extra == 2 ? 0x800 : 0x10000;
-                valid = cp >= minCp && cp <= 0x10FFFF && !(cp >= 0xD800 && cp <= 0xDFFF);
+                // Un sustituto suelto (lo deja el lector con "\udc00", como Python) vuelve a salir como "\udc00".
+                valid = cp >= minCp && cp <= 0x10FFFF;
             }
             if (valid) i += extra;
             else cp = c;

@@ -769,6 +769,7 @@ bool CncJob::generateFromGeometryTools(const std::vector<GeometryToolJob>& tools
     toolGcodes_.clear();
     toolMessages_.clear();
     travelDistance_ = routingTime_ = 0.0;
+    toolStart_.reset();
     if (tools.empty()) {
         lastError_ = "There are no tools";
         return false;
@@ -958,6 +959,13 @@ bool CncJob::geometryToolGcode(const ShapeList& geometry, const GeometryJobSetti
         }
         GeoContext ctx{*pp, p, ts, &js.exclusionAreas, js.units == "IN", {0, 0}, std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::quiet_NaN(), std::nullopt};
         Point2D current{0, 0};
+        // Corregido (sección 14): el original arranca cada herramienta desde (0, 0) (current_pt), aunque la máquina
+        // está en el final de la anterior (o en el X,Y de cambio), así que el viaje hasta el primer trazado no rodea ni
+        // pasa por encima de las áreas de exclusión que cruza de verdad.
+        if (!reproduceOriginalBugs() && toolStart_) {
+            current = *toolStart_;
+            if (js.toolchange && ts.toolchangeXY) current = {(*ts.toolchangeXY)[0], (*ts.toolchangeXY)[1]};
+        }
         double totalTravel = 0.0, totalCut = 0.0;  // Measurements
         for (std::size_t idx : order) {
             PathItem& item = items[idx];
@@ -981,6 +989,7 @@ bool CncJob::geometryToolGcode(const ShapeList& geometry, const GeometryJobSetti
             totalTravel += std::fabs(std::hypot(current.x - start.x, current.y - start.y));
             current = item.coords.back();
         }
+        toolStart_ = current;
         // El viaje hasta el final (0, 0).
         totalTravel += std::fabs(std::hypot(current.x, current.y));
         travelDistance_ += totalTravel + totalCut;

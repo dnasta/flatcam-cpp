@@ -436,6 +436,7 @@ private:
     std::string lastError_;
     std::vector<std::vector<CncMessage>> toolMessages_;  ///< Avisos de cada herramienta (trabajos de geometría).
     double travelDistance_{0.0};        ///< `travel_distance`.
+    std::optional<Point2D> toolStart_;  ///< Dónde quedó la máquina al terminar la herramienta anterior.
     double routingTime_{0.0};           ///< `routing_time`.
     double measuredDistance_{0.0};      ///< `measured_distance` (taladrado).
     double measuredDown_{0.0};          ///< `measured_down_distance`.

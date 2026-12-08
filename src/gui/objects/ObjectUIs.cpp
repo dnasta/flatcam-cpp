@@ -46,6 +46,8 @@ GerberObjectUI::GerberObjectUI(QWidget* parent) : GerberObjectUIBase(parent) {
         obj_->setPlotFollow(on);
         if (onReplot) onReplot();
     });
+    // util_button: muestra u oculta las utilidades (caja delimitadora, regiones sin cobre).
+    connect(util_button, &QPushButton::clicked, this, [this](bool on) { util_frame->setVisible(on); });
     connect(aperture_table_visibility_cb, &QCheckBox::toggled, this, [this](bool on) {
         // on_aperture_table_visibility_change: muestra la tabla (y la arma la primera vez).
         apertures_table->setVisible(on);
@@ -126,6 +128,8 @@ ExcellonObjectUI::ExcellonObjectUI(QWidget* parent) : ExcellonObjectUIBase(paren
         autoload_db_cb->show();
     }
     connect(table_visibility_cb, &QCheckBox::toggled, this, [this](bool on) { tools_table->setVisible(on); });
+    // util_button: muestra u oculta las utilidades (el fresado de agujeros y ranuras).
+    connect(util_button, &QPushButton::clicked, this, [this](bool on) { util_frame->setVisible(on); });
     // on_autoload_db_toggled: es una opción de la aplicación (la usa Perforación al elegir el objeto).
     connect(autoload_db_cb, &QCheckBox::toggled, this,
             [](bool on) { setAppDefault("excellon_autoload_db", JsonValue::boolean(on)); });
@@ -317,6 +321,148 @@ GeometryObjectUI::GeometryObjectUI(QWidget* parent) : GeometryObjectUIBase(paren
         commonToStorage();
         onPpChanged(muted_);
     });
+    // Faltaban en el port: on_tool_edit (el diámetro escrito en la tabla), on_offset_value_edited,
+    // update_cutz (la punta y el ángulo de la V) y on_apply_param_to_all_clicked.
+    oldCutz_ = defNum("geometry_cutz");
+    // on_cut_z_changed: la Z escrita a mano (no la calculada para la V, con el campo deshabilitado).
+    connect(cutz_entry, &QDoubleSpinBox::valueChanged, this, [this](double v) {
+        if (!muted_ && cutz_entry->isEnabled()) oldCutz_ = v;
+    });
+    connect(geo_tools_table, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* it) { onToolEdit(it); });
+    connect(tool_offset_entry, &QDoubleSpinBox::valueChanged, this, [this] { onOffsetValueEdited(); });
+    for (FCDoubleSpinner* w : {tipdia_entry, tipangle_entry})
+        connect(w, &QDoubleSpinBox::valueChanged, this, [this] {
+            if (!muted_) updateCutz();
+        });
+    connect(apply_param_to_all, &QPushButton::clicked, this, [this] { applyParamToAll(); });
+}
+
+void GeometryObjectUI::onToolEdit(QTableWidgetItem* item) {
+    if (muted_ || !obj_ || !item || item->column() != 1) return;
+    const int row = item->row();
+    bool ok = false;
+    double d = item->text().toDouble(&ok);
+    if (!ok) d = QString(item->text()).replace(',', '.').toDouble(&ok);
+    if (!ok) {
+        if (inform) inform("[ERROR_NOTCL] " + tr_("Wrong value format entered, use a number."));
+        QTimer::singleShot(0, this, [this] {
+            if (obj_) build(*obj_);
+        });
+        return;
+    }
+    auto it = obj_->tools().find(toolAt(row));
+    if (it == obj_->tools().end()) return;
+    it->second.tooldia = QString::number(d, 'f', kDecimals).toDouble();
+    if (inform) inform("[success] " + tr_("Tool was edited in Tool Table."));
+    // builduiSig: la tabla se vuelve a armar (no dentro de la señal del elemento que se está editando).
+    QTimer::singleShot(0, this, [this] {
+        if (obj_) build(*obj_);
+    });
+}
+
+void GeometryObjectUI::onCellWidgetChange(QComboBox* cw) {
+    // on_tooltable_cellwidget_change: el desplazamiento, el tipo y la forma de la fila del combo.
+    if (muted_ || !obj_) return;
+    int row = -1, col = -1;
+    for (int r = 0; r < geo_tools_table->rowCount() && row < 0; ++r)
+        for (int c = 2; c <= 4; ++c)
+            if (geo_tools_table->cellWidget(r, c) == cw) row = r, col = c;
+    if (row < 0) return;
+    auto it = obj_->tools().find(toolAt(row));
+    if (it == obj_->tools().end()) return;
+    GeometryTool& t = it->second;
+    const QString txt = cw->currentText();
+    auto* typeCombo = qobject_cast<QComboBox*>(geo_tools_table->cellWidget(row, 3));
+    auto* shapeCombo = qobject_cast<QComboBox*>(geo_tools_table->cellWidget(row, 4));
+    if (col == 2) {
+        t.offset = txt;
+        const bool custom = txt == "Custom";
+        tool_offset_entry->setVisible(custom);
+        tool_offset_lbl->setVisible(custom);
+        if (!custom) t.offsetValue = 0.0;
+    } else if (col == 3) {
+        // Con la punta en V el trayecto es siempre "Iso".
+        if (shapeCombo && shapeCombo->currentText() == "V") {
+            t.type = "Iso";
+            if (typeCombo) typeCombo->setCurrentIndex(typeCombo->findText("Iso"));
+        } else {
+            t.type = txt;
+        }
+    } else {
+        t.toolType = txt;
+        if (txt == "V") {
+            if (typeCombo) typeCombo->setCurrentIndex(typeCombo->findText("Iso"));
+        } else {
+            cutz_entry->setValue(oldCutz_);
+        }
+    }
+    if (shapeCombo) updateVShape(shapeCombo->currentText());
+}
+
+void GeometryObjectUI::updateVShape(const QString& toolType) {
+    // ui_update_v_shape
+    const bool v = toolType == "V";
+    for (QWidget* w : std::initializer_list<QWidget*>{tipdialabel, tipdia_entry, tipanglelabel, tipangle_entry})
+        w->setVisible(v);
+    cutz_entry->setDisabled(v);
+    if (v) updateCutz();
+}
+
+void GeometryObjectUI::updateCutz() {
+    // update_cutz: la Z de corte de la fila actual según la punta y el ángulo de la V.
+    if (!obj_) return;
+    const int row = geo_tools_table->currentRow();
+    const QTableWidgetItem* uidItem = geo_tools_table->item(row, 5);
+    const QTableWidgetItem* diaItem = geo_tools_table->item(row, 1);
+    if (!uidItem || !diaItem) return;
+    const double halfAngle = tipangle_entry->value() / 2.0 * M_PI / 180.0;
+    const double tanHalf = std::tan(halfAngle);
+    double cut = 0;
+    if (tanHalf == 0) {
+        // Con el ángulo 0 el original toma old_cutz y le cambia el signo (una Z de corte positiva). Corregido (sección
+        // 14): queda la Z de antes.
+        cut = reproduceOriginalBugs() ? -oldCutz_ : oldCutz_;
+    } else {
+        cut = (diaItem->text().toDouble() - tipdia_entry->value()) / (2.0 * tanHalf);
+        cut = QString::number(cut, 'f', kDecimals).toDouble() * -1.0;
+    }
+    cutz_entry->setValue(cut);
+    auto it = obj_->tools().find(uidItem->text().toInt());
+    if (it != obj_->tools().end()) it->second.data.cutZ = cut;
+}
+
+void GeometryObjectUI::onOffsetValueEdited() {
+    // on_offset_value_edited: el desplazamiento propio de las herramientas elegidas.
+    if (muted_ || !obj_) return;
+    for (int r : selectedRows()) {
+        auto it = obj_->tools().find(toolAt(r));
+        if (it != obj_->tools().end()) it->second.offsetValue = tool_offset_entry->value();
+    }
+}
+
+void GeometryObjectUI::applyParamToAll() {
+    // on_apply_param_to_all_clicked: los parámetros de la fila actual (o la primera) en todas las herramientas.
+    if (!obj_ || geo_tools_table->rowCount() == 0) return;
+    int row = geo_tools_table->currentRow();
+    if (row < 0) row = 0;
+    const QTableWidgetItem* diaItem = geo_tools_table->item(row, 1);
+    const double dia = diaItem ? diaItem->text().toDouble() : 0.0;
+    auto text = [this, row](int col) {
+        const auto* c = qobject_cast<QComboBox*>(geo_tools_table->cellWidget(row, col));
+        return c ? c->currentText() : QString();
+    };
+    const QString offset = text(2), type = text(3), toolType = text(4);
+    for (auto& [uid, t] : obj_->tools()) {
+        // Corregido (sección 14): el original copia también el diámetro de la fila, y todas las herramientas quedan
+        // del mismo diámetro (la tabla, que no se vuelve a armar, sigue mostrando los de antes).
+        if (reproduceOriginalBugs()) t.tooldia = dia;
+        t.offset = offset;
+        t.type = type;
+        t.toolType = toolType;
+        t.offsetValue = tool_offset_entry->value();
+        formToTool(t);
+    }
+    if (!reproduceOriginalBugs()) build(*obj_);
 }
 
 int GeometryObjectUI::toolAt(int row) const {
@@ -361,6 +507,10 @@ void GeometryObjectUI::build(GeometryObject& obj) {
         geo_tools_table->setCellWidget(row, 2, combo({"Path", "In", "Out", "Custom"}, t.offset));
         geo_tools_table->setCellWidget(row, 3, combo({"Iso", "Rough", "Finish"}, t.type));
         geo_tools_table->setCellWidget(row, 4, combo({"C1", "C2", "C3", "C4", "B", "V"}, t.toolType));
+        for (int c = 2; c <= 4; ++c) {
+            auto* cw = static_cast<QComboBox*>(geo_tools_table->cellWidget(row, c));
+            connect(cw, &QComboBox::currentIndexChanged, this, [this, cw] { onCellWidgetChange(cw); });
+        }
         geo_tools_table->setItem(row, 5, new QTableWidgetItem(QString::number(uid)));
         auto* plot = new FCCheckBox();
         plot->setLayoutDirection(Qt::RightToLeft);
@@ -567,6 +717,14 @@ void GeometryObjectUI::formToStorage() {
     auto it = obj_->tools().find(toolAt(row));
     if (it == obj_->tools().end()) return;
     GeometryTool& t = it->second;
+    formToTool(t);
+    if (const auto* c = qobject_cast<QComboBox*>(geo_tools_table->cellWidget(row, 2))) t.offset = c->currentText();
+    if (const auto* c = qobject_cast<QComboBox*>(geo_tools_table->cellWidget(row, 3))) t.type = c->currentText();
+    if (const auto* c = qobject_cast<QComboBox*>(geo_tools_table->cellWidget(row, 4))) t.toolType = c->currentText();
+    t.offsetValue = tool_offset_entry->value();
+}
+
+void GeometryObjectUI::formToTool(GeometryTool& t) {
     GeometryToolSettings& d = t.data;
     d.cutZ = cutz_entry->value();
     t.vtipDia = tipdia_entry->value();
@@ -582,10 +740,6 @@ void GeometryObjectUI::formToStorage() {
     d.dwellTime = dwelltime_entry->value();
     d.extracut = extracut_cb->isChecked();
     d.extracutLength = e_cut_entry->value();
-    if (const auto* c = qobject_cast<QComboBox*>(geo_tools_table->cellWidget(row, 2))) t.offset = c->currentText();
-    if (const auto* c = qobject_cast<QComboBox*>(geo_tools_table->cellWidget(row, 3))) t.type = c->currentText();
-    if (const auto* c = qobject_cast<QComboBox*>(geo_tools_table->cellWidget(row, 4))) t.toolType = c->currentText();
-    t.offsetValue = tool_offset_entry->value();
 }
 
 void GeometryObjectUI::commonToStorage() {

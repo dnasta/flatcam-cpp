@@ -124,6 +124,13 @@ public:
      */
     void objectToEditor();
     /**
+     * @brief "Caja delimitadora" y "Regiones sin cobre" del panel del Gerber (on_generatebb_button_click,
+     *        on_generatenoncopper_button_click).
+     * @param obj El Gerber. @param noncopper La caja menos el cobre. @param margin Margen. @param rounded Esquinas
+     *        redondeadas.
+     */
+    void generateBoxRegion(FlatCAMObj* obj, bool noncopper, double margin, bool rounded);
+    /**
      * @brief `editor2object`: sale del editor; pregunta si se guarda lo editado.
      * @param save La respuesta (vacía: la pregunta con un diálogo). @param cleanup Salir sin preguntar ni guardar.
      * @return `false` si no había un editor abierto o se canceló.
@@ -713,6 +720,8 @@ private:
     /** @brief Conecta la escala, el desplazamiento y "Transformaciones" de un panel de Propiedades a su objeto. */
     template <typename Panel>
     void connectTransformations(Panel* p, FlatCAMObj* obj);
+    /** @brief Conecta los botones del editor, de propiedades y de herramientas de un panel de Propiedades. */
+    void connectPanelButtons(QWidget* panel, FlatCAMObj* obj);
 
     std::unique_ptr<MainGUI> ui_;
     QWidget* defaultProperties_{nullptr};  ///< Panel de Propiedades sin objeto (`setup_default_properties_tab`).

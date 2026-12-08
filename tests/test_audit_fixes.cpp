@@ -1608,3 +1608,50 @@ TEST(AuditFixed, Round18ArcWithTwoEqualPointsAndNonUtf8SourceInProjects) {
     // UTF-8 válido sigue igual.
     EXPECT_EQ(ProjectFile::dump(JsonValue::string("\xC3\xB1\xF0\x9F\x98\x80")), "\"\\u00f1\\ud83d\\ude00\"");
 }
+
+TEST(AuditFixed, Round19NextToolTravelAvoidsExclusionAreasAndLoneSurrogates) {
+    OriginalBugsScope fixed(false);
+    // Dos herramientas sin cambio de herramienta: la segunda arrancaba "desde (0, 0)" y el viaje real, desde el final
+    // de la primera (20, 0) hasta (20, 20), cruzaba el área de exclusión sin rodearla.
+    GeometryJobSettings js;
+    js.toolSettings.toolDia = 1;
+    js.toolSettings.cutZ = -1;
+    js.toolSettings.travelZ = 2;
+    js.toolSettings.feedrate = 100;
+    js.toolSettings.feedrateZ = 50;
+    js.toolSettings.feedrateRapid = 1000;
+    js.toolSettings.toolchangeZ = 15;
+    js.toolSettings.endZ = 15;
+    ExclusionArea a;
+    a.strategy = "around";
+    a.shape = Shape::box(18, 8, 22, 12);
+    js.exclusionAreas = {a};
+    GeometryJobSettings js2 = js;
+    js2.tool = 2;
+    std::vector<GeometryToolJob> tools{{{Shape::lineString({{10, 0}, {20, 0}})}, js},
+                                       {{Shape::lineString({{20, 20}, {25, 20}})}, js2}};
+    CncJob job(DrillJobSettings{});
+    ASSERT_TRUE(job.generateFromGeometryTools(tools)) << job.lastError();
+    // Cada rápido en XY después del primer corte no puede atravesar el área.
+    std::istringstream is(job.gcode());
+    std::string line;
+    Point2D pos{0, 0};
+    bool crossed = false;
+    while (std::getline(is, line)) {
+        double x = pos.x, y = pos.y;
+        const auto px = line.find('X'), py = line.find('Y');
+        if (px == std::string::npos || py == std::string::npos) continue;
+        x = std::stod(line.substr(px + 1));
+        y = std::stod(line.substr(py + 1));
+        if (line.rfind("G00", 0) == 0 &&
+            Shape::lineString({pos, {x, y}}).intersects(Shape::box(18.001, 8.001, 21.999, 11.999)))
+            crossed = true;
+        pos = {x, y};
+    }
+    EXPECT_FALSE(crossed) << job.gcode();
+    // Un sustituto suelto se vuelve a escribir igual (json.dumps), no como tres caracteres de latin-1.
+    JsonValue v;
+    std::string err;
+    ASSERT_TRUE(ProjectFile::parse("\"\\udc00\"", v, err)) << err;
+    EXPECT_EQ(ProjectFile::dump(v), "\"\\udc00\"");
+}
