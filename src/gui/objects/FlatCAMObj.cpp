@@ -1,3 +1,4 @@
+#include <QRandomGenerator>
 #include <algorithm>
 
 #include "gui/Preferences.h"
@@ -143,19 +144,57 @@ bool ExcellonObject::mirror(Axis axis, const Point2D& point) {
     return true;
 }
 
+QColor FlatCAMObj::randomFgColor() {
+    auto* r = QRandomGenerator::global();
+    return QColor::fromRgbF(float(r->generateDouble() * 0.5), float(r->generateDouble() * 0.5),
+                            float(r->generateDouble() * 0.5), 1.0f);
+}
+
 GerberObject::GerberObject(QString name, std::unique_ptr<Gerber> gerber)
     : FlatCAMObj(ObjectKind::Gerber, std::move(name)), gerber_(std::move(gerber)) {
     outlineColor = colorFromFlatCam(defStr("gerber_plot_line"));
     fillColor = colorFromFlatCam(defStr("gerber_plot_fill"));
+    setPlotSolid(defBool("gerber_solid"));
+    setPlotMulticolored(defBool("gerber_multicolored"));
 }
 
 PlotLayerData GerberObject::plotData() const {
     PlotLayerData d;
     d.lineColor = outlineColor;
     d.fillColor = fillColor;
-    // GerberObject.plot con options["solid"] verdadero: polígonos y líneas; los puntos no se dibujan.
-    // Con "Seguir" (follow_cb), la geometría de seguimiento.
-    for (const Shape& g : plotFollow_ ? gerber_->followGeometry() : gerber_->solidGeometry()) addShape(g, d);
+    // GerberObject.plot: polígonos y líneas (los puntos no se dibujan); con "Sólido", rellenos (con "Multicolor",
+    // cada figura con un relleno al azar); sin "Sólido", solo los contornos, negros o al azar. Con "Seguir"
+    // (follow_cb), la geometría de seguimiento.
+    const ShapeList& geo = plotFollow_ ? gerber_->followGeometry() : gerber_->solidGeometry();
+    if (plotSolid() && !plotMulticolored()) {
+        for (const Shape& g : geo) addShape(g, d);
+    } else if (!plotSolid() && !plotMulticolored()) {
+        d.lineColor = Qt::black;
+        for (const Shape& g : geo) addShape(g, d, false);
+    } else {
+        for (const Shape& g : geo)
+            for (const Shape& part : g.parts()) {
+                PlotGroup grp;
+                const QColor c = randomFgColor();
+                grp.lineColor = plotSolid() ? outlineColor : c;
+                grp.fillColor = c;
+                addShape(part, grp, d.bounds, plotSolid());
+                d.groups.push_back(std::move(grp));
+            }
+    }
+    // plot_aperture: las aperturas marcadas en la tabla, encima con el color de la selección ('AF' de alfa).
+    if (!marked_.empty()) {
+        PlotGroup m;
+        m.lineColor = m.fillColor = colorFromFlatCam(defStr("global_sel_draw_color").left(7) + "AF");
+        QRectF ignored;
+        for (const std::string& ap : marked_) {
+            const auto it = gerber_->apertures().find(ap);
+            if (it == gerber_->apertures().end()) continue;
+            for (const ApertureGeometry& el : it->second.geometry)
+                if (el.solid) addShape(*el.solid, m, ignored, true);
+        }
+        d.groups.push_back(std::move(m));
+    }
     return d;
 }
 
@@ -174,15 +213,39 @@ ExcellonObject::ExcellonObject(QString name, std::unique_ptr<Excellon> excellon)
     : FlatCAMObj(ObjectKind::Excellon, std::move(name)), excellon_(std::move(excellon)) {
     outlineColor = colorFromFlatCam(defStr("excellon_plot_line"));
     fillColor = colorFromFlatCam(defStr("excellon_plot_fill"));
+    setPlotSolid(defBool("excellon_solid"));
+    setPlotMulticolored(defBool("excellon_multicolored"));
 }
 
 PlotLayerData ExcellonObject::plotData() const {
     PlotLayerData d;
     d.lineColor = outlineColor;
     d.fillColor = fillColor;
-    // ExcellonObject.plot: la geometría sólida de cada herramienta (círculos de los agujeros y ranuras).
+    // ExcellonObject.plot: la geometría sólida de cada herramienta (círculos de los agujeros y ranuras), salvo las que
+    // tienen la casilla de su fila apagada; con "Multicolor" cada herramienta con un color al azar; sin "Sólido", los
+    // contornos exteriores en rojo y los interiores en naranja.
     for (const auto& [id, tool] : excellon_->drillTools()) {
-        for (const Shape& g : tool.solidGeometry) addShape(g, d);
+        if (toolHidden(id)) continue;
+        if (!plotSolid()) {
+            PlotGroup ext, ints;
+            ext.lineColor = Qt::red;
+            ints.lineColor = QColor("orange");
+            for (const Shape& g : tool.solidGeometry)
+                for (const Shape& part : g.parts()) {
+                    if (part.isEmpty()) continue;
+                    addShape(part.exterior(), ext, d.bounds, false);
+                    for (const Shape& in : part.interiors()) addShape(in, ints, d.bounds, false);
+                }
+            d.groups.push_back(std::move(ext));
+            d.groups.push_back(std::move(ints));
+        } else if (plotMulticolored()) {
+            PlotGroup grp;
+            grp.lineColor = grp.fillColor = randomFgColor();
+            for (const Shape& g : tool.solidGeometry) addShape(g, grp, d.bounds, true);
+            d.groups.push_back(std::move(grp));
+        } else {
+            for (const Shape& g : tool.solidGeometry) addShape(g, d);
+        }
     }
     return d;
 }
@@ -206,9 +269,17 @@ QWidget* ExcellonObject::propertiesUi() {
 
 namespace flatcam::gui {
 
-double GerberObject::convertUnits(Units units) { return gerber_->convertUnits(units); }
+double GerberObject::convertUnits(Units units) {
+    const double f = gerber_->convertUnits(units);
+    if (ui_ && f != 1.0) static_cast<GerberObjectUI*>(ui_.get())->scaleUnits(f);
+    return f;
+}
 
-double ExcellonObject::convertUnits(Units units) { return excellon_->convertUnits(units); }
+double ExcellonObject::convertUnits(Units units) {
+    const double f = excellon_->convertUnits(units);
+    if (ui_ && f != 1.0) static_cast<ExcellonObjectUI*>(ui_.get())->scaleUnits(f);
+    return f;
+}
 
 std::optional<Units> GerberObject::objectUnits() const { return gerber_->units(); }
 

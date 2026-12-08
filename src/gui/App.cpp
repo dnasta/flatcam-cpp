@@ -1141,8 +1141,10 @@ void App::showProperties(FlatCAMObj* obj) {
                         if (auto* cb = qobject_cast<QCheckBox*>(table->cellWidget(r, column))) cb->setChecked(on);
             });
         }
-        if (auto* g = qobject_cast<GerberObjectUI*>(panel))
-            g->onReplot = [this, obj] { ui_->plotCanvas()->setLayer(obj->id(), obj->plotData()); };
+        auto replot = [this, obj] { ui_->plotCanvas()->setLayer(obj->id(), obj->plotData()); };
+        if (auto* g = qobject_cast<GerberObjectUI*>(panel)) g->onReplot = replot;
+        else if (auto* e = qobject_cast<ExcellonObjectUI*>(panel)) e->onReplot = replot;
+        else if (auto* c = qobject_cast<CNCObjectUI*>(panel)) c->onReplot = replot;
     }
     if (obj && obj->kind() == ObjectKind::CNCJob) {
         auto* job = static_cast<CNCJobObject*>(obj);

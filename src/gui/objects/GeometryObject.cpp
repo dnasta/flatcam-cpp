@@ -85,6 +85,7 @@ GeometryObject::GeometryObject(QString name)
     : FlatCAMObj(ObjectKind::Geometry, std::move(name)), units_(appUnitsKind()) {
     outlineColor = plotLineColor();
     fillColor = Qt::transparent;
+    setPlotMulticolored(defBool("geometry_multicolored"));
 }
 
 QColor GeometryObject::plotLineColor() { return colorFromFlatCam(defStr("geometry_plot_line")); }
@@ -96,9 +97,11 @@ PlotLayerData GeometryObject::plotData() const {
     // plot() con multigeo: la geometría de cada herramienta, solo contornos; las que tienen color propio
     // (`override_color`, los puentes finos del Corte) van en su propio grupo.
     for (const auto& [uid, t] : tools_) {
-        if (t.overrideColor.isValid()) {
+        if (toolHidden(uid)) continue;  // la casilla de su fila (on_plot_cb_click_table)
+        // "Multicolor": cada herramienta con un color al azar (get_rand_fg_color).
+        if (t.overrideColor.isValid() || plotMulticolored()) {
             PlotGroup g;
-            g.lineColor = t.overrideColor;
+            g.lineColor = t.overrideColor.isValid() ? t.overrideColor : randomFgColor();
             for (const Shape& s : t.solidGeometry) addShape(s, g, d.bounds, false);
             d.groups.push_back(std::move(g));
         } else {

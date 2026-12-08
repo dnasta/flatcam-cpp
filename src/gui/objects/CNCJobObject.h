@@ -155,11 +155,22 @@ public:
     /** @brief Color de los viajes (`cncjob_travel_line`). @return El color. */
     static QColor travelColor();
 
+    /** @brief Qué se dibuja (`cncplot_method_combo`): "all", "travel" o "cut". @return El tipo. */
+    QString plotKind() const { return plotKind_; }
+    /** @brief Cambia qué se dibuja. @param kind "all", "travel" o "cut". */
+    void setPlotKind(const QString& kind) { plotKind_ = kind; }
+    /** @brief Si se muestran las anotaciones (`annotation_cb`). @return El estado. */
+    bool annotations() const { return annotations_; }
+    /** @brief Muestra u oculta las anotaciones. @param on Mostrarlas. */
+    void setAnnotations(bool on) { annotations_ = on; }
+
 private:
     std::unique_ptr<CncJob> job_;
     GcodeHeaderInfo header_;
     class CNCAutolevel* autolevel_{nullptr};  ///< Hijo de este objeto (QObject).
     std::vector<CncToolRow> tools_;
+    QString plotKind_{"all"};
+    bool annotations_{true};
     std::optional<std::string> storedHeader_;
     QString sourceFile_;
     std::optional<QString> editedSource_;

@@ -45,6 +45,8 @@ CNCJobObject::CNCJobObject(QString name, std::unique_ptr<CncJob> job, GcodeHeade
       tools_(std::move(tools)) {
     outlineColor = colorFromFlatCam(defStr("cncjob_plot_line"));
     fillColor = colorFromFlatCam(defStr("cncjob_plot_fill"));
+    plotKind_ = defStr("cncjob_plot_kind");
+    annotations_ = defBool("cncjob_annotation");
 }
 
 QColor CNCJobObject::travelColor() { return colorFromFlatCam("#B5AB3A4c"); }  // cncjob_travel_line
@@ -163,12 +165,27 @@ PlotLayerData CNCJobObject::plotData() const {
     const bool drilling = isDrilling();
     std::vector<std::vector<Point2D>> cuts, travels;
     std::vector<double> cutDia, travelDia;
+    // La casilla de cada fila (on_plot_cb_click_table) y el tipo de dibujo (cncplot_method_combo: todo, viajes, corte).
+    const bool showCut = plotKind_ != "travel", showTravel = plotKind_ != "cut";
+    std::vector<bool> cutHidden, travelHidden;
+    std::vector<int> travelGroup;  // anotaciones: se numeran por herramienta (plot2 de cada una)
+    bool hidden = false;
+    int group = 0;
+    auto hiddenDia = [this](double di) {
+        for (std::size_t r = 0; r < tools_.size(); ++r)
+            if (std::fabs(tools_[r].dia - di) < 1e-9 && toolHidden(static_cast<int>(r))) return true;
+        return false;
+    };
     // Tramos seguidos del mismo tipo forman una sola trayectoria (gcode_parse).
-    auto extend = [](std::vector<std::vector<Point2D>>& paths, std::vector<double>& dias, double x0, double y0,
-                     double x1, double y1, double di) {
-        if (paths.empty() || paths.back().back().x != x0 || paths.back().back().y != y0 || dias.back() != di) {
+    auto extend = [&](std::vector<std::vector<Point2D>>& paths, std::vector<double>& dias, std::vector<bool>& hid,
+                      double x0, double y0, double x1, double y1, double di) {
+        const bool isTravel = &paths == &travels;
+        if (paths.empty() || paths.back().back().x != x0 || paths.back().back().y != y0 || dias.back() != di ||
+            hid.back() != hidden || (isTravel && travelGroup.back() != group)) {
             paths.push_back({{x0, y0}});
             dias.push_back(di);
+            hid.push_back(hidden);
+            if (isTravel) travelGroup.push_back(group);
         }
         paths.back().push_back({x1, y1});
     };
@@ -212,12 +229,23 @@ PlotLayerData CNCJobObject::plotData() const {
         reHpglPa(R"(^PA(\s*-?\d+\.?\d*),(\s*-?\d+\.?\d*);$)");
     const std::string ppName = preprocessorName();
     const bool roland = ppName.find("Roland") != std::string::npos, hpgl = ppName.find("hpgl") != std::string::npos;
-    for (const auto& [text, chunkDia] : chunks) {
+    for (std::size_t ci = 0; ci < chunks.size(); ++ci) {
+    const auto& [text, chunkDia] = chunks[ci];
     dia = chunkDia;
+    ++group;
+    // Con un G-code por herramienta, la fila es la del trozo; con uno solo (taladrado), la del diámetro en uso.
+    const bool perTool = chunks.size() == tools_.size();
+    hidden = perTool ? toolHidden(static_cast<int>(ci)) : hiddenDia(dia);
     const QStringList lines = QString::fromStdString(text).split('\n');
     for (const QString& raw : lines) {
         const QString l = raw.trimmed();
-        if (const auto m = reDia.match(l); m.hasMatch()) dia = m.captured(1).toDouble();
+        if (const auto m = reDia.match(l); m.hasMatch()) {
+            dia = m.captured(1).toDouble();
+            if (!perTool) {
+                ++group;
+                hidden = hiddenDia(dia);
+            }
+        }
         if (reLaserOn.match(l).hasMatch()) laserOn = true;
         if (reLaserOff.match(l).hasMatch()) laserOn = false;
         bool rapid = false, feed = false, hasX = false, hasY = false, hasZ = false;
@@ -256,7 +284,7 @@ PlotLayerData CNCJobObject::plotData() const {
         }
         if (hasZ) {
             if (drilling && feed && nz < 0 && z >= 0 && !hasX && !hasY) {
-                addCircle(x, y, dia / 2);
+                if (!hidden && showCut) addCircle(x, y, dia / 2);
                 growPath(x, y);
             }
             z = nz;
@@ -264,9 +292,10 @@ PlotLayerData CNCJobObject::plotData() const {
         if (hasX || hasY) {
             // Con el láser (GRBL_laser) no hay Z: corta lo que se recorre con M03 encendido.
             const bool cutting = feed && (z < 0 || laserOn);
-            if (cutting && !drilling) extend(cuts, cutDia, x, y, nx, ny, dia);
-            else if (cutting) d.lines.insert(d.lines.end(), {float(x), float(y), float(nx), float(ny)});
-            else extend(travels, travelDia, x, y, nx, ny, dia);
+            if (cutting && !drilling) extend(cuts, cutDia, cutHidden, x, y, nx, ny, dia);
+            else if (cutting) {
+                if (!hidden && showCut) d.lines.insert(d.lines.end(), {float(x), float(y), float(nx), float(ny)});
+            } else extend(travels, travelDia, travelHidden, x, y, nx, ny, dia);
             grow(x, y);
             grow(nx, ny);
             growPath(x, y);
@@ -287,12 +316,37 @@ PlotLayerData CNCJobObject::plotData() const {
         }
         return path;
     };
-    for (std::size_t i = 0; i < cuts.size(); ++i) addShape(thick(cuts[i], cutDia[i]), d, true);
+    for (std::size_t i = 0; i < cuts.size(); ++i)
+        if (!cutHidden[i] && showCut) addShape(thick(cuts[i], cutDia[i]), d, true);
     PlotGroup tr;
     tr.fillColor = colorFromFlatCam("#F0E24D4C");  // cncjob_travel_fill
     tr.lineColor = travelColor();                  // cncjob_travel_line
     QRectF ignored;
-    for (std::size_t i = 0; i < travels.size(); ++i) addShape(thick(travels[i], travelDia[i]), tr, ignored, true);
+    for (std::size_t i = 0; i < travels.size(); ++i)
+        if (!travelHidden[i] && showTravel) addShape(thick(travels[i], travelDia[i]), tr, ignored, true);
+    // plot2 / plot_annotations: el inicio y el final de cada viaje, numerados por herramienta y sin repetir posiciones.
+    if (annotations_) {
+        d.textColor = colorFromFlatCam(defStr("cncjob_annotation_fontcolor"));
+        d.textSize = static_cast<int>(defNum("cncjob_annotation_fontsize", 9));
+        int lastGroup = -1, num = 0;
+        std::vector<std::pair<double, double>> seen;
+        auto annotate = [&](const Point2D& pt) {
+            for (const auto& s : seen)
+                if (s.first == pt.x && s.second == pt.y) return;
+            seen.push_back({pt.x, pt.y});
+            d.texts.push_back({QPointF(pt.x, pt.y), QString::number(++num)});
+        };
+        for (std::size_t i = 0; i < travels.size(); ++i) {
+            if (travelHidden[i]) continue;
+            if (travelGroup[i] != lastGroup) {
+                lastGroup = travelGroup[i];
+                num = 0;
+                seen.clear();
+            }
+            annotate(travels[i].front());
+            annotate(travels[i].back());
+        }
+    }
     if (!tr.lines.empty()) d.groups.push_back(std::move(tr));
     if (xmax >= xmin) d.bounds = QRectF(xmin, ymin, xmax - xmin, ymax - ymin);
     if (pxmax >= pxmin) d.pathBounds = QRectF(pxmin, pymin, pxmax - pxmin, pymax - pymin);

@@ -14,6 +14,8 @@
 #include <QWidget>
 #include <algorithm>
 #include <memory>
+#include <set>
+#include <string>
 
 #include "gui/PlotCanvas.h"
 #include "io/JsonValue.h"
@@ -61,6 +63,25 @@ public:
 
     /** @brief Muestra u oculta el objeto. @param on Dibujar. */
     void setPlotEnabled(bool on) { plot_ = on; }
+
+    /** @brief "Sólido" (`options["solid"]`): relleno o solo contornos. @return El estado. */
+    bool plotSolid() const { return solid_; }
+    /** @brief Cambia "Sólido". @param on Rellenar. */
+    void setPlotSolid(bool on) { solid_ = on; }
+    /** @brief "Multicolor" (`options["multicolored"]`): cada figura con un color al azar. @return El estado. */
+    bool plotMulticolored() const { return multicolored_; }
+    /** @brief Cambia "Multicolor". @param on Multicolor. */
+    void setPlotMulticolored(bool on) { multicolored_ = on; }
+    /**
+     * @brief Si una herramienta está oculta (la casilla de su fila, `on_plot_cb_click_table`).
+     * @param tool La herramienta (en un CNC Job, su fila). @return `true` si no se dibuja.
+     */
+    bool toolHidden(int tool) const { return hiddenTools_.count(tool) > 0; }
+    /** @brief Muestra u oculta una herramienta. @param tool La herramienta. @param hidden Ocultarla. */
+    void setToolHidden(int tool, bool hidden) {
+        if (hidden) hiddenTools_.insert(tool);
+        else hiddenTools_.erase(tool);
+    }
 
     /**
      * @brief Lo que trajo el objeto desde un proyecto (`to_dict` del original, sin la geometría ni el G-code), para
@@ -169,12 +190,17 @@ protected:
      * @param fill Si es `false` solo se dibuja el contorno.
      */
     static void addShape(const Shape& s, PlotGroup& group, QRectF& bounds, bool fill = true);
+    /** @brief get_rand_fg_color con el tema claro: cada canal entre 0 y 0,5, opaco. @return El color. */
+    static QColor randomFgColor();
 
 private:
     int id_;
     ObjectKind kind_;
     QString name_;
     bool plot_{true};
+    bool solid_{true};
+    bool multicolored_{false};
+    std::set<int> hiddenTools_;
 };
 
 /** @brief Objeto Gerber (`GerberObject`): un Gerber leído, dibujado con su relleno y su contorno. */
@@ -215,10 +241,23 @@ public:
     void setPlotFollow(bool on) { plotFollow_ = on; }
     /** @brief Si se dibuja la geometría de seguimiento. @return `true` si se dibuja. */
     bool plotFollow() const { return plotFollow_; }
+    /**
+     * @brief Las aperturas marcadas en la tabla (`on_mark_cb_click_table`): se dibujan encima con el color de la
+     *        selección. @param aperture La apertura. @param on Marcarla.
+     */
+    void setApertureMarked(const std::string& aperture, bool on) {
+        if (on) marked_.insert(aperture);
+        else marked_.erase(aperture);
+    }
+    /** @brief Desmarca todas las aperturas (`clear_plot_apertures`). */
+    void clearMarkedApertures() { marked_.clear(); }
+    /** @brief Las aperturas marcadas. @return El conjunto. */
+    const std::set<std::string>& markedApertures() const { return marked_; }
 
 private:
     std::unique_ptr<Gerber> gerber_;
     bool plotFollow_{false};
+    std::set<std::string> marked_;
 };
 
 /** @brief Objeto Excellon (`ExcellonObject`): taladros y ranuras de cada herramienta. */

@@ -265,6 +265,20 @@ void PlotCanvas::paintGL() {
     p.beginNativePainting();
     drawLayers(vr);
     p.endNativePainting();
+    // Los textos de las capas (las anotaciones del CNC Job, plot_annotations), centrados en su posición.
+    for (const auto& [id, l] : layers_) {
+        if (!l.visible || l.data.texts.empty()) continue;
+        QFont f = p.font();
+        f.setPointSize(std::max(1, l.data.textSize));
+        p.setFont(f);
+        p.setPen(l.data.textColor);
+        const QFontMetrics fm(f);
+        for (const auto& [pos, text] : l.data.texts) {
+            const QPointF c = toPixel(pos);
+            if (!vr.contains(c)) continue;
+            p.drawText(QPointF(c.x() - fm.horizontalAdvance(text) / 2.0, c.y() + fm.ascent() / 2.0 - 1), text);
+        }
+    }
     if (axisEnabled_) {
         const QPointF o = toPixel({0, 0});
         p.setPen(QPen(kAxisLineColor, 2));

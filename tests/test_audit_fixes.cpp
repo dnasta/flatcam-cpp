@@ -15,6 +15,7 @@
 
 #include "cam/Autolevel.h"
 #include "cam/CncJob.h"
+#include "parsers/ApertureMacro.h"
 #include "cam/PathOptimizer.h"
 #include "core/OriginalBugs.h"
 #include "core/Shape.h"
@@ -1609,6 +1610,24 @@ TEST(AuditFixed, Round18ArcWithTwoEqualPointsAndNonUtf8SourceInProjects) {
     EXPECT_EQ(ProjectFile::dump(JsonValue::string("\xC3\xB1\xF0\x9F\x98\x80")), "\"\\u00f1\\ud83d\\ude00\"");
 }
 
+namespace {
+/** Si algún rápido en XY del G-code atraviesa el interior de la caja. */
+bool rapidCrosses(const std::string& gcode, const Shape& box) {
+    std::istringstream is(gcode);
+    std::string line;
+    Point2D pos{0, 0};
+    bool crossed = false;
+    while (std::getline(is, line)) {
+        const auto px = line.find('X'), py = line.find('Y');
+        if (px == std::string::npos || py == std::string::npos) continue;
+        const double x = std::stod(line.substr(px + 1)), y = std::stod(line.substr(py + 1));
+        if (line.rfind("G00", 0) == 0 && Shape::lineString({pos, {x, y}}).intersects(box)) crossed = true;
+        pos = {x, y};
+    }
+    return crossed;
+}
+}  // namespace
+
 TEST(AuditFixed, Round19NextToolTravelAvoidsExclusionAreasAndLoneSurrogates) {
     OriginalBugsScope fixed(false);
     // Dos herramientas sin cambio de herramienta: la segunda arrancaba "desde (0, 0)" y el viaje real, desde el final
@@ -1654,4 +1673,48 @@ TEST(AuditFixed, Round19NextToolTravelAvoidsExclusionAreasAndLoneSurrogates) {
     std::string err;
     ASSERT_TRUE(ProjectFile::parse("\"\\udc00\"", v, err)) << err;
     EXPECT_EQ(ProjectFile::dump(v), "\"\\udc00\"");
+}
+
+TEST(AuditFixed, Round20NextToolWithLineXyzAndMacroRotations) {
+    OriginalBugsScope fixed(false);
+    // line_xyz (la subida lleva X,Y): la segunda herramienta subía en (0, 0) y el viaje se calculaba desde el final de
+    // la anterior, así que el rápido real de (0, 0) a (20, 20) cruzaba el área.
+    for (bool tc : {false, true}) {
+        GeometryJobSettings js;
+        js.preprocessor = "line_xyz";
+        js.toolchange = tc;
+        js.toolSettings.toolDia = 1;
+        js.toolSettings.cutZ = -1;
+        js.toolSettings.travelZ = 2;
+        js.toolSettings.feedrate = 100;
+        js.toolSettings.feedrateZ = 50;
+        js.toolSettings.feedrateRapid = 1000;
+        js.toolSettings.toolchangeZ = 15;
+        js.toolSettings.endZ = 15;
+        ExclusionArea a;
+        a.strategy = "around";
+        a.shape = Shape::box(8, 8, 12, 12);
+        js.exclusionAreas = {a};
+        GeometryJobSettings js2 = js;
+        js2.tool = 2;
+        std::vector<GeometryToolJob> tools{{{Shape::lineString({{30, 0}, {40, 20}})}, js},
+                                           {{Shape::lineString({{20, 20}, {25, 20}})}, js2}};
+        CncJob job(DrillJobSettings{});
+        ASSERT_TRUE(job.generateFromGeometryTools(tools)) << job.lastError();
+        // Sin el cierre (el viaje al X,Y final a la Z final).
+        const std::string g = job.gcode().substr(0, job.gcode().rfind("M05"));
+        EXPECT_FALSE(rapidCrosses(g, Shape::box(8.001, 8.001, 11.999, 11.999))) << tc << "\n" << job.gcode();
+    }
+    // Círculo de macro con rotación: gira alrededor del origen de la macro (centro (0, 2), no (2, 0)).
+    const auto c = ApertureMacro::makeCircle({1, 1, 2, 0, 90}).geometry.bounds();
+    ASSERT_TRUE(c.has_value());
+    EXPECT_NEAR(c->xmin, -0.5, 1e-9);
+    EXPECT_NEAR(c->ymin, 1.5, 1e-9);
+    // Moiré: el largo de la cruz es el total, y gira.
+    const auto m = ApertureMacro::makeMoire({0, 0, 1, 0.1, 0.1, 1, 0.1, 4, 0}).geometry.bounds();
+    ASSERT_TRUE(m.has_value());
+    EXPECT_NEAR(m->xmax, 2.0, 1e-9);
+    const auto r = ApertureMacro::makeMoire({0, 0, 1, 0.1, 0.1, 1, 0.1, 4, 45}).geometry.bounds();
+    ASSERT_TRUE(r.has_value());
+    EXPECT_LT(r->xmax, 1.8);
 }

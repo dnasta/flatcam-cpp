@@ -1298,3 +1298,76 @@ TEST(GuiAudit, Round19PanelButtonsAndGeometryToolTableEdits) {
     EXPECT_DOUBLE_EQ(geo->tools()[uid1].data.cutZ, -3.3);
     EXPECT_DOUBLE_EQ(geo->tools()[uid1].tooldia, 1.5);  // corregido: no copia el diámetro
 }
+
+TEST(GuiAudit, Round20PanelOptionsVTipAndDisplayControls) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    app.setUnitsAutoAnswer(true);
+    // Caja delimitadora: los campos del panel quedaban en 0,1 aunque las preferencias dijeran otra cosa.
+    app.preferences()->set("gerber_bboxmargin", JsonValue::real(2.0));
+    app.preferences()->set("gerber_bboxrounded", JsonValue::boolean(true));
+    FlatCAMObj* edge = app.openGerber(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-Edge_Cuts.gbr");
+    ASSERT_NE(edge, nullptr);
+    select(app, edge);
+    auto* gui = static_cast<GerberObjectUI*>(edge->propertiesUi());
+    EXPECT_DOUBLE_EQ(gui->bbmargin_entry->value(), 2.0);
+    EXPECT_TRUE(gui->bbrounded_cb->isChecked());
+    app.onToggleUnitsClick();  // a pulgadas: el margen del objeto también
+    EXPECT_NEAR(gui->bbmargin_entry->value(), 2.0 / 25.4, 1e-4);
+    app.onToggleUnitsClick();
+    // Sin "Sólido", solo contornos; las aperturas marcadas, encima.
+    gui->solid_cb->setChecked(false);
+    EXPECT_TRUE(edge->plotData().fill.empty());
+    gui->aperture_table_visibility_cb->setChecked(true);
+    ASSERT_GT(gui->apertures_table->rowCount(), 0);
+    static_cast<QCheckBox*>(gui->apertures_table->cellWidget(0, 5))->setChecked(true);
+    EXPECT_FALSE(edge->plotData().groups.empty());
+    // Herramienta en V: la Z de la herramienta elegida con su punta y su ángulo (no con los de la anterior).
+    bool ok = false;
+    app.shell()->eval("new_geometry g", &ok);
+    app.shell()->eval("add_rectangle g 10 10 20 15", &ok);
+    auto* geo = dynamic_cast<GeometryObject*>(app.collection()->byName("g"));
+    ASSERT_NE(geo, nullptr);
+    select(app, geo);
+    auto* m = static_cast<GeometryObjectUI*>(geo->propertiesUi());
+    m->addTool(1.0);
+    ASSERT_EQ(geo->tools().size(), 2u);
+    const int uid0 = m->geo_tools_table->item(0, 5)->text().toInt();
+    const int uid1 = m->geo_tools_table->item(1, 5)->text().toInt();
+    geo->tools()[uid0].tooldia = 1.0;
+    geo->tools()[uid0].vtipDia = 0.1;
+    geo->tools()[uid0].vtipAngle = 30;
+    geo->tools()[uid1].vtipDia = 0.5;
+    geo->tools()[uid1].vtipAngle = 60;
+    m->build(*geo);
+    static_cast<QComboBox*>(m->geo_tools_table->cellWidget(0, 4))->setCurrentText("V");
+    static_cast<QComboBox*>(m->geo_tools_table->cellWidget(1, 4))->setCurrentText("V");
+    m->geo_tools_table->selectRow(0);
+    m->geo_tools_table->selectRow(1);
+    EXPECT_NEAR(geo->tools()[uid1].data.cutZ, -0.433, 1e-3);
+    // Punta más grande que la fresa: la Z queda en 0 (lo que muestra el campo), no positiva.
+    geo->tools()[uid1].vtipDia = 5.0;
+    m->geo_tools_table->selectRow(0);
+    m->geo_tools_table->selectRow(1);
+    EXPECT_LE(geo->tools()[uid1].data.cutZ, 0.0);
+    // Las casillas de dibujo por herramienta y el tipo de dibujo del CNC Job.
+    m->geo_tools_table->selectRow(0);
+    static_cast<QComboBox*>(m->geo_tools_table->cellWidget(0, 4))->setCurrentText("C1");
+    m->cutz_entry->setValue(-1.0);
+    auto* cnc = static_cast<CNCJobObject*>(app.generateCncJob(geo, {uid0}, nullptr));
+    ASSERT_NE(cnc, nullptr);
+    select(app, cnc);
+    auto* cui = static_cast<CNCObjectUI*>(cnc->propertiesUi());
+    EXPECT_FALSE(cnc->plotData().texts.empty());  // anotaciones (cncjob_annotation)
+    cui->annotation_cb->setChecked(false);
+    EXPECT_TRUE(cnc->plotData().texts.empty());
+    ASSERT_FALSE(cnc->plotData().fill.empty());
+    cui->cncplot_method_combo->setValue(QString("travel"));
+    cui->updateplot_button->click();
+    EXPECT_TRUE(cnc->plotData().fill.empty());  // sin los cortes
+    cui->cncplot_method_combo->setValue(QString("all"));
+    cui->updateplot_button->click();
+    static_cast<QCheckBox*>(cui->cnc_tools_table->cellWidget(0, 6))->setChecked(false);
+    EXPECT_TRUE(cnc->plotData().fill.empty());
+}

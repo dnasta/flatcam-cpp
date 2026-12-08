@@ -924,19 +924,27 @@ bool CncJob::geometryToolGcode(const ShapeList& geometry, const GeometryJobSetti
         std::string g;
         if (isFirst) startGcode = pp->startCode(p) + "\n";
         g += pp->feedrateCode(p) + "\n";
+        // Corregido (sección 14): desde la segunda herramienta la máquina sigue donde terminó la anterior; el cambio y
+        // la subida se hacen ahí (en line_xyz y Roland, que llevan X,Y, el original iba a (0, 0)).
+        const bool fromPrevious = !reproduceOriginalBugs() && toolStart_.has_value();
+        const double startX = fromPrevious ? toolStart_->x : 0.0, startY = fromPrevious ? toolStart_->y : 0.0;
+        if (fromPrevious) {
+            p.x = startX;
+            p.y = startY;
+        }
         if (js.toolchange) {
             g += pp->toolchangeCode(p) + "\n";
             if (!laser) {
                 g += pp->spindleCode(p) + "\n";
             } else {
-                p.x = 0;
-                p.y = 0;
+                p.x = startX;
+                p.y = startY;
                 g += pp->liftCode(p) + "\n";
             }
             if (ts.dwell) g += pp->dwellCode(p) + "\n";
         } else {
-            p.x = 0;
-            p.y = 0;
+            p.x = startX;
+            p.y = startY;
             if (js.flavor != GcodeFlavor::FlatCAM2024_4) {
                 // La 8.994 y el ejecutable 2024.4 emiten el Z inicial antes de subir la herramienta; el fuente, después.
                 g += pp->startzCode(p) + "\n";

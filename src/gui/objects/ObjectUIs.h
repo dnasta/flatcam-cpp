@@ -32,6 +32,8 @@ public:
      * @param obj Objeto.
      */
     void build(GerberObject& obj);
+    /** @brief convert_units de las opciones del objeto: los márgenes del panel. @param factor Factor de escala. */
+    void scaleUnits(double factor);
 
     /** @brief Qué hacer para volver a dibujar el objeto (lo fija la aplicación). */
     std::function<void()> onReplot;
@@ -54,10 +56,14 @@ public:
      * @param obj Objeto.
      */
     void build(ExcellonObject& obj);
+    /** @brief convert_units de las opciones del objeto: los diámetros del fresado. @param factor Factor de escala. */
+    void scaleUnits(double factor);
     /** @brief Las herramientas de las filas elegidas, en el orden de la tabla (`get_selected_tools_list`). @return Ids. */
     std::vector<int> selectedTools() const;
     /** @brief Lo que hacen "Fresar agujeros" (`false`) y "Fresar ranuras" (`true`); lo fija la aplicación. */
     std::function<void(bool slots)> onMill;
+    /** @brief Vuelve a dibujar el objeto (lo fija la aplicación). */
+    std::function<void()> onReplot;
 
 private:
     void onRowSelectionChange();
@@ -111,6 +117,7 @@ private:
     void onOffsetValueEdited();
     void applyParamToAll();
     void updateCutz();
+    double clampVCut(double cut) const;
     void updateVShape(const QString& toolType);
     /// `on_pp_changed`; @p fromBuild al cargar el panel (no restaura las casillas que hpgl fuerza).
     void onPpChanged(bool fromBuild = false);
@@ -142,6 +149,8 @@ public:
     std::function<void()> onReview;
     /** @brief Qué hacer al apretar "Editor de código G" (`object2editor`). */
     std::function<void()> onEdit;
+    /** @brief Vuelve a dibujar el trabajo (lo fija la aplicación). */
+    std::function<void()> onReplot;
 };
 
 }  // namespace flatcam::gui

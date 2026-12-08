@@ -214,8 +214,12 @@ Shape ApertureMacro::makeGeometry(const std::vector<std::string>& modifiers) con
 }
 
 ApertureMacro::Primitive ApertureMacro::makeCircle(const std::vector<double>& mods) {
-    const auto v = padZero(4, mods);
-    return {static_cast<int>(v[0]), Shape::point({v[2], v[3]}).buffer(v[1] / 2, kMacroResolution)};
+    const auto v = padZero(5, mods);
+    const Shape circle = Shape::point({v[2], v[3]}).buffer(v[1] / 2, kMacroResolution);
+    // Corregido (sección 14): la rotación del círculo (quinto modificador) es alrededor del origen de la macro; el
+    // original la ignora y el cobre queda en otro lugar.
+    if (!reproduceOriginalBugs() && v[4] != 0) return {static_cast<int>(v[0]), circle.rotate(v[4], Point2D{0, 0})};
+    return {static_cast<int>(v[0]), circle};
 }
 
 ApertureMacro::Primitive ApertureMacro::makeVectorLine(const std::vector<double>& mods) {
@@ -276,11 +280,17 @@ ApertureMacro::Primitive ApertureMacro::makeMoire(const std::vector<double>& mod
         result = Shape::unaryUnion({result, ring});
         ++i;
     }
-    const Shape hor = Shape::lineString({{x - crossLen, y}, {x + crossLen, y}})
+    // Corregido (sección 14): el largo de la cruz es el total (el original lo toma como medio largo) y la cruz y los
+    // anillos giran alrededor del origen de la macro (el original ignora la rotación).
+    const bool fixed = !reproduceOriginalBugs();
+    const double half = fixed ? crossLen / 2.0 : crossLen;
+    const Shape hor = Shape::lineString({{x - half, y}, {x + half, y}})
                           .buffer(crossTh / 2.0, kMacroResolution, JoinStyle::Round, CapStyle::Flat);
-    const Shape ver = Shape::lineString({{x, y - crossLen}, {x, y + crossLen}})
+    const Shape ver = Shape::lineString({{x, y - half}, {x, y + half}})
                           .buffer(crossTh / 2.0, kMacroResolution, JoinStyle::Round, CapStyle::Flat);
-    return {1, Shape::unaryUnion({result, hor, ver})};
+    const Shape moire = Shape::unaryUnion({result, hor, ver});
+    if (fixed && v[8] != 0) return {1, moire.rotate(v[8], Point2D{0, 0})};
+    return {1, moire};
 }
 
 ApertureMacro::Primitive ApertureMacro::makeThermal(const std::vector<double>& mods) {

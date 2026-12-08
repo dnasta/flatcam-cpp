@@ -41,9 +41,38 @@ GerberObjectUI::GerberObjectUI(QWidget* parent) : GerberObjectUIBase(parent) {
     for (QWidget* w : std::initializer_list<QWidget*>{apertures_table_label, aperture_table_visibility_cb, follow_cb})
         w->setVisible(!appLevelBasic());
     // on_follow_cb_click: se dibuja la geometría de seguimiento en vez de la sólida.
+    // to_form con las opciones del objeto (gerber_* de las preferencias): faltaba y los campos quedaban en los del
+    // panel generado (0,1 mm aunque la aplicación estuviera en pulgadas).
+    bbmargin_entry->setValue(defNum("gerber_bboxmargin"));
+    bbrounded_cb->setChecked(defBool("gerber_bboxrounded"));
+    noncopper_margin_entry->setValue(defNum("gerber_noncoppermargin"));
+    noncopper_rounded_cb->setChecked(defBool("gerber_noncopperrounded"));
     connect(follow_cb, &QCheckBox::toggled, this, [this](bool on) {
         if (!obj_) return;
         obj_->setPlotFollow(on);
+        if (onReplot) onReplot();
+    });
+    // on_solid_cb_click / on_multicolored_cb_click: se vuelve a dibujar.
+    connect(solid_cb, &QCheckBox::toggled, this, [this](bool on) {
+        if (!obj_) return;
+        obj_->setPlotSolid(on);
+        if (onReplot) onReplot();
+    });
+    connect(multicolored_cb, &QCheckBox::toggled, this, [this](bool on) {
+        if (!obj_) return;
+        obj_->setPlotMulticolored(on);
+        if (onReplot) onReplot();
+    });
+    // on_mark_all_click: marca o desmarca todas las aperturas.
+    connect(mark_all_cb, &QCheckBox::clicked, this, [this](bool on) {
+        if (!obj_) return;
+        for (int r = 0; r < apertures_table->rowCount(); ++r)
+            if (auto* cb = qobject_cast<QCheckBox*>(apertures_table->cellWidget(r, 5))) {
+                const QSignalBlocker block(cb);
+                cb->setChecked(on);
+                if (const QTableWidgetItem* it = apertures_table->item(r, 1))
+                    obj_->setApertureMarked(it->text().toStdString(), on);
+            }
         if (onReplot) onReplot();
     });
     // util_button: muestra u oculta las utilidades (caja delimitadora, regiones sin cobre).
@@ -55,10 +84,23 @@ GerberObjectUI::GerberObjectUI(QWidget* parent) : GerberObjectUIBase(parent) {
     });
 }
 
+void GerberObjectUI::scaleUnits(double factor) {
+    bbmargin_entry->setValue(bbmargin_entry->value() * factor);
+    noncopper_margin_entry->setValue(noncopper_margin_entry->value() * factor);
+}
+
+void ExcellonObjectUI::scaleUnits(double factor) {
+    tooldia_entry->setValue(tooldia_entry->value() * factor);
+    slot_tooldia_entry->setValue(slot_tooldia_entry->value() * factor);
+}
+
 void GerberObjectUI::build(GerberObject& obj) {
     obj_ = &obj;
     name_entry->setText(obj.name());
     plot_cb->setChecked(obj.plotEnabled());
+    const QSignalBlocker b1(solid_cb), b2(multicolored_cb);
+    solid_cb->setChecked(obj.plotSolid());
+    multicolored_cb->setChecked(obj.plotMulticolored());
     apertures_table->setVisible(aperture_table_visibility_cb->isChecked());
     if (aperture_table_visibility_cb->isChecked()) buildAperturesTable(obj);
 }
@@ -83,7 +125,20 @@ void GerberObjectUI::buildAperturesTable(GerberObject& obj) {
         apertures_table->setItem(row, 5, item("", Qt::ItemIsEnabled));
         auto* mark = new FCCheckBox();
         mark->setLayoutDirection(Qt::RightToLeft);
+        mark->setChecked(obj.markedApertures().count(std::to_string(code)) > 0);
         apertures_table->setCellWidget(row, 5, mark);
+        // on_mark_cb_click_table: la apertura se marca en el canvas; "Marcar todas" sigue a las casillas.
+        connect(mark, &QCheckBox::toggled, this, [this, code = code](bool on) {
+            if (!obj_) return;
+            obj_->setApertureMarked(std::to_string(code), on);
+            bool all = apertures_table->rowCount() > 0;
+            for (int r = 0; r < apertures_table->rowCount(); ++r)
+                if (auto* cb = qobject_cast<QCheckBox*>(apertures_table->cellWidget(r, 5)); cb && !cb->isChecked())
+                    all = false;
+            const QSignalBlocker block(mark_all_cb);
+            mark_all_cb->setChecked(all);
+            if (onReplot) onReplot();
+        });
         ++row;
     }
     apertures_table->selectColumn(0);
@@ -128,6 +183,16 @@ ExcellonObjectUI::ExcellonObjectUI(QWidget* parent) : ExcellonObjectUIBase(paren
         autoload_db_cb->show();
     }
     connect(table_visibility_cb, &QCheckBox::toggled, this, [this](bool on) { tools_table->setVisible(on); });
+    connect(solid_cb, &QCheckBox::toggled, this, [this](bool on) {
+        if (!obj_) return;
+        obj_->setPlotSolid(on);
+        if (onReplot) onReplot();
+    });
+    connect(multicolored_cb, &QCheckBox::toggled, this, [this](bool on) {
+        if (!obj_) return;
+        obj_->setPlotMulticolored(on);
+        if (onReplot) onReplot();
+    });
     // util_button: muestra u oculta las utilidades (el fresado de agujeros y ranuras).
     connect(util_button, &QPushButton::clicked, this, [this](bool on) { util_frame->setVisible(on); });
     // on_autoload_db_toggled: es una opción de la aplicación (la usa Perforación al elegir el objeto).
@@ -181,6 +246,11 @@ void ExcellonObjectUI::build(ExcellonObject& obj) {
     obj_ = &obj;
     name_entry->setText(obj.name());
     plot_cb->setChecked(obj.plotEnabled());
+    {
+        const QSignalBlocker b1(solid_cb), b2(multicolored_cb);
+        solid_cb->setChecked(obj.plotSolid());
+        multicolored_cb->setChecked(obj.plotMulticolored());
+    }
     const auto& tools = obj.excellon().drillTools();
     std::vector<std::pair<int, double>> sorted;
     for (const auto& [id, t] : tools) sorted.push_back({id, t.tooldia});
@@ -206,8 +276,14 @@ void ExcellonObjectUI::build(ExcellonObject& obj) {
         tools_table->setItem(row, 4, color);
         auto* plot = new FCCheckBox();
         plot->setLayoutDirection(Qt::RightToLeft);
-        plot->setChecked(plot_cb->isChecked());
+        plot->setChecked(plot_cb->isChecked() && !obj.toolHidden(id));
         tools_table->setCellWidget(row, 5, plot);
+        // on_plot_cb_click_table: muestra u oculta la herramienta.
+        connect(plot, &QCheckBox::toggled, this, [this, id = id](bool on) {
+            if (!obj_) return;
+            obj_->setToolHidden(id, !on);
+            if (onReplot) onReplot();
+        });
         ++row;
     }
     // Filas de totales, en negrita y de color.
@@ -324,6 +400,11 @@ GeometryObjectUI::GeometryObjectUI(QWidget* parent) : GeometryObjectUIBase(paren
     // Faltaban en el port: on_tool_edit (el diámetro escrito en la tabla), on_offset_value_edited,
     // update_cutz (la punta y el ángulo de la V) y on_apply_param_to_all_clicked.
     oldCutz_ = defNum("geometry_cutz");
+    connect(multicolored_cb, &QCheckBox::toggled, this, [this](bool on) {
+        if (!obj_) return;
+        obj_->setPlotMulticolored(on);
+        if (onToolsChanged) onToolsChanged();
+    });
     // on_cut_z_changed: la Z escrita a mano (no la calculada para la V, con el campo deshabilitado).
     connect(cutz_entry, &QDoubleSpinBox::valueChanged, this, [this](double v) {
         if (!muted_ && cutz_entry->isEnabled()) oldCutz_ = v;
@@ -408,6 +489,12 @@ void GeometryObjectUI::updateVShape(const QString& toolType) {
     if (v) updateCutz();
 }
 
+double GeometryObjectUI::clampVCut(double cut) const {
+    // Con la punta más grande que la fresa la cuenta da una Z positiva: el campo (máximo 0) muestra 0 y el G-code,
+    // con la Z controlada (positiva a negativa), cortaba hondo. Corregido (sección 14): queda en 0, lo que se ve.
+    return (!reproduceOriginalBugs() && cut > 0) ? 0.0 : cut;
+}
+
 void GeometryObjectUI::updateCutz() {
     // update_cutz: la Z de corte de la fila actual según la punta y el ángulo de la V.
     if (!obj_) return;
@@ -424,11 +511,15 @@ void GeometryObjectUI::updateCutz() {
         cut = reproduceOriginalBugs() ? -oldCutz_ : oldCutz_;
     } else {
         cut = (diaItem->text().toDouble() - tipdia_entry->value()) / (2.0 * tanHalf);
-        cut = QString::number(cut, 'f', kDecimals).toDouble() * -1.0;
+        cut = clampVCut(QString::number(cut, 'f', kDecimals).toDouble() * -1.0);
     }
     cutz_entry->setValue(cut);
     auto it = obj_->tools().find(uidItem->text().toInt());
-    if (it != obj_->tools().end()) it->second.data.cutZ = cut;
+    if (it != obj_->tools().end()) {
+        it->second.data.cutZ = cut;
+        it->second.vtipDia = tipdia_entry->value();  // la punta y el ángulo que dieron esta Z
+        it->second.vtipAngle = tipangle_entry->value();
+    }
 }
 
 void GeometryObjectUI::onOffsetValueEdited() {
@@ -490,6 +581,10 @@ void GeometryObjectUI::build(GeometryObject& obj) {
     muted_ = true;
     name_entry->setText(obj.name());
     plot_cb->setChecked(obj.plotEnabled());
+    {
+        const QSignalBlocker block(multicolored_cb);
+        multicolored_cb->setChecked(obj.plotMulticolored());
+    }
     auto& tools = obj.tools();
     geo_tools_table->setRowCount(static_cast<int>(tools.size()));
     int row = 0;
@@ -514,8 +609,13 @@ void GeometryObjectUI::build(GeometryObject& obj) {
         geo_tools_table->setItem(row, 5, new QTableWidgetItem(QString::number(uid)));
         auto* plot = new FCCheckBox();
         plot->setLayoutDirection(Qt::RightToLeft);
-        plot->setChecked(plot_cb->isChecked());
+        plot->setChecked(plot_cb->isChecked() && !obj.toolHidden(uid));
         geo_tools_table->setCellWidget(row, 6, plot);
+        connect(plot, &QCheckBox::toggled, this, [this, uid = uid](bool on) {
+            if (!obj_) return;
+            obj_->setToolHidden(uid, !on);
+            if (onToolsChanged) onToolsChanged();
+        });
         ++row;
     }
     geo_tools_table->resizeColumnsToContents();
@@ -575,9 +675,11 @@ void GeometryObjectUI::updateUi() {
             w->setVisible(vShape);
         cutz_entry->setDisabled(vShape);
         if (vShape) {
-            const double halfAngle = tipangle_entry->value() / 2.0 * M_PI / 180.0;
-            const double cut = (it->second.tooldia - tipdia_entry->value()) / (2.0 * std::tan(halfAngle));
-            it->second.data.cutZ = QString::number(cut, 'f', 4).toDouble() * -1.0;
+            // Con la punta y el ángulo de ESTA herramienta (el formulario todavía tiene los de la anterior; en el
+            // original update_form vuelve a disparar update_cutz con los nuevos).
+            const double halfAngle = it->second.vtipAngle / 2.0 * M_PI / 180.0;
+            const double cut = (it->second.tooldia - it->second.vtipDia) / (2.0 * std::tan(halfAngle));
+            if (std::isfinite(cut)) it->second.data.cutZ = clampVCut(QString::number(cut, 'f', 4).toDouble() * -1.0);
         }
         const GeometryTool& t = it->second;
         const GeometryToolSettings& d = t.data;
@@ -827,6 +929,25 @@ CNCObjectUI::CNCObjectUI(QWidget* parent) : CNCObjectUIBase(parent) {
 void CNCObjectUI::build(CNCJobObject& obj) {
     name_entry->setText(obj.name());
     plot_cb->setChecked(obj.plotEnabled());
+    {
+        const QSignalBlocker b1(cncplot_method_combo), b2(annotation_cb);
+        cncplot_method_combo->setValue(obj.plotKind());
+        annotation_cb->setChecked(obj.annotations());
+    }
+    // on_updateplot_button_click (el tipo de dibujo) y on_annotation_change; una sola vez por panel (el panel es
+    // del objeto).
+    if (!property("plotKindConnected").toBool()) {
+        setProperty("plotKindConnected", true);
+        CNCJobObject* o = &obj;
+        connect(updateplot_button, &QPushButton::clicked, this, [this, o] {
+            o->setPlotKind(cncplot_method_combo->value().toString());
+            if (onReplot) onReplot();
+        });
+        connect(annotation_cb, &QCheckBox::toggled, this, [this, o](bool on) {
+            o->setAnnotations(on);
+            if (onReplot) onReplot();
+        });
+    }
     // set_ui: distancia recorrida y duración estimada, si el trabajo se generó en esta sesión (travel_distance no se
     // guarda en los proyectos).
     if (const double travel = obj.job().travelDistance(); travel != 0) {
@@ -870,8 +991,12 @@ void CNCObjectUI::build(CNCJobObject& obj) {
             cnc_tools_table->setItem(r, 5, new QTableWidgetItem(QString::number(t.tool)));
             auto* plot = new FCCheckBox();
             plot->setLayoutDirection(Qt::RightToLeft);
-            plot->setChecked(plot_cb->isChecked());
+            plot->setChecked(plot_cb->isChecked() && !obj.toolHidden(r));
             cnc_tools_table->setCellWidget(r, 6, plot);
+            connect(plot, &QCheckBox::toggled, this, [this, o = &obj, r](bool on) {
+                o->setToolHidden(r, !on);
+                if (onReplot) onReplot();
+            });
             ++r;
         }
         cnc_tools_table->resizeColumnsToContents();
@@ -908,8 +1033,12 @@ void CNCObjectUI::build(CNCJobObject& obj) {
         exc_cnc_tools_table->setItem(row, 5, item(QString::asprintf("%f", t.cutZ), Qt::ItemIsSelectable | Qt::ItemIsEnabled));
         auto* plot = new FCCheckBox();
         plot->setLayoutDirection(Qt::RightToLeft);
-        plot->setChecked(true);
+        plot->setChecked(!obj.toolHidden(row));
         exc_cnc_tools_table->setCellWidget(row, 6, plot);
+        connect(plot, &QCheckBox::toggled, this, [this, o = &obj, row](bool on) {
+            o->setToolHidden(row, !on);
+            if (onReplot) onReplot();
+        });
         ++row;
     }
     exc_cnc_tools_table->resizeColumnsToContents();

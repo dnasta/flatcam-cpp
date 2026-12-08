@@ -45,6 +45,9 @@ struct PlotLayerData {
     QColor travelColor;        ///< Color de los viajes (`cncjob_travel_line`).
     QRectF bounds;             ///< Límites de lo dibujado, en mm.
     QRectF pathBounds;         ///< Límites de las trayectorias sin engrosar (`CNCjob.bounds`), en mm.
+    std::vector<std::pair<QPointF, QString>> texts;  ///< Textos centrados en su posición (anotaciones del CNC Job).
+    QColor textColor;          ///< Color de los textos (`cncjob_annotation_fontcolor`).
+    int textSize{9};           ///< Tamaño de los textos en puntos (`cncjob_annotation_fontsize`).
 };
 
 /**
