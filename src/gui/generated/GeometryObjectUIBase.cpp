@@ -411,7 +411,7 @@ void GeometryObjectUIBase::setupUi() {
     endxy_entry = new NumericalEvalTupleEntry(nullptr);
     endxy_entry->setProperty("placeholderText", trUi_(QString::fromUtf8("X,Y coordinates")));
     endxy_entry->setStyleSheet(QString::fromUtf8("QLineEdit {border: 1px solid #0069A9;}"));
-    endxy_entry->setText(trUi_(QString::fromUtf8("None")));
+    endxy_entry->setText(QString::fromUtf8("None"));
     grid4->addWidget(endxy_entry, 10, 1, 1, 1);
     auto* w14 = new FCLabel(nullptr);
     w14->setText(trUi_(QString::fromUtf8("Preprocessor:")));

@@ -83,6 +83,12 @@ def tstr(s):
     return "trUi_(%s)" % cstr(s)
 
 
+def vstr(s):
+    """Un ítem de combo o el texto de un campo: valores como "None" de los puntos de los combos de puentes del Corte o
+    de los X,Y finales, que el original nunca traduce (se comparan con el texto en inglés)."""
+    return cstr(s) if s == "None" else tstr(s)
+
+
 # Propiedades de texto que se ponen con setProperty y dependen del idioma.
 TEXT_PROPS = {"currentText", "placeholderText", "suffix", "plainText", "prefix", "specialValueText"}
 
@@ -160,7 +166,7 @@ class Gen:
         for name, val in order:
             t, x = val["t"], val["v"]
             if name == "text":
-                self.emit("%s->setText(%s);" % (v, tstr(x)))
+                self.emit("%s->setText(%s);" % (v, vstr(x) if kind == "widget" else tstr(x)))
             elif name == "toolTip":
                 self.emit("%s->setToolTip(%s);" % (v, tstr(x)))
             elif name == "statusTip":
@@ -208,7 +214,7 @@ class Gen:
                 self.emit("%s->%s(%s);" % (v, setter, "true" if x else "false"))
             elif t in ("int", "enum", "double", "str"):
                 # Enumeraciones y demás: por el sistema de propiedades de Qt (convierte el entero al enum).
-                lit = (tstr(x) if name in TEXT_PROPS else cstr(x)) if t == "str" else repr(x)
+                lit = ((vstr(x) if name == "currentText" else tstr(x)) if name in TEXT_PROPS else cstr(x)) if t == "str" else repr(x)
                 self.emit('%s->setProperty("%s", %s);' % (v, name, lit))
             elif t == "QKeySequence":
                 self.emit("%s->setShortcut(QKeySequence(%s));" % (v, cstr(x)))
@@ -335,7 +341,7 @@ class Gen:
             self.emit("%s->setMenu(%s);" % (v, mv))
         if "items" in node and qt == "QComboBox":
             for it in node["items"]:
-                self.emit("%s->addItem(%s);" % (v, tstr(it)))
+                self.emit("%s->addItem(%s);" % (v, vstr(it)))
             if node.get("currentIndex", 0) > 0:
                 self.emit("%s->setCurrentIndex(%d);" % (v, node["currentIndex"]))
         if "layout" in node:

@@ -191,7 +191,7 @@ void CutOutToolUIBase::setupUi() {
     lay3->addWidget(w10, 42, 0, 1, 1);
     gaps = new FCComboBox(nullptr);
     gaps->setProperty("currentText", trUi_(QString::fromUtf8("4")));
-    gaps->addItem(trUi_(QString::fromUtf8("None")));
+    gaps->addItem(QString::fromUtf8("None"));
     gaps->addItem(trUi_(QString::fromUtf8("LR")));
     gaps->addItem(trUi_(QString::fromUtf8("TB")));
     gaps->addItem(trUi_(QString::fromUtf8("4")));

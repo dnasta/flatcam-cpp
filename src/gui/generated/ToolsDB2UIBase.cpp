@@ -415,9 +415,9 @@ void ToolsDB2UIBase::setupUi() {
     cutout_gaps_label->setToolTip(trUi_(QString::fromUtf8("Number of gaps used for the Automatic cutout.\nThere can be maximum 8 bridges/gaps.\nThe choices are:\n- None  - no gaps\n- lr    - left + right\n- tb    - top + bottom\n- 4     - left + right +top + bottom\n- 2lr   - 2*left + 2*right\n- 2tb  - 2*top + 2*bottom\n- 8     - 2*left + 2*right +2*top + 2*bottom")));
     grid6->addWidget(cutout_gaps_label, 25, 0, 1, 1);
     cutout_gaps = new FCComboBox(nullptr);
-    cutout_gaps->setProperty("currentText", trUi_(QString::fromUtf8("None")));
+    cutout_gaps->setProperty("currentText", QString::fromUtf8("None"));
     cutout_gaps->setProperty("objectName", QString::fromUtf8("gdb_ct_gaps"));
-    cutout_gaps->addItem(trUi_(QString::fromUtf8("None")));
+    cutout_gaps->addItem(QString::fromUtf8("None"));
     cutout_gaps->addItem(trUi_(QString::fromUtf8("LR")));
     cutout_gaps->addItem(trUi_(QString::fromUtf8("TB")));
     cutout_gaps->addItem(trUi_(QString::fromUtf8("4")));

@@ -771,15 +771,26 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
                         const auto t = apertureType(currentAperture);
                         if (t && *t == "R" && path.size() >= 2) {
                             const Aperture& ap = keyError(currentAperture);
-                            const double minx = std::min(path[0].x, path[1].x) - ap.width / 2;
-                            const double maxx = std::max(path[0].x, path[1].x) + ap.width / 2;
-                            const double miny = std::min(path[0].y, path[1].y) - ap.height / 2;
-                            const double maxy = std::max(path[0].y, path[1].y) + ap.height / 2;
+                            // Error del original: la caja de los dos PRIMEROS puntos del trazado (cada tramo siguiente
+                            // repite el primero) y, en diagonal, la caja de los extremos (cobre de más). Corregido: el
+                            // tramo actual, barriendo el rectángulo (la envolvente de los rectángulos de los extremos).
+                            const bool fixR = !reproduceOriginalBugs();
+                            const Point2D a = fixR ? path[path.size() - 2] : path[0];
+                            const Point2D b = fixR ? path[path.size() - 1] : path[1];
+                            const double minx = std::min(a.x, b.x) - ap.width / 2;
+                            const double maxx = std::max(a.x, b.x) + ap.width / 2;
+                            const double miny = std::min(a.y, b.y) - ap.height / 2;
+                            const double maxy = std::max(a.y, b.y) + ap.height / 2;
                             ApertureGeometry dict;
-                            const Shape pt = Shape::point({currentX, currentY});
+                            const Shape pt = fixR ? Shape::lineString({a, b}) : Shape::point({currentX, currentY});
                             followBuffer.push_back(pt);
                             dict.follow = pt;
-                            const Shape box = Shape::box(minx, miny, maxx, maxy);
+                            const double hw = ap.width / 2, hh = ap.height / 2;
+                            const Shape box =
+                                fixR ? Shape::unaryUnion({Shape::box(a.x - hw, a.y - hh, a.x + hw, a.y + hh),
+                                                          Shape::box(b.x - hw, b.y - hh, b.x + hw, b.y + hh)})
+                                           .convexHull()
+                                     : Shape::box(minx, miny, maxx, maxy);
                             addPoly(box);
                             setSolidOrClear(dict, box);
                             addGeometry(currentAperture, dict);

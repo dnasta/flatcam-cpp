@@ -32,6 +32,7 @@ struct CalibrationGcodeParams {
     std::string versionDate;           ///< Su fecha.
     std::string timeStr;               ///< "Created on".
     std::string name;                  ///< "Verification GCode for FlatCAM Calibration Tool", traducido.
+    double feedrateZ{60.0};            ///< Avance de las bajadas (corregido: el original no escribe ningún F).
 };
 
 /** @brief `gcode_header` + `generate_verification_gcode`. @param pts Los puntos. @param p Parámetros.

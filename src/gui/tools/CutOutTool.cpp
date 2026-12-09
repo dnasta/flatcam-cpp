@@ -32,11 +32,13 @@ CutOutTool::CutOutTool(App* app, QWidget* parent) : CutOutToolUIBase(parent), ap
                                         dbTool, dia);
         if (r == DbAddResult::Cancel) return;
         if (r == DbAddResult::FromDb) {
+            dbTool_ = dbTool;
             applyCutoutData(dbTool["data"]);
             this->dia->setValue(dia);
             app_->ui()->inform("[success] " + tr_("New tool added to Tool Table from Tools Database."));
             return;
         }
+        dbTool_.reset();
         applyCutoutData(app_->defaults());  // self.app.defaults
         app_->ui()->inform("[success] " + tr_("Default tool added."));
     });
@@ -55,13 +57,17 @@ CutOutTool::CutOutTool(App* app, QWidget* parent) : CutOutToolUIBase(parent), ap
             data.set("tools_cutout_mdepth", data["multidepth"]);
             data.set("tools_cutout_depthperpass", data["depthperpass"]);
             applyCutoutData(data);
+            dbTool_ = tool;  // cut_tool_dict.update(tool_from_db)
             this->dia->setValue(tool["tooldia"].toDouble());
             app_->closeToolsDatabase();
             app_->ui()->inform("[success] " + tr_("Tool updated from Tools Database."));
         });
     });
     connect(type_obj_radio, &RadioSet::activatedCustom, this, [this] { onTypeObjChanged(); });
-    connect(reset_button, &QPushButton::clicked, this, [this] { setToolUi(); });
+    connect(reset_button, &QPushButton::clicked, this, [this] {
+        dbTool_.reset();
+        setToolUi();
+    });
 }
 
 double CutOutTool::dia_value() const { return dia->value(); }
@@ -189,6 +195,14 @@ FlatCAMObj* CutOutTool::cutout(bool rectangular) {
     auto obj = std::make_unique<GeometryObject>(src->name() + "_cutout");
     obj->solidGeometry() = {r.solidGeometry};
     GeometryTool t = defaultGeometryTool();
+    if (dbTool_) {
+        // Los parámetros de fresado de la herramienta de la base (avances, husillo, Z de viaje, postprocesador...),
+        // como cut_tool_dict del original; la Z y la profundidad múltiple son las del panel.
+        ClearingTool ct;
+        ct.geo = t;
+        ToolsDatabase::applyTo(*dbTool_, ct, "tools_cutout");
+        t = ct.geo;
+    }
     t.tooldia = d;
     t.data.cutZ = cutz_entry->value();
     t.data.multidepth = mpass_cb->isChecked();

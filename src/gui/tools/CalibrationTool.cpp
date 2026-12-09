@@ -225,6 +225,7 @@ QString CalibrationTool::generateVerificationGcode() {
     p.travelZ = travelz_entry->value();
     p.toolchangeZ = toolchangez_entry->value();
     p.verificationZ = verz_entry->value();
+    p.feedrateZ = defNum("geometry_feedrate_z", 60.0);  // en las unidades de la aplicación (Q lo escala)
     QString xyText = toolchange_xy_entry->text().trimmed();  // "(1.0, 2.0)" o "[1.0, 2.0]" también
     if (xyText.size() >= 2 && (xyText.front() == '(' || xyText.front() == '[') &&
         (xyText.back() == ')' || xyText.back() == ']'))

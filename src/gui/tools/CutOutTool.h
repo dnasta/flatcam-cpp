@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include <optional>
+
 #include "io/JsonValue.h"
 
 #include "gui/generated/CutOutToolUIBase.h"
@@ -60,6 +62,8 @@ private:
     FlatCAMObj* cutout(bool rectangular);
 
     App* app_;
+    /// cut_tool_dict: la herramienta que vino de la base (vacía con la de fábrica); pasa a la Geometría del corte.
+    std::optional<JsonValue> dbTool_;
 };
 
 }  // namespace flatcam::gui

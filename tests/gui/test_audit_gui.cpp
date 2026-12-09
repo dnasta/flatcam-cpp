@@ -5,6 +5,7 @@
 #include <cmath>
 #include <sstream>
 #include <QFile>
+#include <QComboBox>
 #include "io/FileExport.h"
 
 #include <QAbstractButton>
@@ -21,6 +22,7 @@
 #include "gui/PlotCanvas.h"
 #include "gui/editors/GrbEditor.h"
 #include "gui/editors/GeoEditor.h"
+#include "gui/tools/CutOutTool.h"
 #include "gui/tools/DrillingTool.h"
 #include "gui/tools/NccTool.h"
 #include "gui/Preferences.h"
@@ -1494,4 +1496,55 @@ TEST(GuiAudit, Round22ClearingTableEditsAndDrillingCommonFields) {
     EXPECT_NEAR(d->endz_entry->value(), 7.25 / 25.4, 1e-3);
     EXPECT_NEAR(d->toolchangez_entry->value(), 30.0 / 25.4, 1e-3);
     app.onToggleUnitsClick();
+}
+
+TEST(GuiAudit, Round23CutoutWithoutGapsInSpanishAndToolFromTheDatabase) {
+    OriginalBugsScope fixed(false);
+    QTemporaryDir data;
+    App app;
+    app.setDataPath(data.path());
+    ToolsDatabase::ensureFile(data.path());
+    FlatCAMObj* e = app.openByExtension(kLuz + "Edge_Cuts.gbr");
+    ASSERT_NE(e, nullptr);
+    select(app, e);
+    app.ui()->cutout_btn->trigger();
+    CutOutTool* c = app.cutoutTool;
+    // "None" de los puentes no se traduce (el original lo compara en inglés): el corte sin puentes sale en español.
+    c->gaps->setCurrentIndex(0);
+    EXPECT_EQ(c->gaps->currentText(), "None");
+    {
+        auto* plain = dynamic_cast<GeometryObject*>(c->rectangularCutout());
+        ASSERT_NE(plain, nullptr);
+        const ShapeList& lines = plain->tools().at(1).solidGeometry;
+        double len = 0;
+        for (const Shape& l : lines) len += Shape::unaryUnion({l}).length();
+        ASSERT_FALSE(lines.empty());
+        const auto b = Shape::unaryUnion(lines).bounds();
+        ASSERT_TRUE(b);
+        // Un contorno cerrado: el perímetro del rectángulo (las esquinas redondeadas restan unos 2 mm).
+        EXPECT_NEAR(len, 2 * ((b->xmax - b->xmin) + (b->ymax - b->ymin)), 4.0);
+    }
+    {
+        const auto m = app.preferences()->tab()->membersByName();
+        EXPECT_EQ(qobject_cast<QComboBox*>(m.at("tools_cutout_group_gaps_combo"))->itemText(0), "None");
+    }
+    // La herramienta transferida de la base lleva sus avances a la Geometría del corte.
+    c->addtool_from_db_btn->click();
+    auto* tab = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->currentWidget());
+    ASSERT_NE(tab, nullptr);
+    tab->addTool();
+    tab->mill_frxy_entry->setValue(333.0);
+    tab->mill_spindle_entry->setValue(12345.0);
+    tab->requestTool();
+    auto* geo = dynamic_cast<GeometryObject*>(c->rectangularCutout());
+    ASSERT_NE(geo, nullptr);
+    EXPECT_DOUBLE_EQ(geo->tools().at(1).data.feedrate, 333.0);
+    EXPECT_DOUBLE_EQ(geo->tools().at(1).data.spindleSpeed, 12345.0);
+    EXPECT_DOUBLE_EQ(geo->tools().at(1).data.cutZ, c->cutz_entry->value());
+    // "Reiniciar herramienta" vuelve a la de fábrica.
+    c->reset_button->click();
+    c = app.cutoutTool;
+    auto* geo2 = dynamic_cast<GeometryObject*>(c->rectangularCutout());
+    ASSERT_NE(geo2, nullptr);
+    EXPECT_NE(geo2->tools().at(1).data.feedrate, 333.0);
 }

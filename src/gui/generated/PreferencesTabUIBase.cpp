@@ -1956,7 +1956,7 @@ void PreferencesTabUIBase::setupUi() {
     lay62->addWidget(w68, 7, 0, 1, 1);
     geometry_opt_group_endxy_entry = new NumericalEvalTupleEntry(nullptr);
     geometry_opt_group_endxy_entry->setStyleSheet(QString::fromUtf8("QLineEdit {border: 1px solid #0069A9;}"));
-    geometry_opt_group_endxy_entry->setText(trUi_(QString::fromUtf8("None")));
+    geometry_opt_group_endxy_entry->setText(QString::fromUtf8("None"));
     lay62->addWidget(geometry_opt_group_endxy_entry, 7, 1, 1, 1);
     auto* w69 = new QLabel(nullptr);
     w69->setText(trUi_(QString::fromUtf8("Feedrate X-Y:")));
@@ -3008,7 +3008,7 @@ void PreferencesTabUIBase::setupUi() {
     lay112->addWidget(w118, 15, 0, 1, 1);
     tools_cutout_group_gaps_combo = new FCComboBox(nullptr);
     tools_cutout_group_gaps_combo->setProperty("currentText", trUi_(QString::fromUtf8("4")));
-    tools_cutout_group_gaps_combo->addItem(trUi_(QString::fromUtf8("None")));
+    tools_cutout_group_gaps_combo->addItem(QString::fromUtf8("None"));
     tools_cutout_group_gaps_combo->addItem(trUi_(QString::fromUtf8("LR")));
     tools_cutout_group_gaps_combo->addItem(trUi_(QString::fromUtf8("TB")));
     tools_cutout_group_gaps_combo->addItem(trUi_(QString::fromUtf8("4")));
@@ -3116,7 +3116,7 @@ void PreferencesTabUIBase::setupUi() {
     lay119->addWidget(w124, 9, 0, 1, 1);
     tools_drill_group_endxy_entry = new NumericalEvalTupleEntry(nullptr);
     tools_drill_group_endxy_entry->setStyleSheet(QString::fromUtf8("QLineEdit {border: 1px solid #0069A9;}"));
-    tools_drill_group_endxy_entry->setText(trUi_(QString::fromUtf8("None")));
+    tools_drill_group_endxy_entry->setText(QString::fromUtf8("None"));
     lay119->addWidget(tools_drill_group_endxy_entry, 9, 1, 1, 2);
     auto* w125 = new FCLabel(nullptr);
     w125->setText(trUi_(QString::fromUtf8("Feedrate Z:")));

@@ -288,7 +288,7 @@ void DrillingToolUIBase::setupUi() {
     endxy_entry->setProperty("objectName", QString::fromUtf8("e_endxy"));
     endxy_entry->setProperty("placeholderText", trUi_(QString::fromUtf8("X,Y coordinates")));
     endxy_entry->setStyleSheet(QString::fromUtf8("QLineEdit {border: 1px solid #0069A9;}"));
-    endxy_entry->setText(trUi_(QString::fromUtf8("None")));
+    endxy_entry->setText(QString::fromUtf8("None"));
     grid3->addWidget(endxy_entry, 12, 1, 1, 1);
     pdepth_label = new QLabel(nullptr);
     pdepth_label->setText(trUi_(QString::fromUtf8("Probe Z depth:")));

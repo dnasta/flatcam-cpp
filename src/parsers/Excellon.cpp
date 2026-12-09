@@ -2,6 +2,7 @@
 #include "parsers/Excellon.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cctype>
 #include <cmath>
 #include <fstream>
@@ -370,6 +371,34 @@ bool Excellon::parseLines(const std::vector<std::string>& elines) {
                     matchRoutingStop_ = false;
                     routingFlag_ = true;
                     if (!matchCoords(eline, false) && !matchCoords(eline, true)) continue;
+                }
+
+                // Error del original: con una coordenada con punto y otra sin punto en la misma línea ("X-1.5Y-2",
+                // "X15Y2.5") una de las dos se ignoraba (el agujero quedaba en otro lugar, sin aviso). Corregido: la
+                // que no tiene punto se pasa a decimal con el formato del archivo y la línea se lee con punto.
+                if (!reproduceOriginalBugs() && eline.find('.') != std::string::npos) {
+                    std::string norm;
+                    bool changed = false;
+                    for (std::size_t i = 0; i < eline.size();) {
+                        const char c = eline[i];
+                        norm += c;
+                        ++i;
+                        if (c != 'X' && c != 'Y') continue;
+                        std::size_t j = i;
+                        if (j < eline.size() && (eline[j] == '+' || eline[j] == '-')) ++j;
+                        std::size_t k = j;
+                        while (k < eline.size() && std::isdigit(static_cast<unsigned char>(eline[k]))) ++k;
+                        if (k == j) continue;
+                        if (k < eline.size() && eline[k] == '.') continue;  // ya tiene punto
+                        if (const auto v = parseNumber(eline.substr(i, k - i))) {
+                            char buf[64];
+                            std::snprintf(buf, sizeof buf, "%.10f", *v);
+                            norm += buf;
+                            i = k;
+                            changed = true;
+                        }
+                    }
+                    if (changed) eline = norm;
                 }
 
                 // ---- coordenadas sin punto decimal

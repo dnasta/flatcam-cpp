@@ -112,23 +112,46 @@ std::vector<Point2D> pdfBezierToPoints(const Point2D& start, const Point2D& c1, 
 }
 
 std::map<int, PdfApertures> parsePdf(const std::string& content, const std::string& units, int steps) {
-    static const std::regex strokeColor(R"(^\s*(\d+\.?\d*) (\d+\.?\d*) (\d+\.?\d*)\s*RG$)");
-    static const std::regex fillColor(R"(^\s*(\d+\.?\d*) (\d+\.?\d*) (\d+\.?\d*)\s*rg$)");
-    static const std::regex rectRe(R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s*re$)");
-    static const std::regex moveRe(R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\sm$)");
-    static const std::regex lineRe(R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\sl)");
-    static const std::regex curveRe(
+    static const std::regex strokeColorO(R"(^\s*(\d+\.?\d*) (\d+\.?\d*) (\d+\.?\d*)\s*RG$)");
+    static const std::regex fillColorO(R"(^\s*(\d+\.?\d*) (\d+\.?\d*) (\d+\.?\d*)\s*rg$)");
+    static const std::regex rectReO(R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s*re$)");
+    static const std::regex moveReO(R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\sm$)");
+    static const std::regex lineReO(R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\sl)");
+    static const std::regex curveReO(
         R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s*c$)");
-    static const std::regex vRe(R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s*v$)");
-    static const std::regex yRe(R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s*y$)");
+    static const std::regex vReO(R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s*v$)");
+    static const std::regex yReO(R"(^(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s(-?\d+\.?\d*)\s*y$)");
     static const std::regex endRe(R"(^h$)");
-    static const std::regex widthRe(R"(^(\d+\.?\d*)\s*w$)");
+    static const std::regex widthReO(R"(^(\d+\.?\d*)\s*w$)");
     static const std::regex strokeRe(R"(^S\s?[Q]?$)");
     static const std::regex fillRe(R"(^[f|F][*]?$)");
     static const std::regex fillStrokeRe(R"(^B[*]?$)");
     static const std::regex noOpRe(R"(^n$)");
-    static const std::regex cmRe(
+    static const std::regex cmReO(
         R"(^(q)?\s*(-?\d+\.?\d*) (-?\d+\.?\d*) (-?\d+\.?\d*) (-?\d+\.?\d*) (-?\d+\.?\d*) (-?\d+\.?\d*)\s+cm$)");
+    static const std::regex strokeColorF(R"(^\s*([-+]?(?:\d+\.?\d*|\.\d+)) ([-+]?(?:\d+\.?\d*|\.\d+)) ([-+]?(?:\d+\.?\d*|\.\d+))\s*RG$)");
+    static const std::regex fillColorF(R"(^\s*([-+]?(?:\d+\.?\d*|\.\d+)) ([-+]?(?:\d+\.?\d*|\.\d+)) ([-+]?(?:\d+\.?\d*|\.\d+))\s*rg$)");
+    static const std::regex rectReF(R"(^([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s*re$)");
+    static const std::regex moveReF(R"(^([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\sm$)");
+    static const std::regex lineReF(R"(^([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\sl)");
+    static const std::regex curveReF(R"(^([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s*c$)");
+    static const std::regex vReF(R"(^([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s*v$)");
+    static const std::regex yReF(R"(^([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s([-+]?(?:\d+\.?\d*|\.\d+))\s*y$)");
+    static const std::regex widthReF(R"(^([-+]?(?:\d+\.?\d*|\.\d+))\s*w$)");
+    static const std::regex cmReF(R"(^(q)?\s*([-+]?(?:\d+\.?\d*|\.\d+)) ([-+]?(?:\d+\.?\d*|\.\d+)) ([-+]?(?:\d+\.?\d*|\.\d+)) ([-+]?(?:\d+\.?\d*|\.\d+)) ([-+]?(?:\d+\.?\d*|\.\d+)) ([-+]?(?:\d+\.?\d*|\.\d+))\s+cm$)");
+    // Error del original: los números sin cero inicial (".5", "-.5", válidos en PDF y comunes en Ghostscript y pdfTeX)
+    // no se leían: el operador se ignoraba (una escala, el grosor del trazo, un vértice). Corregido.
+    const bool fixedNums = !reproduceOriginalBugs();
+    const std::regex& strokeColor = fixedNums ? strokeColorF : strokeColorO;
+    const std::regex& fillColor = fixedNums ? fillColorF : fillColorO;
+    const std::regex& rectRe = fixedNums ? rectReF : rectReO;
+    const std::regex& moveRe = fixedNums ? moveReF : moveReO;
+    const std::regex& lineRe = fixedNums ? lineReF : lineReO;
+    const std::regex& curveRe = fixedNums ? curveReF : curveReO;
+    const std::regex& vRe = fixedNums ? vReF : vReO;
+    const std::regex& yRe = fixedNums ? yReF : yReO;
+    const std::regex& widthRe = fixedNums ? widthReF : widthReO;
+    const std::regex& cmRe = fixedNums ? cmReF : cmReO;
     static const std::regex clipRe(R"(^W[*]? n?$)");
 
     const double f = (units == "MM" || units == "mm") ? 25.4 / 72 : 1.0 / 72;
@@ -254,25 +277,22 @@ std::map<int, PdfApertures> parsePdf(const std::string& content, const std::stri
             }
             if (fixed) {
                 // q y Q como operadores (una palabra de la línea), no cualquier línea que empiece con q o tenga una Q.
+                // En el orden de las palabras: "Q q" (cairo, Inkscape) restaura y vuelve a guardar.
                 std::istringstream words(line);
                 std::string w;
-                bool save = false, restore = false;
                 while (words >> w) {
-                    save = save || w == "q";
-                    restore = restore || w == "Q";
-                }
-                if (save) {
-                    gsCtm.push_back(ctm);
-                    gsWidth.push_back(size);
-                }
-                if (restore) {
-                    if (!gsCtm.empty()) {
-                        ctm = gsCtm.back();
-                        gsCtm.pop_back();
-                    }
-                    if (!gsWidth.empty()) {
-                        size = gsWidth.back();
-                        gsWidth.pop_back();
+                    if (w == "q") {
+                        gsCtm.push_back(ctm);
+                        gsWidth.push_back(size);
+                    } else if (w == "Q") {
+                        if (!gsCtm.empty()) {
+                            ctm = gsCtm.back();
+                            gsCtm.pop_back();
+                        }
+                        if (!gsWidth.empty()) {
+                            size = gsWidth.back();
+                            gsWidth.pop_back();
+                        }
                     }
                 }
             }

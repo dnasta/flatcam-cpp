@@ -162,7 +162,7 @@ void DrillingTool::commonToForm(const ToolData& d) {
     estartz_entry->setText(s.startZ ? QString::fromStdString(s.startZ->str()) : QString("None"));
     endxy_entry->setText(s.endXY ? QString::fromStdString(PyNumber((*s.endXY)[0]).str() + ", " +
                                                           PyNumber((*s.endXY)[1]).str())
-                                 : trUi_(QString::fromUtf8("None")));
+                                 : QString("None"));
     muted_ = wasMuted;
 }
 

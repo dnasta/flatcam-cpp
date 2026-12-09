@@ -361,7 +361,8 @@ bool CutOut::rectangular(const ShapeList& objectGeometry, bool isGerber, const C
         error = "Tool Diameter is zero value. Change it to a positive real number.";
         return false;
     }
-    if (o.gaps == CutoutGaps::None) {
+    // Error del original: sin puentes el corte rectangular no da líneas. Corregido: el contorno entero.
+    if (o.gaps == CutoutGaps::None && reproduceOriginalBugs()) {
         error = "Without gaps the rectangular cutout makes no lines (the original fails too)";
         return false;
     }

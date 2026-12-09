@@ -14,6 +14,8 @@
 #include <vector>
 
 #include <set>
+#include "tools/Calibration.h"
+#include <map>
 #include "cam/Autolevel.h"
 #include "cam/CncJob.h"
 #include "parsers/ApertureMacro.h"
@@ -1846,4 +1848,68 @@ TEST(AuditFixed, Round22SvgUnitsQrCutoutBridgesFilmPunchLpcAndSvgViewBox) {
     EXPECT_NEAR(bb->xmax - bb->xmin, 10.0, 1e-6);
     EXPECT_NEAR(bb->ymax - bb->ymin, 5.0, 1e-6);
     EXPECT_NEAR(bb->ymin, 0.0, 1e-6);
+}
+
+namespace {
+std::optional<BoundingBox> pdfBounds(const std::map<int, PdfApertures>& layers) {
+    std::optional<BoundingBox> out;
+    for (const auto& [k, aps] : layers)
+        for (const auto& [code, ap] : aps)
+            for (const ApertureGeometry& e : ap.geometry)
+                if (e.solid)
+                    if (const auto b = e.solid->bounds()) out = out ? out->merged(*b) : *b;
+    return out;
+}
+}  // namespace
+
+TEST(AuditFixed, Round23RectStrokesPdfNumbersAndQqExcellonMixedCoordsCalibrationFeed) {
+    OriginalBugsScope fixed(false);
+    // Trazos con apertura rectangular: cada tramo barre el rectángulo (en L y en diagonal).
+    auto area = [](std::vector<std::string> body) {
+        std::vector<std::string> l = {"%FSLAX46Y46*%", "%MOMM*%", "%ADD10R,1.0X1.0*%", "%LPD*%", "D10*"};
+        l.insert(l.end(), body.begin(), body.end());
+        l.push_back("M02*");
+        Gerber g;
+        EXPECT_TRUE(g.parseLines(l));
+        return Shape::unaryUnion(g.solidGeometry()).area();
+    };
+    EXPECT_NEAR(area({"X0Y0D02*", "X10000000Y0D01*", "X10000000Y10000000D01*"}), 21.0, 1e-4);
+    EXPECT_NEAR(area({"X0Y0D02*", "X10000000Y10000000D01*"}), 1.0 + 2 * 10 * std::sqrt(0.5) * std::sqrt(2.0), 1e-4);
+
+    // PDF: "Q q" en una línea restaura; números sin cero inicial.
+    const double f = 25.4 / 72;
+    auto b = pdfBounds(parsePdf("q\n2 0 0 2 0 0 cm\n0 0 1 1 re\nf\nQ q\n0 0 72 72 re\nf\nQ\n", "MM"));
+    ASSERT_TRUE(b);
+    EXPECT_NEAR(b->xmax, 72 * f, 1e-6);
+    b = pdfBounds(parsePdf(".5 0 0 .5 0 0 cm\n0 0 72 72 re\nf\n", "MM"));
+    ASSERT_TRUE(b);
+    EXPECT_NEAR(b->xmax, 36 * f, 1e-6);
+    b = pdfBounds(parsePdf("0 0 m\n72 0 l\n72 72 l\n0 72 l\nh\n.5 w\nS\n", "MM"));
+    EXPECT_TRUE(b.has_value());
+    b = pdfBounds(parsePdf("0 0 m\n72 -.5 l\n72 72 l\n0 72 l\nh\nf\n", "MM"));
+    ASSERT_TRUE(b);
+    EXPECT_NEAR(b->ymin, -0.5 * f, 1e-6);
+
+    // Excellon: una coordenada con punto y otra sin punto en la misma línea.
+    Excellon e;
+    ASSERT_TRUE(e.parseLines({"M48", "METRIC", "T1C0.8", "%", "T1", "X10.0Y10.0", "X-1.5Y-2", "X15Y2.5", "M30"}));
+    const auto& d = e.drillTools().at(1).drills;
+    ASSERT_EQ(d.size(), 3u);
+    EXPECT_NEAR(d[1].x, -1.5, 1e-9);
+    EXPECT_NE(d[2].x, 10.0);
+    EXPECT_NEAR(d[2].y, 2.5, 1e-9);
+
+    // Calibración: cada G01 con su avance.
+    CalibrationGcodeParams p;
+    p.zeroZ = true;
+    p.feedrateZ = 60;
+    const std::string g = calibrationGcode(CalibrationPoints{Point2D{0, 0}, Point2D{50, 0}, Point2D{0, 50}, Point2D{50, 50}}, p);
+    std::istringstream lines(g);
+    int g01 = 0;
+    for (std::string l; std::getline(lines, l);)
+        if (l.rfind("G01", 0) == 0) {
+            ++g01;
+            EXPECT_NE(l.find(" F60.0000"), std::string::npos) << l;
+        }
+    EXPECT_EQ(g01, 5);
 }

@@ -35,18 +35,21 @@ std::string calibrationGcode(const CalibrationPoints& pts, const CalibrationGcod
     g += "(Created on " + p.timeStr + ")\n\n";
     g += p.units == "IN" ? "G20\n" : "G21\n";
     g += "G90\nG17\nG94\n\n";
+    // Error del original: los G01 sin ningún avance F (GRBL corta con "error:22, feed rate undefined"). Corregido: el
+    // avance de las bajadas en cada G01.
+    const std::string feed = reproduceOriginalBugs() ? std::string() : " F" + fixed(p.feedrateZ, p.decimals);
     auto tcxy = [&] {
         if (p.toolchangeXy.size() >= 2) g += xy({p.toolchangeXy[0], p.toolchangeXy[1]});
     };
     if (p.zeroZ) {
         g += "M5\nG00 Z" + tcz + "\n";
         tcxy();
-        g += "M0\nG01 Z0\nM0\nG00 Z" + tcz + "\nM0\n";
+        g += "M0\nG01 Z0" + feed + "\nM0\nG00 Z" + tcz + "\nM0\n";
     }
     auto visit = [&](const Point2D& pt) {
         g += "G00 Z" + travel + "\n";
         g += xy(pt);
-        g += "G01 Z" + verz + "\nM0\n";
+        g += "G01 Z" + verz + feed + "\nM0\n";
     };
     visit(pts[0]);
     if (p.secondPoint == "tl") {
