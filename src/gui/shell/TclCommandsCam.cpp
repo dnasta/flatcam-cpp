@@ -1092,6 +1092,8 @@ protected:
             } else {
                 const double axisoffset = args.has("axisoffset") ? args.num("axisoffset") : 0;
                 const double grid = args.num("grid"), minoff = args.has("minoffset") ? args.num("minoffset") : 0.0;
+                // En los dos modos: con una grilla de 0 o negativa el original no termina nunca (cuelga la aplicación).
+                if (!(grid > 0)) raiseTclError("The grid must be greater than zero.");
                 const double lo = axis == "X" ? bb->xmin : bb->ymin, hi = axis == "X" ? bb->xmax : bb->ymax;
                 double first = args.num("gridoffset");
                 while ((lo - minoff) < first) first -= grid;

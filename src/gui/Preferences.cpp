@@ -1,6 +1,8 @@
 #include "core/OriginalBugs.h"
 #include "gui/Preferences.h"
 
+#include <map>
+
 #include <stdexcept>
 #include <limits>
 #include <cctype>
@@ -470,8 +472,12 @@ const JsonValue& Preferences::factoryDefaults() {
         if (!original) v.set("geometry_plot_line", JsonValue::string("#FF0000"));
         return v;
     };
-    static const JsonValue fixed = make(false), original = make(true);
-    return reproduceOriginalBugs() ? original : fixed;
+    // Una por idioma y modo (ProjectIO::factoryDefaults traduce las que el original define con _()).
+    static std::map<std::pair<QString, bool>, JsonValue> cache;
+    const std::pair<QString, bool> key{language(), reproduceOriginalBugs()};
+    auto it = cache.find(key);
+    if (it == cache.end()) it = cache.emplace(key, make(key.second)).first;
+    return it->second;
 }
 
 QString fgBlue() { return reproduceOriginalBugs() ? "#7777FF" : "#0000FF"; }

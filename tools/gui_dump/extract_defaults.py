@@ -20,6 +20,9 @@ def main():
     fr.install()
     mod = fr.import_original("defaults")
     d = dict(mod.FlatCAMDefaults.factory_defaults)
+    # Las que el original define con _(): en inglés (el port las traduce al cargarlas, ProjectIO::factoryDefaults).
+    d["tools_transform_reference"] = "Selection"
+    d["tools_transform_ref_object"] = "Gerber"
     bad = {k: type(v).__name__ for k, v in d.items() if not isinstance(v, (str, int, float, bool, list, tuple, dict, type(None)))}
     if bad:
         raise SystemExit("tipos no serializables: %s" % bad)

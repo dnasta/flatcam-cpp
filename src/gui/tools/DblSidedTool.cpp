@@ -217,7 +217,10 @@ bool DblSidedTool::mirrorObject() {
 
 FlatCAMObj* DblSidedTool::createAlignmentHoles() {
     QPointF p;
-    if (axis_location->value().toString() == "point") {
+    // Error del original: con "Agujero" los agujeros se reflejan respecto de la caja (escondida en ese modo), aunque
+    // "Reflejar" usa el punto. Corregido: el punto del agujero elegido, como al reflejar.
+    const QString loc = axis_location->value().toString();
+    if (loc == "point" || (loc == "hole" && !reproduceOriginalBugs())) {
         const auto pt = point();
         if (!pt) {
             app_->ui()->inform("[WARNING_NOTCL] " +

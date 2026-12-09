@@ -143,7 +143,7 @@ void IsolationTool::setToolUi() {
         follow_cb->setChecked(defBool("tools_iso_follow"));
         rest_cb->setChecked(defBool("tools_iso_rest"));
         except_cb->setChecked(defBool("tools_iso_isoexcept"));
-        select_combo->setValue(defStr("tools_iso_selection"));
+        select_combo->setIndexValue(defInt("tools_iso_selection"));  // FCComboBox2: por índice
     }
     // tools_iso_* de las preferencias (de fábrica: 1 pasada, 10 %, combinar, 0.1).
     order_radio->setValue(defVariant("tools_iso_order"));

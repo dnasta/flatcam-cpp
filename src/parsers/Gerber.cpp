@@ -441,6 +441,15 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
         if (resetPath) path = {path.back()};
     };
 
+    // Corregido: los tramos de un trazo con apertura rectangular ya entraron uno por uno (el rectángulo barrido); los
+    // cierres que se olvidaban de eso (G36, cambio de polaridad, arco con D02) engrosaban además todo el trazado como
+    // si fuera redondo con la diagonal del rectángulo (un trazo de 0,2 mm salía de 2 mm).
+    auto rStrokeDone = [&]() {
+        if (reproduceOriginalBugs()) return false;
+        const auto t = apertureType(lastPathAperture);
+        return t && *t == "R";
+    };
+
     auto flashAt = [&](const Point2D& loc, const std::optional<std::string>& ap, bool bookkeepOnlyIfSolid) {
         ApertureGeometry dict;
         const Shape pt = Shape::point(loc);
@@ -574,7 +583,9 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
                 // is_lpc antes de guardarlo y un trazo oscuro seguido de %LPC*% quedaba como borrado en su apertura
                 // (al exportar se escribía dentro de LPC y se perdía).
                 isLpc_ = reproduceOriginalBugs() ? (newPolarity == 'C') : (currentPolarity == 'C');
-                if (path.size() > 1 && currentPolarity != newPolarity) {
+                if (path.size() > 1 && currentPolarity != newPolarity && rStrokeDone()) {
+                    path = {path.back()};
+                } else if (path.size() > 1 && currentPolarity != newPolarity) {
                     const double width = strokeWidth(lastPathAperture);
                     ApertureGeometry dict;
                     const Shape gf = Shape::lineString(path);
@@ -700,7 +711,8 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
 
             // ---- regiones
             if (std::regex_search(gline, m, kRegionOn)) {
-                flushStroke(quad, false, false, true);
+                if (path.size() > 1 && rStrokeDone()) path = {path.back()};
+                else flushStroke(quad, false, false, true);
                 makingRegion = true;
                 continue;
             }
@@ -908,7 +920,7 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
                 if (circ.d) currentOperationCode = *circ.d;
 
                 if (currentOperationCode == 2) {
-                    if (path.size() > 1) {
+                    if (path.size() > 1 && !rStrokeDone()) {
                         ApertureGeometry dict;
                         const double width = strokeWidth(lastPathAperture);
                         const Shape gf = Shape::lineString(path);

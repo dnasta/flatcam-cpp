@@ -1,6 +1,8 @@
 #include "core/OriginalBugs.h"
 #include "gui/Translation.h"
 #include "gui/ProjectIO.h"
+
+#include <map>
 #include "gui/Preferences.h"
 
 #include <QFile>
@@ -743,14 +745,25 @@ JsonValue cncDict(const CNCJobObject& obj, const JsonValue& app) {
 }  // namespace
 
 const JsonValue& ProjectIO::factoryDefaults() {
-    static const JsonValue defaults = [] {
+    static const JsonValue raw = [] {
         QFile f(":/factory_defaults.json");
         JsonValue v;
         std::string err;
         if (f.open(QIODevice::ReadOnly)) ProjectFile::parse(f.readAll().toStdString(), v, err);
         return v;
     }();
-    return defaults;
+    // Las que el original define con _() (defaults.py) quedan en el idioma de la interfaz: los combos las buscan
+    // por su texto (antes estaban guardadas en español y en otro idioma el combo quedaba en "Origen"). Una copia por
+    // idioma (los tests cambian de idioma en el mismo proceso).
+    static std::map<QString, JsonValue> byLanguage;
+    auto it = byLanguage.find(language());
+    if (it == byLanguage.end()) {
+        JsonValue v = raw;
+        for (const char* k : {"tools_transform_reference", "tools_transform_ref_object"})
+            if (v[k].isString()) v.set(k, JsonValue::string(tr_(QString::fromStdString(v[k].text())).toStdString()));
+        it = byLanguage.emplace(language(), std::move(v)).first;
+    }
+    return it->second;
 }
 
 JsonValue ProjectIO::gcodeParse(const std::string& gcode, bool laser, double drillDia) {

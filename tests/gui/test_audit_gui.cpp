@@ -24,6 +24,9 @@
 #include "gui/editors/GeoEditor.h"
 #include "gui/tools/CutOutTool.h"
 #include "gui/tools/DrillingTool.h"
+#include "gui/tools/TransformTool.h"
+#include "gui/tools/DblSidedTool.h"
+#include "gui/tools/IsolationTool.h"
 #include "gui/tools/NccTool.h"
 #include "gui/Preferences.h"
 #include "gui/ToolsDBTab.h"
@@ -1547,4 +1550,55 @@ TEST(GuiAudit, Round23CutoutWithoutGapsInSpanishAndToolFromTheDatabase) {
     auto* geo2 = dynamic_cast<GeometryObject*>(c->rectangularCutout());
     ASSERT_NE(geo2, nullptr);
     EXPECT_NE(geo2->tools().at(1).data.feedrate, 333.0);
+}
+
+TEST(GuiAudit, Round24TransformReferenceIsolationSelectionHoleAlignmentAndAligndrillGrid) {
+    OriginalBugsScope fixed(false);
+    {
+        // La referencia de fábrica de Transformaciones ("Selección") en cualquier idioma.
+        struct Restore {
+            ~Restore() { setLanguage("es"); }
+        } restore;
+        ASSERT_TRUE(setLanguage("en"));
+        App app;
+        FlatCAMObj* edge = app.openGerber(kLuz + "Edge_Cuts.gbr");
+        ASSERT_NE(edge, nullptr);
+        select(app, edge);
+        app.ui()->transform_btn->trigger();
+        EXPECT_EQ(app.transformTool->ref_combo->currentIndex(), 1);
+    }
+    App app;
+    {
+        App* a = &app;
+        FlatCAMObj* edge = a->openGerber(kLuz + "Edge_Cuts.gbr");
+        ASSERT_NE(edge, nullptr);
+        select(*a, edge);
+        a->ui()->transform_btn->trigger();
+        EXPECT_EQ(a->transformTool->ref_combo->currentIndex(), 1);
+        // Isolation: la selección de las preferencias (por índice).
+        a->preferences()->set("global_app_level", JsonValue::string("a"));
+        a->preferences()->set("tools_iso_selection", JsonValue::integer(2));
+        a->ui()->isolation_btn->trigger();
+        EXPECT_EQ(a->isolationTool->select_combo->currentIndex(), 2);
+        // PCB a 2 caras con "Agujero": los agujeros de alineación se reflejan respecto del punto.
+        a->ui()->dblsided_btn->trigger();
+        DblSidedTool* t = a->dblsidedTool;
+        t->setToolUi();
+        t->axis_location->setValue(QString("hole"));
+        t->point_entry->setText("(0.0000, 5.0000)");
+        t->align_axis_radio->setValue(QString("X"));
+        t->alignment_holes->setText("(10, 10)");
+        FlatCAMObj* o = t->createAlignmentHoles();
+        ASSERT_NE(o, nullptr);
+        const QRectF b = o->bounds();
+        const double r = t->drill_dia->value() / 2;
+        EXPECT_NEAR(b.top(), 0 - r, 1e-6);  // el reflejo de (10, 10) en y = 5
+        EXPECT_NEAR(b.bottom(), 10 + r, 1e-6);
+    }
+    // aligndrill con la grilla en 0: un error de Tcl (antes no terminaba).
+    bool ok = true;
+    app.shell()->eval("new_geometry g", &ok);
+    app.shell()->eval("add_rectangle g 0 0 10 10", &ok);
+    app.shell()->eval("aligndrill g -dia 1 -axis X -grid 0 -gridoffset 5 -minoffset 1", &ok);
+    EXPECT_FALSE(ok);
 }

@@ -1913,3 +1913,26 @@ TEST(AuditFixed, Round23RectStrokesPdfNumbersAndQqExcellonMixedCoordsCalibration
         }
     EXPECT_EQ(g01, 5);
 }
+
+TEST(AuditFixed, Round24RectStrokeClosedByRegionPolarityOrArc) {
+    OriginalBugsScope fixed(false);
+    auto copper = [](std::vector<std::string> tail) {
+        std::vector<std::string> l = {"%FSLAX46Y46*%", "%MOMM*%", "%ADD10R,2.0X0.2*%", "%LPD*%", "D10*", "X0Y0D02*",
+                                      "X10000000Y0D01*"};
+        l.insert(l.end(), tail.begin(), tail.end());
+        l.push_back("M02*");
+        Gerber g;
+        EXPECT_TRUE(g.parseLines(l));
+        return Shape::unaryUnion(g.solidGeometry());
+    };
+    // Solo el trazo: 12 x 0,2.
+    EXPECT_NEAR(copper({}).area(), 2.4, 1e-4);
+    // Seguido de una región aparte (G36 sin D02): la región de 0,5 x 1 más el trazo.
+    EXPECT_NEAR(copper({"G36*", "X0Y5000000D02*", "X500000Y5000000D01*", "X500000Y6000000D01*", "X0Y6000000D01*",
+                        "X0Y5000000D01*", "G37*"})
+                    .area(),
+                2.4 + 0.5, 1e-4);
+    // Seguido de un cambio de polaridad y de un arco con D02.
+    EXPECT_NEAR(copper({"%LPC*%"}).area(), 2.4, 1e-4);
+    EXPECT_NEAR(copper({"G75*", "G02X20000000Y0I5000000J0D02*"}).area(), 2.4, 1e-4);
+}
