@@ -45,6 +45,9 @@ struct Aperture {
     double diam{0.0};                      ///< Diámetro (P).
     int nVertices{0};                      ///< Cantidad de vértices (P).
     std::optional<double> rotation;        ///< Rotación en grados (P).
+    /// Diámetro del agujero de C, R, O y P (último parámetro opcional de la norma; corregido: el original lo ignora y
+    /// el destello salía macizo).
+    std::optional<double> hole;
     std::shared_ptr<ApertureMacro> macro;  ///< Macro (AM).
     std::vector<std::string> modifiers;    ///< Parámetros de la macro (AM).
     bool hasGeometry{false};               ///< `true` si ya se creó la lista `geometry`.
@@ -149,6 +152,15 @@ public:
      * @throws GeometryError si el tipo de apertura no se puede dibujar.
      */
     static Shape createFlashGeometry(const Point2D& location, const Aperture& aperture, int stepsPerCircle);
+
+    /**
+     * @brief La figura del destello sin el agujero de la apertura (lo que arma `create_flash_geometry` del original).
+     * @param location Centro del destello.
+     * @param aperture Apertura.
+     * @param stepsPerCircle Pasos por círculo.
+     * @return La figura.
+     */
+    static Shape createFlashGeometryNoHole(const Point2D& location, const Aperture& aperture, int stepsPerCircle);
 
     /** @brief Aperturas definidas en el archivo, por identificador. @return El mapa de aperturas. */
     const std::map<std::string, Aperture>& apertures() const { return apertures_; }

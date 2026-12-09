@@ -413,6 +413,7 @@ double GeometryObject::convertUnits(Units units) {
         // Error del original: 'solid_geometry' no pasa al diccionario nuevo (corregido: se conserva, ya escalada).
         if (reproduceOriginalBugs()) t.solidGeometry.clear();
     }
+    if (ui_) static_cast<GeometryObjectUI*>(ui_.get())->scaleUnits(factor);
     return factor;
 }
 

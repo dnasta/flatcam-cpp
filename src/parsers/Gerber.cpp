@@ -171,6 +171,13 @@ double Gerber::parseGerberNumber(const std::string& number, int intDigits, int f
 }
 
 Shape Gerber::createFlashGeometry(const Point2D& loc, const Aperture& ap, int stepsPerCircle) {
+    const Shape flash = createFlashGeometryNoHole(loc, ap, stepsPerCircle);
+    if (ap.hole && *ap.hole > 0 && !reproduceOriginalBugs() && ap.type != "AM")
+        return flash.difference(Shape::point(loc).buffer(*ap.hole / 2, stepsPerCircle / 4));
+    return flash;
+}
+
+Shape Gerber::createFlashGeometryNoHole(const Point2D& loc, const Aperture& ap, int stepsPerCircle) {
     const int quad = stepsPerCircle / 4;
     if (ap.type == "C") {
         return Shape::point(loc).buffer(ap.size.value() / 2, quad);
@@ -196,7 +203,9 @@ Shape Gerber::createFlashGeometry(const Point2D& loc, const Aperture& ap, int st
                               loc.y + 0.5 * ap.diam * std::sin(2 * kPi * i / ap.nVertices)});
         }
         Shape ply = Shape::polygon(points);
-        if (ap.rotation) ply = ply.rotate(*ap.rotation);
+        // Error del original: gira alrededor del centro de la caja (con una cantidad impar de vértices el pad queda
+        // corrido). Corregido: alrededor del punto del destello, como dice la norma.
+        if (ap.rotation) ply = reproduceOriginalBugs() ? ply.rotate(*ap.rotation) : ply.rotate(*ap.rotation, loc);
         return ply;
     }
     if (ap.type == "AM") {
@@ -239,6 +248,7 @@ std::optional<std::string> Gerber::apertureParse(const std::string& id, const st
     if (type == "C") {
         ap.type = "C";
         ap.size = num(0);
+        if (!reproduceOriginalBugs() && list.size() >= 2) ap.hole = num(1);
         if (!apertures_.count(apid)) apertureOrder_.push_back(apid);
         apertures_[apid] = ap;
         return apid;
@@ -248,6 +258,7 @@ std::optional<std::string> Gerber::apertureParse(const std::string& id, const st
         ap.width = num(0);
         ap.height = num(1);
         ap.size = std::sqrt(ap.width * ap.width + ap.height * ap.height);  // "Hack" del original
+        if (!reproduceOriginalBugs() && list.size() >= 3) ap.hole = num(2);
         if (!apertures_.count(apid)) apertureOrder_.push_back(apid);
         apertures_[apid] = ap;
         return apid;
@@ -263,6 +274,7 @@ std::optional<std::string> Gerber::apertureParse(const std::string& id, const st
         ap.nVertices = static_cast<int>(nv);
         ap.size = ap.diam;  // "Hack" del original
         if (list.size() >= 3) ap.rotation = num(2);
+        if (!reproduceOriginalBugs() && list.size() >= 4) ap.hole = num(3);
         if (!apertures_.count(apid)) apertureOrder_.push_back(apid);
         apertures_[apid] = ap;
         return apid;
@@ -1105,6 +1117,7 @@ void Gerber::scale(double xfactor, double yfactor, const std::optional<Point2D>&
             ap.diam *= xfactor;
         }
         if (ap.size) ap.size = *ap.size * xfactor;
+        if (ap.hole) ap.hole = *ap.hole * xfactor;
     }
 }
 
@@ -1146,6 +1159,7 @@ void Gerber::buffer(double distance, JoinStyle join, bool factor) {
                 ap.diam += distance * 2;
             }
             if (ap.size) ap.size = *ap.size + distance * 2;
+            if (ap.hole) ap.hole = std::max(0.0, *ap.hole - distance * 2);
         }
         return;
     }
@@ -1159,6 +1173,7 @@ void Gerber::buffer(double distance, JoinStyle join, bool factor) {
             ap.diam *= distance;
         }
         if (ap.size) ap.size = *ap.size * distance;
+        if (ap.hole) ap.hole = *ap.hole * distance;
         if (!ap.hasGeometry) continue;
         if (!ap.size) {
             Logger::error("Gerber buffer: la apertura " + id + " no tiene tamaño");

@@ -24,6 +24,7 @@
 #include "gui/editors/GeoEditor.h"
 #include "gui/tools/CutOutTool.h"
 #include "gui/tools/DrillingTool.h"
+#include "gui/widgets/RadioSet.h"
 #include "gui/tools/TransformTool.h"
 #include "gui/tools/DblSidedTool.h"
 #include "gui/tools/IsolationTool.h"
@@ -1601,4 +1602,76 @@ TEST(GuiAudit, Round24TransformReferenceIsolationSelectionHoleAlignmentAndAlignd
     app.shell()->eval("add_rectangle g 0 0 10 10", &ok);
     app.shell()->eval("aligndrill g -dia 1 -axis X -grid 0 -gridoffset 5 -minoffset 1", &ok);
     EXPECT_FALSE(ok);
+}
+
+TEST(GuiAudit, Round25SolidMulticolorInProjectsAndGeometryAndDrillingPanelPreferences) {
+    OriginalBugsScope fixed(false);
+    QTemporaryDir tmp;
+    const QString file = tmp.filePath("solid.FlatPrj");
+    {
+        // "Sólido" y "Multicolor" se guardan con el proyecto.
+        App app;
+        FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+        ASSERT_NE(logo, nullptr);
+        select(app, logo);
+        auto* ui = qobject_cast<GerberObjectUI*>(logo->propertiesUi());
+        ASSERT_NE(ui, nullptr);
+        ui->solid_cb->setChecked(false);
+        ui->multicolored_cb->setChecked(true);
+        ASSERT_TRUE(app.saveProject(file));
+    }
+    {
+        App again;
+        ASSERT_TRUE(again.openProject(file));
+        FlatCAMObj* logo = again.collection()->objects().at(0);
+        select(again, logo);
+        auto* ui = qobject_cast<GerberObjectUI*>(logo->propertiesUi());
+        EXPECT_FALSE(logo->plotSolid());
+        EXPECT_TRUE(logo->plotMulticolored());
+        EXPECT_FALSE(ui->solid_cb->isChecked());
+        EXPECT_TRUE(ui->multicolored_cb->isChecked());
+    }
+    App app;
+    // El panel de la Geometría lee el diámetro nuevo, el pulido y las áreas de exclusión de las preferencias.
+    app.preferences()->set("geometry_cnctooldia", JsonValue::string("1.5"));
+    app.preferences()->set("geometry_polish_dia", JsonValue::real(3.0));
+    app.preferences()->set("geometry_polish_method", JsonValue::integer(2));
+    app.preferences()->set("geometry_polish_overlap", JsonValue::integer(20));
+    app.preferences()->set("geometry_area_strategy", JsonValue::string("around"));
+    app.preferences()->set("geometry_area_overz", JsonValue::real(5.0));
+    auto* geo = dynamic_cast<GeometryObject*>(app.newGeometryObject());
+    ASSERT_NE(geo, nullptr);
+    select(app, geo);
+    auto* gui = qobject_cast<GeometryObjectUI*>(geo->propertiesUi());
+    ASSERT_NE(gui, nullptr);
+    EXPECT_DOUBLE_EQ(gui->addtool_entry->value(), 1.5);
+    EXPECT_DOUBLE_EQ(gui->polish_dia_entry->value(), 3.0);
+    EXPECT_EQ(gui->polish_method_combo->currentIndex(), 2);
+    EXPECT_DOUBLE_EQ(gui->polish_over_entry->value(), 20.0);
+    EXPECT_EQ(gui->strategy_radio->value().toString(), QString("around"));
+    EXPECT_DOUBLE_EQ(gui->over_z_entry->value(), 5.0);
+    // Perforación: las áreas de exclusión de las preferencias.
+    app.preferences()->set("tools_drill_area_strategy", JsonValue::string("around"));
+    app.preferences()->set("tools_drill_area_overz", JsonValue::real(5.0));
+    app.preferences()->set("tools_drill_area_shape", JsonValue::string("square"));
+    FlatCAMObj* exc = app.openByExtension(kLuz + "PTH.drl");
+    ASSERT_NE(exc, nullptr);
+    select(app, exc);
+    app.ui()->drill_btn->trigger();
+    EXPECT_EQ(app.drillingTool->strategy_radio->value().toString(), QString("around"));
+    EXPECT_DOUBLE_EQ(app.drillingTool->over_z_entry->value(), 5.0);
+    EXPECT_EQ(app.drillingTool->area_shape_radio->value().toString(), QString("square"));
+    // Con Q, los campos ya armados siguen las unidades.
+    app.setUnitsAutoAnswer(true);
+    app.onToggleUnitsClick();  // a pulgadas
+    EXPECT_NEAR(gui->addtool_entry->value(), 1.5 / 25.4, 1e-3);
+    EXPECT_NEAR(gui->over_z_entry->value(), 5.0 / 25.4, 1e-3);
+    EXPECT_NEAR(app.drillingTool->over_z_entry->value(), 5.0 / 25.4, 1e-3);
+    // Y una Geometría nueva en pulgadas toma el diámetro convertido.
+    auto* geo2 = dynamic_cast<GeometryObject*>(app.newGeometryObject());
+    ASSERT_NE(geo2, nullptr);
+    select(app, geo2);
+    auto* gui2 = qobject_cast<GeometryObjectUI*>(geo2->propertiesUi());
+    EXPECT_NEAR(gui2->addtool_entry->value(), 1.5 / 25.4, 1e-3);
+    app.onToggleUnitsClick();
 }

@@ -182,6 +182,7 @@ void writeRegionsNoHoles(GerberWriter& w, const Shape& shape) {
  */
 std::optional<Shape> apertureShape(const Aperture& ap, const Shape& follow) {
     if (follow.isEmpty()) return std::nullopt;
+    if (ap.hole && *ap.hole > 0) return std::nullopt;  // con agujero: como región (la declaración no lo lleva)
     if (follow.type() == ShapeType::Point) {
         const Point2D c = follow.coordinates().front();
         if (ap.type == "C" && ap.size && *ap.size > 0) return follow.buffer(*ap.size / 2.0, 16);

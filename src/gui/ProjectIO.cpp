@@ -97,6 +97,7 @@ std::unique_ptr<FlatCAMObj> gerberFrom(const JsonValue& d, const QString& name) 
         ap.diam = a["diam"].toDouble();
         ap.nVertices = static_cast<int>(a["nVertices"].toDouble());
         if (a["rotation"].isNumber()) ap.rotation = a["rotation"].toDouble();
+        if (a["hole"].isNumber()) ap.hole = a["hole"].toDouble();
         for (const JsonValue& m : a["modifiers"].items()) ap.modifiers.push_back(m.isString() ? m.text() : m.text());
         for (const JsonValue& g : a["geometry"].items()) {
             ApertureGeometry ag;
@@ -392,6 +393,11 @@ std::unique_ptr<FlatCAMObj> ProjectIO::objectFrom(const JsonValue& d, QString& w
     }
     applyColors(*obj, d);
     obj->setPlotEnabled(d["options"]["plot"].toBool(true));
+    // to_form: "Sólido", "Multicolor" y "Seguir" guardados en las opciones.
+    const JsonValue& opts = d["options"];
+    if (opts["solid"].isBool() && kind != "geometry") obj->setPlotSolid(opts["solid"].toBool());
+    if (opts["multicolored"].isBool()) obj->setPlotMulticolored(opts["multicolored"].toBool());
+    if (auto* g = dynamic_cast<GerberObject*>(obj.get()); g && opts["follow"].isBool()) g->setPlotFollow(opts["follow"].toBool());
     obj->projectData = stripShapes(d);
     return obj;
 }
@@ -435,6 +441,13 @@ JsonValue objectOptions(const FlatCAMObj& obj, const char* kind, const JsonValue
     }
     o.set("name", JsonValue::string(obj.name().toStdString()));
     o.set("plot", JsonValue::boolean(obj.plotEnabled()));
+    // form_fields: "Sólido", "Multicolor" y "Seguir" con el estado del objeto (antes quedaban los de las
+    // preferencias o los del archivo abierto, y al reabrir se perdía lo elegido).
+    const std::string k = kind;
+    if (k == "gerber" || k == "excellon") o.set("solid", JsonValue::boolean(obj.plotSolid()));
+    if (k == "gerber" || k == "excellon" || k == "geometry")
+        o.set("multicolored", JsonValue::boolean(obj.plotMulticolored()));
+    if (const auto* g = dynamic_cast<const GerberObject*>(&obj)) o.set("follow", JsonValue::boolean(g->plotFollow()));
     const auto* geo = dynamic_cast<const GeometryObject*>(&obj);
     if (geo && geo->optionBounds()) {
         const auto& ob = *geo->optionBounds();
@@ -523,6 +536,7 @@ JsonValue gerberDict(const GerberObject& obj, const JsonValue& app) {
             ap.set("nVertices", JsonValue::integer(a.nVertices));
             if (a.rotation) ap.set("rotation", real(*a.rotation));
         }
+        if (a.hole) ap.set("hole", real(*a.hole));  // corregido: el agujero (el original no lo lee)
         if (a.type == "AM") {
             if (a.macro) ap.set("macro", JsonValue::string(a.macro->name()));
             JsonValue mods = JsonValue::array();

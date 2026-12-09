@@ -146,6 +146,11 @@ void DrillingTool::setToolUi() {
     // fábrica del panel y el G-code usaba los de las preferencias).
     toolchange_cb->setChecked(defBool("tools_drill_toolchange"));
     commonToForm(defaultToolData());
+    // Las áreas de exclusión (set_tool_ui; antes quedaban los valores fijos del panel).
+    exclusion_cb->setChecked(defBool("tools_drill_area_exclusion"));
+    strategy_radio->setValue(defVariant("tools_drill_area_strategy"));
+    over_z_entry->setValue(defNum("tools_drill_area_overz", over_z_entry->value()));
+    area_shape_radio->setValue(defVariant("tools_drill_area_shape"));
     muted_ = false;
     onPpChanged();
     onObjectChanged();
@@ -594,6 +599,7 @@ void DrillingTool::scaleUnits(double f) {
             pair(s.toolchangeXY);
             pair(s.endXY);
         }
+    over_z_entry->setValue(over_z_entry->value() * f);
     // Los campos comunes siguen a las unidades (antes quedaban en mm y el G-code usaba los valores convertidos).
     commonToForm(storage_.empty() ? defaultToolData() : storage_.begin()->second);
     buildToolUi();

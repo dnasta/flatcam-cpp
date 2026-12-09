@@ -1936,3 +1936,49 @@ TEST(AuditFixed, Round24RectStrokeClosedByRegionPolarityOrArc) {
     EXPECT_NEAR(copper({"%LPC*%"}).area(), 2.4, 1e-4);
     EXPECT_NEAR(copper({"G75*", "G02X20000000Y0I5000000J0D02*"}).area(), 2.4, 1e-4);
 }
+
+TEST(AuditFixed, Round25ApertureHolesAndPolygonRotationAroundTheFlash) {
+    OriginalBugsScope fixed(false);
+    auto parse = [](const std::string& ad, Gerber& g) {
+        return g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", ad, "D10*", "X0Y0D03*", "M02*"});
+    };
+    auto copper = [](const Gerber& g) { return Shape::unaryUnion(g.solidGeometry()); };
+    // El agujero de las aperturas estándar (el último parámetro).
+    {
+        Gerber g;
+        ASSERT_TRUE(parse("%ADD10C,1X0.5*%", g));
+        EXPECT_NEAR(copper(g).area(), M_PI * (0.25 - 0.0625), 0.01);
+        // Exportado (como región) y vuelto a leer: el mismo cobre, con el agujero.
+        EXPECT_GE(reexportedSymDiff(g, g.solidGeometry()), 0.0);
+        EXPECT_LT(reexportedSymDiff(g, g.solidGeometry()), 1e-3);
+    }
+    {
+        Gerber g;
+        ASSERT_TRUE(parse("%ADD10R,2X1X0.5*%", g));
+        EXPECT_NEAR(copper(g).area(), 2.0 - M_PI * 0.0625, 0.01);
+    }
+    {
+        Gerber g;
+        ASSERT_TRUE(parse("%ADD10O,2X1X0.5*%", g));
+        EXPECT_NEAR(copper(g).area(), (1.0 + M_PI * 0.25) - M_PI * 0.0625, 0.01);
+    }
+    {
+        Gerber g;
+        ASSERT_TRUE(parse("%ADD10P,2X4X0X0.5*%", g));
+        EXPECT_NEAR(copper(g).area(), 2.0 - M_PI * 0.0625, 0.01);
+        // Escalar también escala el agujero.
+        g.scale(2, 2);
+        EXPECT_NEAR(g.apertures().at("10").hole.value_or(0), 1.0, 1e-12);
+    }
+    // El polígono regular gira alrededor del destello.
+    {
+        Gerber g;
+        ASSERT_TRUE(parse("%ADD10P,2X3X90*%", g));
+        const auto b = copper(g).bounds();
+        ASSERT_TRUE(b);
+        EXPECT_NEAR(b->xmin, -std::sqrt(3.0) / 2, 1e-3);
+        EXPECT_NEAR(b->xmax, std::sqrt(3.0) / 2, 1e-3);
+        EXPECT_NEAR(b->ymin, -0.5, 1e-3);
+        EXPECT_NEAR(b->ymax, 1.0, 1e-3);
+    }
+}

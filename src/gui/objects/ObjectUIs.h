@@ -84,6 +84,8 @@ public:
     /** @brief Crea el panel. @param parent Widget padre. */
     explicit GeometryObjectUI(QWidget* parent = nullptr);
     /** @brief Carga el objeto (`build_ui`): tabla de herramientas y parámetros de la primera. @param obj Objeto. */
+    /** @brief convert_units de las opciones: el diámetro nuevo, el pulido y la Z de las áreas. @param factor Factor. */
+    void scaleUnits(double factor);
     void build(GeometryObject& obj);
     /** @brief Herramientas elegidas en la tabla, o la única si no hay selección (`on_generatecnc_button_click`). @return Los identificadores. */
     std::vector<int> toolsForCnc() const;

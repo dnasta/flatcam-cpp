@@ -374,6 +374,23 @@ GeometryObjectUI::GeometryObjectUI(QWidget* parent) : GeometryObjectUIBase(paren
         pp_geometry_name_cb->setItemData(pp_geometry_name_cb->count() - 1, n, Qt::ToolTipRole);
     }
     pp_geometry_name_cb->setValue("default");
+    // to_form de las opciones geometry_* (faltaban: quedaban los valores fijos del panel, también en pulgadas).
+    {
+        bool ok = false;
+        const double dia = defCsv("geometry_cnctooldia").split(',').value(0).trimmed().toDouble(&ok);
+        if (ok) addtool_entry->setValue(dia);
+    }
+    polish_cb->setChecked(defBool("geometry_polish"));
+    polish_dia_entry->setValue(defNum("geometry_polish_dia", polish_dia_entry->value()));
+    polish_pressure_entry->setValue(defNum("geometry_polish_pressure", polish_pressure_entry->value()));
+    polish_travelz_entry->setValue(defNum("geometry_polish_travelz", polish_travelz_entry->value()));
+    polish_margin_entry->setValue(defNum("geometry_polish_margin", polish_margin_entry->value()));
+    polish_over_entry->setValue(defNum("geometry_polish_overlap", polish_over_entry->value()));
+    polish_method_combo->setIndexValue(defInt("geometry_polish_method"));  // FCComboBox2: por índice
+    exclusion_cb->setChecked(defBool("geometry_area_exclusion"));
+    area_shape_radio->setValue(defVariant("geometry_area_shape"));
+    strategy_radio->setValue(defVariant("geometry_area_strategy"));
+    over_z_entry->setValue(defNum("geometry_area_overz", over_z_entry->value()));
     connect(search_and_add_btn, &QPushButton::clicked, this, [this] { addTool(addtool_entry->value()); });
     connect(deltool_btn, &QPushButton::clicked, this, [this] { deleteTools(); });
     connect(addtool_from_db_btn, &QPushButton::clicked, this, [this] {
@@ -430,6 +447,12 @@ GeometryObjectUI::GeometryObjectUI(QWidget* parent) : GeometryObjectUIBase(paren
             if (!muted_) updateCutz();
         });
     connect(apply_param_to_all, &QPushButton::clicked, this, [this] { applyParamToAll(); });
+}
+
+void GeometryObjectUI::scaleUnits(double factor) {
+    for (FCDoubleSpinner* w : {addtool_entry, polish_dia_entry, polish_pressure_entry, polish_travelz_entry,
+                               polish_margin_entry, over_z_entry})
+        w->setValue(w->value() * factor);
 }
 
 void GeometryObjectUI::onToolEdit(QTableWidgetItem* item) {
