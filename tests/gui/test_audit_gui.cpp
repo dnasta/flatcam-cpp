@@ -1748,3 +1748,54 @@ TEST(GuiAudit, Round26FollowPanelOptionsInProjectsAndUnitsOfPolishIsolationAndCo
     EXPECT_NEAR(app.cornersTool->drill_dia_entry->value(), 0.5 / 25.4, 1e-3);
     app.onToggleUnitsClick();
 }
+
+TEST(GuiAudit, Round27PanelOptionsOfAProjectInOtherUnitsFollowQAndSave) {
+    OriginalBugsScope fixed(false);
+    QTemporaryDir tmp;
+    const QString file = tmp.filePath("in.FlatPrj");
+    const QString file2 = tmp.filePath("again.FlatPrj");
+    {
+        // Un proyecto guardado en pulgadas con el margen de 1 mm.
+        App app;
+        app.setUnitsAutoAnswer(true);
+        FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+        ASSERT_NE(logo, nullptr);
+        select(app, logo);
+        auto* ui = qobject_cast<GerberObjectUI*>(logo->propertiesUi());
+        ui->bbmargin_entry->setValue(1.0);
+        app.onToggleUnitsClick();  // a pulgadas
+        ASSERT_TRUE(app.saveProject(file));
+        app.onToggleUnitsClick();
+    }
+    {
+        // Abierto en mm y con Q antes de armar el panel: el margen sigue siendo 1 mm (0,0394").
+        App app;
+        app.setUnitsAutoAnswer(true);
+        ASSERT_TRUE(app.openProject(file));
+        FlatCAMObj* logo = app.collection()->objects().at(0);
+        app.onToggleUnitsClick();  // a pulgadas, sin el panel
+        select(app, logo);
+        auto* ui = qobject_cast<GerberObjectUI*>(logo->propertiesUi());
+        EXPECT_NEAR(ui->bbmargin_entry->value(), 1.0 / 25.4, 1e-3);
+        app.onToggleUnitsClick();
+    }
+    {
+        // Abierto en mm y guardado sin armar el panel: al reabrirlo, 1 mm.
+        App app;
+        ASSERT_TRUE(app.openProject(file));
+        // Una copia sin el panel también lleva el margen convertido.
+        app.onSelectAll();
+        const auto copies = app.copySelected();
+        ASSERT_EQ(copies.size(), 1u);
+        select(app, copies.front());
+        EXPECT_NEAR(qobject_cast<GerberObjectUI*>(copies.front()->propertiesUi())->bbmargin_entry->value(), 1.0, 1e-3);
+        app.collection()->remove(copies.front());
+        ASSERT_TRUE(app.saveProject(file2));
+    }
+    App app;
+    ASSERT_TRUE(app.openProject(file2));
+    FlatCAMObj* logo = app.collection()->objects().at(0);
+    select(app, logo);
+    auto* ui = qobject_cast<GerberObjectUI*>(logo->propertiesUi());
+    EXPECT_NEAR(ui->bbmargin_entry->value(), 1.0, 1e-3);
+}

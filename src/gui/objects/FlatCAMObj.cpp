@@ -270,15 +270,42 @@ QWidget* ExcellonObject::propertiesUi() {
 
 namespace flatcam::gui {
 
+void FlatCAMObj::scaleProjectOptions(std::initializer_list<const char*> keys, double f) {
+    if (f == 1.0 || !projectData["options"].isObject()) return;
+    JsonValue o = projectData["options"];
+    for (const char* k : keys) {
+        const JsonValue& v = o[k];
+        if (v.isNumber()) {
+            o.set(k, JsonValue::real(v.toDouble() * f));
+        } else if (v.isString()) {
+            QStringList parts = QString::fromStdString(v.text()).split(',');
+            bool all = !parts.isEmpty();
+            for (QString& p : parts) {
+                bool ok = false;
+                const double d = p.trimmed().toDouble(&ok);
+                if (!ok) {
+                    all = false;
+                    break;
+                }
+                p = QString::number(d * f, 'g', 12);
+            }
+            if (all) o.set(k, JsonValue::string(parts.join(", ").toStdString()));
+        }
+    }
+    projectData.set("options", o);
+}
+
 double GerberObject::convertUnits(Units units) {
     const double f = gerber_->convertUnits(units);
     if (ui_ && f != 1.0) static_cast<GerberObjectUI*>(ui_.get())->scaleUnits(f);
+    else scaleProjectOptions({"bboxmargin", "noncoppermargin"}, f);
     return f;
 }
 
 double ExcellonObject::convertUnits(Units units) {
     const double f = excellon_->convertUnits(units);
     if (ui_ && f != 1.0) static_cast<ExcellonObjectUI*>(ui_.get())->scaleUnits(f);
+    else scaleProjectOptions({"tooldia", "slot_tooldia"}, f);
     return f;
 }
 

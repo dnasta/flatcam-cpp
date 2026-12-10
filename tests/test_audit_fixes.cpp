@@ -1995,8 +1995,11 @@ TEST(AuditFixed, Round26GerberBufferKeepsRegionsPadsHolesAndShrinksClears) {
         const double before = Shape::unaryUnion(g.solidGeometry()).area();
         g.buffer(1.1, JoinStyle::Round, true);
         const double after = Shape::unaryUnion(g.solidGeometry()).area();
+        // Los pads crecen; la región (una zona) no cambia (escalarla tapaba los pads vecinos).
         EXPECT_GT(after, before);
-        EXPECT_NEAR(after, 1.21 * before, 0.05 * before);
+        EXPECT_LT(after, before + 1.5);
+        EXPECT_TRUE(Shape::unaryUnion(g.solidGeometry()).contains(Shape::point({0.5, 0.5})));
+        EXPECT_FALSE(Shape::unaryUnion(g.solidGeometry()).contains(Shape::point({10.2, 5})));
         // El agujero borrado sigue (el punto 5,5 no es cobre).
         EXPECT_FALSE(Shape::unaryUnion(g.solidGeometry()).contains(Shape::point({5, 5})));
     }
@@ -2011,5 +2014,50 @@ TEST(AuditFixed, Round26GerberBufferKeepsRegionsPadsHolesAndShrinksClears) {
         const double sd = reexportedSymDiff(g, g.solidGeometry());
         EXPECT_GE(sd, 0.0);
         EXPECT_LT(sd, 0.05);
+    }
+}
+
+TEST(AuditFixed, Round27BufferFactorKeepsZonesAndEditsAndNegativeDistanceClears) {
+    OriginalBugsScope fixed(false);
+    auto parts = [](const Gerber& g) { return Shape::unaryUnion(g.solidGeometry()).parts().size(); };
+    // Una zona y un pad a 1 mm: con factor el pad crece y no se tocan (antes la zona escalada tapaba el pad).
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,1*%", "G36*", "X0Y0D02*", "X40000000Y0D01*",
+                                  "X40000000Y20000000D01*", "X0Y20000000D01*", "X0Y0D01*", "G37*", "D10*",
+                                  "X41500000Y15000000D03*", "M02*"}));
+        ASSERT_EQ(parts(g), 2u);
+        g.buffer(1.1, JoinStyle::Round, true);
+        EXPECT_EQ(parts(g), 2u);
+        EXPECT_GE(reexportedSymDiff(g, g.solidGeometry()), 0.0);
+        EXPECT_LT(reexportedSymDiff(g, g.solidGeometry()), 0.01);
+    }
+    // Una pista cortada (como la deja la goma del editor) no se vuelve a unir.
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,0.5*%", "D10*", "X5000000Y0D02*",
+                                  "X15000000Y0D01*", "M02*"}));
+        auto aps = g.apertures();
+        for (ApertureGeometry& el : aps.at("10").geometry)
+            if (el.solid) el.solid = el.solid->difference(Shape::box(8, -1, 12, 1));
+        ShapeList solid;
+        for (const ApertureGeometry& el : aps.at("10").geometry)
+            if (el.solid) solid.push_back(*el.solid);
+        g.restore(solid, g.followGeometry(), aps, 3, 6, "");
+        ASSERT_EQ(parts(g), 2u);
+        g.buffer(1.1, JoinStyle::Round, true);
+        EXPECT_EQ(parts(g), 2u);
+    }
+    // Con distancia negativa, un borrado que el cobre posterior vuelve a tapar no corta el pad al exportar.
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10O,1X3*%", "%ADD11C,1*%", "D10*",
+                                  "X10000000Y0D03*", "%LPC*%", "D11*", "X10000000Y0D03*", "%LPD*%",
+                                  "X10000000Y0D03*", "M02*"}));
+        g.buffer(-0.2, JoinStyle::Mitre, false);
+        EXPECT_EQ(parts(g), 1u);
+        const double sd = reexportedSymDiff(g, g.solidGeometry());
+        EXPECT_GE(sd, 0.0);
+        EXPECT_LT(sd, 0.02);
     }
 }

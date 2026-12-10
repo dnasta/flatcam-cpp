@@ -1223,25 +1223,44 @@ void Gerber::buffer(double distance, JoinStyle join, bool factor) {
 
 void Gerber::bufferFixed(double distance, JoinStyle join, bool factor) {
     // Corregido (errores del original): con distancia, lo borrado (LPC) se achica lo que crece el cobre (antes crecía
-    // y el agujero exportado salía más grande que el que se ve); con factor, cada elemento se rehace con la apertura
-    // escalada (los destellos C, R, O y P con createFlashGeometry, con su agujero; las macros, las regiones y lo que no
-    // tiene tamaño se escalan alrededor de su destello o de su centro; antes las regiones, los pads O y P y lo borrado
-    // desaparecían o volvían a ser cobre) y el cobre se rearma respetando lo borrado en el orden del archivo.
+    // y el agujero exportado salía más grande que el que se ve), sin contar lo que el cobre posterior vuelve a tapar;
+    // con factor, cada elemento se rehace con la apertura escalada si su figura todavía es la de su apertura (los
+    // destellos C, R, O y P con createFlashGeometry, con su agujero; los trazos C y R desde su línea), las macros se
+    // escalan alrededor de su destello, lo que cambió (la goma, el editor) crece lo mismo que la apertura y las regiones
+    // no cambian (antes las regiones, los pads O y P y lo borrado desaparecían o volvían a ser cobre); el cobre se rearma
+    // respetando lo borrado en el orden del archivo.
     const int steps = options_.circleSteps;
     const auto isFlashType = [](const std::string& t) { return t == "C" || t == "R" || t == "O" || t == "P"; };
+    const auto seqKey = [](long long q) { return q < 0 ? LLONG_MAX : q; };
     if (!factor) {
-        for (Shape& s : solidGeometry()) s = s.buffer(distance, steps, join);
+        // Los sólidos de antes, con su orden, para saber qué cobre posterior tapa cada borrado.
+        std::vector<std::pair<long long, Shape>> solidsBefore;
+        for (const auto& entry : apertures_)
+            for (const ApertureGeometry& g : entry.second.geometry)
+                if (g.solid && !g.solid->isEmpty() && g.solid->area() > 0)
+                    solidsBefore.push_back({seqKey(g.seq), *g.solid});
+        auto uncovered = [&](const Shape& k, long long q) {
+            ShapeList later;
+            for (const auto& [sq, sh] : solidsBefore)
+                if (sq > q && sh.intersects(k)) later.push_back(sh);
+            return later.empty() ? k : k.difference(Shape::unaryUnion(later));
+        };
+        // Sobre la unión, con las fisuras de ancho cero cerradas (un borrado tapado después por el mismo cobre deja
+        // costuras que, al achicar, se abrían y partían el pad).
+        if (!solidGeometry().empty()) {
+            const Shape healed = Shape::unaryUnion(solidGeometry()).buffer(1e-7, steps, join).buffer(-1e-7, steps, join);
+            solidGeometry() = {healed.buffer(distance, steps, join)};
+        }
         for (auto& [id, ap] : apertures_) {
             const Aperture before = ap;
             for (ApertureGeometry& g : ap.geometry) {
                 if (g.solid) g.solid = g.solid->buffer(distance, steps, join);
-                if (g.clear && g.clear->area() > 0) {
-                    g.clear = g.clear->buffer(-distance, steps, join);
-                } else if (g.clear && g.clear->type() == ShapeType::Point && !g.clear->isEmpty() &&
-                           isFlashType(before.type)) {
-                    g.clear = createFlashGeometry(g.clear->coordinates().front(), before, steps)
-                                  .buffer(-distance, steps, join);
-                }
+                std::optional<Shape> k;
+                if (g.clear && g.clear->area() > 0) k = *g.clear;
+                else if (g.clear && g.clear->type() == ShapeType::Point && !g.clear->isEmpty() &&
+                         isFlashType(before.type))
+                    k = createFlashGeometry(g.clear->coordinates().front(), before, steps);
+                if (k) g.clear = uncovered(*k, seqKey(g.seq)).buffer(-distance, steps, join);
             }
             ap.geometry.erase(std::remove_if(ap.geometry.begin(), ap.geometry.end(),
                                              [](const ApertureGeometry& g) {
@@ -1260,8 +1279,34 @@ void Gerber::bufferFixed(double distance, JoinStyle join, bool factor) {
         return;
     }
     const double f = distance;
+    // La figura que da una apertura sobre un seguimiento (nada si no se sabe armar).
+    auto shapeFrom = [&](const Aperture& a, const std::optional<Shape>& follow) -> std::optional<Shape> {
+        if (!follow || follow->isEmpty()) return std::nullopt;
+        if (follow->type() == ShapeType::Point) {
+            if (isFlashType(a.type)) return createFlashGeometry(follow->coordinates().front(), a, steps);
+            return std::nullopt;
+        }
+        if (follow->type() != ShapeType::LineString || !a.size || *a.size <= 0) return std::nullopt;
+        if (a.type == "C") return follow->buffer(*a.size / 2, steps);
+        if (a.type == "R") {
+            const auto pts = follow->coordinates();
+            ShapeList parts;
+            for (std::size_t i = 0; i < pts.size(); ++i) {
+                const Point2D& p0 = pts[i];
+                const Point2D& p1 = pts[i + 1 < pts.size() ? i + 1 : i];
+                const Shape ra = Shape::box(p0.x - a.width / 2, p0.y - a.height / 2, p0.x + a.width / 2,
+                                            p0.y + a.height / 2);
+                const Shape rb = Shape::box(p1.x - a.width / 2, p1.y - a.height / 2, p1.x + a.width / 2,
+                                            p1.y + a.height / 2);
+                parts.push_back(Shape::unaryUnion({ra, rb}).convexHull());
+            }
+            return Shape::unaryUnion(parts);
+        }
+        return std::nullopt;
+    };
     for (auto& entry : apertures_) {
         Aperture& ap = entry.second;
+        const Aperture before = ap;
         if (ap.type == "R" || ap.type == "O") {
             ap.width *= f;
             ap.height *= f;
@@ -1270,46 +1315,39 @@ void Gerber::bufferFixed(double distance, JoinStyle join, bool factor) {
         }
         if (ap.size) ap.size = *ap.size * f;
         if (ap.hole) ap.hole = *ap.hole * f;
-        // La figura nueva de un elemento (sólido o borrado) con la apertura escalada.
+        // Lo que crece cada lado con la apertura escalada.
+        double width = 0;
+        if (before.type == "C") width = before.size.value_or(0);
+        else if (before.type == "R" || before.type == "O") width = std::min(before.width, before.height);
+        else if (before.type == "P") width = before.diam;
+        const double grow = (f - 1) * width / 2;
         auto rebuild = [&](const Shape& old, const std::optional<Shape>& follow) -> Shape {
-            if (follow && !follow->isEmpty() && follow->type() == ShapeType::Point) {
-                const Point2D c = follow->coordinates().front();
-                if (isFlashType(ap.type)) return createFlashGeometry(c, ap, steps);
-                return old.scale(f, f, c);
-            }
-            if (follow && !follow->isEmpty() && follow->type() == ShapeType::LineString && ap.size && *ap.size > 0) {
-                if (ap.type == "C") return follow->buffer(*ap.size / 2, steps);
-                if (ap.type == "R") {
-                    const auto pts = follow->coordinates();
-                    ShapeList parts;
-                    for (std::size_t i = 0; i < pts.size(); ++i) {
-                        const Point2D& a = pts[i];
-                        const Point2D& b = pts[i + 1 < pts.size() ? i + 1 : i];
-                        const Shape ra = Shape::box(a.x - ap.width / 2, a.y - ap.height / 2, a.x + ap.width / 2,
-                                                    a.y + ap.height / 2);
-                        const Shape rb = Shape::box(b.x - ap.width / 2, b.y - ap.height / 2, b.x + ap.width / 2,
-                                                    b.y + ap.height / 2);
-                        parts.push_back(Shape::unaryUnion({ra, rb}).convexHull());
-                    }
-                    return Shape::unaryUnion(parts);
-                }
-            }
             if (old.isEmpty()) return old;
-            return old.scale(f, f, old.centroid());
+            if (const auto was = shapeFrom(before, follow)) {
+                const double a = old.area();
+                if (was->symmetricDifference(old).area() <= std::max(0.003 * a, 1e-9))
+                    if (const auto now = shapeFrom(ap, follow)) return *now;
+            }
+            if (before.type == "AM" && follow && !follow->isEmpty() && follow->type() == ShapeType::Point)
+                return old.scale(f, f, follow->coordinates().front());
+            if (grow != 0) return old.buffer(grow, steps);
+            return old;  // las regiones y lo que no tiene apertura no cambian
         };
         for (ApertureGeometry& g : ap.geometry) {
             if (g.solid) g.solid = rebuild(*g.solid, g.follow);
-            if (g.clear) g.clear = g.clear->area() > 0 || !isFlashType(ap.type) ? rebuild(*g.clear, g.follow)
-                                                                                 : rebuild(*g.clear, g.clear);
+            if (g.clear) {
+                if (g.clear->area() > 0) g.clear = rebuild(*g.clear, g.follow);
+                else if (g.clear->type() == ShapeType::Point && !g.clear->isEmpty() && isFlashType(ap.type))
+                    g.clear = createFlashGeometry(g.clear->coordinates().front(), ap, steps);
+            }
         }
     }
     // El cobre: los elementos en el orden del archivo (lo agregado después, al final), restando lo borrado.
     std::vector<const ApertureGeometry*> els;
-    for (const auto& [id, ap] : apertures_)
-        for (const ApertureGeometry& g : ap.geometry) els.push_back(&g);
-    std::stable_sort(els.begin(), els.end(), [](const ApertureGeometry* a, const ApertureGeometry* b) {
-        const long long sa = a->seq < 0 ? LLONG_MAX : a->seq, sb = b->seq < 0 ? LLONG_MAX : b->seq;
-        return sa < sb;
+    for (const auto& entry : apertures_)
+        for (const ApertureGeometry& g : entry.second.geometry) els.push_back(&g);
+    std::stable_sort(els.begin(), els.end(), [&](const ApertureGeometry* x, const ApertureGeometry* y) {
+        return seqKey(x->seq) < seqKey(y->seq);
     });
     Shape copper;
     ShapeList pending;

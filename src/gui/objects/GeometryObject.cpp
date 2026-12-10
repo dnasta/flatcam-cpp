@@ -414,6 +414,10 @@ double GeometryObject::convertUnits(Units units) {
         if (reproduceOriginalBugs()) t.solidGeometry.clear();
     }
     if (ui_) static_cast<GeometryObjectUI*>(ui_.get())->scaleUnits(factor);
+    else
+        scaleProjectOptions({"cnctooldia", "polish_dia", "polish_pressure", "polish_travelz", "polish_margin",
+                             "area_overz"},
+                            factor);
     return factor;
 }
 

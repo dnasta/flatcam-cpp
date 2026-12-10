@@ -193,7 +193,7 @@ void GerberObjectUI::build(GerberObject& obj) {
     obj_ = &obj;
     if (!optionsLoaded_) {
         optionsLoaded_ = true;
-        if (obj.projectData["options"].isObject()) loadOptions(obj.projectData["options"], obj.projectOptionsScale);
+        if (obj.projectData["options"].isObject()) loadOptions(obj.projectData["options"], 1.0);
     }
     name_entry->setText(obj.name());
     plot_cb->setChecked(obj.plotEnabled());
@@ -347,7 +347,7 @@ void ExcellonObjectUI::build(ExcellonObject& obj) {
     obj_ = &obj;
     if (!optionsLoaded_) {
         optionsLoaded_ = true;
-        if (obj.projectData["options"].isObject()) loadOptions(obj.projectData["options"], obj.projectOptionsScale);
+        if (obj.projectData["options"].isObject()) loadOptions(obj.projectData["options"], 1.0);
     }
     name_entry->setText(obj.name());
     plot_cb->setChecked(obj.plotEnabled());
@@ -708,7 +708,7 @@ void GeometryObjectUI::build(GeometryObject& obj) {
     obj_ = &obj;
     if (!optionsLoaded_) {
         optionsLoaded_ = true;
-        if (obj.projectData["options"].isObject()) loadOptions(obj.projectData["options"], obj.projectOptionsScale);
+        if (obj.projectData["options"].isObject()) loadOptions(obj.projectData["options"], 1.0);
     }
     muted_ = true;
     name_entry->setText(obj.name());
