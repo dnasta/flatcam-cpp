@@ -269,6 +269,8 @@ public:
                          const std::vector<std::string>& added);
 
 private:
+    /// Gerber::buffer con los errores del original corregidos (ver el .cpp).
+    void bufferFixed(double distance, JoinStyle join, bool factor);
     /**
      * @brief Solo con las correcciones: a los elementos agregados después de leer el archivo (seq -1: fiduciales,
      * marcas, robo de cobre, código QR...) les da un ApertureGeometry::seq creciente desde el mayor que haya, en el

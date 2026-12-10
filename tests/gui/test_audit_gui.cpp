@@ -24,6 +24,7 @@
 #include "gui/editors/GeoEditor.h"
 #include "gui/tools/CutOutTool.h"
 #include "gui/tools/DrillingTool.h"
+#include "gui/tools/CornersTool.h"
 #include "gui/widgets/RadioSet.h"
 #include "gui/tools/TransformTool.h"
 #include "gui/tools/DblSidedTool.h"
@@ -1673,5 +1674,77 @@ TEST(GuiAudit, Round25SolidMulticolorInProjectsAndGeometryAndDrillingPanelPrefer
     select(app, geo2);
     auto* gui2 = qobject_cast<GeometryObjectUI*>(geo2->propertiesUi());
     EXPECT_NEAR(gui2->addtool_entry->value(), 1.5 / 25.4, 1e-3);
+    app.onToggleUnitsClick();
+}
+
+TEST(GuiAudit, Round26FollowPanelOptionsInProjectsAndUnitsOfPolishIsolationAndCorners) {
+    OriginalBugsScope fixed(false);
+    QTemporaryDir tmp;
+    const QString file = tmp.filePath("r26.FlatPrj");
+    {
+        App app;
+        app.preferences()->set("global_app_level", JsonValue::string("a"));
+        // "Seguir" y "Mostrar la tabla" de las preferencias.
+        app.preferences()->set("gerber_follow", JsonValue::boolean(true));
+        app.preferences()->set("gerber_aperture_display", JsonValue::boolean(true));
+        FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+        ASSERT_NE(logo, nullptr);
+        select(app, logo);
+        auto* ui = qobject_cast<GerberObjectUI*>(logo->propertiesUi());
+        EXPECT_TRUE(static_cast<GerberObject*>(logo)->plotFollow());
+        EXPECT_TRUE(ui->follow_cb->isChecked());
+        EXPECT_TRUE(ui->aperture_table_visibility_cb->isChecked());
+        ui->bbmargin_entry->setValue(0.7);
+        // Lo escrito en el panel de la Geometría se guarda con el proyecto.
+        auto* geo = dynamic_cast<GeometryObject*>(app.newGeometryObject());
+        ASSERT_NE(geo, nullptr);
+        select(app, geo);
+        auto* gui = qobject_cast<GeometryObjectUI*>(geo->propertiesUi());
+        gui->polish_cb->setChecked(true);
+        gui->polish_dia_entry->setValue(3.0);
+        gui->polish_margin_entry->setValue(1.5);
+        ASSERT_TRUE(app.saveProject(file));
+    }
+    {
+        App again;
+        again.preferences()->set("global_app_level", JsonValue::string("a"));
+        ASSERT_TRUE(again.openProject(file));
+        FlatCAMObj* logo = nullptr;
+        GeometryObject* geo = nullptr;
+        for (FlatCAMObj* o : again.collection()->objects()) {
+            if (o->kind() == ObjectKind::Gerber) logo = o;
+            if (o->kind() == ObjectKind::Geometry) geo = static_cast<GeometryObject*>(o);
+        }
+        ASSERT_TRUE(logo && geo);
+        select(again, logo);
+        auto* ui = qobject_cast<GerberObjectUI*>(logo->propertiesUi());
+        EXPECT_TRUE(ui->follow_cb->isChecked());
+        EXPECT_DOUBLE_EQ(ui->bbmargin_entry->value(), 0.7);
+        select(again, geo);
+        auto* gui = qobject_cast<GeometryObjectUI*>(geo->propertiesUi());
+        EXPECT_TRUE(gui->polish_cb->isChecked());
+        EXPECT_DOUBLE_EQ(gui->polish_dia_entry->value(), 3.0);
+        EXPECT_DOUBLE_EQ(gui->polish_margin_entry->value(), 1.5);
+    }
+    // La tecla Q escala el pulido, el diámetro nuevo de Isolation y el taladro de las marcas de esquina.
+    App app;
+    app.setUnitsAutoAnswer(true);
+    app.onToggleUnitsClick();  // a pulgadas
+    auto p = [&](const char* k) { return app.preferences()->value(k).toDouble(); };
+    EXPECT_NEAR(p("geometry_polish_dia"), 10.0 / 25.4, 1e-3);
+    EXPECT_NEAR(p("geometry_polish_travelz"), 2.0 / 25.4, 1e-3);
+    EXPECT_NEAR(p("geometry_polish_pressure"), -1.0 / 25.4, 1e-3);
+    EXPECT_NEAR(p("tools_iso_newdia"), 0.1 / 25.4, 1e-3);
+    EXPECT_NEAR(p("tools_corners_drill_dia"), 0.5 / 25.4, 1e-3);
+    auto* geo = dynamic_cast<GeometryObject*>(app.newGeometryObject());
+    select(app, geo);
+    auto* gui = qobject_cast<GeometryObjectUI*>(geo->propertiesUi());
+    EXPECT_NEAR(gui->polish_dia_entry->value(), 10.0 / 25.4, 1e-3);
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    select(app, logo);
+    app.ui()->isolation_btn->trigger();
+    EXPECT_NEAR(app.isolationTool->new_tooldia_entry->value(), 0.1 / 25.4, 1e-3);
+    app.ui()->corners_tool_btn->trigger();
+    EXPECT_NEAR(app.cornersTool->drill_dia_entry->value(), 0.5 / 25.4, 1e-3);
     app.onToggleUnitsClick();
 }

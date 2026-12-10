@@ -4,6 +4,7 @@
  * los `build_ui` de `FlatCAMGerber.py` y `FlatCAMExcellon.py`).
  */
 #pragma once
+#include "io/JsonValue.h"
 
 #include <functional>
 
@@ -31,6 +32,11 @@ public:
      * @brief Carga el objeto en el panel (`build_ui`): nombre, dibujo y, si está visible, la tabla de aperturas.
      * @param obj Objeto.
      */
+    /** @brief to_form de las opciones guardadas en el proyecto (los campos del panel). @param o Opciones. @param f Factor
+     * de unidades de los largos. */
+    void loadOptions(const JsonValue& o, double f);
+    /** @brief read_form: escribe en las opciones los campos del panel. @param o Opciones. */
+    void saveOptions(JsonValue& o) const;
     void build(GerberObject& obj);
     /** @brief convert_units de las opciones del objeto: los márgenes del panel. @param factor Factor de escala. */
     void scaleUnits(double factor);
@@ -41,6 +47,7 @@ public:
 private:
     void buildAperturesTable(GerberObject& obj);
     GerberObject* obj_{nullptr};
+    bool optionsLoaded_{false};  ///< Ya se cargaron las opciones del proyecto.
 };
 
 /** @brief Propiedades de un Excellon (`ExcellonObjectUI`). */
@@ -55,6 +62,11 @@ public:
      * agujeros y ranuras de cada una y los totales.
      * @param obj Objeto.
      */
+    /** @brief to_form de las opciones guardadas en el proyecto (los campos del panel). @param o Opciones. @param f Factor
+     * de unidades de los largos. */
+    void loadOptions(const JsonValue& o, double f);
+    /** @brief read_form: escribe en las opciones los campos del panel. @param o Opciones. */
+    void saveOptions(JsonValue& o) const;
     void build(ExcellonObject& obj);
     /** @brief convert_units de las opciones del objeto: los diámetros del fresado. @param factor Factor de escala. */
     void scaleUnits(double factor);
@@ -68,6 +80,7 @@ public:
 private:
     void onRowSelectionChange();
     ExcellonObject* obj_{nullptr};
+    bool optionsLoaded_{false};  ///< Ya se cargaron las opciones del proyecto.
 };
 
 /**
@@ -86,6 +99,11 @@ public:
     /** @brief Carga el objeto (`build_ui`): tabla de herramientas y parámetros de la primera. @param obj Objeto. */
     /** @brief convert_units de las opciones: el diámetro nuevo, el pulido y la Z de las áreas. @param factor Factor. */
     void scaleUnits(double factor);
+    /** @brief to_form de las opciones guardadas en el proyecto (los campos del panel). @param o Opciones. @param f Factor
+     * de unidades de los largos. */
+    void loadOptions(const JsonValue& o, double f);
+    /** @brief read_form: escribe en las opciones los campos del panel. @param o Opciones. */
+    void saveOptions(JsonValue& o) const;
     void build(GeometryObject& obj);
     /** @brief Herramientas elegidas en la tabla, o la única si no hay selección (`on_generatecnc_button_click`). @return Los identificadores. */
     std::vector<int> toolsForCnc() const;
@@ -126,6 +144,7 @@ private:
     std::vector<int> selectedRows() const;
     int toolAt(int row) const;
     GeometryObject* obj_{nullptr};
+    bool optionsLoaded_{false};  ///< Ya se cargaron las opciones del proyecto.
     bool oldPpState_{false};          ///< `old_pp_state`: profundidad múltiple antes de elegir hpgl.
     bool oldToolchangeState_{false};  ///< `old_toolchangeg_state`: cambio de herramienta antes de elegir hpgl.
     double oldCutz_{0};               ///< `old_cutz`: la Z de corte antes de elegir una punta en V.

@@ -12,6 +12,7 @@
 
 #include "gui/objects/CNCJobObject.h"
 #include "gui/objects/GeometryObject.h"
+#include "gui/objects/ObjectUIs.h"
 #include "gui/objects/DocumentObject.h"
 
 namespace flatcam::gui {
@@ -448,6 +449,10 @@ JsonValue objectOptions(const FlatCAMObj& obj, const char* kind, const JsonValue
     if (k == "gerber" || k == "excellon" || k == "geometry")
         o.set("multicolored", JsonValue::boolean(obj.plotMulticolored()));
     if (const auto* g = dynamic_cast<const GerberObject*>(&obj)) o.set("follow", JsonValue::boolean(g->plotFollow()));
+    // read_form: los campos del panel ya armado (faltaba: lo escrito se perdía al reabrir el proyecto).
+    if (auto* p = qobject_cast<const GerberObjectUI*>(obj.builtUi())) p->saveOptions(o);
+    if (auto* p = qobject_cast<const ExcellonObjectUI*>(obj.builtUi())) p->saveOptions(o);
+    if (auto* p = qobject_cast<const GeometryObjectUI*>(obj.builtUi())) p->saveOptions(o);
     const auto* geo = dynamic_cast<const GeometryObject*>(&obj);
     if (geo && geo->optionBounds()) {
         const auto& ob = *geo->optionBounds();

@@ -1982,3 +1982,34 @@ TEST(AuditFixed, Round25ApertureHolesAndPolygonRotationAroundTheFlash) {
         EXPECT_NEAR(b->ymax, 1.0, 1e-3);
     }
 }
+
+TEST(AuditFixed, Round26GerberBufferKeepsRegionsPadsHolesAndShrinksClears) {
+    OriginalBugsScope fixed(false);
+    // Con factor: la región, el pad O, el agujero de la C y lo borrado siguen (antes el cobre pasaba de 102 a 0,95).
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10O,2X1*%", "%ADD11C,1X0.5*%", "%ADD12C,0.4*%",
+                                  "D10*", "X20000000Y0D03*", "D11*", "X30000000Y0D03*", "G36*", "X0Y0D02*",
+                                  "X10000000Y0D01*", "X10000000Y10000000D01*", "X0Y10000000D01*", "X0Y0D01*", "G37*",
+                                  "%LPC*%", "D12*", "X5000000Y5000000D03*", "M02*"}));
+        const double before = Shape::unaryUnion(g.solidGeometry()).area();
+        g.buffer(1.1, JoinStyle::Round, true);
+        const double after = Shape::unaryUnion(g.solidGeometry()).area();
+        EXPECT_GT(after, before);
+        EXPECT_NEAR(after, 1.21 * before, 0.05 * before);
+        // El agujero borrado sigue (el punto 5,5 no es cobre).
+        EXPECT_FALSE(Shape::unaryUnion(g.solidGeometry()).contains(Shape::point({5, 5})));
+    }
+    // Con distancia: lo borrado se achica, y el exportado se vuelve a leer igual que la geometría.
+    {
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,4*%", "%ADD11C,2*%", "D10*", "X0Y0D03*",
+                                  "%LPC*%", "D11*", "X0Y0D03*", "M02*"}));
+        g.buffer(0.2, JoinStyle::Round, false);
+        const double area = Shape::unaryUnion(g.solidGeometry()).area();
+        EXPECT_NEAR(area, M_PI * (2.2 * 2.2 - 0.8 * 0.8), 0.05);
+        const double sd = reexportedSymDiff(g, g.solidGeometry());
+        EXPECT_GE(sd, 0.0);
+        EXPECT_LT(sd, 0.05);
+    }
+}

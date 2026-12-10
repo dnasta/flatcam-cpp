@@ -157,9 +157,13 @@ void App::scaleDefaults(double factor) {
     }
     // Corregido: el original no escala la punta en V de las Geometrías (`geometry_vtipdia` no está en `dimensions`):
     // en pulgadas quedaba 0,1" (2,54 mm), más ancha que la fresa, y la Z de corte de una herramienta en V salía en 0.
+    // Lo mismo con el pulido, el diámetro nuevo de Isolation, el taladro de Marcas de esquina y el avance de la sonda
+    // de la autonivelación (en pulgadas, el pulido salía de 10" y el taladro de 0,5").
     if (!reproduceOriginalBugs())
-        if (const auto f = toFloat(p->value("geometry_vtipdia")); f && *f != 0)
-            p->set("geometry_vtipdia", decFormat(*f * factor, dec));
+        for (const char* k : {"geometry_vtipdia", "geometry_polish_dia", "geometry_polish_pressure",
+                              "geometry_polish_travelz", "geometry_polish_margin", "tools_iso_newdia",
+                              "tools_corners_drill_dia", "cncjob_al_probe_fr"})
+            if (const auto f = toFloat(p->value(k)); f && *f != 0) p->set(k, decFormat(*f * factor, dec));
 }
 
 void App::setScreenUnits(const QString& units) { ui_->units_label->setText("[" + units.toLower() + "]"); }

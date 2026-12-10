@@ -156,6 +156,7 @@ GerberObject::GerberObject(QString name, std::unique_ptr<Gerber> gerber)
     fillColor = colorFromFlatCam(defStr("gerber_plot_fill"));
     setPlotSolid(defBool("gerber_solid"));
     setPlotMulticolored(defBool("gerber_multicolored"));
+    setPlotFollow(defBool("gerber_follow"));  // faltaba: la opción "Seguir" de las preferencias
 }
 
 PlotLayerData GerberObject::plotData() const {

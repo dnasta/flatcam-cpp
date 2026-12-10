@@ -34,6 +34,86 @@ QString fmt(double v) { return QString::number(v, 'f', kDecimals); }
 
 }  // namespace
 
+namespace {
+/// Un número de las opciones (número o texto; de una lista separada por comas, el primero).
+std::optional<double> optNum(const JsonValue& o, const char* k) {
+    const JsonValue& v = o[k];
+    if (v.isNumber()) return v.toDouble();
+    if (v.isString()) {
+        bool ok = false;
+        const double d = QString::fromStdString(v.text()).split(',').value(0).trimmed().toDouble(&ok);
+        if (ok) return d;
+    }
+    return std::nullopt;
+}
+void loadNum(FCDoubleSpinner* w, const JsonValue& o, const char* k, double f) {
+    if (const auto v = optNum(o, k)) w->setValue(*v * f);
+}
+void loadBool(QCheckBox* w, const JsonValue& o, const char* k) {
+    if (o[k].isBool()) w->setChecked(o[k].toBool());
+}
+void loadRadio(RadioSet* w, const JsonValue& o, const char* k) {
+    if (o[k].isString()) w->setValue(QString::fromStdString(o[k].text()));
+}
+JsonValue numValue(double v) { return JsonValue::real(v); }
+}  // namespace
+
+void GerberObjectUI::loadOptions(const JsonValue& o, double f) {
+    loadNum(bbmargin_entry, o, "bboxmargin", f);
+    loadBool(bbrounded_cb, o, "bboxrounded");
+    loadNum(noncopper_margin_entry, o, "noncoppermargin", f);
+    loadBool(noncopper_rounded_cb, o, "noncopperrounded");
+    loadBool(aperture_table_visibility_cb, o, "aperture_display");
+}
+
+void GerberObjectUI::saveOptions(JsonValue& o) const {
+    o.set("bboxmargin", numValue(bbmargin_entry->value()));
+    o.set("bboxrounded", JsonValue::boolean(bbrounded_cb->isChecked()));
+    o.set("noncoppermargin", numValue(noncopper_margin_entry->value()));
+    o.set("noncopperrounded", JsonValue::boolean(noncopper_rounded_cb->isChecked()));
+    o.set("aperture_display", JsonValue::boolean(aperture_table_visibility_cb->isChecked()));
+}
+
+void ExcellonObjectUI::loadOptions(const JsonValue& o, double f) {
+    loadNum(tooldia_entry, o, "tooldia", f);
+    loadNum(slot_tooldia_entry, o, "slot_tooldia", f);
+}
+
+void ExcellonObjectUI::saveOptions(JsonValue& o) const {
+    o.set("tooldia", numValue(tooldia_entry->value()));
+    o.set("slot_tooldia", numValue(slot_tooldia_entry->value()));
+}
+
+void GeometryObjectUI::loadOptions(const JsonValue& o, double f) {
+    loadNum(addtool_entry, o, "cnctooldia", f);
+    loadBool(polish_cb, o, "polish");
+    loadNum(polish_dia_entry, o, "polish_dia", f);
+    loadNum(polish_pressure_entry, o, "polish_pressure", f);
+    loadNum(polish_travelz_entry, o, "polish_travelz", f);
+    loadNum(polish_margin_entry, o, "polish_margin", f);
+    loadNum(polish_over_entry, o, "polish_overlap", 1.0);
+    if (const auto m = optNum(o, "polish_method")) polish_method_combo->setIndexValue(static_cast<int>(*m));
+    loadBool(exclusion_cb, o, "area_exclusion");
+    loadRadio(area_shape_radio, o, "area_shape");
+    loadRadio(strategy_radio, o, "area_strategy");
+    loadNum(over_z_entry, o, "area_overz", f);
+}
+
+void GeometryObjectUI::saveOptions(JsonValue& o) const {
+    o.set("cnctooldia", JsonValue::string(QString::number(addtool_entry->value(), 'g', 12).toStdString()));
+    o.set("polish", JsonValue::boolean(polish_cb->isChecked()));
+    o.set("polish_dia", numValue(polish_dia_entry->value()));
+    o.set("polish_pressure", numValue(polish_pressure_entry->value()));
+    o.set("polish_travelz", numValue(polish_travelz_entry->value()));
+    o.set("polish_margin", numValue(polish_margin_entry->value()));
+    o.set("polish_overlap", numValue(polish_over_entry->value()));
+    o.set("polish_method", JsonValue::integer(polish_method_combo->currentIndex()));
+    o.set("area_exclusion", JsonValue::boolean(exclusion_cb->isChecked()));
+    o.set("area_shape", JsonValue::string(area_shape_radio->value().toString().toStdString()));
+    o.set("area_strategy", JsonValue::string(strategy_radio->value().toString().toStdString()));
+    o.set("area_overz", numValue(over_z_entry->value()));
+}
+
 GerberObjectUI::GerberObjectUI(QWidget* parent) : GerberObjectUIBase(parent) {
     setupUi();
     // set_ui: lo que depende del nivel (global_app_level).
@@ -47,6 +127,7 @@ GerberObjectUI::GerberObjectUI(QWidget* parent) : GerberObjectUIBase(parent) {
     bbrounded_cb->setChecked(defBool("gerber_bboxrounded"));
     noncopper_margin_entry->setValue(defNum("gerber_noncoppermargin"));
     noncopper_rounded_cb->setChecked(defBool("gerber_noncopperrounded"));
+    aperture_table_visibility_cb->setChecked(defBool("gerber_aperture_display"));
     connect(follow_cb, &QCheckBox::toggled, this, [this](bool on) {
         if (!obj_) return;
         obj_->setPlotFollow(on);
@@ -110,12 +191,18 @@ void ExcellonObjectUI::scaleUnits(double factor) {
 
 void GerberObjectUI::build(GerberObject& obj) {
     obj_ = &obj;
+    if (!optionsLoaded_) {
+        optionsLoaded_ = true;
+        if (obj.projectData["options"].isObject()) loadOptions(obj.projectData["options"], obj.projectOptionsScale);
+    }
     name_entry->setText(obj.name());
     plot_cb->setChecked(obj.plotEnabled());
-    const QSignalBlocker b1(solid_cb), b2(multicolored_cb);
+    const QSignalBlocker b1(solid_cb), b2(multicolored_cb), b3(follow_cb);
+    follow_cb->setChecked(obj.plotFollow());
     solid_cb->setChecked(obj.plotSolid());
     multicolored_cb->setChecked(obj.plotMulticolored());
     apertures_table->setVisible(aperture_table_visibility_cb->isChecked());
+    mark_all_cb->setVisible(aperture_table_visibility_cb->isChecked());
     if (aperture_table_visibility_cb->isChecked()) buildAperturesTable(obj);
 }
 
@@ -258,6 +345,10 @@ void ExcellonObjectUI::onRowSelectionChange() {
 
 void ExcellonObjectUI::build(ExcellonObject& obj) {
     obj_ = &obj;
+    if (!optionsLoaded_) {
+        optionsLoaded_ = true;
+        if (obj.projectData["options"].isObject()) loadOptions(obj.projectData["options"], obj.projectOptionsScale);
+    }
     name_entry->setText(obj.name());
     plot_cb->setChecked(obj.plotEnabled());
     {
@@ -615,6 +706,10 @@ std::vector<int> GeometryObjectUI::toolsForCnc() const {
 
 void GeometryObjectUI::build(GeometryObject& obj) {
     obj_ = &obj;
+    if (!optionsLoaded_) {
+        optionsLoaded_ = true;
+        if (obj.projectData["options"].isObject()) loadOptions(obj.projectData["options"], obj.projectOptionsScale);
+    }
     muted_ = true;
     name_entry->setText(obj.name());
     plot_cb->setChecked(obj.plotEnabled());

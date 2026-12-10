@@ -88,6 +88,9 @@ public:
      * volver a guardarlo con todo lo que el port todavía no usa. Nulo si el objeto se creó en esta sesión.
      */
     JsonValue projectData;
+    /// Factor de unidades de las opciones de `projectData` (1 si el objeto no se convirtió al abrirlo): los largos del
+    /// panel guardados en el proyecto se leen multiplicados por él.
+    double projectOptionsScale{1.0};
 
     QColor outlineColor;  ///< Color del contorno (`outline_color`).
     QColor fillColor;     ///< Color del relleno (`fill_color`).
