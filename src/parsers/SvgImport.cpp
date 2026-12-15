@@ -686,7 +686,19 @@ std::optional<ShapeList> path2shapely(const std::vector<SvgSegment>& path, doubl
     if (rings.empty()) return geometry;
     std::vector<std::vector<Point2D>> holes(rings.begin() + 1, rings.end());
     if (auto p = polygonOf(rings[0], holes)) {
-        geometry.push_back(*p);
+        if (!reproduceOriginalBugs() && !p->isValid()) {
+            // Corregido: un trayecto que se cruza a sí mismo (moño, ocho) queda como un polígono válido, igual que el
+            // elemento `polygon` (el original lo deja inválido y falla después al unirlo).
+            const Shape v = p->buffer(0);
+            const ShapeList parts = v.parts();
+            if (parts.empty()) {
+                if (!v.isEmpty()) geometry.push_back(v);
+            } else {
+                geometry.insert(geometry.end(), parts.begin(), parts.end());
+            }
+        } else {
+            geometry.push_back(*p);
+        }
     } else {
         std::vector<Point2D> coords;
         for (const auto& l : rings) {
@@ -1057,6 +1069,7 @@ SvgImportResult readSvg(const std::string& text, int res, ShapeList& geos, const
         const double h = svgLength(root->get("height")) * (hUnit > 0 ? hUnit : 1.0);
         double factor = 1.0;
         Point2D origin{0, 0};  // min-x y min-y del viewBox (corregido: el original los ignora)
+        Point2D pad{0, 0};     // centrado de preserveAspectRatio (xMidYMid meet), corregido
         if (fixed && !root->get("viewBox") && wUnit > 0) factor = 25.4 / 96;  // sin viewBox la unidad es el px
         if (const auto vb = root->get("viewBox")) {
             std::vector<double> v;
@@ -1070,14 +1083,20 @@ SvgImportResult readSvg(const std::string& text, int res, ShapeList& geos, const
                 }
             }
             if (v.size() < 3) throw SvgError("viewBox");
-            factor = svgLength(root->get("width")) * (wUnit > 0 ? wUnit : 1.0) / v[2];
+            const double w = svgLength(root->get("width")) * (wUnit > 0 ? wUnit : 1.0);
+            factor = w / v[2];
+            // Corregido: con otra proporción que el viewBox, SVG usa la escala menor y centra (xMidYMid meet).
+            if (fixed && v.size() >= 4 && v[2] > 0 && v[3] > 0 && w > 0 && h > 0) {
+                factor = std::min(w / v[2], h / v[3]);
+                pad = {(w - v[2] * factor) / 2, (h - v[3] * factor) / 2};
+            }
             if (fixed && v.size() >= 2) origin = {v[0] * factor, v[1] * factor};
         }
         tAttrUnits = fixed;
         const Geos g = getsvggeo(*root, *root, res, factor);
         if (!g) throw SvgError("'NoneType' object is not iterable");
         for (const Shape& s : *g)
-            geos.push_back(s.translate(-origin.x, -origin.y).scale(1.0, -1.0, Point2D{0, 0}).translate(0, h));
+            geos.push_back(s.translate(-origin.x + pad.x, -origin.y + pad.y).scale(1.0, -1.0, Point2D{0, 0}).translate(0, h));
         r.textWithoutStyle = tspanWithoutStyle(*root);
         r.textsSkipped = tTextsSkipped;
         r.ok = true;

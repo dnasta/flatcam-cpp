@@ -26,6 +26,7 @@
 #include "gui/ProjectIO.h"
 #include "gui/Translation.h"
 #include "gui/tools/PropertiesTool.h"
+#include "gui/tools/ToolPanels.h"
 #include "gui/widgets/FCCheckBox.h"
 #include "gui/widgets/FCComboBox.h"
 #include "gui/widgets/FCDetachableTab.h"
@@ -617,6 +618,19 @@ PreferencesTab* Preferences::tab() {
         // LOAD LANGUAGES: los idiomas por su nombre.
         for (const QString& code : availableLanguages())
             tab_->general_app_group_language_cb->addItem(languageName(code));
+        // Los postprocesadores de los tres combos (app_Main: "default" primero; los Paste_* solo en Pasta de soldar; sin
+        // hpgl en Perforación). Sin ellos, Guardar escribía "" en las tres opciones.
+        for (const QString& name : preprocessorNames(true)) {
+            if (name.startsWith("Paste_")) {
+                tab_->tools_solderpaste_group_pp_combo->addItem(name);
+                continue;
+            }
+            tab_->geometry_opt_group_pp_geometry_name_cb->addItem(name);
+            if (name != "hpgl") tab_->tools_drill_group_pp_excellon_name_cb->addItem(name);
+        }
+        for (FCComboBox* cb : {tab_->tools_solderpaste_group_pp_combo, tab_->geometry_opt_group_pp_geometry_name_cb,
+                               tab_->tools_drill_group_pp_excellon_name_cb})
+            for (int i = 0; i < cb->count(); ++i) cb->setItemData(i, cb->itemText(i), Qt::ToolTipRole);
         // Como el arranque del original: las señales de los grupos, show_preferences_gui (__init_color_pickers) y
         // defaults_write_form().
         resetAlphaControls();

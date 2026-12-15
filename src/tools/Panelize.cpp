@@ -15,8 +15,17 @@ PanelLayout panelLayout(const BoundingBox& b, const PanelizeSettings& s) {
         auto lenY = [&] { return (b.ymax - b.ymin) * l.rows + s.spacingRows * (l.rows - 1); };
         if (lenX() > s.constrainX || lenY() > s.constrainY) {
             l.constrained = true;
-            while (lenX() > s.constrainX) --l.columns;
-            while (lenY() > s.constrainY) --l.rows;
+            // Con paso nulo o negativo restar columnas no achica nada: se para en una (o en 0 con un área negativa).
+            while (l.columns > 0 && lenX() > s.constrainX) {
+                --l.columns;
+                if (l.columns > 0 && l.stepX <= 0) l.columns = 1;
+            }
+            while (l.rows > 0 && lenY() > s.constrainY) {
+                --l.rows;
+                if (l.rows > 0 && l.stepY <= 0) l.rows = 1;
+            }
+            l.columns = std::max(l.columns, 0);
+            l.rows = std::max(l.rows, 0);
         }
     }
     return l;

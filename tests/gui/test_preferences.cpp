@@ -93,7 +93,9 @@ TEST(GuiPreferences, FormMatchesTheOriginalForEveryField) {
     // también: el oráculo corre sin cargar los idiomas (el combo queda vacío); el port muestra el actual.
     int checked = 0;
     for (const auto& [k, v] : oracle()["factory_read"].members()) {
-        if (k == "global_theme" || k == "global_language") {
+        // Los combos de postprocesador tampoco: el oráculo no los llena (app_Main lo hace al arrancar) y queda "".
+        if (k == "global_theme" || k == "global_language" || k == "geometry_ppname_g" ||
+            k == "tools_drill_ppname_e" || k == "tools_solderpaste_pp") {
             ++checked;
             continue;
         }
@@ -120,7 +122,9 @@ TEST(GuiPreferences, FormMatchesTheOriginalForEveryField) {
     // Después de pasar por un archivo (las tuplas son listas).
     p->writeForm(&oracle()["factory_read"]);
     for (const auto& [k, v] : oracle()["roundtrip_read"].members())
-        if (k != "global_language") EXPECT_EQ(js(*p->formValue(k)), js(v)) << k;
+        if (k != "global_language" && k != "geometry_ppname_g" && k != "tools_drill_ppname_e" &&
+            k != "tools_solderpaste_pp")
+            EXPECT_EQ(js(*p->formValue(k)), js(v)) << k;
     // Error del original que se reproduce: editar el color de relleno de la selección deja solo su alfa.
     p->tab()->general_gui_group_sf_color_entry->setValue("#123456");
     Q_EMIT p->tab()->general_gui_group_sf_color_entry->editingFinished();
@@ -304,7 +308,9 @@ TEST(GuiPreferences, ToggleUnitsMatchesTheOriginal) {
         int diffs = 0;
         for (const auto& [k, v] : o[stage].members()) {
             // El tema, el idioma y la versión son del entorno del oráculo (fc_runtime), no del cambio de unidades.
-            if (k == "global_theme" || k == "global_language" || k == "version") continue;
+            if (k == "global_theme" || k == "global_language" || k == "version" || k == "geometry_ppname_g" ||
+                k == "tools_drill_ppname_e" || k == "tools_solderpaste_pp")
+                continue;
             if (js(p->value(k)) != js(v)) {
                 ++diffs;
                 ADD_FAILURE() << stage << " " << k << ": " << js(p->value(k)) << " != " << js(v);

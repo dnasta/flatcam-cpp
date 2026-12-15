@@ -2061,3 +2061,45 @@ TEST(AuditFixed, Round27BufferFactorKeepsZonesAndEditsAndNegativeDistanceClears)
         EXPECT_LT(sd, 0.02);
     }
 }
+
+// Ronda 28: la proporción del viewBox del SVG (xMidYMid meet), los trayectos que se cruzan y el área limitada de Panelizar.
+TEST(AuditFixed, Round28SvgAspectRatioSelfCrossingPathAndPanelizeConstraint) {
+    OriginalBugsScope fixed(false);
+    const std::string ns = " xmlns=\"http://www.w3.org/2000/svg\">";
+    auto bounds = [&](const std::string& head, const std::string& body) {
+        const SvgImportResult r = importSvgAsGeometry(head + ns + body + "</svg>");
+        EXPECT_TRUE(r.ok) << r.error;
+        return Shape::unaryUnion(r.geometry).bounds().value();
+    };
+    const std::string rect = "<rect x=\"0\" y=\"0\" width=\"50\" height=\"50\"/>";
+    const BoundingBox a = bounds("<svg width=\"200\" height=\"100\" viewBox=\"0 0 50 50\"", rect);
+    EXPECT_NEAR(a.xmin, 50, 1e-6);
+    EXPECT_NEAR(a.xmax, 150, 1e-6);
+    EXPECT_NEAR(a.ymin, 0, 1e-6);
+    EXPECT_NEAR(a.ymax, 100, 1e-6);
+    const BoundingBox b = bounds("<svg width=\"100\" height=\"200\" viewBox=\"0 0 50 50\"", rect);
+    EXPECT_NEAR(b.xmin, 0, 1e-6);
+    EXPECT_NEAR(b.xmax, 100, 1e-6);
+    EXPECT_NEAR(b.ymin, 50, 1e-6);
+    EXPECT_NEAR(b.ymax, 150, 1e-6);
+
+    // Un moño: queda válido y se puede unir con otra figura.
+    const SvgImportResult bow = importSvgAsGeometry(
+        "<svg width=\"100\" height=\"100\"" + ns + "<path d=\"M0 0 L20 20 L20 0 L0 20 Z\"/><rect x=\"50\" y=\"50\" width=\"10\" height=\"10\"/></svg>");
+    ASSERT_TRUE(bow.ok) << bow.error;
+    for (const Shape& s : bow.geometry) EXPECT_TRUE(s.isValid());
+    EXPECT_NO_THROW(Shape::unaryUnion(bow.geometry));
+    EXPECT_GT(Shape::unaryUnion(bow.geometry).area(), 99.0);
+
+    // Panelizar con paso nulo y un área chica termina.
+    PanelizeSettings s;
+    s.columns = 3;
+    s.spacingColumns = -10;
+    s.constrain = true;
+    s.constrainX = 5;
+    const PanelLayout l = panelLayout(BoundingBox{0, 0, 10, 10}, s);
+    EXPECT_GE(l.columns, 0);
+    EXPECT_LE(l.columns, 3);
+    s.constrainX = -1;
+    EXPECT_GE(panelLayout(BoundingBox{0, 0, 10, 10}, s).columns, 0);
+}

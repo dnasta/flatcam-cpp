@@ -1799,3 +1799,21 @@ TEST(GuiAudit, Round27PanelOptionsOfAProjectInOtherUnitsFollowQAndSave) {
     auto* ui = qobject_cast<GerberObjectUI*>(logo->propertiesUi());
     EXPECT_NEAR(ui->bbmargin_entry->value(), 1.0, 1e-3);
 }
+
+// Ronda 28: los combos de postprocesador de Preferencias estaban vacíos y Guardar/Aplicar escribía "" en las opciones.
+TEST(GuiAudit, Round28PreferencesPostprocessorCombosAreFilledAndSaveKeepsThem) {
+    App app;
+    app.setUnitsAutoAnswer(true);
+    auto* p = app.preferences();
+    p->open();
+    EXPECT_GT(p->tab()->geometry_opt_group_pp_geometry_name_cb->count(), 15);
+    EXPECT_EQ(p->tab()->geometry_opt_group_pp_geometry_name_cb->itemText(0), "default");
+    EXPECT_GT(p->tab()->tools_drill_group_pp_excellon_name_cb->count(), 15);
+    EXPECT_EQ(p->tab()->tools_drill_group_pp_excellon_name_cb->findText("hpgl"), -1);
+    EXPECT_GE(p->tab()->geometry_opt_group_pp_geometry_name_cb->findText("hpgl"), 0);
+    EXPECT_EQ(p->tab()->tools_solderpaste_group_pp_combo->count(), 1);
+    p->onSave(true);
+    EXPECT_EQ(p->value("geometry_ppname_g").text(), "default");
+    EXPECT_EQ(p->value("tools_drill_ppname_e").text(), "default");
+    EXPECT_EQ(p->value("tools_solderpaste_pp").text(), "Paste_1");
+}
