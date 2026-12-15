@@ -1885,3 +1885,45 @@ TEST(GuiAudit, Round29AutosaveEditInTreeAndHoverPreferences) {
     app.onCanvasMove(QPointF(b.right() + 1000, b.bottom() + 1000), false);
     EXPECT_FALSE(app.ui()->plotCanvas()->hasLayer(App::kHoverLayerId));
 }
+
+// Ronda 30: el menú Objetos lista los objetos y Seleccionar/Deseleccionar todo actúan; el recuadro de hover no queda
+// colgado después de Nuevo proyecto.
+TEST(GuiAudit, Round30ObjectsMenuAndHoverAfterNewProject) {
+    OriginalBugsScope fixed(false);  // el original repite cada Gerber en el menú
+    AutoAccept accept;
+    App app;
+    app.preferences()->set("global_hover", JsonValue::boolean(true));
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    FlatCAMObj* pth = app.openByExtension(kLuz + "PTH.drl");
+    ASSERT_TRUE(logo && pth);
+    auto names = [&] {
+        QStringList n;
+        for (QAction* a : app.ui()->menuobjects->actions())
+            if (a->isCheckable()) n << a->text();
+        return n;
+    };
+    EXPECT_EQ(names(), (QStringList{logo->name(), pth->name()}));
+    app.ui()->menuobjects_selall->trigger();
+    EXPECT_EQ(app.selectedObjects().size(), 2u);
+    for (QAction* a : app.ui()->menuobjects->actions())
+        if (a->isCheckable()) EXPECT_TRUE(a->isChecked());
+    app.ui()->menuobjects_unselall->trigger();
+    EXPECT_EQ(app.selectedObjects().size(), 0u);
+    // Tildar un objeto lo elige.
+    for (QAction* a : app.ui()->menuobjects->actions())
+        if (a->isCheckable() && a->text() == pth->name()) a->trigger();
+    EXPECT_EQ(app.selectedObjects().size(), 1u);
+    app.ui()->menuobjects_unselall->trigger();
+    // Renombrar y borrar actualizan el menú.
+    logo->setName("Renamed");
+    Q_EMIT app.collection()->objectRenamed(logo, "x");
+    EXPECT_TRUE(names().contains("Renamed"));
+
+    const QRectF b = logo->bounds();
+    app.onCanvasMove(b.center(), false);
+    EXPECT_TRUE(app.ui()->plotCanvas()->hasLayer(App::kHoverLayerId));
+    app.onFileNew();
+    app.onCanvasMove(QPointF(1000, 1000), false);
+    EXPECT_FALSE(app.ui()->plotCanvas()->hasLayer(App::kHoverLayerId));
+    EXPECT_TRUE(names().isEmpty());
+}

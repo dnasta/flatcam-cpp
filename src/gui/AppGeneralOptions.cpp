@@ -7,6 +7,9 @@
 #include <QMenu>
 #include <QSystemTrayIcon>
 #include <QTimer>
+#include <set>
+
+#include "core/OriginalBugs.h"
 
 #include "core/Shape.h"
 #include "gui/MainGUI.h"
@@ -41,6 +44,63 @@ void App::setupGeneralOptions() {
     connect(autosaveTimer_, &QTimer::timeout, this, [this] { saveProjectAuto(); });
     connect(prefs_, &Preferences::saved, this, [this] { applyGeneralOptions(); });
     applyGeneralOptions();
+    // El menú Objetos sigue a la colección: agregar, borrar, renombrar y vaciar.
+    auto rebuild = [this] { rebuildObjectsMenu(); };
+    connect(collection_, &QAbstractItemModel::rowsInserted, this, rebuild);
+    connect(collection_, &QAbstractItemModel::rowsRemoved, this, rebuild);
+    connect(collection_, &QAbstractItemModel::rowsMoved, this, rebuild);
+    connect(collection_, &QAbstractItemModel::modelReset, this, rebuild);
+    connect(collection_, &ObjectCollection::objectRenamed, this, [this](FlatCAMObj*, const QString&) { rebuildObjectsMenu(); });
+    connect(ui_->collection_view->selectionModel(), &QItemSelectionModel::selectionChanged, this,
+            [this] { syncObjectsMenuChecks(); });
+    rebuildObjectsMenu();
+}
+
+void App::rebuildObjectsMenu() {
+    QMenu* menu = ui_->menuobjects;
+    menu->clear();  // borra también Seleccionar todo / Deseleccionar todo: se vuelven a crear
+    static const QStringList icons = {":/images/flatcam_icon16.png", ":/images/drill16.png", ":/images/geometry16.png",
+                                      ":/images/cnc16.png", ":/images/script_new16.png", ":/images/notes16_1.png"};
+    // Gerber, Excellon, CNC Job, Geometría, Script y Documento, con un separador después de cada grupo.
+    static const ObjectKind order[] = {ObjectKind::Gerber, ObjectKind::Excellon, ObjectKind::CNCJob,
+                                       ObjectKind::Geometry, ObjectKind::Script, ObjectKind::Document};
+    bool first = true;
+    for (ObjectKind k : order) {
+        if (!first) menu->addSeparator();
+        first = false;
+        for (FlatCAMObj* o : collection_->objects()) {
+            if (o->kind() != k) continue;
+            const int repeats = (k == ObjectKind::Gerber && reproduceOriginalBugs()) ? 2 : 1;  // el original repite los Gerber
+            for (int i = 0; i < repeats; ++i) {
+                QAction* a = menu->addAction(QIcon(icons[static_cast<int>(k)]), o->name());
+                a->setCheckable(true);
+                QPointer<FlatCAMObj> p(o);
+                connect(a, &QAction::triggered, this, [this, p](bool checked) {
+                    if (p) setActive(p, checked);
+                });
+            }
+        }
+    }
+    menu->addSeparator();
+    ui_->menuobjects_selall = menu->addAction(QIcon(":/images/select_all.png"), tr_("Select All"));
+    ui_->menuobjects_unselall = menu->addAction(QIcon(":/images/deselect_all32.png"), tr_("Deselect All"));
+    connect(ui_->menuobjects_selall, &QAction::triggered, this, [this] { onObjectsSelection(true); });
+    connect(ui_->menuobjects_unselall, &QAction::triggered, this, [this] { onObjectsSelection(false); });
+    syncObjectsMenuChecks();
+}
+
+void App::syncObjectsMenuChecks() {
+    std::set<QString> names;
+    for (FlatCAMObj* o : selectedObjects()) names.insert(o->name());
+    for (QAction* a : ui_->menuobjects->actions())
+        if (a->isCheckable()) a->setChecked(names.count(a->text()) > 0);
+}
+
+void App::onObjectsSelection(bool on) {
+    const bool any = !collection_->objects().empty();
+    for (FlatCAMObj* o : collection_->objects()) setActive(o, on);
+    if (any) ui_->inform(on ? QString("[selected] ") + tr_("All objects are selected.") : tr_("Objects selection is cleared."));
+    else if (!on) ui_->inform(QString());
 }
 
 void App::applyGeneralOptions() {
@@ -106,7 +166,7 @@ void App::updateHover(const QPointF& world) {
             break;
         }
     }
-    if (under == hoverObj_.data()) return;
+    if (under == hoverObj_.data() && (under || !ui_->plotCanvas()->hasLayer(kHoverLayerId))) return;
     hoverObj_ = under;
     if (!under) {
         ui_->plotCanvas()->removeLayer(kHoverLayerId);

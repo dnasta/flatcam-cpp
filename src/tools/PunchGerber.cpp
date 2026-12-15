@@ -29,6 +29,7 @@ double roundTo(double v, int dec) {
 void addHoleApertures(PunchResult& r, const std::vector<std::pair<double, std::vector<Point2D>>>& holes) {
     int mx = 0;
     for (const auto& [k, v] : r.apertures) mx = std::max(mx, std::stoi(k));
+    if (mx > 1000000000) mx = 9;  // un id enorme (archivo hostil): se buscan los libres desde el 10 (sin desbordar)
     for (const auto& [size, pts] : holes) {
         Aperture ap;
         ap.type = "C";
@@ -39,7 +40,8 @@ void addHoleApertures(PunchResult& r, const std::vector<std::pair<double, std::v
             el.clear = Shape::point(p);
             ap.geometry.push_back(el);
         }
-        const std::string id = std::to_string(++mx);
+        std::string id = std::to_string(++mx);
+        while (r.apertures.count(id)) id = std::to_string(++mx);
         r.apertures[id] = ap;
         r.newApertures.push_back(id);
     }

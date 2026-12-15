@@ -42,6 +42,7 @@
 #include "tools/EtchCompensation.h"
 #include "tools/Paint.h"
 #include "tools/Panelize.h"
+#include "cam/EndpointStorage.h"
 #include "editors/ExcEditorModel.h"
 #include "core/GeometryError.h"
 #include "tools/Subtract.h"
@@ -2115,4 +2116,29 @@ TEST(AuditFixed, Round29EmptySlotResizeAndEmptyCentroidDoNotCrash) {
     const Shape empty = Shape::fromWkt("POLYGON EMPTY");
     EXPECT_THROW(empty.centroid(), GeometryError);
     EXPECT_THROW(empty.representativePoint(), GeometryError);
+}
+
+// Ronda 30: cortar trayectoria con un polígono, un punto y una línea (colección mixta), ids de apertura enormes y un
+// punto de consulta lejísimos del almacén de extremos.
+TEST(AuditFixed, Round30CutpathMixedToolsHugeApertureIdAndFarNearestQuery) {
+    OriginalBugsScope fixed(false);
+    GeoEditorModel m;
+    auto a = m.add(Shape::polygon({{0, 0}, {10, 0}, {10, 10}, {0, 10}}));
+    auto p = m.add(Shape::point({-10, -0.1}));
+    auto l = m.add(Shape::lineString({{5, -5}, {5, 15}}));
+    m.selected = {a, p, l};
+    EXPECT_NO_THROW(m.cutpath());
+
+    std::map<std::string, Aperture> aps;
+    aps["2147483647"] = Aperture{};
+    const std::string id = Gerber::newApertureId(aps);
+    EXPECT_EQ(id, "10");
+    EXPECT_FALSE(aps.count(id));
+
+    EndpointStorage es;
+    es.insert({{0, 0}, {1e-9, 0}});
+    es.insert({{2e-9, 0}, {3e-9, 0}});
+    const auto n = es.nearest({1.0, 1.0});
+    ASSERT_TRUE(n.has_value());
+    EXPECT_LE(n->index, 1u);
 }

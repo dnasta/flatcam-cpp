@@ -77,8 +77,9 @@ std::optional<EndpointStorage::Nearest> EndpointStorage::nearest(const Point2D& 
     if (alive_ == 0) return std::nullopt;
     if (gridDirty_) rebuildGrid();
 
-    const int qx = std::clamp(static_cast<int>(std::floor((q.x - originX_) / cell_)), 0, nx_ - 1);
-    const int qy = std::clamp(static_cast<int>(std::floor((q.y - originY_) / cell_)), 0, ny_ - 1);
+    // Se acota en double antes de convertir (un punto a miles de millones de celdas desbordaba el int).
+    const int qx = static_cast<int>(std::clamp(std::floor((q.x - originX_) / cell_), 0.0, static_cast<double>(nx_ - 1)));
+    const int qy = static_cast<int>(std::clamp(std::floor((q.y - originY_) / cell_), 0.0, static_cast<double>(ny_ - 1)));
 
     double bestD2 = std::numeric_limits<double>::infinity();
     std::size_t bestEntry = std::numeric_limits<std::size_t>::max();

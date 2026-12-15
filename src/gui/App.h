@@ -453,6 +453,13 @@ public:
     /** @brief Efecto de pasar el mouse (`global_hover`): recuadro sobre el objeto no elegido bajo el cursor.
      *  @param world Posición en el canvas. */
     void updateHover(const QPointF& world);
+    /** @brief `on_collection_updated`: rehace el menú Objetos (un ítem tildable por objeto, por grupos, y
+     *  Seleccionar todo / Deseleccionar todo). */
+    void rebuildObjectsMenu();
+    /** @brief `on_row_selected`: tilda en el menú Objetos los objetos elegidos. */
+    void syncObjectsMenuChecks();
+    /** @brief `on_objects_selection`: elegir o deseleccionar todos los objetos. @param on `true` elige todos. */
+    void onObjectsSelection(bool on);
     /** @brief Capa auxiliar del recuadro de hover (`hover_shapes`). */
     static constexpr int kHoverLayerId = -10;
     ///@}

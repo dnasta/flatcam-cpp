@@ -1155,7 +1155,10 @@ void GeoEditor::subtract() {
 }
 
 void GeoEditor::cutpath() {
-    if (!model_.selected.empty() && !model_.cutpath()) return;  // "Not implemented": solo en el registro
+    try {
+        if (!model_.selected.empty() && !model_.cutpath()) return;  // "Not implemented": solo en el registro
+    } catch (const GeometryError&) {
+    }
     buildUi();
     replot();
 }

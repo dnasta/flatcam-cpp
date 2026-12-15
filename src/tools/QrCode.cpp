@@ -736,7 +736,9 @@ QrGerber qrInsert(const Gerber& g, const QrGeometry& qr, const Point2D& pos, int
             if (first || n > mx) mx = n;
             first = false;
         }
+        if (mx > 1000000000) mx = 9;  // un id enorme (archivo hostil): se buscan los libres desde el 10
         newId = mx >= 10 ? std::to_string(mx + 1) : "10";
+        while (out.apertures.count(newId) && mx < 2000000000) newId = std::to_string(++mx + 1);
     }
     if (!out.apertures.count(newId) && !(fixed && negative)) {
         Aperture ap;

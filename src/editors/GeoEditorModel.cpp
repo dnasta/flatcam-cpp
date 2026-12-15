@@ -330,6 +330,20 @@ void GeoEditorModel::subtract() {
     add(r);
 }
 
+namespace {
+/// `difference` con una figura que puede ser una colección mixta (polígonos con líneas y puntos): GEOS no resta
+/// colecciones heterogéneas, así que se resta parte por parte.
+Shape differenceAll(const Shape& shape, const Shape& tool) {
+    if (tool.type() == ShapeType::GeometryCollection || tool.type() == ShapeType::MultiPolygon ||
+        tool.type() == ShapeType::MultiLineString || tool.type() == ShapeType::MultiPoint) {
+        Shape out = shape;
+        for (const Shape& part : tool.parts()) out = differenceAll(out, part);
+        return out;
+    }
+    return shape.difference(tool);
+}
+}  // namespace
+
 bool GeoEditorModel::cutpath() {
     if (selected.empty()) return false;
     ShapeList tools;
@@ -338,12 +352,12 @@ bool GeoEditorModel::cutpath() {
     const EditorShapePtr target = selected.front();
     const ShapeType t = target->geo.type();
     if (t == ShapeType::Polygon) {
-        add(target->geo.exterior().difference(toolgeo));
-        for (const Shape& in : target->geo.interiors()) add(in.difference(toolgeo));
+        add(differenceAll(target->geo.exterior(), toolgeo));
+        for (const Shape& in : target->geo.interiors()) add(differenceAll(in, toolgeo));
     } else if (t == ShapeType::LineString || t == ShapeType::LinearRing) {
-        add(target->geo.difference(toolgeo));
+        add(differenceAll(target->geo, toolgeo));
     } else if (t == ShapeType::MultiLineString) {
-        for (const Shape& l : target->geo.parts()) add(l.difference(toolgeo));
+        for (const Shape& l : target->geo.parts()) add(differenceAll(l, toolgeo));
     } else {
         return false;
     }

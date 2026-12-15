@@ -1440,7 +1440,10 @@ std::string Gerber::newApertureId(const std::map<std::string, Aperture>& apertur
         } catch (const std::exception&) {
         }
     }
-    return std::to_string(mx + 1);
+    if (mx > 1000000000) mx = 9;  // un id enorme (archivo hostil): se busca el primero libre desde el 10
+    std::string id = std::to_string(mx + 1);
+    while (apertures.count(id)) id = std::to_string(++mx + 1);
+    return id;
 }
 
 std::vector<std::string> Gerber::apertureOrder() const {
