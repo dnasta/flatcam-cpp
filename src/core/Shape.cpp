@@ -288,12 +288,16 @@ std::optional<BoundingBox> Shape::bounds() const {
 
 Point2D Shape::centroid() const {
     Shape c = wrap(GEOSGetCentroid_r(H(), raw(*this)), "centroid");
-    return c.coordinates().front();
+    const auto pts = c.coordinates();
+    if (pts.empty()) throw GeometryError("centroid: la figura está vacía");
+    return pts.front();
 }
 
 Point2D Shape::representativePoint() const {
     Shape c = wrap(GEOSPointOnSurface_r(H(), raw(*this)), "representativePoint");
-    return c.coordinates().front();
+    const auto pts = c.coordinates();
+    if (pts.empty()) throw GeometryError("representativePoint: la figura está vacía");
+    return pts.front();
 }
 
 std::size_t Shape::numParts() const {

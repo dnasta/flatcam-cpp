@@ -98,7 +98,7 @@ std::vector<RulesResult> rulesTracesSize(const std::vector<RulesGerber>& list, d
             if (d < size && d != 0.0) {
                 r.sizes.push_back(d);
                 for (const ApertureGeometry& e : ap.geometry)
-                    if (e.solid) r.points.push_back({e.solid->representativePoint(), false});
+                    if (e.solid && !e.solid->isEmpty()) r.points.push_back({e.solid->representativePoint(), false});
             }
         }
         out.push_back(r);
@@ -206,7 +206,7 @@ RulesResult rulesAnnularRing(const RulesGerber& g, const RulesExcellon& e, doubl
             if (d > 0) {
                 if (d < size) record(d, {midpoint(gg.exterior(), s), false});
             } else {
-                record(d, {s.representativePoint(), true});
+                if (!s.isEmpty()) record(d, {s.representativePoint(), true});
             }
         }
     for (const auto& [d, pts] : byDist) r.points.insert(r.points.end(), pts.begin(), pts.end());

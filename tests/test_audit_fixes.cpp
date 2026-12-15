@@ -42,6 +42,8 @@
 #include "tools/EtchCompensation.h"
 #include "tools/Paint.h"
 #include "tools/Panelize.h"
+#include "editors/ExcEditorModel.h"
+#include "core/GeometryError.h"
 #include "tools/Subtract.h"
 #include "parsers/Gerber.h"
 
@@ -2102,4 +2104,15 @@ TEST(AuditFixed, Round28SvgAspectRatioSelfCrossingPathAndPanelizeConstraint) {
     EXPECT_LE(l.columns, 3);
     s.constrainX = -1;
     EXPECT_GE(panelLayout(BoundingBox{0, 0, 10, 10}, s).columns, 0);
+}
+
+// Ronda 29: cambiar otra vez el diámetro de una ranura que quedó vacía terminaba el programa (centroid de una figura vacía).
+TEST(AuditFixed, Round29EmptySlotResizeAndEmptyCentroidDoNotCrash) {
+    ExcEditorModel m;
+    m.add(1.0, excdraw::slot({0, 0}, 1.0, 2.0, 'X', 0, 8, false));
+    m.changeDia(1.0, 5.0);
+    EXPECT_NO_THROW(m.changeDia(5.0, 0.8));
+    const Shape empty = Shape::fromWkt("POLYGON EMPTY");
+    EXPECT_THROW(empty.centroid(), GeometryError);
+    EXPECT_THROW(empty.representativePoint(), GeometryError);
 }

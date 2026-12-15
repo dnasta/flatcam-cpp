@@ -46,6 +46,7 @@ void App::onCanvasPress(const QPointF& world, Qt::MouseButton button) {
 void App::onCanvasMove(const QPointF& world, bool leftDragging) {
     if (!ui_->canvasHandlersEnabled()) return;
     mouse_ = world;
+    updateHover(world);
     // global_selection_shape = True. Con el botón izquierdo arrastrando: el rectángulo de selección.
     if (leftDragging) {
         deleteSelectionShape();

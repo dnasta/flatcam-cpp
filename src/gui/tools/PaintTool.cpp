@@ -219,6 +219,9 @@ bool PaintTool::addTool(double dia) {
     // corregido: la forma de las preferencias (tools_paint_tool_type, "C1").
     t.geo.toolType = reproduceOriginalBugs() ? "V" : defStr("tools_paint_tool_type");
     t.geo.data.cutZ = defNum("tools_paint_cutz");
+    // default_data de ToolPaint: la punta en V de sus propias preferencias (no las de la Geometría).
+    t.geo.vtipDia = defNum("tools_paint_tipdia", 0.1);
+    t.geo.vtipAngle = defNum("tools_paint_tipangle", 30.0);
     // data = default_data: los tools_paint_* de las preferencias (no lo que tenga el formulario).
     t.overlap = defNum("tools_paint_overlap");
     t.offset = defNum("tools_paint_offset");

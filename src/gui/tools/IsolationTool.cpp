@@ -237,6 +237,9 @@ bool IsolationTool::addTool(double dia) {
     t.geo.type = reproduceOriginalBugs() ? "           Iso" : "Iso";
     t.geo.toolType = reproduceOriginalBugs() ? "V" : defStr("tools_iso_tool_type");
     t.geo.data.cutZ = defNum("tools_iso_tool_cutz");
+    // default_data de ToolIsolation: la punta en V de sus propias preferencias.
+    t.geo.vtipDia = defNum("tools_iso_tool_vtipdia", 0.1);
+    t.geo.vtipAngle = defNum("tools_iso_tool_vtipangle", 30.0);
     t.passes = defInt("tools_iso_passes");
     t.overlap = defNum("tools_iso_overlap");
     t.millingType = defStr("tools_iso_milling_type");

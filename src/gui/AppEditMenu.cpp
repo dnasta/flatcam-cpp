@@ -468,6 +468,7 @@ void App::setupCanvasMenu() {
     cursorColorEnabled_ = defBool("global_cursor_color_enabled");
     cursorBig_ = defStr("global_cursor_type") == "big";
     applyCursorPreferences();
+    setupGeneralOptions();
 
     // popMenu (MainGUI.py): transcripto, porque es un QMenu suelto que el volcador no recorre.
     popMenu_ = new QMenu(ui_.get());

@@ -194,7 +194,32 @@ void GrbEditor::edit(GerberObject* obj) {
     lastAperture_.reset();
     for (QFrame* f : {ui_->array_frame, ui_->buffer_tool_frame, ui_->scale_tool_frame, ui_->ma_tool_frame}) f->hide();
     selectTool("select");
+    // set_ui: los valores de las preferencias gerber_editor_*.
+    ui_->buffer_distance_entry->setValue(defNum("gerber_editor_buff_f"));
+    ui_->scale_factor_entry->setValue(defNum("gerber_editor_scale_f"));
+    ui_->ma_upper_threshold_entry->setValue(defNum("gerber_editor_ma_high"));
+    ui_->ma_lower_threshold_entry->setValue(defNum("gerber_editor_ma_low"));
+    ui_->apsize_entry->setValue(defNum("gerber_editor_newsize"));
+    ui_->aptype_cb->setCurrentText(defStr("gerber_editor_newtype"));
+    ui_->apdim_entry->setText(defStr("gerber_editor_newdim"));
+    ui_->array_type_radio->setValue(QString("linear"));
+    ui_->pad_array_size_entry->setValue(defInt("gerber_editor_array_size", 5));
+    ui_->pad_axis_radio->setValue(defVariant("gerber_editor_lin_axis"));
+    ui_->pad_pitch_entry->setValue(defNum("gerber_editor_lin_pitch"));
+    ui_->linear_angle_spinner->setValue(defNum("gerber_editor_lin_angle"));
+    ui_->pad_direction_radio->setValue(defVariant("gerber_editor_circ_dir"));
+    ui_->pad_angle_entry->setValue(defNum("gerber_editor_circ_angle"));
     buildUi();
+    // El código siguiente de apertura: el mayor + 1, o gerber_editor_newcode si no hay aperturas.
+    {
+        int maxCode = 0;
+        bool any = false;
+        for (const auto& a : model_.apertures) {
+            maxCode = std::max(maxCode, std::stoi(a.code));
+            any = true;
+        }
+        ui_->apcode_entry->setValue(any ? maxCode + 1 : defInt("gerber_editor_newcode", 10));
+    }
     replot();
 }
 

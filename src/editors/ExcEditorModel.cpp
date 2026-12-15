@@ -23,6 +23,7 @@ double roundPy(double v, int decimals) {
 /// La ranura engrosada a otro diámetro (ResizeEditorExc.make / on_tool_edit): la cuerda más larga entre las 359
 /// diagonales giradas de a un grado, recortada en sus puntas y engrosada.
 Shape resizedSlot(const Shape& poly, double newDia) {
+    if (poly.isEmpty()) return poly;  // una ranura que quedó vacía (fresa mayor que su largo) no se puede volver a agrandar
     const BoundingBox b = poly.bounds().value_or(BoundingBox{});
     const Shape diag = Shape::lineString({{b.xmin, b.ymin}, {b.xmax, b.ymax}});
     const Point2D c = poly.centroid();
@@ -37,6 +38,7 @@ Shape resizedSlot(const Shape& poly, double newDia) {
         }
     }
     const auto coords = cut.coordinates();
+    if (coords.size() < 2) return Shape();
     const Shape startCut = Shape::point(coords.at(0)).buffer(newDia / 2);
     const Shape stopCut = Shape::point(coords.at(1)).buffer(newDia / 2);
     return cut.difference(startCut).difference(stopCut).buffer(newDia / 2);

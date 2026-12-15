@@ -10,6 +10,7 @@ add_library(flatcam_gui STATIC
     AppProjectMenu.cpp
     AppRecent.cpp
     AppCanvasSelection.cpp
+    AppGeneralOptions.cpp
     AppEditMenu.cpp
     AppJoin.cpp
     AppConvert.cpp

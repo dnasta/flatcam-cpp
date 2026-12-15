@@ -27,6 +27,9 @@
 #include "gui/objects/ObjectCollection.h"
 #include "gui/tools/ToolPanels.h"
 
+class QTimer;
+class QSystemTrayIcon;
+
 namespace flatcam::gui {
 
 /**
@@ -437,6 +440,23 @@ public:
     static constexpr int kSelectionLayerId = -4;
     ///@}
 
+    /** @name Opciones generales de Preferencias (AppGeneralOptions.cpp) */
+    ///@{
+    /** @brief Conecta las opciones global_toggle_tooltips, global_autosave*, global_allow_edit_in_project_tab y
+     *  global_systray_icon, y las aplica. */
+    void setupGeneralOptions();
+    /** @brief Aplica de nuevo las opciones generales (al guardar las preferencias): el autoguardado, la edición de
+     *  nombres en el árbol y el ícono de la bandeja. */
+    void applyGeneralOptions();
+    /** @brief `save_project_auto`: guarda el proyecto si hay cambios, se guardó alguna vez y nada lo bloquea. */
+    void saveProjectAuto();
+    /** @brief Efecto de pasar el mouse (`global_hover`): recuadro sobre el objeto no elegido bajo el cursor.
+     *  @param world Posición en el canvas. */
+    void updateHover(const QPointF& world);
+    /** @brief Capa auxiliar del recuadro de hover (`hover_shapes`). */
+    static constexpr int kHoverLayerId = -10;
+    ///@}
+
     /** @name Menús Archivo, Editar y Ver y el menú del canvas (AppEditMenu.cpp) */
     ///@{
     /** @brief Archivo -> Nuevo proyecto (`on_file_new_click`): si hay objetos pregunta si guardar. */
@@ -789,6 +809,10 @@ private:
     void selectionAreaHandler(const QPointF& start, const QPointF& end, bool enclosure);
     void selectedMessage(FlatCAMObj* obj);
     void redrawSelectionShapes();
+    QTimer* autosaveTimer_{nullptr};      ///< `autosave_timer`.
+    QSystemTrayIcon* trayIcon_{nullptr};  ///< `trayIcon` (global_systray_icon).
+    QPointer<FlatCAMObj> hoverObj_;       ///< Objeto con el recuadro de hover.
+    bool blockAutosave_{false};           ///< `block_autosave`.
     std::vector<PlotGroup> selShapes_;                ///< Recuadros de selección (y el rectángulo que se arrastra).
     std::optional<PlotGroup> movingSelection_;        ///< Rectángulo que se está arrastrando.
     std::optional<bool> selectionType_;               ///< `selection_type`: `true` encierra, `false` toca.

@@ -1817,3 +1817,71 @@ TEST(GuiAudit, Round28PreferencesPostprocessorCombosAreFilledAndSaveKeepsThem) {
     EXPECT_EQ(p->value("tools_drill_ppname_e").text(), "default");
     EXPECT_EQ(p->value("tools_solderpaste_pp").text(), "Paste_1");
 }
+
+// Ronda 29: el editor de Gerber lee gerber_editor_* y las herramientas nuevas de Paint e Isolation su propia punta en V.
+TEST(GuiAudit, Round29GerberEditorPreferencesAndPaintIsolationVTip) {
+    AutoAccept accept;
+    App app;
+    auto* p = app.preferences();
+    p->set("gerber_editor_buff_f", JsonValue::real(2.5));
+    p->set("gerber_editor_scale_f", JsonValue::real(1.7));
+    p->set("gerber_editor_array_size", JsonValue::integer(7));
+    p->set("gerber_editor_newsize", JsonValue::real(0.9));
+    p->set("tools_paint_tipdia", JsonValue::real(0.33));
+    p->set("tools_paint_tipangle", JsonValue::real(45));
+    p->set("tools_iso_tool_vtipdia", JsonValue::real(0.44));
+    p->set("tools_iso_tool_vtipangle", JsonValue::real(50));
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    select(app, logo);
+    app.objectToEditor();
+    ASSERT_TRUE(app.grbEditor);
+    auto* ui = app.grbEditor->panel();
+    EXPECT_NEAR(ui->buffer_distance_entry->value(), 2.5, 1e-9);
+    EXPECT_NEAR(ui->scale_factor_entry->value(), 1.7, 1e-9);
+    EXPECT_EQ(ui->pad_array_size_entry->value(), 7);
+    EXPECT_NEAR(ui->apsize_entry->value(), 0.9, 1e-9);
+    EXPECT_GE(ui->apcode_entry->value(), 10);
+    app.editorToObject(true);
+
+    ASSERT_TRUE(app.paintTool->addTool(0.7));
+    ASSERT_TRUE(app.isolationTool->addTool(0.7));
+    const auto& pt = app.paintTool->tools().rbegin()->second;
+    EXPECT_NEAR(pt.geo.vtipDia, 0.33, 1e-9);
+    EXPECT_NEAR(pt.geo.vtipAngle, 45, 1e-9);
+    const auto& it = app.isolationTool->tools().rbegin()->second;
+    EXPECT_NEAR(it.geo.vtipDia, 0.44, 1e-9);
+    EXPECT_NEAR(it.geo.vtipAngle, 50, 1e-9);
+}
+
+// Ronda 29: global_autosave, global_allow_edit_in_project_tab y global_hover de Preferencias tienen efecto.
+TEST(GuiAudit, Round29AutosaveEditInTreeAndHoverPreferences) {
+    AutoAccept accept;
+    QTemporaryDir tmp;
+    ASSERT_TRUE(tmp.isValid());
+    App app;
+    auto* p = app.preferences();
+    EXPECT_EQ(app.ui()->collection_view->editTriggers(), QAbstractItemView::NoEditTriggers);
+    p->set("global_allow_edit_in_project_tab", JsonValue::boolean(true));
+    p->set("global_autosave", JsonValue::boolean(true));
+    p->set("global_autosave_timeout", JsonValue::integer(5000));
+    p->set("global_hover", JsonValue::boolean(true));
+    Q_EMIT p->saved();
+    EXPECT_EQ(app.ui()->collection_view->editTriggers(), QAbstractItemView::SelectedClicked);
+
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    const QString file = tmp.path() + "/auto.FlatPrj";
+    ASSERT_TRUE(app.saveProject(file));
+    QFile::remove(file);
+    app.saveProjectAuto();  // sin cambios: no guarda
+    EXPECT_FALSE(QFile::exists(file));
+    app.markChanged();
+    app.saveProjectAuto();
+    EXPECT_TRUE(QFile::exists(file));
+
+    select(app, nullptr);
+    const QRectF b = logo->bounds();
+    app.onCanvasMove(b.center(), false);
+    EXPECT_TRUE(app.ui()->plotCanvas()->hasLayer(App::kHoverLayerId));
+    app.onCanvasMove(QPointF(b.right() + 1000, b.bottom() + 1000), false);
+    EXPECT_FALSE(app.ui()->plotCanvas()->hasLayer(App::kHoverLayerId));
+}
