@@ -1,6 +1,39 @@
 /**
  * @file ProjectFile.h
  * @brief Lectura y escritura de proyectos de FlatCAM (`.FlatPrj`): JSON, comprimido con XZ/LZMA o no.
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/app_Main.py` (`App.save_project`, `App.open_project`, `App.save_project_slot`):
+ * `json.dumps(d, default=to_dict, indent=2, sort_keys=True)` y `lzma.open(filename, "w", preset=...)` para guardar;
+ * `json.loads` sobre el archivo (descomprimido con `lzma` si hace falta) para abrir. Los objetos que se guardan
+ * (`to_dict` / `from_dict`) están en `gui/ProjectIO.*`; este archivo solo trata el JSON y la compresión.
+ *
+ * ### Qué hace y qué no
+ * - **Leer:** detecta el encabezado XZ (`FD 37 7A 58 5A 00`) y descomprime en streaming con liblzma; interpreta el JSON
+ *   de Python (incluidos `NaN`, `Infinity`, `-Infinity`, escapes de la forma barra-u-XXXX con pares sustitutos y un sustituto suelto,
+ *   que se conserva como en Python); permite **descartar** partes sin guardarlas (`JsonSkipFn`). El anidamiento está
+ *   limitado a 1.000 niveles (error "maximum recursion depth exceeded", como `RecursionError` de Python): un archivo
+ *   malicioso no desborda la pila.
+ * - **Escribir:** idéntico byte a byte a `json.dumps(indent=2, sort_keys=True)` (`ensure_ascii`, números con el texto
+ *   que traen), comprimido con XZ (CRC64) con el nivel de `global_compression_level`.
+ * - **No** valida el contenido de un proyecto ni conoce los objetos.
+ *
+ * ### Unidades
+ * No aplica (los números van tal cual).
+ *
+ * ### Verificación
+ * `tests/test_project_file.cpp` (`ProjectFile.*`, `ProjectFileCompact.*`, `GuiProject.CompactFormat*`): el escritor
+ * reproduce byte por byte el JSON de Python del proyecto real reducido de "luz de noche", y los proyectos guardados con
+ * la casilla de compatibilidad los abre el FlatCAM original (`tests/tools/check_project_in_original.py`).
+ *
+ * ### Desvíos conscientes
+ * - El **formato compacto** (ver la clase) no lo abre el FlatCAM original; la casilla "Guardar compatible con FlatCAM
+ *   original" (`global_project_compat`) escribe como el original.
+ * - Un byte que no es UTF-8 válido (un comentario en latin-1 dentro de un texto) se escribe como el carácter de latin-1
+ *   (escape barra-u-00XX) sin comerse los bytes siguientes; `0x7F` se escribe como escape barra-u-007f, como `json.dumps`.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este archivo.
  */
 #pragma once
 
@@ -17,7 +50,8 @@ namespace flatcam {
  *
  * Recibe la ruta de claves hasta el valor (las listas aportan `"[]"`) y el objeto que lo contiene, con los miembros
  * ya leídos (las claves de los proyectos vienen ordenadas, así que por ejemplo `kind` ya está cuando llega
- * `solid_geometry`). Devuelve `true` para saltearlo: queda como nulo.
+ * `solid_geometry`). Devuelve `true` para saltearlo: queda como nulo. Lo usa `gui/ProjectIO` para no cargar
+ * `gcode_parsed` ni las copias de geometría que no se usan (un proyecto real de 1,7 GB entra en 1,8 GB de memoria).
  */
 using JsonSkipFn = std::function<bool(const std::vector<std::string>& path, const JsonValue& parent)>;
 
@@ -51,26 +85,32 @@ class ProjectFile {
 public:
     /**
      * @brief Lee un proyecto (comprimido o no; se reconoce por el encabezado XZ).
-     * @param path Ruta.
+     *
+     * La lectura es en streaming (bloques de 1 MB): no hace falta tener el JSON entero en memoria.
+     * @param path Ruta del archivo.
      * @param[out] root El documento.
-     * @param[out] error Motivo si falla.
+     * @param[out] error Motivo si falla ("no se pudo abrir ...", error de sintaxis, XZ dañado...).
      * @param skip Valores a descartar (opcional).
      * @return `true` si se pudo leer.
+     * @note No lanza excepciones: todo error se informa por @p error.
      */
     static bool read(const std::string& path, JsonValue& root, std::string& error, const JsonSkipFn& skip = {});
 
     /**
-     * @brief Interpreta un texto JSON.
+     * @brief Interpreta un texto JSON (el mismo analizador que `read`, sin descompresión).
      * @param text Texto.
      * @param[out] root El documento.
      * @param[out] error Motivo si falla.
      * @param skip Valores a descartar (opcional).
-     * @return `true` si es JSON válido.
+     * @return `true` si es JSON válido (con texto de más al final es un error).
      */
     static bool parse(const std::string& text, JsonValue& root, std::string& error, const JsonSkipFn& skip = {});
 
     /**
      * @brief Texto JSON como `json.dumps(value, indent=2, sort_keys=True)` de Python (claves ordenadas, `ensure_ascii`).
+     *
+     * Los números se escriben con su texto original, los textos con escapes barra-u-XXXX para lo que no es ASCII imprimible (con
+     * pares sustitutos fuera del plano básico) y la sangría es de 2 espacios.
      * @param value Documento.
      * @param sortKeys `false` para el orden de inserción (`json.dump(..., indent=2)` sin `sort_keys`).
      * @param compact `true` para el formato compacto (referencias a las cadenas largas repetidas, ver la clase).
@@ -80,13 +120,16 @@ public:
 
     /**
      * @brief Guarda un proyecto.
+     *
+     * Escribe `dump(root, true, compact)`, sin comprimir o con XZ (`lzma_easy_encoder`, CRC64).
      * @param path Ruta.
      * @param root Documento.
      * @param compressed Comprimir con XZ (`global_save_compressed`).
-     * @param level Nivel de compresión 0 a 9 (`global_compression_level`).
+     * @param level Nivel de compresión 0 a 9 (`global_compression_level`; se acota a ese rango).
      * @param[out] error Motivo si falla.
      * @param compact `true` para el formato compacto (ver la clase); `false` escribe como el original.
      * @return `true` si se pudo escribir.
+     * @note El texto completo se arma en memoria antes de comprimirlo.
      */
     static bool write(const std::string& path, const JsonValue& root, bool compressed, int level, std::string& error,
                       bool compact = false);
