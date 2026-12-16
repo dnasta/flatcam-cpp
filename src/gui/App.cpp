@@ -553,6 +553,7 @@ void App::clearProject() {
     // Sin objetos no queda nada que editar ni un área que elegir para un panel que se borra (antes: memoria liberada).
     if (editorActive()) editorToObject(false, true);
     if (picker_ && picker_->active()) picker_->cancel();
+    if (cutoutTool && cutoutTool->manualActive()) cutoutTool->finishManual(true);  // no queda trabado
     hoverObj_.clear();
     ui_->plotCanvas()->removeLayer(kHoverLayerId);
     ui_->properties_scroll_area->takeWidget();

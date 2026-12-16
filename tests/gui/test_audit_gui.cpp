@@ -2046,11 +2046,21 @@ TEST(GuiAudit, Round32CutoutGapTypeGerberArrayGeometryLinkAndManualCutout) {
     EXPECT_FALSE(t->manualActive());
     EXPECT_FALSE(canvas->hasLayer(-17));
 
-    // Escape también corta la elección.
+    // Escape también corta la elección. Con la casilla, el cursor es grande mientras dura y después se restaura.
+    t->big_cursor_cb->setChecked(true);
+    ASSERT_FALSE(canvas->cursorBig());
     t->man_gaps_creation_btn->click();
     ASSERT_TRUE(t->manualActive());
+    EXPECT_TRUE(canvas->cursorBig());
     t->finishManual(true);
     EXPECT_FALSE(t->manualActive());
+    EXPECT_FALSE(canvas->cursorBig());
+    // Nuevo proyecto a mitad del modo no lo deja trabado.
+    t->man_gaps_creation_btn->click();
+    ASSERT_TRUE(t->manualActive());
+    app.onFileNew();
+    EXPECT_FALSE(t->manualActive());
+    app.ui()->cutout_btn->trigger();
 
     // Editor de Gerber: el arreglo circular muestra su dirección y su ángulo.
     FlatCAMObj* cu = app.openByExtension(kLuz + "B_Cu.gbr");

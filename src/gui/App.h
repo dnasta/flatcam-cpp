@@ -489,6 +489,10 @@ public:
     void onWorkspaceToggle();
     /** @brief El cursor según las preferencias (`on_cursor_type`, `cursor_color_3D`). */
     void applyCursorPreferences();
+    /** @brief Cursor grande o chico (`on_cursor_type`), sin tocar las preferencias. @param big `true` para la cruz grande. */
+    void setCursorBig(bool big) { cursorBig_ = big; applyCursorPreferences(); }
+    /** @brief Si el cursor es la cruz grande. @return `true` si sí. */
+    bool cursorBig() const { return cursorBig_; }
     /** @brief `on_workspace`: dibuja o borra la hoja según la casilla de Preferencias y lee la pestaña. */
     void onWorkspace();
     /** @brief `on_workspace_modified`: cambió el tamaño o la orientación de la hoja. */

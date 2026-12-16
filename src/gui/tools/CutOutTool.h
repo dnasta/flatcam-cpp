@@ -96,6 +96,7 @@ private:
     ShapeList manualSolid_;           ///< `manual_solid_geo`.
     ShapeList mbSolid_;               ///< `mb_manual_solid_geo`.
     ShapeList mbCuts_;                ///< `mb_manual_cuts`.
+    bool oldCursorBig_{false};        ///< `old_cursor_type`: el cursor de antes del modo manual.
     double manDia_{0.0};
     double manGap_{0.0};
     std::vector<QMetaObject::Connection> manConns_;

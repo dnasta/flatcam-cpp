@@ -2211,3 +2211,32 @@ TEST(AuditFixed, Round32MultiDepthEstimateCountsTheSamePassesAsTheGcode) {
     EXPECT_NEAR(travel(false), 80.0, 1e-6);  // 7 pasadas de 10 mm + 10 de vuelta
     EXPECT_NEAR(travel(true), 90.0, 1e-6);   // el original cuenta una de más
 }
+
+// Ronda 33: un Excellon con BOM UTF-8 perdía casi todos los agujeros (el "M48" no se reconocía).
+TEST(AuditFixed, Round33ExcellonWithUtf8BomKeepsItsDrills) {
+    const std::string src = std::string(FLATCAM_TEST_DATA_DIR) + "/PCB principal-Drill.drl";
+    std::ifstream in(src, std::ios::binary);
+    ASSERT_TRUE(in.good());
+    std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    const std::string bom = std::string(testing::TempDir()) + "bom.drl";
+    {
+        std::ofstream out(bom, std::ios::binary);
+        out << "\xEF\xBB\xBF" << text;
+    }
+    auto area = [&](const std::string& f) {
+        flatcam::Excellon e;
+        EXPECT_TRUE(e.parseFile(f));
+        double a = 0;
+        for (const auto& s : e.solidGeometry()) a += s.area();
+        return a;
+    };
+    const double plain = area(src);
+    {
+        flatcam::OriginalBugsScope fixed(false);
+        EXPECT_NEAR(area(bom), plain, plain * 1e-9);
+    }
+    {
+        flatcam::OriginalBugsScope orig(true);
+        EXPECT_LT(area(bom), plain * 0.01);  // como el original
+    }
+}

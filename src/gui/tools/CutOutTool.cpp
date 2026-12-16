@@ -284,6 +284,9 @@ void CutOutTool::manualGaps() {
     }
     manGap_ = gapsize->value();
     manualActive_ = true;
+    // on_manual_gap_click: con la casilla, el cursor grande mientras dura (se restaura al terminar).
+    oldCursorBig_ = app_->cursorBig();
+    if (big_cursor_cb->isChecked()) app_->setCursorBig(true);
     PlotCanvas* canvas = app_->ui()->plotCanvas();
     for (auto& c : manConns_) disconnect(c);
     manConns_.clear();
@@ -378,6 +381,7 @@ void CutOutTool::addManualGap(const QPointF& pos) {
 void CutOutTool::finishManual(bool escape) {
     if (!manualActive_) return;
     manualActive_ = false;
+    app_->setCursorBig(oldCursorBig_);
     endManualConnections();
     if (escape) return;
     auto* geo = static_cast<GeometryObject*>(manObj_.data());

@@ -171,6 +171,9 @@ bool Excellon::parseFile(const std::string& path) {
     }
     // Como open(..., 'r') de Python: también los archivos con solo "\r" como fin de línea (Mac clásico).
     std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    // Un BOM UTF-8 al comienzo hacía que "M48" no se reconociera y casi todo el archivo se perdía (el original, con
+    // `open()` en utf-8, lo conserva: error del original, corregido detrás del interruptor).
+    if (!reproduceOriginalBugs() && text.compare(0, 3, "\xEF\xBB\xBF") == 0) text.erase(0, 3);
     std::string norm;
     norm.reserve(text.size());
     for (std::size_t k = 0; k < text.size(); ++k) {
