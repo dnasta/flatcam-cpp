@@ -1,6 +1,30 @@
 /**
  * @file DrillingTool.h
  * @brief Herramienta de Perforación: genera el CNC Job de taladrado de un Excellon (port de `appTools/ToolDrilling.py`).
+ *
+ * ### Origen en el original
+ * `ToolDrilling` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolDrilling.py`): `set_tool_ui`, `build_tool_ui`,
+ * `on_cnc_button_click`, `process_slot_as_drills` y `on_tool_db_load` / `replace_tools`. El G-code lo arma
+ * `CncJob::generateFromExcellon` (`src/cam/CncJob.*`) con el optimizador propio de agujeros (`PathOptimizer`, en lugar de
+ * OR-Tools; decisión del usuario).
+ *
+ * ### Qué soporta
+ * Los postprocesadores de Excellon (todos menos `hpgl`, que es solo para geometrías), las áreas de exclusión de la aplicación (`ExclusionAreasManager`),
+ * el taladrado de ranuras como agujeros (nivel Avanzado), la carga automática desde la base de datos y el cambio de
+ * herramienta.
+ *
+ * ### Desvíos y errores del original (sección 14 y 11.12 ac)
+ * - Las herramientas se renumeran 1, 2, 3... en el orden de la tabla (`build_tool_ui`); con "no" el orden es el de
+ *   definición en el archivo. Con dos herramientas del mismo diámetro el original las duplica (no se reproduce).
+ * - La Z de viaje, la inicial, la de cambio y la final se controlan sin "machinist" (rondas 15 a 17 de la auditoría).
+ * - "Taladrar ranuras" en una ranura diagonal y `replace_tools` con dos herramientas de un diámetro están corregidos
+ *   detrás de `reproduceOriginalBugs()`.
+ * - La tecla Q convierte los parámetros (`scaleUnits`; el original los deja y el G-code en pulgadas sale con las Z en mm).
+ *
+ * ### Verificación
+ * `oracle_drill.py` (17 postprocesadores, áreas de exclusión), `oracle_drill_renumber.py` (`GuiDrillRenumber.*`),
+ * `oracle_app_level.py` (`GuiAppLevel.*`) y, de punta a punta, el `.nc` de "luz de noche" (mismos 120 agujeros;
+ * `tests/test_luz_de_noche.cpp`).
  */
 #pragma once
 
@@ -26,9 +50,8 @@ class ExcellonObject;
  * seleccionadas, y los parámetros comunes (cambio de herramienta, Z final, X,Y final, postprocesador) a todas. "Generar
  * objeto CNCJob" crea `<objeto>_cnc` con el optimizador propio de agujeros (en lugar de OR-Tools).
  *
- * Desvíos conscientes: las áreas de exclusión, la base de datos de herramientas y el taladrado de ranuras como
- * agujeros todavía no están (sus controles se ven pero no actúan); solo se generan los postprocesadores portados
- * (`default` y `GRBL_laser`), los demás informan que faltan.
+ * Desvío consciente: el orden de los agujeros lo da el optimizador propio (`PathOptimizer`), no OR-Tools; los tests
+ * comparan el G-code como conjunto de líneas.
  */
 class DrillingTool : public DrillingToolUIBase {
     Q_OBJECT

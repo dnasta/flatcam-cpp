@@ -1,7 +1,27 @@
 /**
  * @file ClearingTools.h
- * @brief Lo común a las tablas de herramientas de Paint y NCC (`build_ui`, `update_ui` y el almacén `paint_tools` /
- * `ncc_tools` de `ToolPaint.py` y `ToolNCC.py`).
+ * @brief Lo común a las tablas de herramientas de Paint, NCC e Isolation (`build_ui`, `update_ui`, `on_tool_edit`,
+ * `on_tool_add` y el almacén `paint_tools` / `ncc_tools` / `iso_tools` de `ToolPaint.py`, `ToolNCC.py` y
+ * `ToolIsolation.py`).
+ *
+ * ### Qué contiene
+ * - `ClearingTool`: una herramienta de la tabla (la `GeometryTool` que se va a crear más los parámetros propios).
+ * - Funciones de la tabla: `buildClearingTable`, `connectClearingTableEdits`, `reorderToolsByTable` (arrastrar filas,
+ *   `rebuild_ui`), `selectedClearingTools`, `orderedClearingTools`, `reselectClearingTools`.
+ * - Unidades: `scaleClearingToolUnits` y `scaleSpinners` (tecla Q; el original no convierte estos paneles).
+ * - Base de datos de herramientas: `lookupToolForAdd` (la búsqueda de `on_tool_add`).
+ * - Diámetro seguro: `findSafeToolDia` (`find_safe_tooldia_worker`, sobre `Isolation::safeToolDiameter`).
+ * - `BusyScope`: el indicador "Ocupado" de los cálculos que el original hace en un hilo de trabajo.
+ *
+ * ### Errores del original corregidos (sección 14 de AGENTS.md)
+ * Un cambio de un campo copiaba todos los del formulario a las herramientas elegidas (solo debe copiarse el que cambió,
+ * `form_to_storage` con `sender()`), NCC, Paint y Corte comparaban el objetivo de la base con un texto y nunca
+ * encontraban, y las herramientas de Paint e Isolation se creaban con forma "V".
+ *
+ * ### Verificación
+ * `oracle_safe_tooldia.py` (diámetro seguro), `GuiFixed.ToolsDatabaseIsSearchedByTheToolNumber`,
+ * `GuiFixed.NewPaintAndIsolationToolsUseThePreferredShape`, `GuiFixed.DraggedGeometryToolsRebuildTheTableAndSignalsStayOn`,
+ * `GuiAudit.Round22ClearingTableEditsAndDrillingCommonFields` y `Round31*` (aplicar parámetros a todas).
  */
 #pragma once
 
@@ -102,17 +122,17 @@ void reselectClearingTools(QTableWidget* table, const std::vector<int>& ids);
 void scaleSpinners(std::initializer_list<FCDoubleSpinner*> fields, double factor);
 
 /**
- * @brief Identificadores de las filas elegidas, en el orden de la tabla.
- * @param table Tabla.
- * @return Los identificadores.
- */
-/**
  * @brief `on_apply_param_to_all_clicked`: los parámetros (`data`) de la herramienta de la fila actual (o la primera) pasan
  * a todas; el diámetro, el tipo, la forma y el desplazamiento propios de cada una quedan como estaban.
  * @param table Tabla de herramientas. @param tools Herramientas por identificador. @param ui Ventana (mensajes).
  */
 void applyClearingParamToAll(const QTableWidget* table, std::map<int, ClearingTool>& tools, MainGUI* ui);
 
+/**
+ * @brief Identificadores de las filas elegidas, en el orden de la tabla.
+ * @param table Tabla.
+ * @return Los identificadores.
+ */
 std::vector<int> selectedClearingTools(const QTableWidget* table);
 
 /**

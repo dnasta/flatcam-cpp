@@ -1,6 +1,25 @@
 /**
  * @file RadioSet.h
  * @brief Grupo de botones de opción con valores (port de `RadioSet` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clase `RadioSet` (`get_value`, `set_value`, `setOptionsDisabled`, la señal `activated_custom`).
+ *
+ * ### Qué hace
+ * Botones de opción excluyentes, cada uno con un texto visible y un valor (por ejemplo "Adelante" / `"fwd"`), en horizontal o
+ * vertical. Los paneles generados los usan para casi todas las opciones de dos o tres valores.
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * `GuiWidgets.RadioSetValues` (`tests/gui/test_gui.cpp`).
+ *
+ * ### Desvíos conscientes
+ * Ninguno.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget.
  */
 #pragma once
 

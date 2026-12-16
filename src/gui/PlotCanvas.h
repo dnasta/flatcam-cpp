@@ -1,6 +1,37 @@
 /**
  * @file PlotCanvas.h
  * @brief Área de dibujo con OpenGL (reemplaza a `VisPyCanvas` y `PlotCanvas` del original, que usan vispy).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/VisPyCanvas.py` (`VisPyCanvas`: ejes, grilla, cursor, cámara) y
+ * `appGUI/PlotCanvas.py` (`PlotCanvas`: la envoltura que usa la aplicación), más las `ShapeCollection` de
+ * `appGUI/VisPyVisuals.py` que cada objeto llena con `add_shape`.
+ *
+ * ### Qué hace
+ * Cada objeto es una **capa** (`PlotLayerData`) con triángulos de relleno (`Shape::triangulate`, el Delaunay
+ * restringido de GEOS), segmentos de contorno y, en los CNC Job, viajes, cortes engrosados y anotaciones. Todo va a
+ * buffers de vértices que se dibujan con shaders propios; el zoom, el paneo, los ejes con sus números, la grilla, las
+ * líneas por el origen, la cruz del cursor y el recuadro HUD reproducen la apariencia del tema claro. Los eventos del
+ * mouse salen como señales en coordenadas del mundo (mm) y sin ajustar; el ajuste a la grilla lo hace `MainGUI`.
+ *
+ * ### Unidades
+ * Milímetros siempre; el canvas no conoce las unidades de la aplicación.
+ *
+ * ### Verificación
+ * `GuiCanvas.*` (`tests/gui/test_gui.cpp`: transformaciones y zoom, ajuste a la grilla) y las capturas de pantalla
+ * comparadas a ojo con las del usuario. En los tests el canvas corre con la plataforma `offscreen`, donde no hay
+ * contexto OpenGL válido: ahí no dibuja nada (`glReady_`); para ver el dibujo hay que correr con
+ * `QT_QPA_PLATFORM=cocoa` y `grab()`.
+ *
+ * ### Desvíos conscientes
+ * - `QOpenGLWidget` en lugar de vispy (decisión del usuario, AGENTS.md 11.6).
+ * - La grilla se dibuja con dos escalas (gruesa y fina) y no con el shader de vispy, con los mismos colores (11.12 d).
+ * - Los cortes y viajes del CNC Job engrosados usan 16 segmentos por cuarto de círculo en vez de 64 (11.12 i).
+ * - El blending deja el alfa del destino en 1 (`glBlendFuncSeparate`): Qt compone el framebuffer como premultiplicado.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * La geometría se dibuja siempre en `#FFAAAA` porque `geometry_plot_line` usa `is_theme_black` sin llamarla; el port lo
+ * corrige detrás de `reproduceOriginalBugs()` (con el tema claro, `#FF0000`).
  */
 #pragma once
 

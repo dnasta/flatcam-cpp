@@ -1,6 +1,26 @@
 /**
  * @file FCButton.h
  * @brief Botón de FlatCAM (port de `FCButton` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clase `FCButton` (`QtWidgets.QPushButton` con `get_value` y `set_value`).
+ *
+ * ### Qué hace
+ * Es un `QPushButton` con la misma interfaz de lectura y escritura que el resto de los widgets de FlatCAM (`value`: si está
+ * presionado; `setValue`: cambia el texto). Los paneles generados (las clases `*UIBase` de `src/gui/generated`) y las herramientas lo usan
+ * donde el original usa `FCButton`.
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * Cubierto de forma indirecta por los tests de la GUI que usan los paneles generados (`tests/gui/`); no tiene un oráculo propio.
+ *
+ * ### Desvíos conscientes
+ * Ninguno.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget.
  */
 #pragma once
 

@@ -1,7 +1,26 @@
 /**
  * @file NumericalEval.h
- * @brief Campos que aceptan fórmulas numéricas (port de `NumericalEvalEntry` y `NumericalEvalTupleEntry` de
- * `appGUI/GUIElements.py`).
+ * @brief Campos que aceptan fórmulas numéricas (port de `NumericalEvalEntry` y `NumericalEvalTupleEntry` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clases `NumericalEvalEntry` y `NumericalEvalTupleEntry` (validan con una expresión regular y evalúan con `eval` de Python).
+ *
+ * ### Qué hace
+ * `NumericExpression` es un evaluador propio de fórmulas (números, `+ - * / %`, signos, paréntesis y listas separadas por
+ * comas) que reemplaza al `eval` de Python sin ejecutar código; los dos campos lo usan para devolver el valor de lo escrito
+ * (`(0, 0)`, `2*3`, `1,5`).
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * `GuiWidgets.NumericExpressionsLikePythonEval` (`tests/gui/test_gui.cpp`); `oracle_preferences.py` comprueba el `eval` de fórmulas y tuplas escritas a mano en Preferencias.
+ *
+ * ### Desvíos conscientes
+ * Solo acepta lo que permiten los validadores del original (dígitos, operadores, punto, coma, espacios, corchetes y paréntesis), así que da el mismo resultado sin ejecutar código arbitrario. `1e1` se acepta como en Python (AGENTS.md 14, ronda 4).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget.
  */
 #pragma once
 

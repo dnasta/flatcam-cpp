@@ -3,6 +3,42 @@
  * @brief La consola Tcl (port de `appTools/ToolShell.py`: `TermWidget` y `FCShell`, y de `_BrowserTextEdit` /
  * `_ExpandableTextEdit` de `GUIElements`): el visor con los mensajes, la línea de comandos con historial y
  * autocompletado, y el intérprete Tcl real con los comandos de FlatCAM registrados.
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appTools/ToolShell.py` (`TermWidget`, `FCShell`: `exec_command`, `_append_to_browser`,
+ * `append_output`, `append_error`, `append_warning`, `append_success`, `append_selected`, `_build_help`, `get_tcl_version`) y
+ * `appGUI/GUIElements.py` (`_BrowserTextEdit`, `_ExpandableTextEdit`). La ejecución de scripts línea por línea es
+ * `ScriptObject.handle_run_code` y `app_Main.App.on_filerunscript`.
+ *
+ * ### Qué hace
+ * - `ShellBrowser` es el visor (copiar, elegir todo, guardar el registro, borrar) y `ShellEdit` la línea de
+ *   comandos que crece con el texto, con historial y autocompletado con `myKeywords`.
+ * - `FCShell` crea un intérprete Tcl **real** (`Tcl_CreateInterp`, decisión del usuario: Tcl 8.6 o 9; el original usa el
+ *   Tcl 8.6 de `tkinter`), registra en él los comandos de `createTclCommands` y redefine `puts` para que devuelva el
+ *   texto, como el original. Lo escrito se evalúa y el resultado (salvo "None") se agrega al visor; un error muestra
+ *   "ERROR Report: " y el `errorInfo` de Tcl. Los mensajes de `App::inform` van también a la consola con el estilo de su
+ *   nivel.
+ * - Con `exec_command` se ejecuta sin eco (lo usan los scripts); los scripts juntan las líneas solo mientras la orden no
+ *   está completa (`Tcl_CommandComplete`).
+ *
+ * ### Unidades
+ * No aplica; los comandos usan las unidades de la aplicación.
+ *
+ * ### Verificación
+ * `tests/tools/oracle_tcl_shell.py` ejecuta la consola original (`FCShell` con el Tcl 8.6 de `tkinter`) con la
+ * aplicación simulada: la ayuda y la descripción de los 89 alias, el texto de la consola después de 31 órdenes escritas
+ * como el usuario y `ScriptObject.handle_run_code` con un script de varias líneas y errores. Son idénticos con el
+ * Tcl 9.1 del port (`GuiTclShell.*`, `tests/gui/test_tcl_shell.cpp`).
+ *
+ * ### Desvíos conscientes (AGENTS.md 11.12 ae)
+ * - `version` no se conecta a flatcam.org (el original manda el número de serie y estadísticas).
+ * - Si Archivo -> Ejecutar script no puede leer el archivo, el original cierra el programa (`sys.exit(2)`); el port avisa.
+ * - Un error de Python que no es `TclErrorException` se muestra sin el traceback.
+ * - `FCShell` le pone `tcl_library` a la biblioteca de scripts de Tcl que va dentro del paquete de macOS.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()` (`GuiFixed.TclScriptsBooleansSetPathAndImportSvg`): `handle_run_code` junta
+ * cada línea que da error con las siguientes; `set_path` manda sus errores sin el estilo de error.
  */
 #pragma once
 

@@ -2,6 +2,33 @@
  * @file ExclusionAreasManager.h
  * @brief Áreas de exclusión de la aplicación (`app.exc_areas`, de `appCommon/Common.py`): agregarlas con el mouse,
  * borrarlas, dibujarlas y la tabla de los paneles de Perforación y Geometría.
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appCommon/Common.py` (clase `ExclusionAreas`: `on_add_area_click`,
+ * `on_clear_area_click`, `on_mouse_release`, `area_disconnect`, `on_delete_sel_areas`, `draw_selection_shape`) y los
+ * paneles de `ToolDrilling` y de `GeometryObject` que la usan. Los viajes que rodean o pasan por encima de las áreas se
+ * calculan en el núcleo (`cam/ExclusionAreas.h`, `travel_coordinates`).
+ *
+ * ### Qué hace
+ * Es el almacén único `exclusion_areas_storage`, compartido por todos los CNC Job aunque se hayan agregado desde otro
+ * panel y aunque la casilla del panel esté apagada (la casilla solo muestra la sección). La estrategia y la Z se leen
+ * del panel al terminar de dibujar. Elige las zonas con `CanvasPicker`.
+ *
+ * ### Unidades
+ * Las de la aplicación; la tecla Q y el cambio de preferencias las convierten (`scaleUnits`).
+ *
+ * ### Verificación
+ * `tests/tools/oracle_exclusion.py` toma `travel_coordinates`, `nearest_point` y `farthest_point` originales con `ast`;
+ * `oracle_geometry_modes.py` y `oracle_drill.py` comparan los G-code de punta a punta (AGENTS.md 7). En la GUI,
+ * `GuiAudit.ToggleUnitsScalesTheExclusionAreas` y `Round34*` (el clic en el encabezado de la tabla).
+ *
+ * ### Desvíos conscientes
+ * Las zonas elegidas de la tabla no se dibujan resaltadas (AGENTS.md 14, ronda 34). Un tramo del viaje que corre sobre el
+ * contorno de un área hace fallar al original (itera un `LineString`); el port lo ignora (11.12 o).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()`: el viaje que empieza o termina dentro del área agrandada pasaba en
+ * línea recta; con profundidad múltiple el viaje entre pasadas rodeaba el área con la fresa abajo.
  */
 #pragma once
 

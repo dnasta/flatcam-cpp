@@ -3,6 +3,18 @@
  * @brief El objeto Script (`appObjects/FlatCAMScript.py`): un script Tcl que se edita en una pestaña "Editor de
  * guiones" del área de dibujo (`AppTextEditor` con números de línea y el botón "Ejecutar") y su panel de Propiedades
  * (`ScriptObjectUI`, generado desde el original).
+ *
+ * ### Origen en el original
+ * `FlatCAMScript.py` y `FlatCAMObj.py` (la base de texto). `TextObject` junta lo común de Script y Documento: un texto
+ * (`source_file`) sin geometría; sus transformaciones (`mirror`, `offset`, `rotate`, `scale`, `skew`, `buffer`) no hacen
+ * nada (`pass`), así que quedan las de la base.
+ *
+ * ### Errores del original corregidos (sección 14, "Script y Documento")
+ * Lo escrito en el editor nunca llegaba a `source_file` (ahora se guarda en el proyecto), "Guardar" escribía una cabecera
+ * de Gerber, y la pestaña se busca por el propio editor y no por `objectName` (que cambia al renombrar).
+ *
+ * ### Verificación
+ * `oracle_script_document.py` (`GuiScript.*`, `GuiDocument.*`, `GuiTextEditor.*`) y `GuiFixed.ScriptAndDocumentEditsAreKeptAndSaved`.
  */
 #pragma once
 

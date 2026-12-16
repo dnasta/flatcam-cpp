@@ -1,7 +1,32 @@
 /**
  * @file FlatCAMObj.h
- * @brief Objetos del proyecto: base común y objetos Gerber y Excellon (port de `appObjects/FlatCAMObj.py`,
- * `FlatCAMGerber.py` y `FlatCAMExcellon.py`).
+ * @brief Objetos del proyecto: la base común `FlatCAMObj` y los objetos Gerber y Excellon (port de
+ * `appObjects/FlatCAMObj.py`, `FlatCAMGerber.py` y `FlatCAMExcellon.py`).
+ *
+ * ### Origen en el original
+ * En `reference/FlatCAM_2024_4/FlatCAM/appObjects/` las clases mezclan lo geométrico y lo de interfaz
+ * (`GerberObject(FlatCAMObj, Gerber)`, donde `FlatCAMObj` deriva de `QObject`). En el port el núcleo sin Qt
+ * (`parsers/Gerber.*`, `parsers/Excellon.*`) guarda la geometría y estos objetos la envuelven: nombre, tipo, si se
+ * dibuja, colores, panel de Propiedades y transformaciones que delegan en el núcleo.
+ *
+ * ### Qué hace cada clase
+ * - `FlatCAMObj`: identidad (`id`, `kind`, `name`), opciones de dibujo ("Sólido", "Multicolor", herramientas ocultas),
+ *   interfaz virtual de transformación (`mirror`, `rotate`, `skew`, `scale`, `offset`, `buffer`, `convertUnits`) y
+ *   `plotData` / `bounds` / `propertiesUi` que cada tipo implementa.
+ * - `GerberObject`: dibuja la geometría sólida (o la de seguimiento con "Seguir") y las aperturas marcadas en la tabla.
+ * - `ExcellonObject`: dibuja los agujeros y ranuras de cada herramienta.
+ *
+ * ### Desvíos conscientes (AGENTS.md 11.12 p, 11.12 s, 11.13)
+ * - Un CNC Job no guarda `solid_geometry` en el port (`solidShapes` devuelve vacío en la base) y las transformaciones
+ *   de la base devuelven `false` para los tipos que no se transforman; las herramientas avisan.
+ * - `projectData` conserva lo que trajo un proyecto y el port todavía no usa, para volver a guardarlo sin pérdidas.
+ * - El color de la geometría y el rótulo siguen el tema claro (único del port); el original usa `is_theme_black` sin
+ *   llamarla (sección 14 de AGENTS.md, corregido detrás de `reproduceOriginalBugs()`).
+ *
+ * ### Verificación
+ * La geometría de cada objeto se compara contra el original con los oráculos de los parsers y de las transformaciones
+ * (`oracle_gerber_ops.py`, `oracle_excellon.py`); el dibujo y los paneles con los tests de `tests/gui/`
+ * (`GuiApp.*`, `GuiAppLevel.*`, `GuiProject.*`).
  */
 #pragma once
 
@@ -24,7 +49,12 @@
 
 namespace flatcam::gui {
 
-/** @brief Tipo de objeto (`kind`), en el orden de los grupos del árbol del proyecto. */
+/**
+ * @brief Tipo de objeto (`kind`), en el orden de los grupos del árbol del proyecto.
+ *
+ * El orden también es el de los grupos de `ObjectCollection` y el de dibujo entre grupos (los posteriores quedan sobre
+ * los anteriores).
+ */
 enum class ObjectKind { Gerber, Excellon, Geometry, CNCJob, Script, Document };
 
 /**
@@ -43,7 +73,10 @@ QColor colorFromFlatCam(const QString& fc);
 class FlatCAMObj : public QObject {
     Q_OBJECT
 public:
-    /** @brief Crea el objeto. @param kind Tipo. @param name Nombre. */
+    /**
+     * @brief Crea el objeto con un número único de sesión y los colores de fábrica.
+     * @param kind Tipo. @param name Nombre.
+     */
     FlatCAMObj(ObjectKind kind, QString name);
 
     /** @brief Número único del objeto en la sesión (identifica lo que dibuja en el canvas). @return El número. */
@@ -157,6 +190,7 @@ public:
      */
     virtual void setObjectUnits(Units units) { (void)units; }
 
+    /** @brief Destructor. */
     ~FlatCAMObj() override;
 
     /** @brief El panel de propiedades si ya se creó (sin volver a cargarlo). @return El panel, o nulo. */
@@ -232,10 +266,18 @@ public:
     bool mirror(Axis axis, const Point2D& point) override;
     /** @brief `solid_geometry`. @return Las figuras. */
     ShapeList solidShapes() const override;
+    /** @brief Rota la geometría sólida, la de seguimiento y la de cada apertura. @param angle Grados. @param point Centro. @return `true`. */
     bool rotate(double angle, const Point2D& point) override;
+    /** @brief Inclina el Gerber (como `Gerber.skew`). @param ax Grados en X. @param ay Grados en Y. @param point Punto fijo. @return `true`. */
     bool skew(double ax, double ay, const Point2D& point) override;
+    /** @brief Escala el Gerber (como `Gerber.scale`). @param fx Factor en X. @param fy Factor en Y. @param point Punto fijo. @return `true`. */
     bool scale(double fx, double fy, const Point2D& point) override;
+    /** @brief Desplaza el Gerber (como `Gerber.offset`). @param dx En X. @param dy En Y. @return `true`. */
     bool offset(double dx, double dy) override;
+    /**
+     * @brief Engrosa el Gerber (`Gerber.buffer`); con las correcciones del original activas usa `Gerber::bufferFixed`
+     * (sección 14 de AGENTS.md, ronda 26 y 27). @param distance Distancia o factor. @param join Esquinas. @param factor Si es un factor. @return `true`.
+     */
     bool buffer(double distance, JoinStyle join, bool factor) override;
     /** @brief `convert_units` del Gerber. @param units Unidades. @return El factor. */
     double convertUnits(Units units) override;
@@ -289,10 +331,18 @@ public:
     bool mirror(Axis axis, const Point2D& point) override;
     /** @brief `solid_geometry`. @return Las figuras. */
     ShapeList solidShapes() const override;
+    /** @brief Rota agujeros y ranuras (`Excellon.rotate`). @param angle Grados. @param point Centro. @return `true`. */
     bool rotate(double angle, const Point2D& point) override;
+    /** @brief Inclina agujeros y ranuras (`Excellon.skew`). @param ax Grados en X. @param ay Grados en Y. @param point Punto fijo. @return `true`. */
     bool skew(double ax, double ay, const Point2D& point) override;
+    /** @brief Escala agujeros y ranuras (`Excellon.scale`). @param fx Factor en X. @param fy Factor en Y. @param point Punto fijo. @return `true`. */
     bool scale(double fx, double fy, const Point2D& point) override;
+    /** @brief Desplaza agujeros y ranuras (`Excellon.offset`). @param dx En X. @param dy En Y. @return `true`. */
     bool offset(double dx, double dy) override;
+    /**
+     * @brief Engrosa las figuras del Excellon; como el original, cambia también el diámetro de las herramientas
+     * (ver Transformaciones, sección 13 de AGENTS.md, ítem 3). @param distance Distancia o factor. @param join Esquinas. @param factor Si es un factor. @return `true`.
+     */
     bool buffer(double distance, JoinStyle join, bool factor) override;
     /** @brief `convert_units` del Excellon (también los diámetros). @param units Unidades. @return El factor. */
     double convertUnits(Units units) override;

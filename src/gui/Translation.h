@@ -6,6 +6,35 @@
  * Las tablas están en `:/i18n/<idioma>.json` (las arma `tools/gui_dump/build_translations.py`): `msg` son los
  * mensajes de la lógica (`tr_`, el `_()` del original, con su diccionario `.bin` y los textos propios del port) y `ui`
  * los textos de la interfaz generada (`trUi_`), tal como los muestra el original en ese idioma.
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/app_Main.py` (`App.__init__`: `locale_alternate`, `gettext` con los `.mo`/`.bin` de
+ * `locale_translation/` y `translate/`) y la función `_()` instalada con `builtins`. Los textos de la interfaz se
+ * emparejan posición por posición entre el volcado del original en inglés y el de cada idioma (ver la sección 6 de
+ * AGENTS.md, "Idiomas").
+ *
+ * ### Qué hace
+ * - `tr_` traduce un mensaje de la lógica; si no está en la tabla, devuelve el mismo texto en inglés.
+ * - `trUi_` traduce un texto de la interfaz generada (todo texto visible de `src/gui/generated/` va envuelto en `trUi_`).
+ * - Las demás funciones listan los idiomas, dan su nombre en su propio idioma (el combo de Preferencias -> General ->
+ *   Idiomas) y eligen el inicial: el de `settings.ini`, la variable `FLATCAM_LANGUAGE` o el del sistema.
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * `GuiTranslation.UsesFlatCamSpanishTable` (`tests/gui/test_gui.cpp`) y `GuiLanguage.*`; los textos salen exactamente
+ * como en el original en cada idioma. Los tests de la GUI corren en español (`setLanguage("es")`).
+ *
+ * ### Desvíos conscientes (AGENTS.md 11.12 af)
+ * `settings.ini` guarda el código ("es") y no el nombre; los ~25 mensajes propios del port que llegan a la interfaz se
+ * escriben en inglés con `tr_()` y se tradujeron a mano (`tools/gui_dump/port_strings.json`); en italiano, portugués y
+ * turco hay 1 o 2 textos con dos traducciones y se usa la más frecuente. La traducción de "Open" es "Abrir" (corregida a
+ * pedido del usuario con `tools/gui_dump/es_corrections.json`).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno. (El original traduce "None" en los combos de puentes, que luego compara en inglés: el generador del port no
+ * traduce ese texto, AGENTS.md 14, ronda 23.)
  */
 #pragma once
 

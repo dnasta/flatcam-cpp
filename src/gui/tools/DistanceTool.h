@@ -2,6 +2,16 @@
  * @file DistanceTool.h
  * @brief Herramientas "Distancia" (port de `appTools/ToolDistance.py`: medir entre dos clics) y "Distancia mínima"
  * (`appTools/ToolDistanceMin.py`: la menor distancia entre dos objetos elegidos).
+ *
+* ### Origen y desvíos
+ * `Distance` y `DistanceMin` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolDistance.py`, `reference/FlatCAM_2024_4/FlatCAM/appTools/ToolDistanceMin.py`; Ctrl+M y Shift+M). Distancia desconecta los
+ * manejadores del mouse de la aplicación (`MainGUI::setCanvasHandlersEnabled`). En Distancia mínima, el original convierte
+ * la lista de figuras del segundo objeto solo si la del primero es una lista; el port convierte las dos. Un CNC Job no se
+ * puede medir (11.12 p de AGENTS.md).
+ *
+ * ### Errores del original corregidos (sección 14)
+ * `grid_status_memory` nunca volvía a `False` y el mensaje con `'%*f'` (ancho 4) sale con 4 decimales
+ * (`GuiFixed.DistanceMessageAndGridMemory`).
  */
 #pragma once
 

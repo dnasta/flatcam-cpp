@@ -1,6 +1,14 @@
 /**
  * @file EtchTool.h
  * @brief Herramienta Compensación de grabado (port de `appTools/ToolEtchCompensation.py`).
+ *
+* ### Origen y verificación
+ * `ToolEtchCompensation.on_compensate` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolEtchCompensation.py`); el cálculo está en `src/tools/EtchCompensation.*`.
+ * No tiene atajo, como el original. `oracle_etch.py`: los mismos polígonos, áreas y aperturas con GEOS 3.12 y 3.15.
+ *
+ * ### Errores del original corregidos (sección 14)
+ * Con el factor 0 el original avisa y falla con `NameError` (el port avisa y no crea nada); engrosaba las regiones y el
+ * tamaño de una P pero no su diámetro; no copiaba la geometría de seguimiento (`EtchCompensationFixed.*`).
  */
 #pragma once
 

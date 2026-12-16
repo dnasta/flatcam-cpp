@@ -1,6 +1,16 @@
 /**
  * @file AlignTool.h
  * @brief Herramienta Alinear objetos (port de `appTools/ToolAlignObjects.py`).
+ *
+* ### Origen y verificación
+ * `AlignObjects` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolAlignObjects.py`): `on_align`, `on_mouse_click_release`, `check_points`, `align_translate` y
+ * `align_rotate`; el cálculo está en `src/tools/AlignObjects.*`. Atajo Alt+A. `oracle_align.py`: los mismos puntos y el
+ * mismo desplazamiento y giro en 10 juegos de puntos, también los que fallan.
+ *
+ * ### Desvío y errores del original corregidos (sección 14)
+ * Arrastrar mientras se eligen puntos no dibuja el rectángulo de selección (como en el original tampoco elige nada). El
+ * giro se omitía si coincidían en X o en Y, el ángulo salía de `atan` y un clic sobre dos figuras agregaba dos puntos
+ * (`AlignObjectsFixed.*`).
  */
 #pragma once
 

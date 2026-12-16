@@ -2,6 +2,11 @@
  * @file ImageTool.h
  * @brief Importar imagen (port de `appTools/ToolImage.py`, Archivo -> Importar -> Imagen) sobre `ImageImport`: los
  * píxeles oscuros (o con algún color por debajo de su umbral) como un Gerber o una Geometría.
+ *
+* ### Origen y verificación
+ * `ToolImage` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolImage.py`) y `Geometry.import_image`. `readImageBands` lee las bandas con `QImage` como las lee
+ * rasterio. `oracle_image.py` (necesita el entorno `raster` con rasterio): las bandas y el resultado (área, límites,
+ * polígonos y agujeros) idénticos.
  */
 #pragma once
 

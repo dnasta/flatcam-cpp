@@ -2,6 +2,46 @@
  * @file Preferences.h
  * @brief Preferencias de la aplicación: port de `FlatCAMDefaults` (`defaults.py`) y de `PreferencesUIManager`
  * (`appGUI/preferences/PreferencesUIManager.py`), con la pestaña Preferencias generada desde la interfaz original.
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/defaults.py` (`FlatCAMDefaults`, `LoudDict`: opciones de fábrica, `load`, `save`,
+ * `propagate_defaults`), `appGUI/preferences/PreferencesUIManager.py` (`defaults_read_form`, `defaults_write_form`,
+ * `on_save_button`, `on_apply_button`, `on_close_button`, `__init_color_pickers`, `show_preferences_gui`) y los grupos de
+ * `appGUI/preferences/` (485 campos). Las unidades se cambian en `AppUnits.cpp` (`on_toggle_units`, `scale_defaults`).
+ *
+ * ### Qué hace
+ * - `Preferences` es `app.defaults`: las opciones de fábrica (`factory_defaults.json`, versión "2024.4") pisadas por
+ *   `current_defaults.FlatConfig` de la carpeta de datos. Cada valor conserva su tipo de Python (entero, real, texto,
+ *   booleano, tupla o lista: la distinción importa porque `(0, 0) != [0.0, 0.0]`). Un archivo de otra versión se descarta.
+ * - `PreferencesTab` arma la pestaña, lee y escribe cada campo con su `get_value` / `set_value` y maneja Guardar,
+ *   Aplicar, Cerrar y Restaurar, el color "editado" en rojo y las señales de cada grupo (`PreferencesGroups.cpp`).
+ * - Las funciones sueltas (`defNum`, `defInt`, `defBool`, `defStr`, `defPy`, `defCsv`, `defPair`, `defDias`) son las
+ *   conversiones de Python (`float(v)`, `int(v)`, `bool(v)`, `str(v)`, `eval`) con las que las herramientas leen sus
+ *   valores en los `set_tool_ui` / `run` del original.
+ *
+ * ### Unidades
+ * Las opciones con dimensiones están en las unidades de la aplicación (`units`); `scale_defaults` escala las 150
+ * opciones que las tienen al cambiar de unidades.
+ *
+ * ### Verificación
+ * `tests/tools/oracle_preferences.py` ejecuta el `PreferencesUIManager` original con la interfaz PyQt5 real: el valor y
+ * el tipo de Python de las 485 claves al arrancar, el texto de los campos, la vuelta por un archivo y el `eval` de
+ * fórmulas y tuplas (`GuiPreferences.*`; tres combos de postprocesador que el oráculo no llena se ignoran). Las
+ * unidades: `oracle_units.py` (551 opciones iguales, ida, vuelta y la tecla Q).
+ *
+ * ### Desvíos conscientes (AGENTS.md 11.12 x)
+ * - Lo que el original guarda con `QSettings` (tema, estilo, HDPI, tamaños de letra, "machinist", pantalla de bienvenida)
+ *   va a `settings.ini` de la carpeta de datos, para no pisar el FlatCAM en Python ni la configuración del usuario en los tests.
+ * - El tema de fábrica es el claro, el único que dibuja el port.
+ * - Registrar las asociaciones de archivos solo hace algo en Windows.
+ * - La clave `global_project_compat` (486ª opción) es del port: ver `io/ProjectFile.h`.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()` (`GuiPreferencesFixed.*`): "Aplicar" no lee el formulario; "Cerrar"
+ * deja las preferencias marcadas como editadas; editar el color de relleno de la selección deja solo su alfa; el alfa de
+ * derecha a izquierda se carga de `global_sel_fill`; los alfa menores que 16 se escriben con un dígito. En unidades: la
+ * grilla se escala dos veces, `geometry_cnctooldia` pasa a ser el texto `"[0.0945]"` y las herramientas de una Geometría
+ * pierden su geometría. `fgBlue()` usa `is_theme_black` sin llamarla (siempre `#7777FF`).
  */
 #pragma once
 

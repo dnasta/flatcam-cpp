@@ -1,6 +1,26 @@
 /**
  * @file FlatCAMInfoBar.h
  * @brief Zona de mensajes de la barra de estado (port de `FlatCAMInfoBar` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clase `FlatCAMInfoBar` (`set_status`, `set_text_`, `lock_pmaps`).
+ *
+ * ### Qué hace
+ * Luz de color y texto del último mensaje de la aplicación (`App.inform`). El color depende del nivel: rojo para errores,
+ * verde para éxito, amarillo para advertencias, azul para selección y gris para lo demás. `MainGUI::inform` interpreta
+ * los prefijos `[ERROR]`, `[WARNING]`, `[success]`, `[selected]`... del texto.
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * Los tests de la GUI comprueban los textos de los mensajes que llegan a la barra de estado (señal `MainGUI::informed`).
+ *
+ * ### Desvíos conscientes
+ * Ninguno.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget.
  */
 #pragma once
 

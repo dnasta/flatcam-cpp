@@ -2,6 +2,10 @@
  * @file CalculatorsTool.h
  * @brief Herramienta Calculadoras (port de `appTools/ToolCalculators.py`): diámetro efectivo de una fresa en V,
  * milímetros a pulgadas y corriente y tiempo de un galvanizado.
+ *
+* ### Origen y verificación
+ * `ToolCalculators` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolCalculators.py`), Alt+C. Los resultados y formatos de las fórmulas son los del original
+ * (`GuiCalculators`).
  */
 #pragma once
 

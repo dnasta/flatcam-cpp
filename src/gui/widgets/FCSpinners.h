@@ -1,6 +1,27 @@
 /**
  * @file FCSpinners.h
  * @brief Campos numéricos de FlatCAM (port de `FCSpinner` y `FCDoubleSpinner` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clases `FCSpinner` y `FCDoubleSpinner` (`set_precision`, `set_range`, `confirmation_signal`, `returnPressed`).
+ *
+ * ### Qué hace
+ * `FCSpinner` (enteros) selecciona todo al primer clic, la rueda solo actúa mientras se edita y Enter confirma
+ * (`returnPressed`). `FCDoubleSpinner` es igual pero con decimales, acepta coma o punto decimal y avisa con
+ * `confirmationSignal` si lo escrito está dentro de los límites (la barra de estado lo muestra como "El valor editado está
+ * dentro de los límites" o fuera de ellos). Son los campos numéricos de todos los paneles generados.
+ *
+ * ### Unidades
+ * Sin unidades propias; el rótulo de cada campo dice en qué unidades está (las de la aplicación).
+ *
+ * ### Verificación
+ * Cubierto por los tests de las herramientas, que leen y escriben sus campos; `GuiAudit.*` prueba las conversiones al cambiar de unidades.
+ *
+ * ### Desvíos conscientes
+ * Ninguno.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget.
  */
 #pragma once
 

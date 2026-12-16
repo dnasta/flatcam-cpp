@@ -1,6 +1,26 @@
 /**
  * @file FCLabel.h
  * @brief Etiqueta que avisa de los clics (port de `FCLabel` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clase `FCLabel` (`QtWidgets.QLabel` con las señales `clicked`, `rightClicked` y `middleClicked`).
+ *
+ * ### Qué hace
+ * Una etiqueta que emite una señal por botón del mouse. `clicked` lleva un estado que se alterna en cada clic izquierdo; los
+ * clics derecho y del medio llevan siempre `true`, como el original. FlatCAM la usa como botón liviano: el ícono de actividad
+ * (`FlatCAMActivityView`) y los rótulos de la barra de estado (HUD, ejes, grilla).
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * Cubierto de forma indirecta por los tests de la GUI que usan los paneles generados (`tests/gui/`); no tiene un oráculo propio.
+ *
+ * ### Desvíos conscientes
+ * Ninguno.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget.
  */
 #pragma once
 

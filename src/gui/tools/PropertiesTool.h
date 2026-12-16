@@ -2,6 +2,11 @@
  * @file PropertiesTool.h
  * @brief Herramienta "Propiedades" (port de `appTools/ToolProperties.py`): un árbol con los datos de los objetos
  * elegidos (tipo, nombre, dimensiones, unidades, opciones, aperturas o herramientas).
+ *
+* ### Origen y desvíos
+ * `ToolProperties` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolProperties.py`, tecla P y "Propiedades" del menú del Proyecto). Las unidades de largo y de
+ * área son las de la aplicación y las del objeto (ronda 18 de la auditoría). Un CNC Job muestra su distancia recorrida y
+ * su tiempo estimado (11.12 q de AGENTS.md). El botón "Propiedades" de cada panel de objeto usa `addItems` con su propio árbol.
  */
 #pragma once
 

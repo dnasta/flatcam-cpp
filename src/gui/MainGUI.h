@@ -1,6 +1,34 @@
 /**
  * @file MainGUI.h
  * @brief Ventana principal de FlatCAM: la interfaz generada más su lógica (port de `MainGUI.py` y de `app_Main.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/MainGUI.py` (clase `MainGUI`: menús, barras, pestañas, panel izquierdo,
+ * barra de estado, `on_toggle_notebook`, `on_fullscreen`, `on_toggle_plotarea`, `on_toggle_grid`, `on_toggle_axis`,
+ * `on_toggle_hud`, `set_ui_title`) y de `app_Main.py` (`App.inform`, `on_mouse_move_over_plot`, la grilla).
+ *
+ * ### Qué hace
+ * Deriva de `MainGUIBase` (`src/gui/generated/MainGUIBase.*`), que está **generada** desde la interfaz original
+ * real (volcada con PyQt5 por `tools/gui_dump/`: 345 acciones, 267 íconos, los mismos textos y atributos con los
+ * nombres del original). Esta clase no repite nada de eso: solo agrega el canvas (`PlotCanvas`), las coordenadas del
+ * cursor y el recuadro HUD, los botones de la barra de estado y los atajos que dependen del tamaño de la ventana.
+ *
+ * ### Unidades
+ * Las posiciones del canvas y de la barra de estado son milímetros (el canvas no conoce las unidades de la
+ * aplicación); las etiquetas de la barra se escriben en las unidades de la aplicación.
+ *
+ * ### Verificación
+ * La ventana se compara con la del original por el volcado (los mismos widgets, textos, atajos y propiedades) y con las
+ * capturas del usuario (`docs/fase4_gui_referencia.md`); `GuiCanvas.*` y `GuiEditViewMenus.*` en
+ * `tests/gui/test_gui.cpp` prueban el ajuste a la grilla, los menús Ver y las coordenadas.
+ *
+ * ### Desvíos conscientes
+ * - Estilo **Fusion** por defecto en todas las plataformas (el original usa el nativo): AGENTS.md 11.12 a.
+ * - En macOS la barra de menús es la del sistema (11.12 b).
+ * - El canvas es un `QOpenGLWidget` propio y no vispy (11.12 d).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de esta clase. Quedan los del tema (`is_theme_black` sin llamar) en `Preferences.h`.
  */
 #pragma once
 
@@ -18,9 +46,11 @@ class PlotCanvas;
  * @brief Ventana principal: arma la interfaz idéntica a la del original (@ref MainGUIBase) y le agrega el canvas y el
  * comportamiento.
  *
- * Por ahora cubre el arranque (geometría de la primera ejecución, panel izquierdo oculto, ícono de la ventana), el canvas
- * en "Área de la parcela", las coordenadas del cursor en la barra de estado y el recuadro HUD, y los botones
- * "Panel de palanca", HUD, ejes y salir. Abrir archivos y las herramientas vienen después.
+ * Cubre el arranque (geometría de la primera ejecución, panel izquierdo oculto, ícono de la ventana), el canvas en
+ * "Área de la parcela", las coordenadas del cursor en la barra de estado y el recuadro HUD, los botones de la barra de
+ * estado (HUD, ejes, grilla, ajuste a la grilla), los menús Ver (pantalla completa, panel izquierdo, área de dibujo) y el
+ * ajuste de las posiciones del mouse a la grilla. La lógica de los archivos, los objetos y las herramientas está en
+ * @ref App, que recibe esta ventana; esta clase no conoce los objetos.
  */
 class MainGUI : public MainGUIBase {
     Q_OBJECT

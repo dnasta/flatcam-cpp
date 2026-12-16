@@ -3,6 +3,14 @@
  * @brief El objeto Documento (`appObjects/FlatCAMDocument.py`): un texto con formato (HTML) que se edita en una
  * pestaña "Editor de Documentos" del área de dibujo, con el panel `DocumentObjectUI` (fuente, tamaño, negrita,
  * alineación, colores, tabulación). Lo crean Archivo -> Nuevo -> Documento y, con su informe, la Verificación de reglas.
+ *
+ * ### Origen y desvíos
+ * Port de `FlatCAMDocument.py`; el panel viene generado del original. `read_only` se guarda pero, como en el original, el
+ * editor nunca queda de solo lectura. Lo escrito en el editor se guarda en el proyecto como HTML (sección 14, "Script y
+ * Documento").
+ *
+ * ### Verificación
+ * `oracle_script_document.py` (`GuiDocument.*`: un Documento con HTML y con texto) y `GuiFixed.ScriptAndDocumentEditsAreKeptAndSaved`.
  */
 #pragma once
 

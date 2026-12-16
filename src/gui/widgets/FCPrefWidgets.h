@@ -1,7 +1,27 @@
 /**
  * @file FCPrefWidgets.h
- * @brief Widgets de `appGUI/GUIElements.py` que usan las Preferencias: `FCColorEntry`, `FCSliderWithSpinner`,
- * `FCTextArea` y `FCTab`.
+ * @brief Widgets de `appGUI/GUIElements.py` que usan las Preferencias: `FCColorEntry`, `FCSliderWithSpinner`, `FCTextArea` y `FCTab`.
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clases `FCColorEntry`, `FCSliderWithSpinner`, `FCTextArea` y `FCTab` (usadas por los grupos de `appGUI/preferences/`).
+ *
+ * ### Qué hace
+ * `FCColorEntry` es un campo `#RRGGBB[AA]` con un botón que muestra el color y abre el selector, conservando la transparencia
+ * escrita; `FCSliderWithSpinner` junta un deslizador y un número que muestran el mismo valor (los controles de alfa);
+ * `FCTextArea` es un texto de varias líneas (las palabras clave y las asociaciones de archivos); `FCTab` es la pestaña de
+ * cada grupo.
+ *
+ * ### Unidades
+ * Los colores son texto `#RRGGBB` o `#RRGGBBAA`, sin unidades.
+ *
+ * ### Verificación
+ * `GuiPreferences.*` (`tests/gui/test_preferences.cpp`) y `oracle_preferences.py`: el texto de los campos y la vuelta por un archivo son idénticos al original.
+ *
+ * ### Desvíos conscientes
+ * Ninguno.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()` (AGENTS.md 14, Preferencias): editar el color de relleno de la selección dejaba solo su alfa; los alfa menores que 16 se escribían con un dígito.
  */
 #pragma once
 

@@ -1,6 +1,26 @@
 /**
  * @file FCDetachableTab.h
  * @brief Pestañas que se cierran y se desprenden (port de `FCDetachableTab` y `FCDetachableTab2` de `GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clases `FCDetachableTab`, `FCDetachableTab2` y la barra `FCDetachableTab.FCTabBar` (doble clic, clic del medio y clic derecho sobre la pestaña).
+ *
+ * ### Qué hace
+ * Pestañas con botón de cerrar (salvo las protegidas), cierre con el botón del medio y desprendimiento con doble clic a una
+ * ventana propia que, al cerrarse, devuelve la pestaña a su lugar. `FCDetachableTab2` además avisa con el nombre del widget de la
+ * pestaña al cerrarla (`tabClosed`): lo usan las pestañas de objetos y editores del área de dibujo.
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * `GuiWidgets.DetachableTabProtectsAndCloses` (`tests/gui/test_gui.cpp`) y los tests de los editores, que abren y cierran sus pestañas.
+ *
+ * ### Desvíos conscientes
+ * El original además permite arrastrar una pestaña fuera de la barra y soltarla en otra ventana de pestañas; acá solo se desprende con doble clic (AGENTS.md 11.12 c). Una pestaña cerrada se libera con `deleteLater`.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget. (`FCDetachableTab` deja las pestañas cerrables y la ventana principal las protege después, como el original.)
  */
 #pragma once
 

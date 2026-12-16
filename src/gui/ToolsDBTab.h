@@ -2,6 +2,33 @@
  * @file ToolsDBTab.h
  * @brief Pestaña "Base de datos de herramientas" (port de `ToolsDB2` de `appDatabase.py`), sobre el panel generado
  * desde el original (`ToolsDB2UIBase`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appDatabase.py` (clase `ToolsDB2`: `setup_db_ui`, `on_tool_add`, `on_tool_copy`,
+ * `on_tool_delete`, `on_save_tools_db`, `on_export_tools_db_file`, `on_import_tools_db_file`, `on_tool_requested_from_app`,
+ * `ok_to_add`) y el menú de la pestaña. El archivo y la búsqueda están en `ToolsDatabase.h`.
+ *
+ * ### Qué hace
+ * Es el editor de la base: lista de herramientas (ID y nombre), su formulario según el objetivo (General, Fresado,
+ * Perforación, Aislamiento, Pintura, NCC o Corte), agregar, copiar, borrar, guardar, importar y exportar, y
+ * "Transferir la herramienta" a la herramienta que la pidió (NCC, Paint, Isolation, Corte o Geometría; la pestaña
+ * recuerda quién la pidió con `setToolRequest`).
+ *
+ * ### Unidades
+ * Los diámetros y profundidades de la base se guardan tal cual, en las unidades en que se cargaron.
+ *
+ * ### Verificación
+ * `GuiAudit.ToolsDatabase*` (`tests/gui/test_audit_gui.cpp`): `ToolsDatabaseRenumbersAKeyGapWhenOpened`,
+ * `ToolsDatabaseSendsToTheLastRequester`, `ToolsDatabaseFromTheMenuDoesNotAddOnDoubleClick`,
+ * `ToolsDatabaseRequestedShowsTransferAndCancel`.
+ *
+ * ### Desvíos conscientes
+ * Al abrir (o importar) una base con huecos en las claves se renumera (solo con las correcciones). Ctrl+S y Ctrl+C con
+ * la pestaña a la vista guardan la base y copian herramientas, como `keyPressEvent` del original.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()`: NCC, Paint y Corte comparan el objetivo de la base con un texto y
+ * nunca encuentran; abrir la base desde el menú o con Ctrl+D agregaba la herramienta con un doble clic y la cerraba.
  */
 #pragma once
 

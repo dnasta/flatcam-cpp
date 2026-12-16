@@ -1,6 +1,10 @@
 /**
  * @file ToolInfo.h
- * @brief Nombre de una herramienta y título de su pestaña.
+ * @brief Nombre de una herramienta, título de su pestaña y la lista de postprocesadores de sus combos.
+ *
+ * `ToolInfo` es el par `toolName` / título de pestaña que cada herramienta de `appTools/` define en su clase y que la
+ * ventana usa en `notebook.setTabText(2, ...)` al abrirla. `preprocessorNames` reproduce el orden de
+ * `app.preprocessors` (AGENTS.md 11.14 g).
  */
 #pragma once
 

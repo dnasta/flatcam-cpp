@@ -1,6 +1,27 @@
 /**
  * @file FCTable.h
  * @brief Tabla de FlatCAM (port de `FCTable` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clase `FCTable` (`QtWidgets.QTableWidget` con `getHeight`, `getWidth`, `lost_focus`, `setupContextMenu`, `addContextMenu` y el modo `drag_drop` con `dropEvent` / `drop_on`).
+ *
+ * ### Qué hace
+ * La tabla de herramientas de NCC, Paint, Isolation, Perforación, Geometría, Excellon y Pasta de soldar: la selección se ve
+ * igual con o sin foco, un clic fuera de las filas deselecciona, avisa al perder el foco, tiene el menú del clic derecho
+ * (`addContextMenu`) y, con `setDragDrop(true)`, las filas elegidas se mueven arrastrándolas (`moveSelectedRows`: copia las
+ * celdas, recrea los combos y casillas y emite `dragDropped`).
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * `GuiFixed.DraggedGeometryToolsRebuildTheTableAndSignalsStayOn` y `GuiDrillRenumber.*` (la numeración tras reordenar), `GuiAudit.Round34*` (los menús del clic derecho de las tablas de herramientas).
+ *
+ * ### Desvíos conscientes
+ * En `dropEvent` no se llama después al de `QTableWidget` (Qt movería las celdas otra vez). Cualquier widget de celda que no sea un combo o una casilla se pierde al mover una fila, como en el original (AGENTS.md 11.12 ac).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()`: `dragEnterEvent` bloquea las señales hasta soltar (acá solo mientras se mueven las filas); en la Geometría la tabla no se rehace después de arrastrar y las filas apuntan a otras herramientas.
  */
 #pragma once
 

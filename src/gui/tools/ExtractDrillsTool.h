@@ -1,6 +1,15 @@
 /**
  * @file ExtractDrillsTool.h
  * @brief Herramienta Extraer taladros (port de `appTools/ToolExtractDrills.py`).
+ *
+* ### Origen y verificación
+ * `ToolExtractDrills.on_extract_drills_click` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolExtractDrills.py`); el cálculo está en `src/tools/ExtractDrills.*`.
+ * El atajo es Alt+E (el menú dice Alt+I, pero `keyPressEvent` usa E). `oracle_extract_drills.py` sobre los dos cobres del
+ * usuario con los tres modos y los filtros.
+ *
+ * ### Errores del original corregidos (sección 14)
+ * El primer agujero de cada herramienta no contaba (un solo pad no se extraía), un nombre sin punto quedaba vacío y al
+ * abrir la herramienta el tipo de agujero no actualizaba los campos (`ExtractDrillsFixed.*`).
  */
 #pragma once
 

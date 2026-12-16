@@ -1,6 +1,26 @@
 /**
  * @file FCComboBox.h
  * @brief Listas desplegables de FlatCAM (port de `FCComboBox` y `FCComboBox2` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clases `FCComboBox` (valor: el texto elegido) y `FCComboBox2` (valor: el índice).
+ *
+ * ### Qué hace
+ * La rueda del mouse no cambia la selección (evita cambios accidentales al desplazar un panel con la rueda), el clic derecho
+ * sobre la lista se ignora y la política de tamaño horizontal es "ignorada" como en el original. `FCComboBox::setValue` elige por
+ * texto y, si no está, el primero; `FCComboBox2` trabaja con el índice.
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * `GuiPreferences.*` (los combos de Preferencias) y los tests de cada herramienta, que cambian el combo por texto o índice.
+ *
+ * ### Desvíos conscientes
+ * Ninguno.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget. (El original traduce "None" en ítems de combo que luego compara en inglés; el generador del port no los traduce: AGENTS.md 14, ronda 23.)
  */
 #pragma once
 

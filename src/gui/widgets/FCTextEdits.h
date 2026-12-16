@@ -1,8 +1,27 @@
 /**
  * @file FCTextEdits.h
- * @brief Editores de texto de FlatCAM (port de `MyCompleter`, `FCTextEdit`, `FCTextAreaExtended`,
- * `FCPlainTextAreaExtended` y `FCTextAreaLineNumber` de `appGUI/GUIElements.py`): el menú contextual propio, el
- * autocompletado, los paréntesis automáticos, Ctrl+Shift+V (pega cambiando `\` por `/`) y Ctrl+/ (comentar la línea).
+ * @brief Editores de texto de FlatCAM (port de `MyCompleter`, `FCTextEdit`, `FCTextAreaExtended`, `FCPlainTextAreaExtended` y `FCTextAreaLineNumber` de `appGUI/GUIElements.py`): el menú contextual propio, el autocompletado, los paréntesis automáticos, Ctrl+Shift+V (pega cambiando `\` por `/`) y Ctrl+/ (comentar la línea).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clases `MyCompleter`, `FCTextEdit`, `FCTextAreaExtended`, `FCPlainTextAreaExtended` y `FCTextAreaLineNumber` (con su `LineNumberArea`).
+ *
+ * ### Qué hace
+ * Los dos editores con autocompletado repiten el mismo código en el original; acá lo comparten con una plantilla
+ * (`FCTextAreaCommon`). `FCTextAreaLineNumber` agrega el margen con los números de línea y el resaltado de la línea del
+ * cursor. Los usan el editor de texto (`AppTextEditor`), la consola Tcl (`ShellEdit`, con su propio completador) y el editor de
+ * G-code.
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * `oracle_script_document.py` (`GuiTextEditor.*`): Ctrl+/, paréntesis automáticos y el menú, idénticos al original.
+ *
+ * ### Desvíos conscientes
+ * En Qt 6 `selectAll` emite `cursorPositionChanged` (en Qt 5 no): "Todo GCode" del editor de G-code conserva el resaltado de la línea como el original (AGENTS.md 11.12 aa).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget.
  */
 #pragma once
 

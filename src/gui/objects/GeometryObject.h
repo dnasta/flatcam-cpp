@@ -2,6 +2,30 @@
  * @file GeometryObject.h
  * @brief Objeto Geometría: trayectorias de herramienta con sus parámetros de corte (port de
  * `appObjects/FlatCAMGeometry.py`).
+ *
+ * ### Origen en el original
+ * `GeometryObject` (`reference/FlatCAM_2024_4/FlatCAM/appObjects/FlatCAMGeometry.py`) es la salida de Paint, NCC,
+ * Isolation, Corte, las importaciones (SVG, DXF, HPGL2, PDF) y los objetos vacíos de Archivo -> Nuevo. En el port es
+ * siempre "multigeo": cada herramienta (`GeometryTool`, el `tools[uid]` del original) guarda su geometría y su `data`.
+ * "Generar objeto CNCJob" (`makeCncJob`) es `mtool_gen_cncjob` y delega en `CncJob::generateFromGeometryTools`.
+ *
+ * ### Objetos de una sola geometría
+ * Los que crean los comandos Tcl `new_geometry`, `exteriors` e `interiors` y `bounding_box` / `non_copper_regions`
+ * tienen `multigeo = False` en el original: vale `solid_geometry`. El port los marca (`setSingleGeo`,
+ * `setSingleGeoShape`, `setSingleGeoFromDict`), muestra y corta la herramienta 1 como una copia, y reproduce las fallas
+ * de los `add_*` que el original tiene con esas listas (`addShapeLikeTheOriginal`; sección 11.12 ae de AGENTS.md).
+ *
+ * ### Desvíos y errores del original
+ * - Color: el original dibuja la geometría en `#FFAAAA` y el rótulo en `#7777FF` por usar `is_theme_black` sin llamarla;
+ *   con las correcciones activas se usa el color de `geometry_plot_line` (11.12 k, sección 14).
+ * - `convertUnits` reproduce que las herramientas pierdan su geometría con `reproduceOriginalBugs()`; corregido, se
+ *   conserva escalada (sección 14, Unidades).
+ * - Las unidades de las herramientas nuevas, el diámetro de la punta en V y el postprocesador salen de las preferencias
+ *   (`geometry_*`, rondas 15, 21 y 25 de la auditoría).
+ *
+ * ### Verificación
+ * `oracle_geometry_multitool.py`, `oracle_geometry_modes.py` (el CNC Job de varias herramientas), `oracle_tcl_objects.py`
+ * (`GuiTclObjects.*`, los `add_*` y las transformaciones) y los tests `GuiAudit.Round19*` a `Round21*` del panel.
  */
 #pragma once
 

@@ -1,6 +1,10 @@
 /**
  * @file OptimalTool.h
  * @brief Herramienta Óptimo (port de `appTools/ToolOptimal.py`): la distancia mínima entre las figuras de cobre.
+ *
+* ### Origen y verificación
+ * `ToolOptimal.find_minimum_distance` y `on_locate_position` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolOptimal.py`); el cálculo está en
+ * `src/tools/OptimalDistance.*`. Atajo Alt+O. `oracle_optimal.py`: la misma mínima, cantidad, puntos y lista de las demás distancias.
  */
 #pragma once
 

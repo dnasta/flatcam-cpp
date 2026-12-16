@@ -3,6 +3,26 @@
  * @brief El editor de Geometría (port de `appEditors/AppGeoEditor.py`) sobre `GeoEditorModel`: las
  * herramientas de dibujo con su vista previa, la elección con el mouse, los atajos y los paneles de Pintar,
  * Transformar y Texto.
+ *
+ * ### Origen en el original
+ * `AppGeoEditor` (`reference/FlatCAM_2024_4/FlatCAM/appEditors/AppGeoEditor.py`): `edit_fcgeometry`, `update_fcgeometry`,
+ * `select_tool`, los eventos del canvas, `union`, `intersection`, `subtract`, `cutpath` y los paneles
+ * `PaintOptionsTool`, `TransformEditorTool`, `TextInputTool` y `BufferSelectionTool`. El modelo sin Qt está en
+ * `src/editors/GeoEditorModel.*`; acá van los paneles generados y la rama `geo_editor` de `MainGUI.keyPressEvent`.
+ *
+ * ### Desvíos y errores del original corregidos (sección 13, ítem 8, y sección 14)
+ * - Las fuentes del panel de Texto se leen una sola vez (`GeoTextTool::fonts`); el original las lee cada vez que se
+ *   elige la herramienta.
+ * - Las figuras elegidas no se dibujan más gruesas. Una Geometría con una sola herramienta se edita sin elegir la fila (en
+ *   el port todas son multiherramienta).
+ * - Corregidos detrás de `reproduceOriginalBugs()`: la herramienta Buffer no se podía abrir (`GeoBufferTool` se arma a
+ *   mano con los mismos campos), Explotar fallaba con lo que no es un polígono, Alt+Y desplazaba en X y Shift+Y
+ *   inclinaba en X, el clic elegía siempre la figura más cercana, unir sin nada elegido agregaba una figura vacía y el
+ *   "Link" de escala e inclinación no habilitaba los campos Y (`GeoEditorFixed.*`, ronda 32).
+ *
+ * ### Verificación
+ * `oracle_geo_editor.py` (56 pasos encadenados sobre un `FlatCAMRTreeStorage` real; exacto con GEOS 3.11, con 3.12 y
+ * 3.15 algunos anillos arrancan en otro vértice) y `oracle_fonts.py` para el texto.
  */
 #pragma once
 
@@ -165,6 +185,7 @@ class GeoEditor : public QObject {
 public:
     /** @brief Crea el editor. @param app La aplicación. */
     explicit GeoEditor(App* app);
+    /** @brief Destructor. */
     ~GeoEditor() override;
 
     /** @brief El panel del editor (`geo_edit_widget`), que va en la pestaña Propiedades. @return El panel. */

@@ -3,6 +3,16 @@
  * @brief Calibración (port de `appTools/ToolCalibration.py`) sobre `Calibration`: cuatro puntos elegidos con el mouse
  * (sobre los agujeros o pads de un objeto, o libres), el G-code para verificarlos, los factores de escala e inclinación
  * que salen de lo medido y un objeto `<nombre>_calibrated` con ellos.
+ *
+* ### Origen y desvíos
+ * `ToolCalibration` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolCalibration.py`); sin atajo (`install` dice Alt+E pero `keyPressEvent` no la usa). La tabla de
+ * puntos se arma a mano (el volcador no recorre los widgets de las celdas); el "Visor de Gcode" es un texto con "Guardar"
+ * en vez del `AppTextEditor`; los campos `EvalEntry` solo evalúan números.
+ *
+ * ### Verificación y errores del original corregidos
+ * `oracle_calibration.py` (7 escenarios). Corregidos (sección 14): calibrar un Excellon fallaba siempre, los factores
+ * comparaban el desvío medido con la coordenada del objetivo, un punto con la X o la Y del origen dividía por cero, y el
+ * G-code de verificación no llevaba avance (cada G01 lleva `geometry_feedrate_z`).
  */
 #pragma once
 

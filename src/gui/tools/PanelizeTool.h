@@ -1,6 +1,14 @@
 /**
  * @file PanelizeTool.h
  * @brief Herramienta Panelizar (port de `appTools/ToolPanelize.py`): copias de un objeto en filas y columnas.
+ *
+* ### Origen y verificación
+ * `ToolPanelize.on_panelize` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolPanelize.py`); el cálculo está en `src/tools/Panelize.*`. Atajo Alt+Z.
+ * `oracle_panelize.py` ejecuta el `on_panelize` original completo con una interfaz simulada (8 casos).
+ *
+ * ### Errores del original corregidos (sección 14)
+ * "Optimizar" quedaba siempre marcado, una Geometría panelizada como Gerber daba un Gerber vacío y avisaba "No object
+ * Box" con la referencia "caja" (`GuiFixed.PanelizeOptimizationDefaultAndGeometryAsGerber`).
  */
 #pragma once
 

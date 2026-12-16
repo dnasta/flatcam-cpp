@@ -2,6 +2,22 @@
  * @file TclHelpers.h
  * @brief Ayudantes de los comandos de la consola Tcl: lo que el original hace con Python (`type(obj)`,
  * `bool(eval(texto.capitalize()))`, `repr` de un `float`) y el nombre de un archivo.
+ *
+ * ### Origen en el original
+ * No tiene un archivo propio: son los usos de `type(obj)`, `type(obj).__name__`, `eval(...)`, `filename.split('/')[-1]` y
+ * `str(float)` repartidos en los `tclCommands/TclCommand*.py`, que los mensajes de error y de ayuda muestran tal cual
+ * (`"<class 'appObjects.FlatCAMGerber.GerberObject'>"`).
+ *
+ * ### Qué hace
+ * Funciones en línea (`namespace tclhelpers`) que reproducen esos textos de Python para que los mensajes de la consola
+ * salgan igual que en el original, y evalúan los valores lógicos de Tcl (`true`, `no`, `1`...) con las reglas de Python.
+ *
+ * ### Unidades, desvíos y errores del original
+ * No aplican a este archivo. Las correcciones de los comandos que dejan de usar `eval` de Python (por ejemplo `plot_all`
+ * y `plot_objects`) están en AGENTS.md 14.
+ *
+ * ### Verificación
+ * Cubierto por `GuiTclShell.*` y `GuiTclObjects.*`: los mensajes de error con `type(obj)` coinciden con el original.
  */
 #pragma once
 

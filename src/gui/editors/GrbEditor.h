@@ -3,6 +3,26 @@
  * @brief El editor de Gerber (port de `appEditors/AppGerberEditor.py`) sobre `GrbEditorModel`: la tabla de
  * aperturas, pads y grillas de pads, pistas, regiones, discos y semidiscos, poligonizar, engrosar, escalar, marcar
  * áreas, la goma, mover, copiar, borrar y transformar.
+ *
+ * ### Origen en el original
+ * `AppGerberEditor` (`reference/FlatCAM_2024_4/FlatCAM/appEditors/AppGerberEditor.py`): `edit_fcgerber`,
+ * `update_fcgerber`, `new_edited_gerber`, `on_aperture_add`, `on_aperture_delete`, `on_row_selected`, los eventos del
+ * canvas y las herramientas de dibujo. El modelo sin Qt está en `src/editors/GrbEditorModel.*`; acá van los paneles
+ * generados (`GrbEditorUIBase`, `GrbTransformToolUIBase`) y los atajos de `MainGUI.keyPressEvent` (rama `grb_editor`:
+ * Ctrl+E borrador, Alt+A marcar área, Alt+N poligonizar, Shift+M distancia mínima y K ajuste a esquinas; ronda 35 de la
+ * auditoría).
+ *
+ * ### Desvíos y errores del original corregidos (sección 13, ítem 8, y sección 14)
+ * - Al guardar se crea `<nombre>_edit` (o el número siguiente): el original falla con `NameError` si ya existe.
+ * - El panel de Transformaciones solo usa el origen o el centro de lo elegido; marcar área no escribe las áreas en el
+ *   canvas; la edición de una apertura desde la tabla no está.
+ * - Corregidos: al terminar una pista su último tramo se agregaba dos veces, con la grilla apagada la región repetía cada
+ *   punto y engrosar también engrosaba las líneas de seguimiento (`GrbEditorFixed.*`). Los controles del arreglo
+ *   circular se muestran con `on_array_type_radio` (ronda 32).
+ *
+ * ### Verificación
+ * `oracle_grb_editor.py` (la carga con la resta de los borrados, los pads C/R/O, los semidiscos y `new_edited_gerber`
+ * sobre los dos cobres del usuario).
  */
 #pragma once
 
@@ -34,6 +54,7 @@ class GrbEditor : public QObject {
 public:
     /** @brief Crea el editor. @param app La aplicación. */
     explicit GrbEditor(App* app);
+    /** @brief Destructor. */
     ~GrbEditor() override;
 
     /** @brief Si está activo. @return `true` si lo está. */

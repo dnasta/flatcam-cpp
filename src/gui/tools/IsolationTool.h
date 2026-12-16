@@ -1,6 +1,23 @@
 /**
  * @file IsolationTool.h
  * @brief Herramienta Isolation: recorridos alrededor de las pistas de un Gerber (port de `appTools/ToolIsolation.py`).
+ *
+ * ### Origen en el original
+ * `ToolIsolation` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolIsolation.py`): `isolate`, `combined_normal`,
+ * `combined_rest`, `generate_envelope`, `generate_rest_geometry`, `area_subtraction`, `area_intersection` y `poly2rings`.
+ * El cálculo vive en `src/tools/Isolation.*` (sin Qt); acá van el panel, la tabla (`tools_iso_*`) y la creación de los
+ * objetos de salida.
+ *
+ * ### Desvíos y errores del original (sección 14, "Isolation")
+ * - La herramienta nueva tiene tipo `"           Iso"` (con espacios) y forma "V" en el original, y el rótulo "Ninguna
+ *   herramienta seleccionada" lleva `color=#7777FF""`: se reproducen con `reproduceOriginalBugs()` y se corrigen en la
+ *   aplicación.
+ * - La selección por área y por polígono con el mouse usa `CanvasPicker`; con "Interiores", los agujeros se aíslan con
+ *   diámetro negativo.
+ * - Con pasadas separadas y un solo polígono el original falla al iterar y el port lo devuelve (sección 11, punto 11 de AGENTS.md).
+ *
+ * ### Verificación
+ * `oracle_isolation.py` (27 escenarios) y `oracle_safe_tooldia.py`; con `B_Cu` real (vértice por vértice con GEOS 3.11).
  */
 #pragma once
 
@@ -31,8 +48,8 @@ class GerberObject;
  * Selección "Todos", "Selección de área" y "Selección de polígono" (con el mouse en el canvas; con "Interiores", los
  * agujeros) u "Objeto de referencia".
  *
- * Desvíos conscientes: la verificación del diámetro seguro (solo informa), la base de datos de herramientas y el botón de
- * buffer todavía no están.
+ * Desvíos conscientes: el botón de buffer (`create_buffer_button`) todavía no actúa. La verificación del diámetro seguro
+ * solo informa, como el original.
  */
 class IsolationTool : public IsolationToolUIBase {
     Q_OBJECT

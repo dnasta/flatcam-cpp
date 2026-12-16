@@ -3,6 +3,26 @@
  * @brief La autonivelación del panel del CNC Job (port de la parte de `appObjects/FlatCAMCNCJob.py` que la maneja) sobre
  * `Autolevel`: los puntos de sondeo en grilla o con clics, sus celdas, la tabla, el G-code de sondeo para guardar o ver,
  * el mapa de alturas y el control de GRBL por el puerto serie (si Qt trae QtSerialPort).
+ *
+ * ### Origen en el original
+ * Los métodos `on_add_al_probepoints`, `on_mouse_click_release`, `on_key_press`, `import_height_map`,
+ * `on_save_probing_gcode`, `probing_gcode_text`, `on_grbl_jog` y los de la conexión con GRBL de `FlatCAMCNCJob.py`
+ * (consulta de parámetros, despertar, sondeo con `G38.2`). El cálculo (grilla, celdas de Voronoi, G-code de sondeo,
+ * mapa de alturas) vive en `src/cam/Autolevel.*`, sin Qt; acá solo está la interfaz.
+ *
+ * ### Desvíos y errores del original
+ * - Como el original, aplicar la nivelación al G-code no hace nada (`autolevell_*` son `pass`): solo muestra "Finished
+ *   autolevelling."; el botón solo se ve en el nivel Avanzado. Aplicar el mapa de alturas es una función de la próxima
+ *   versión (AGENTS.md, sección 15.1).
+ * - Los mensajes de GRBL se informan por `shell` (consola y barra de estado); los puertos se listan con `QSerialPortInfo`; sin
+ *   QtSerialPort no se puede conectar.
+ * - Errores del original corregidos detrás de `reproduceOriginalBugs()` (sección 14, Autonivelación): el primer punto del
+ *   modo manual era `(xmin, xmin)`, el avance manual de GRBL mandaba `X(5.0,)`, conectar daba "conectado" sin respuesta
+ *   del controlador y `send_grbl_command` fallaba en cuanto GRBL respondía.
+ *
+ * ### Verificación
+ * `oracle_autolevel.py` (grillas, métodos, G-code de sondeo, mapa de alturas y comandos de avance) y `GuiAutolevel.*` y `GuiFixed.AutolevelManualFirstPointIsTheCorner`.
+ * El control de una máquina real no se puede probar acá: se prueba sin puerto con `jogCommands`.
  */
 #pragma once
 
@@ -32,6 +52,7 @@ class CNCAutolevel : public QObject {
 public:
     /** @brief Crea el controlador. @param app Aplicación. @param job El CNC Job. */
     CNCAutolevel(App* app, CNCJobObject* job);
+    /** @brief Destructor. */
     ~CNCAutolevel() override;
 
     /** @brief Conecta el panel y lo carga como `set_ui` (una vez por panel). @param ui El panel. */

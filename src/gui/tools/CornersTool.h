@@ -1,6 +1,14 @@
 /**
  * @file CornersTool.h
  * @brief Herramienta Marcas de esquina (port de `appTools/ToolCorners.py`).
+ *
+* ### Origen y verificación
+ * `ToolCorners.add_markers`, `add_corners_geo` y `on_create_drill_object` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolCorners.py`); el cálculo está en
+ * `src/tools/CornerMarkers.*`. Atajo Alt+M. `oracle_corners.py`: mismas líneas, aperturas y polígonos.
+ *
+ * ### Errores del original corregidos (sección 14)
+ * El número de la apertura nueva salía de `max()` de los números como texto (`Gerber::newApertureId`), los biseles de
+ * una apertura nueva y el botón "Reiniciar herramienta" sin conectar (`CornerMarkersFixed.*`).
  */
 #pragma once
 

@@ -1,6 +1,16 @@
 /**
  * @file QRCodeTool.h
  * @brief Herramienta Código QR (port de `appTools/ToolQRCode.py`).
+ *
+* ### Origen y verificación
+ * `QRCode` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolQRCode.py`): `execute`, `convert_svg_to_geo`, `make`, `on_mouse_move` y `on_mouse_release`; la
+ * biblioteca `qrcode` 7.4.2 está portada en `src/tools/QrCode.*` (licencia BSD en `NOTICE`). Atajo Alt+Q.
+ * `oracle_qrcode.py`: la misma versión, los mismos módulos, el SVG exportado texto por texto, la geometría y el Gerber.
+ *
+ * ### Desvíos y errores del original corregidos
+ * Si el texto no entra, el port avisa y no espera el clic. El PNG sale siempre en 8 bits por canal. Corregidos: no se podía
+ * cancelar (el botón derecho sin arrastre cancela), la geometría sólida quedaba sin unir y el cobre bajo el código quedaba
+ * debajo (`GuiFixed.QRCodeCanBeCancelledAndIsUnited`). Los módulos miden `boxSize / 10`, como en el original.
  */
 #pragma once
 

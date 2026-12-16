@@ -1,6 +1,15 @@
 /**
  * @file DblSidedTool.h
  * @brief Herramienta PCB a 2 caras: reflejar objetos y crear agujeros de alineación (port de `appTools/ToolDblSided.py`).
+ *
+* ### Origen y verificación
+ * `DblSidedTool` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolDblSided.py`): `on_mirror`, `on_create_alignment_holes`, `on_pick_hole` y los botones de límites;
+ * el cálculo de los agujeros de alineación está en `src/tools/DoubleSided.*` (6 casos con bits exactos contra el
+ * original). Con la referencia "Agujero" el eje pasa por el punto elegido, no por la caja (ronda 24 de la auditoría).
+ *
+ * ### Errores del original corregidos (sección 14)
+ * "Elegir agujero" apagaba la grilla y no la volvía a encender (`GuiFixed.PickingAHoleRestoresTheGridSnap`).
+ * El agujero (0, 0) del `Alinea.nc` real no se genera: el usuario lo agregó a mano (11.3 de AGENTS.md).
  */
 #pragma once
 

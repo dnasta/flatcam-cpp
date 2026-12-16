@@ -1,6 +1,26 @@
 /**
  * @file PaintTool.h
  * @brief Herramienta Paint: cubre los polígonos de un objeto con trayectorias (port de `appTools/ToolPaint.py`).
+ *
+ * ### Origen en el original
+ * `ToolPaint` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolPaint.py`): `set_tool_ui`, `build_ui`, `on_tool_add`,
+ * `on_paint_button_click`, `paint_polygon_worker`, `paint_geo` y `paint_geo_rest`. El cálculo está en `src/tools/Paint.*`
+ * (sin Qt); acá van el panel, la tabla y la creación de `<objeto>_mt_paint`.
+ *
+ * ### Qué soporta
+ * Selección "Todos", "Selección de polígono" (clics), "Selección de área" y "Objeto de referencia"; métodos Estándar,
+ * Semilla, Líneas, "Líneas láser" (solo con un Gerber; con una Geometría, si estaba elegido pasa a Combo) y Combo;
+ * "Resto"; la base de datos de herramientas; la tecla T y Supr.
+ *
+ * ### Desvíos y errores del original (sección 14)
+ * - Las herramientas nuevas usan la forma "C1" de las preferencias; el original las crea con forma "V" (corregido
+ *   detrás de `reproduceOriginalBugs()`).
+ * - Las rarezas del método "Líneas láser" (regiones, macros y trazos de una sola línea) están en `src/tools/Paint.h`.
+ * - Se calcula en el hilo de la interfaz con `BusyScope`.
+ *
+ * ### Verificación
+ * `oracle_paint.py`, `oracle_laser_lines.py`, `oracle_clearing_methods.py`, `oracle_rest_machining.py` y, de punta a
+ * punta, el Logo de "luz de noche" (72 trazados y 13.553 puntos iguales; `tests/test_luz_de_noche.cpp`).
  */
 #pragma once
 
@@ -28,8 +48,8 @@ class FlatCAMObj;
  * "Objeto de referencia". Métodos Estándar, Semilla, Líneas y Combo; con "Resto" las herramientas pintan, de mayor a menor, lo que dejó la
  * anterior (`job_rest_clear`).
  *
- * Desvíos conscientes: el método "Líneas láser" no está; la base de datos de herramientas tampoco, así que agregar una
- * herramienta usa siempre los valores por defecto.
+ * Desvíos conscientes: el cálculo corre en el hilo de la interfaz con el indicador "Ocupado" y el método "Líneas láser"
+ * solo se ofrece con un Gerber.
  */
 class PaintTool : public PaintToolUIBase {
     Q_OBJECT

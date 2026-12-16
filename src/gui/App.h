@@ -2,6 +2,50 @@
  * @file App.h
  * @brief La aplicación: objetos del proyecto, apertura de archivos y dibujo (port de partes de `app_Main.App`,
  * `appHandlers/AppIO` y `appObjects/AppObject`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/app_Main.py` (clase `App`: `open_gerber`, `open_excellon`, `open_gcode`,
+ * `open_project`, `save_project`, `on_delete`, `on_copy_command`, `on_toolbar_replot`, `inform`, el cambio de unidades
+ * y los editores), `appHandlers/AppIO.py` (apertura y exportación de archivos), `appObjects/AppObject.py`
+ * (`new_object`) y `appCommon/Common.py`. La clase `App` del original tiene unas 10.000 líneas; acá se reparte en
+ * varios `.cpp` de `src/gui/` (el archivo de cada grupo está indicado en los `@name` de abajo y en el listado de la
+ * sección 5 de AGENTS.md).
+ *
+ * ### Qué hace
+ * - Une la ventana principal (`MainGUI`), la colección de objetos del proyecto (`ObjectCollection`) y el canvas.
+ * - Abre y guarda archivos (Gerber, Excellon, G-code, proyectos `.FlatPrj`, SVG, DXF, HPGL2, PDF, imágenes, scripts),
+ *   crea objetos nuevos, los copia, borra, une y convierte, y registra los archivos recientes.
+ * - Lleva las opciones de la aplicación (`app.defaults`, ver `Preferences.h`) y las unidades (G20/G21).
+ * - Entra y sale de los editores (Geometría, Excellon, Gerber y el de G-code), elige objetos con el mouse y arma los
+ *   menús Archivo, Editar, Ver, el menú del canvas y el menú contextual del Proyecto.
+ * - Es el puente entre las herramientas (`src/gui/tools/`), la consola Tcl (`src/gui/shell/`) y el núcleo sin Qt.
+ *
+ * ### Unidades
+ * Los objetos se guardan en las unidades de la aplicación (`MM` o `IN`); cada objeto recuerda las suyas y, al abrir un
+ * Gerber o un Excellon en otras unidades, se convierte (como `new_object` con `convert_units`). Ver `AppUnits.cpp`.
+ *
+ * ### Verificación
+ * Los tests de la GUI (`tests/gui/test_gui.cpp`, `test_audit_gui.cpp`, `test_new_objects.cpp`, `test_scripts.cpp`,
+ * `test_tool_keys.cpp`...) corren con `QT_QPA_PLATFORM=offscreen`. Los flujos que reproducen resultados del original se
+ * comparan con sus oráculos de Python (ver las secciones 7 y 11.12 de AGENTS.md); por ejemplo, `GuiProject.*` abre y
+ * guarda el proyecto real del usuario y `tests/tools/check_project_in_original.py` comprueba que el FlatCAM original
+ * abre lo que guarda el port.
+ *
+ * ### Desvíos conscientes
+ * - Los archivos se leen en el hilo de la interfaz con el indicador de actividad encendido; el original usa hilos de
+ *   trabajo (AGENTS.md 11.12 f).
+ * - Los proyectos se guardan de fábrica en formato compacto (cadenas largas repetidas como referencias), que el
+ *   original no abre; la opción `global_project_compat` escribe como el original (AGENTS.md 11.13).
+ * - Al reabrir un proyecto el port reconstruye el código de inicio de los CNC Job, que el original pierde (decisión del
+ *   usuario, AGENTS.md 11.13).
+ * - Las carpetas de datos son las del sistema (QStandardPaths), no `~/.FlatCAM`, para no pisar las del FlatCAM en
+ *   Python (AGENTS.md 11.13).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Los que dependen de esta clase quedan detrás de `reproduceOriginalBugs()` (`core/OriginalBugs.h`): apagado en la
+ * aplicación, que sale corregida, y encendido en los tests y con `--original-bugs`. Ejemplos: un clic sobre el objeto
+ * ya elegido avisa que está elegido en vez de deseleccionarlo; Geometría a Excellon compara el diámetro sin redondear;
+ * Archivo -> Abrir de un `.tap` prueba los dos lectores; borrar con un editor abierto borra el objeto editado.
  */
 #pragma once
 
@@ -39,6 +83,22 @@ namespace flatcam::gui {
  * lo agrega al árbol del proyecto, lo dibuja con sus colores y encuadra la vista, con los mismos mensajes que el
  * original. Desvío consciente: el original lee los archivos en hilos de trabajo; acá se leen en el hilo de la
  * interfaz con el indicador de actividad encendido (el Gerber más grande del usuario tarda 0,6 s).
+ *
+ * **Reparto de la clase en archivos** (los métodos públicos están agrupados acá por tema):
+ * `App.cpp` (objetos, archivos, proyectos, dibujo), `AppEditors.cpp` (entrar y salir de los editores),
+ * `AppProjectMenu.cpp` (menú contextual del Proyecto), `AppCanvasSelection.cpp` (elegir con el mouse),
+ * `AppEditMenu.cpp` (Archivo -> Nuevo, Editar, Ver y menú del canvas), `AppJoin.cpp` y `AppConvert.cpp` (unir y convertir),
+ * `AppImport.cpp` y `AppExport.cpp` (importar y exportar), `AppScripts.cpp` (scripts y documentos), `AppRecent.cpp`
+ * (recientes), `AppUnits.cpp` (unidades), `AppHelp.cpp` (Ayuda), `AppGeneralOptions.cpp` (opciones generales de
+ * Preferencias: sugerencias, autoguardado, hover, bandeja).
+ *
+ * **Propiedad y tiempos de vida.** `App` es dueña de la ventana (`ui_`); la colección es dueña de los objetos. Las
+ * herramientas, los editores y las pestañas guardan los objetos que usan con `QPointer` (un objeto puede borrarse desde
+ * la consola Tcl, Nuevo proyecto o Restar con "Borrar origen"), nunca con punteros crudos.
+ *
+ * **Opciones.** Las opciones de la aplicación (`app.defaults`) son las de `Preferences`; las opciones "del proyecto"
+ * (`app.options`) viajan con cada `.FlatPrj`. Exportar y guardar comprimido usan las primeras, como `self.defaults` del
+ * original.
  */
 class App : public QObject {
     Q_OBJECT
@@ -179,7 +239,7 @@ public:
     QMenu* menuProjectColor{nullptr};          ///< Submenú "Establecer color".
     QAction* menuProjectGenerateCnc{nullptr};  ///< "Crear CNCJob".
     QAction* menuProjectViewSource{nullptr};   ///< "Ver fuente".
-    QAction* menuProjectEdit{nullptr};         ///< "Editar" (los editores no están en el port).
+    QAction* menuProjectEdit{nullptr};         ///< "Editar": abre el objeto en su editor (@ref objectToEditor).
     QAction* menuProjectCopy{nullptr};         ///< "Copiar".
     QAction* menuProjectDelete{nullptr};       ///< "Borrar".
     QAction* menuProjectSave{nullptr};         ///< "Guardar".

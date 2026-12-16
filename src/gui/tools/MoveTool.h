@@ -1,6 +1,11 @@
 /**
  * @file MoveTool.h
  * @brief Herramienta "Mover" (port de `appTools/ToolMove.py`): mueve los objetos elegidos con dos clics.
+ *
+* ### Origen y desvío
+ * `ToolMove` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolMove.py`): `toggle`, `on_left_click`, `on_move` y `on_key_press`. El original regenera el texto
+ * fuente de un Gerber o Excellon movido (`export_gerber`); el port también (`App::exportedText`). Un CNC Job no se
+ * mueve (11.12 p de AGENTS.md).
  */
 #pragma once
 
@@ -27,7 +32,7 @@ class App;
 class MoveTool : public QObject {
     Q_OBJECT
 public:
-    /** @brief Crea la herramienta. @param app Aplicación. @param parent Objeto padre. */
+    /** @brief Crea la herramienta sin panel. @param app Aplicación. @param parent Objeto padre. */
     explicit MoveTool(App* app, QObject* parent = nullptr);
     /** @brief `toggle`: activa la herramienta o, si estaba activa, la termina. */
     void toggle();

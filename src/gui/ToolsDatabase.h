@@ -2,6 +2,31 @@
  * @file ToolsDatabase.h
  * @brief Base de datos de herramientas (`tools_db.FlatDB` de `appDatabase.py`): el archivo, las herramientas nuevas, la
  * búsqueda por diámetro al agregar una herramienta y cómo se aplican sus datos.
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appDatabase.py` (`ToolsDB2` y los bloques `on_tool_add_from_db_clicked` de
+ * `ToolNCC`, `ToolPaint`, `ToolIsolation`, `ToolCutOut` y `GeometryObject.on_tool_add_from_db_clicked`): la búsqueda de una
+ * herramienta con el mismo diámetro (o que lo cubre con su tolerancia `tol_min` / `tol_max`) y el destino elegido en
+ * `tool_target`.
+ *
+ * ### Qué hace
+ * Es la parte sin ventana de la base: la ruta del archivo (`tools_db.FlatDB` en la carpeta de datos), leer y guardar el
+ * JSON (`json.dump` con sangría 2, en el orden de las herramientas), crear la herramienta nueva `new_tool_<n>` con las
+ * preferencias, buscar por diámetro y copiar los datos de la herramienta encontrada a la del panel.
+ *
+ * ### Unidades
+ * Las de la aplicación al buscar; la base guarda los números tal cual.
+ *
+ * ### Verificación
+ * `GuiFixed.ToolsDatabaseIsSearchedByTheToolNumber` y `GuiAudit.ToolsDatabase*` (ver `ToolsDBTab.h`).
+ *
+ * ### Desvíos conscientes
+ * En Geometría "Buscar y agregar" y "Borrar" son agregados del port (AGENTS.md 13, ítem 2).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()`: NCC, Paint y Corte comparan el objetivo con un texto (el original nunca
+ * encuentra: se comparan los números 5, 4 y 6); NCC copia además los `tools_ncc_*` y no los `tools_iso_*`; en Geometría la
+ * búsqueda toma datos de la última herramienta recorrida y no de la encontrada.
  */
 #pragma once
 

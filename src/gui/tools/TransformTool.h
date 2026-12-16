@@ -2,6 +2,16 @@
  * @file TransformTool.h
  * @brief Herramienta "Transformar objeto" (port de `appTools/ToolTransform.py`): rotar, inclinar, escalar, desplazar,
  * reflejar y engrosar los objetos elegidos.
+ *
+* ### Origen y desvíos
+ * `ToolTransform` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolTransform.py`): `on_rotate`, `on_skewx`, `on_scalex`, `on_offx`, `on_flipx`,
+ * `on_buffer_by_distance` y los demás. Con la referencia "Punto" el original falla (lee `self.uipoint_entry`) y el port
+ * usa el punto. En un Excellon, engrosar cambia el diámetro de las herramientas, como el original. Los CNC Job avisan y no
+ * se transforman. La referencia de fábrica sigue el idioma de la interfaz (ronda 24 de la auditoría).
+ *
+ * ### Verificación
+ * `oracle_gerber_ops.py` para las operaciones del Gerber y los tests `GuiApp.*` / `GuiAudit.Round26*` y `Round27*`
+ * (engrosar con factor y con distancia).
  */
 #pragma once
 

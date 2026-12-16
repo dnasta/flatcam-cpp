@@ -1,6 +1,26 @@
 /**
  * @file FCTree.h
  * @brief Árbol de dos columnas de FlatCAM (port de `FCTree` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clase `FCTree` (`QtWidgets.QTreeWidget` con `addParent`, `addChild`, `on_resize` y la columna protegida).
+ *
+ * ### Qué hace
+ * El árbol `treeWidget` de los paneles de Propiedades de cada objeto (`ObjectUI`), de la herramienta Propiedades y de la base de herramientas: columnas ajustadas al contenido, filas
+ * completas seleccionables, la selección del mismo color con o sin foco y una columna que no se edita con doble clic.
+ * `addParent` y `addChild` arman los grupos y las filas como el original.
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * `GuiPropertiesTool.*` (`tests/gui/`), donde la herramienta Propiedades llena el árbol.
+ *
+ * ### Desvíos conscientes
+ * Ninguno.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget.
  */
 #pragma once
 

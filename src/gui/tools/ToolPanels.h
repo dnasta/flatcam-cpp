@@ -1,6 +1,10 @@
 /**
  * @file ToolPanels.h
- * @brief Todas las herramientas de la pestaña Herramienta (NCC, Paint, Perforación, Corte, PCB a 2 caras e Isolation), para incluirlas juntas.
+ * @brief Encabezado de conveniencia: incluye juntos los paneles de NCC, Paint, Perforación, Corte, PCB a 2 caras e
+ * Isolation (las herramientas que se apoyan en la pestaña Herramienta con paneles generados desde el original).
+ *
+ * No declara nada propio. Sirve a quien necesita crear o recorrer varias herramientas a la vez (por ejemplo la
+ * aplicación al instalarlas, como `install_tools` en el original).
  */
 #pragma once
 

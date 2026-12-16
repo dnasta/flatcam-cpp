@@ -2,6 +2,30 @@
  * @file DialogBoxRadio.h
  * @brief Diálogos de "Saltar a" y "Ubicar" (port de `DialogBoxRadio` de `appGUI/GUIElements.py` y de
  * `DialogBoxChoice` de `App.on_locate`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py` (`DialogBoxRadio`, `FCInputDoubleSpinner`,
+ * `FCInputDialogSpinnerButton` y `FCButtonWithDoubleSpinner`) y `app_Main.py` (`App.on_locate` define `DialogBoxChoice`).
+ *
+ * ### Qué hace
+ * - `DialogBoxRadio`: pide una posición `x, y` y si es absoluta o relativa al mouse (Editar -> Saltar a).
+ * - `DialogBoxChoice`: elige una esquina o el centro de la caja de los objetos (Editar -> Ubicar).
+ * - `FCInputDoubleSpinner`: pide un número con decimales (girar, inclinar, agregar una grilla).
+ * - `FCInputDialogSpinnerButton`: un número con un botón al lado, el diámetro de una herramienta nueva de NCC e Isolation
+ *   (tecla T) con el botón del diámetro óptimo.
+ *
+ * ### Unidades
+ * Las de la aplicación; los diálogos no convierten nada.
+ *
+ * ### Verificación
+ * `GuiEditViewMenus.*` (`tests/gui/test_gui.cpp`) y `GuiToolKeys.*` (`tests/gui/test_tool_keys.cpp`: la tecla T).
+ *
+ * ### Desvíos conscientes
+ * A diferencia del original, los constructores no muestran el diálogo: hay que llamar a `exec()`; así se pueden probar
+ * (AGENTS.md 11.12 r).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de estos diálogos.
  */
 #pragma once
 

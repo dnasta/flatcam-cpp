@@ -1,6 +1,28 @@
 /**
  * @file NccTool.h
  * @brief Herramienta NCC (limpieza de cobre): quita el cobre sobrante (port de `appTools/ToolNCC.py`).
+ *
+ * ### Origen en el original
+ * `ToolNCC` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolNCC.py`): `set_tool_ui`, `build_ui`, `on_tool_add`,
+ * `form_to_storage`, `on_ncc_click` y `clear_copper` / `clear_copper_rest`. El cálculo (región a limpiar, aislamiento,
+ * `clear_polygon*`, `paint_connect`, resto) está en `src/tools/Ncc.*` sin Qt; acá van el panel, la tabla y la creación de
+ * `<objeto>_ncc`.
+ *
+ * ### Qué soporta
+ * Métodos Estándar, Semilla, Líneas y Combo; "Resto" (`gen_clear_area_rest`); selección "Sí mismo", "Selección de
+ * área" (rectángulos o polígonos con `CanvasPicker`) y "Objeto de referencia"; la operación "Aislamiento"
+ * (`tools_ncc_operation` = `iso`, que solo edita el tipo de fresado); el botón "Óptimo" y la casilla "Comprobar validez"
+ * (diámetro seguro); la base de datos de herramientas; la tecla T (`onToolAdd`) y Supr (`onToolDelete`).
+ *
+ * ### Desvíos y errores del original (sección 14)
+ * - Se calcula en el hilo de la interfaz con `BusyScope` (el original usa un hilo de trabajo).
+ * - Corregido detrás de `reproduceOriginalBugs()`: al agregar desde la base el original copia los `tools_iso_*` y no los
+ *   `tools_ncc_*`, y la comparación del objetivo de la base es contra un texto.
+ * - La tecla Q convierte los campos y la tabla (`scaleUnits`; el original los deja en las unidades viejas).
+ *
+ * ### Verificación
+ * `oracle_ncc.py`, `oracle_ncc_isolation.py`, `oracle_rest_machining.py`, `oracle_clearing_methods.py` y
+ * `oracle_safe_tooldia.py`; de punta a punta contra el `.nc` de "luz de noche" (272 trazados = 272, `tests/test_luz_de_noche.cpp`).
  */
 #pragma once
 
@@ -31,8 +53,8 @@ class FlatCAMObj;
  *
  * Selección "Sí mismo", "Selección de área" (rectángulos o polígonos con el mouse) u "Objeto de referencia".
  *
- * Desvíos conscientes: la operación "Aislamiento", la verificación del diámetro seguro (que solo informa) y la base de
- * datos de herramientas no están.
+ * Desvíos conscientes: la verificación del diámetro seguro solo informa (como el original) y el cálculo corre en el hilo
+ * de la interfaz con el indicador "Ocupado".
  */
 class NccTool : public NccToolUIBase {
     Q_OBJECT
@@ -43,7 +65,7 @@ public:
      * @return El diámetro encontrado, o nada si no se pudo calcular.
      */
     std::optional<double> findOptimalToolDia();
-    /** @brief Crea el panel. @param app Aplicación. @param parent Widget padre. */
+    /** @brief Crea el panel y conecta sus controles (tabla, métodos, selección y botones). @param app Aplicación. @param parent Widget padre. */
     explicit NccTool(App* app, QWidget* parent = nullptr);
 
     /** @brief Nombre y título de la pestaña. @return Los datos. */

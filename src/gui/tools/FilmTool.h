@@ -2,6 +2,16 @@
  * @file FilmTool.h
  * @brief Film (port de `appTools/ToolFilm.py`, Alt+L) sobre `Film`: la película positiva o negativa de un Gerber o una
  * Geometría dentro de la caja de otro objeto, con escala, inclinación, espejo y perforado, en SVG, PNG o PDF.
+ *
+* ### Origen y desvíos
+ * `ToolFilm.on_film_creation` y los `generate_*_film` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolFilm.py`); el SVG lo arma `src/tools/Film.*`. PNG y PDF se
+ * dibujan con QtSvg (`Qt6::Svg`, `renderSvgToPdf`) a partir del mismo SVG en vez de svglib/reportlab (mismo tamaño en
+ * puntos, 72 dpi, fondo blanco, la misma hoja y el mismo desplazamiento); el SVG se escribe en el hilo de la interfaz.
+ *
+ * ### Verificación
+ * `oracle_film.py` (14 casos; con GEOS 3.11 los SVG grandes salen idénticos byte por byte). Errores del original
+ * corregidos: el SVG con `b'` y `'`, el espejo y la inclinación con la caja como referencia, el factor del PNG, el Gerber
+ * `_punched` 25,4 veces más grande, entre otros (`FilmFixed.*`, sección 14).
  */
 #pragma once
 

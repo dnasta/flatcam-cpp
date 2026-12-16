@@ -2,6 +2,31 @@
  * @file CanvasPicker.h
  * @brief Elegir zonas o polígonos con el mouse en el canvas (las selecciones "Selección de área" y "Selección de
  * polígono" de NCC, Paint e Isolation).
+ *
+ * ### Origen en el original
+ * `ToolNCC.on_mouse_release` / `on_mouse_click_release_over_plot`, `ToolPaint.on_mouse_release` y
+ * `on_poly_mouse_click_release`, y `ToolIsolation` (el mismo par), más `ToolCopperThieving`, `ToolCutOut` y los
+ * `on_add_area_click` de las áreas de exclusión, que repiten el mismo mecanismo con pequeñas variantes.
+ *
+ * ### Qué hace
+ * Una sola clase reemplaza el código repetido: recibe los botones del canvas (`PlotCanvas::mouseReleased`), arma
+ * rectángulos de dos clics, polígonos punto a punto o marca polígonos candidatos, los dibuja en una capa auxiliar con
+ * los colores de selección y entrega el resultado a una función al terminar.
+ * Para marcar polígonos apaga el ajuste a la grilla mientras dura y lo vuelve a encender al terminar.
+ *
+ * ### Unidades
+ * Milímetros, como el canvas; las herramientas convierten si hace falta.
+ *
+ * ### Verificación
+ * `GuiCanvasSelection.AreaPolygonAndReferenceSelections` (`tests/gui/test_gui.cpp`) y los tests de cada herramienta que
+ * lo usa (Isolation, Paint, NCC, Robo de cobre, Corte manual: `GuiAudit.Round32*`).
+ *
+ * ### Desvíos conscientes
+ * Un clic derecho que fue un arrastre (para desplazar la vista) no cuenta como "terminar"; el original no lo distingue.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Robo de cobre: Escape no cancela la elección del área (el original falla al cancelar y sigue eligiendo). El port lo
+ * corrige detrás de `reproduceOriginalBugs()`; el parámetro `escapeCancels` de `start` permite reproducirlo.
  */
 #pragma once
 

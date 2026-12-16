@@ -1,6 +1,16 @@
 /**
  * @file FiducialsTool.h
  * @brief Herramienta Fiduciales (port de `appTools/ToolFiducials.py`).
+ *
+* ### Origen y verificación
+ * `ToolFiducials` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolFiducials.py`): `add_fiducials`, `add_fiducials_geo`, `add_soldermask_opening`,
+ * `on_mouse_release` y `check_points`; el cálculo está en `src/tools/Fiducials.*`. Atajo Alt+F. `oracle_fiducials.py` (11
+ * casos): los mismos puntos, textos, polígonos y aperturas.
+ *
+ * ### Desvíos y errores del original corregidos
+ * Los campos de coordenadas de la tabla son `FCEntry` (en el original `EvalEntry`, que no se lee nunca) y los combos
+ * eligen el último Gerber al abrir la herramienta. Corregidos: la apertura nueva con `max()` como texto, las cruces que se
+ * unen en un solo polígono y "Agregar abertura de máscara" sin fiduciales (`FiducialsFixed.*`).
  */
 #pragma once
 

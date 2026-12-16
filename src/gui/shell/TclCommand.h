@@ -4,6 +4,37 @@
  * comando (alias, descripción, argumentos y opciones con su tipo de Python, obligatorios y ayuda, extraídos del
  * original en `resources/tcl_commands.json`), el análisis de argumentos (`parse_arguments`, `check_args`), la ayuda
  * (`get_decorated_help`) y el registro (`register_all_commands`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/tclCommands/TclCommand.py` (`TclCommand`, `TclCommandSignaled`: `parse_arguments`,
+ * `check_args`, `get_decorated_help`, `execute_wrapper`, `raise_tcl_error`) y `tclCommands/__init__.py`
+ * (`register_all_commands`). Los datos de cada clase (`aliases`, `description`, `arg_names`, `option_types`,
+ * `required`, `help`) los extrae `tools/gui_dump/extract_tcl_commands.py`; la lista de claves de `defaults.py` también.
+ *
+ * ### Qué hace
+ * - `TclCommandMeta` guarda esos datos; `TclCommand` es la base: `parseArguments` separa los `-opción valor` de los
+ *   argumentos sueltos, `checkArgs` convierte cada uno a su tipo con las mismas conversiones de Python (`float()`,
+ *   `int()`, `str`; los mensajes de `ValueError`), comprueba los obligatorios y `run` ejecuta el comando.
+ * - `TclError` es el error de un comando (`TclErrorException` y los demás de Python): su texto pasa a Tcl como error.
+ * - `createTclCommands` registra los 65 comandos que registra el original; los que no tienen implementación en el port
+ *   responden "El comando ... todavía no está en el port." (hoy no queda ninguno de los registrados).
+ *
+ * ### Unidades
+ * Los comandos reciben y escriben números en las unidades de la aplicación.
+ *
+ * ### Verificación
+ * `oracle_tcl_shell.py` (la ayuda de cada comando y los errores de argumentos, de tipo y de comando) y, para los comandos
+ * de objetos y de CAM, `oracle_tcl_objects.py` con la `GeometryObject` original: 47 órdenes, el texto de la consola y la
+ * `solid_geometry` de cada objeto (`GuiTclShell.*`, `GuiTclObjects.*`; AGENTS.md 7).
+ *
+ * ### Desvíos conscientes (AGENTS.md 11.12 ae)
+ * Un error de Python (no de Tcl) de un comando "signaled" se ve sin su traceback; `import_svg` se registra aunque el
+ * original no lo importe en `tclCommands/__init__.py`.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()`: la lista completa por comando está en AGENTS.md 14 ("Comandos Tcl de
+ * archivos y objetos" y "Comandos Tcl de CAM"); por ejemplo `export_gerber` y los otros `export_*` no exportan nunca,
+ * `milldrills` y `millslots` fallan siempre, `panelize` termina en un error de formato y `paint` no pinta nunca.
  */
 #pragma once
 

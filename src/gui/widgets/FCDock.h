@@ -1,6 +1,26 @@
 /**
  * @file FCDock.h
  * @brief Panel acoplable (port de `FCDock` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clase `FCDock` (`QtWidgets.QDockWidget` con `close_callback` y `show` que lo vuelve a acoplar).
+ *
+ * ### Qué hace
+ * Avisa con una función al cerrarse (`setCloseCallback`: la ventana principal la usa para ocultar el panel y actualizar su
+ * botón) y `showDocked` lo muestra acoplándolo si estaba flotando. Lo usan el panel de la consola Tcl y el de la barra de
+ * herramientas de scripts.
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * Cubierto de forma indirecta por los tests de la GUI que usan los paneles generados (`tests/gui/`); no tiene un oráculo propio.
+ *
+ * ### Desvíos conscientes
+ * Ninguno.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget.
  */
 #pragma once
 

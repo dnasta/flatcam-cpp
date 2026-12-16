@@ -2,6 +2,15 @@
  * @file PcbWizardTool.h
  * @brief Asistente de PCB (port de `appTools/ToolPcbWizard.py`, Archivo -> Importar): un Excellon de PcbWizard
  * con la tabla de herramientas de su `.INF`.
+ *
+* ### Origen y verificación
+ * `ToolPcbWizard` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolPcbWizard.py`): `load_inf`, `load_excellon`, `on_file_loaded`, `update_params` y
+ * `on_import_excellon`; el cálculo está en `src/tools/PcbWizard.*`. Sin atajo. `oracle_pcbwizard.py`: el texto armado
+ * idéntico y los mismos agujeros.
+ *
+ * ### Errores del original corregidos (sección 14)
+ * La segunda importación salía vacía, las herramientas de un `.INF` se sumaban a las del anterior y el archivo reciente
+ * era el nombre y no la ruta (`GuiFixed.PcbWizardImportsTwiceAndDoesNotAccumulateTools`).
  */
 #pragma once
 

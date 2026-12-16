@@ -2,6 +2,26 @@
  * @file CutOutTool.h
  * @brief Herramienta de Corte: contorno con puentes alrededor de un Gerber o una Geometría (port de
  * `appTools/ToolCutOut.py`).
+ *
+ * ### Origen en el original
+ * `ToolCutOut` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolCutOut.py`): `on_freeform_cutout`,
+ * `on_rectangular_cutout`, `on_manual_geo`, `on_manual_gap_click`, `on_manual_cutout`, `on_gap_type_radio` y el
+ * `cut_tool_dict`. La geometría la calcula `src/tools/CutOut.*` (sin Qt); acá van el panel, la creación de `<objeto>_cutout`
+ * y el modo manual con el mouse.
+ *
+ * ### Desvíos y errores del original (sección 14)
+ * - "Generar geometría manual" y "Agregar huecos de puente manuales" están hechos (ronda 32 de la auditoría); el cursor
+ *   grande del modo manual lo maneja `App::setCursorBig` (ronda 33).
+ * - Los puentes se centran en el contorno (el original los corre en el margen: con margen grande se perdían).
+ * - El corte rectangular sin puentes falla en el original; el port da el contorno entero.
+ * - "Agregar desde la base" pasa a la Geometría los avances, el husillo, la Z de viaje y el postprocesador de la
+ *   herramienta (`dbTool_`).
+ * - Los ítems de los combos de puentes ("None") no se traducen: el original los compara en inglés.
+ *
+ * ### Verificación
+ * `oracle_cutout.py` (38 casos más 3 de puente manual) y, de punta a punta, `Edge_Cuts.gm1` -> G-code igual byte por
+ * byte a `DosCau_PPal-Edge_Cuts.nc` y al contorno de "luz de noche" (`tests/test_cutout.cpp`, `tests/test_luz_de_noche.cpp`);
+ * `GuiAudit.Round23CutoutWithoutGapsInSpanishAndToolFromTheDatabase`, `GuiAudit.Round32*`.
  */
 #pragma once
 
@@ -32,8 +52,8 @@ class FlatCAMObj;
  * Con puentes finos agrega la herramienta 9999 con la Z de los puentes; con "mouse bites" crea además el Excellon
  * `<objeto>_mouse_bites` con los agujeros de los puentes.
  *
- * Desvíos conscientes: los puentes manuales, la base de datos de herramientas y el cursor grande no están todavía (sus
- * controles se ven pero no actúan).
+ * Los puentes manuales (`manualGeo`, `manualGaps`) y la herramienta que viene de la base de datos funcionan como en el
+ * original; en el modo manual el cursor grande se activa con `App::setCursorBig`.
  */
 class CutOutTool : public CutOutToolUIBase {
     Q_OBJECT

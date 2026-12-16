@@ -1,6 +1,27 @@
 /**
  * @file CNCJobObject.h
  * @brief Objeto CNC Job: el G-code generado, su dibujo y su exportación (port de `appObjects/FlatCAMCNCJob.py`).
+ *
+ * ### Origen en el original
+ * `CNCJobObject` (`reference/FlatCAM_2024_4/FlatCAM/appObjects/FlatCAMCNCJob.py`) envuelve a `CNCjob` (`camlib.py`), que
+ * en el port es `CncJob` (`src/cam/CncJob.*`, sin Qt). Este objeto aporta la tabla de herramientas de las Propiedades
+ * (`CncToolRow`), el dibujo (`plot2` con `cncjob_plot_kind = all`: cortes azules, viajes amarillos translúcidos,
+ * agujeros como círculos), `export_gcode` (`exportText`, `saveTo`), `source_file` para el editor de G-code y la
+ * autonivelación (`CNCAutolevel`).
+ *
+ * ### Exportación (AGENTS.md 11.12 aa)
+ * `exportText` arma la cabecera de la 2024.4 (o la guardada en el proyecto, `setStoredHeader`), los fragmentos
+ * `cncjob_prepend` / `cncjob_append`, el `M02` de `cncjob_footer` y el fin de línea `\r\n` de `cncjob_line_ending`;
+ * Roland_MDX_20 e ISEL_ICP_CNC se exportan sin cabecera y hpgl con coordenadas enteras en `PA`. Con las correcciones
+ * del original activas se exporta lo guardado desde el editor de G-code (`editedSource`).
+ *
+ * ### Desvíos
+ * Un CNC Job no se convierte de unidades, no se mueve ni se transforma (el original solo reescala o desplaza su
+ * dibujo; 11.12 p). Al reabrir un proyecto el port reconstruye el código de inicio (`gc_start`; decisión del usuario).
+ *
+ * ### Verificación
+ * `oracle_drill.py`, `oracle_geometry_modes.py`, `oracle_cnc_svg.py`, `oracle_gcode_editor.py` (`GuiGCodeEditor.*`) y
+ * la comparación byte por byte con los `.nc` de "luz de noche" (`GuiProject.*`).
  */
 #pragma once
 
@@ -65,7 +86,11 @@ public:
     /** @brief Datos de la cabecera del archivo (nombre, tipo, unidades...). @return Los datos. */
     const GcodeHeaderInfo& header() const { return header_; }
 
-    /** @brief La autonivelación del trabajo (se crea al pedirla). @param app La aplicación. @return El controlador. */
+    /**
+     * @brief La autonivelación del trabajo (`CNCAutolevel`): se crea la primera vez que se pide y queda como hijo de
+     * este objeto.
+     * @param app La aplicación. @return El controlador.
+     */
     class CNCAutolevel* autolevel(class App* app);
     /** @brief La autonivelación, si ya se creó. @return El controlador o nulo. */
     class CNCAutolevel* autolevelIfAny() const { return autolevel_; }

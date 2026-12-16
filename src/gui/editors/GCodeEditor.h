@@ -3,6 +3,22 @@
  * @brief El editor de G-code de los CNC Job (port de `appEditors/appGCodeEditor.py`): el texto del trabajo en una
  * pestaña "Editor de código" (`AppTextEditor`) y su panel (`GCodeEditorUI`, generado desde el original) con la tabla de
  * herramientas, que elige en el texto el G-code de cada una, y los dos fragmentos de código.
+ *
+ * ### Origen en el original
+ * `AppGCodeEditor` (`reference/FlatCAM_2024_4/FlatCAM/appEditors/appGCodeEditor.py`): `edit_fcgcode`, `update_fcgcode`,
+ * `on_row_selection_change`, `on_toggle_all_rows`, `insert_gcode` y `deactivate`. Se entra con E, Editar, el botón
+ * "Editor de código G" del panel o el menú del Proyecto (`App::objectToEditor`) y se sale con Ctrl+S o "Salir del editor".
+ *
+ * ### Errores del original corregidos (sección 14, "Editor de G-code y exportación")
+ * "Insertar código" no hacía nada y el segundo botón no estaba conectado (ahora insertan su fragmento en el cursor);
+ * elegir una herramienta de un CNC Job leído de un proyecto fallaba; lo guardado no se exportaba ni se guardaba en el
+ * proyecto (ahora se exporta y va como `source_file`); al vaciar la tabla la selección del texto quedaba; cada clic en
+ * "Revisar código" agregaba otra pestaña.
+ *
+ * ### Verificación
+ * `oracle_gcode_editor.py` abre los dos CNC Job del proyecto del usuario y ejecuta `edit_fcgcode`, `on_row_selection_change`
+ * con 13 combinaciones de filas, `on_toggle_all_rows`, `update_fcgcode` y `on_review_code_click`: idénticos posición por
+ * posición (`GuiGCodeEditor.*`); `GuiFixed.GCodeEditorInsertsSavesAndExportsTheEditedCode`.
  */
 #pragma once
 
@@ -30,14 +46,16 @@ public:
  *
  * Como el original: al entrar carga `source_file` del CNC Job (el G-code armado al crear el objeto) en una pestaña
  * nueva; elegir filas en la tabla selecciona en el texto el G-code completo, la cabecera, el código de inicio o el de
- * cada herramienta (subrayado); al salir guardando, el texto pasa a `source_file`. "Insertar código" no hace nada
- * (`insert_gcode` es `pass`) y el nombre del panel no se usa.
+ * cada herramienta (subrayado); al salir guardando, el texto pasa a `source_file`. El nombre del panel no se usa (el
+ * editor no renombra el objeto). "Insertar código" (`insert_gcode`) es `pass` en el original; con las correcciones
+ * activas inserta el fragmento en el cursor.
  */
 class GCodeEditor : public QObject {
     Q_OBJECT
 public:
     /** @brief Crea el editor y su panel. @param app La aplicación. */
     explicit GCodeEditor(App* app);
+    /** @brief Destructor. */
     ~GCodeEditor() override;
     /** @brief El panel (`edit_widget`). @return El panel. */
     GCodeEditorUI* panel() const { return ui_; }

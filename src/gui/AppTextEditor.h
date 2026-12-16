@@ -3,6 +3,32 @@
  * @brief El editor de texto de FlatCAM (`appEditors/AppTextEditor.py`): la pestaña que usan el objeto Script, el
  * Documento, "Ver fuente" y el "Editor de código", con buscar, reemplazar, vista previa, imprimir, abrir, guardar
  * (texto o PDF) y "Ejecutar" (los scripts).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appEditors/AppTextEditor.py` (clase `AppTextEditor`: `handleTextChanged`,
+ * `handleFind`, `handleReplaceText`, `handlePrint`, `handlePreview`, `handleOpen`, `handleSaveGCode`, `handleRunCode`,
+ * `on_text_changed`) y los editores de texto de `appGUI/GUIElements.py` (ver `widgets/FCTextEdits.h`).
+ *
+ * ### Qué hace
+ * Arma el marco con el editor (de texto plano con números de línea, o con formato para el Documento), la fila de
+ * buscar y reemplazar (con "Todos") y los botones de vista previa, imprimir, abrir, guardar y ejecutar. Los consumen
+ * `objects/ScriptObject`, `objects/DocumentObject`, `App::viewSource` y `editors/GCodeEditor`.
+ *
+ * ### Unidades
+ * No aplica.
+ *
+ * ### Verificación
+ * `tests/tools/oracle_script_document.py` ejecuta el `AppTextEditor` original con la interfaz PyQt5 real (botones,
+ * buscar, reemplazar uno y "Todos", Ctrl+/, paréntesis automáticos, guardar a `.txt`): idéntico (`GuiTextEditor.*`).
+ *
+ * ### Desvíos conscientes
+ * - Guardar a PDF dibuja el texto con Helvetica de 10 u 12 puntos con `QPdfWriter` en vez del `Paragraph` de
+ *   reportlab (misma hoja y márgenes): AGENTS.md 11.12 z.
+ * - "Ejecutar" corre el script en la consola Tcl real (en el original, `handle_run_code` línea por línea).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()`: "Todos" reemplaza solo desde el cursor; lo escrito en un Script o en
+ * un Documento no llega a `source_file`; Ctrl+G en la pestaña de un script abre un Gerber en vez de ir a una línea.
  */
 #pragma once
 

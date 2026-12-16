@@ -2,6 +2,16 @@
  * @file ThievingTool.h
  * @brief Robo de cobre (port de `ToolCopperThieving`, Alt+J) sobre @ref flatcam::copperThieving, @ref flatcam::robberBar
  * y @ref flatcam::platingMask.
+ *
+* ### Origen y verificación
+ * `ToolCopperThieving` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolCopperThieving.py`): `on_add_copper_thieving_click`, `copper_thieving`,
+ * `on_mouse_release`, `on_add_robber_bar_click` y `on_new_pattern_plating_object`; el cálculo está en
+ * `src/tools/CopperThieving.*`. `oracle_thieving.py` encadena 24 operaciones: con GEOS 3.11 todo coincide exacto.
+ *
+ * ### Desvíos y errores del original corregidos
+ * Los demás atajos del teclado siguen activos mientras se elige el área. Corregidos: Escape no cancelaba la elección del
+ * área, `flat_geometry` nunca se vaciaba, la caja "mínima" de un solo polígono, la unión de las figuras superpuestas y el
+ * nombre de la máscara (`CopperThievingFixed.*`, sección 14).
  */
 #pragma once
 

@@ -1,6 +1,26 @@
 /**
  * @file FCEntry.h
  * @brief Campos de texto de FlatCAM (port de `FCEntry` y `FCEntry2` de `appGUI/GUIElements.py`).
+ *
+ * ### Origen en el original
+ * `reference/FlatCAM_2024_4/FlatCAM/appGUI/GUIElements.py`, clases `FCEntry` (selecciona todo con el primer clic y pierde el foco al terminar de editar; `EDIT_SIZE_HINT` = 70) y `FCEntry2` (`set_value` siempre formatea como número).
+ *
+ * ### Qué hace
+ * Campo de una línea con `value` / `setValue` y decimales configurables (4 por defecto). `FCEntry::setValue(double)` escribe el
+ * número con los decimales del campo y `FCEntry2` lo escribe siempre con el formato de Python (`%.*f`). Es la base de
+ * `NumericalEvalEntry` y `FCColorEntry`.
+ *
+ * ### Unidades
+ * Los números se muestran tal cual (las conversiones de unidades las hacen quienes los escriben).
+ *
+ * ### Verificación
+ * `GuiWidgets.EntryFormatsNumbersLikeFlatCam` (`tests/gui/test_gui.cpp`).
+ *
+ * ### Desvíos conscientes
+ * Ninguno.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Ninguno propio de este widget.
  */
 #pragma once
 

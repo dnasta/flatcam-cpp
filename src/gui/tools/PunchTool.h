@@ -1,6 +1,15 @@
 /**
  * @file PunchTool.h
  * @brief Herramienta Perforar Gerber (port de `appTools/ToolPunchGerber.py`).
+ *
+* ### Origen y verificación
+ * `ToolPunchGerber.on_generate_object` y los cuatro métodos de perforado (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolPunchGerber.py`); el cálculo está en
+ * `src/tools/PunchGerber.*`. Atajo Alt+H. `oracle_punch.py` sobre los cobres del usuario y el taladro del dosificador,
+ * también los errores: mismos polígonos y mismas aperturas "clear".
+ *
+ * ### Errores del original corregidos (sección 14)
+ * Con el diámetro fijo una macro hacía fallar todo; en anillo y proporcional un C, R u O con su filtro apagado se perforaba
+ * por "otros"; el diámetro de la apertura anterior no se reiniciaba (`PunchGerberFixed.*`).
  */
 #pragma once
 

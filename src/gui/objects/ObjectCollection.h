@@ -1,6 +1,19 @@
 /**
  * @file ObjectCollection.h
  * @brief Árbol de objetos del proyecto (port de `ObjectCollection` de `appObjects/ObjectCollection.py`).
+ *
+ * ### Origen en el original
+ * `ObjectCollection` (`reference/FlatCAM_2024_4/FlatCAM/appObjects/ObjectCollection.py`) es un `QAbstractItemModel` con
+ * seis grupos fijos (el port los lista en el orden de `ObjectKind`). Resuelve nombres repetidos al agregar (`x` pasa a `x_1`, `x1` a `x2`), renombra desde el
+ * árbol y busca por nombre.
+ *
+ * ### Agregados del port (AGENTS.md 11.12 h)
+ * Reordenar los objetos de un grupo con arrastrar y soltar (`moveObject`, `mimeData`, `dropMimeData`; en el original
+ * está comentado) y que el orden del árbol sea el de dibujo (`drawOrder`): dentro de un grupo el primero queda arriba;
+ * entre grupos, Excellon, Geometría y CNC Job quedan sobre Gerber.
+ *
+ * ### Verificación
+ * `GuiApp.ReorderingTheProjectTreeChangesTheDrawOrder` (incluye un soltado con eventos de mouse sobre la vista).
  */
 #pragma once
 

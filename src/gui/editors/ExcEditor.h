@@ -2,6 +2,27 @@
  * @file ExcEditor.h
  * @brief El editor de Excellon (port de `appEditors/AppExcEditor.py`) sobre `ExcEditorModel`: la tabla de
  * herramientas, agregar agujeros, ranuras y sus grillas, cambiar el diámetro, mover, copiar y borrar.
+ *
+ * ### Origen en el original
+ * `AppExcEditor` (`reference/FlatCAM_2024_4/FlatCAM/appEditors/AppExcEditor.py`): `edit_fcexcellon`, `update_fcexcellon`,
+ * `new_edited_excellon`, `on_tool_add`, `on_tool_delete`, `on_row_selected`, `on_slots_conversion` y los eventos del
+ * canvas (`on_canvas_click`, `on_canvas_move`, `on_exc_click_release`). El modelo sin Qt está en
+ * `src/editors/ExcEditorModel.*`; acá van el panel generado (`ExcEditorUIBase`), la barra de herramientas y los eventos.
+ *
+ * ### Desvíos y errores del original corregidos (sección 14, "Editor de Excellon")
+ * - Al guardar se crea un objeto nuevo (`<nombre>_edit` si se cambió alguna herramienta), como el original; el objeto de
+ *   origen se borra si estaba vacío.
+ * - Cambiar el diámetro de varias herramientas a la vez las recorre en orden creciente (el original, en el orden de un
+ *   `set` de Python).
+ * - Corregidos detrás de `reproduceOriginalBugs()`: una herramienta sin agujeros hacía que los clics no eligieran nada,
+ *   cambiar el diámetro con una herramienta sin agujeros se cancelaba, cambiar todos los agujeros de una herramienta con
+ *   ranuras la borraba, copiar sumaba a las dos cuentas, Supr borraba las herramientas de la tabla, la caja del clic
+ *   estaba corrida hacia arriba, la tabla se ordenaba por el texto y las grillas usaban el último punto del mouse.
+ * - Un clic en el encabezado de la tabla elige todo o nada (ronda 34 de la auditoría).
+ *
+ * ### Verificación
+ * `oracle_exc_editor.py` (`edit_fcexcellon`, elegir con un clic, `ResizeEditorExc.make` y `update_fcexcellon` sobre el
+ * taladro de "luz de noche" y un Excellon con ranuras) y `ExcEditorFixed.*`.
  */
 #pragma once
 
@@ -33,6 +54,7 @@ class ExcEditor : public QObject {
 public:
     /** @brief Crea el editor. @param app La aplicación. */
     explicit ExcEditor(App* app);
+    /** @brief Destructor. */
     ~ExcEditor() override;
 
     /** @brief Si está activo. @return `true` si lo está. */

@@ -1,7 +1,24 @@
 /**
  * @file ObjectUIs.h
  * @brief Pestaña Propiedades de cada tipo de objeto: la interfaz generada más su `build_ui` (port de `ObjectUI.py` y de
- * los `build_ui` de `FlatCAMGerber.py` y `FlatCAMExcellon.py`).
+ * los `build_ui` de `FlatCAMGerber.py`, `FlatCAMExcellon.py`, `FlatCAMGeometry.py` y `FlatCAMCNCJob.py`).
+ *
+ * ### Origen en el original
+ * Los paneles (`GerberObjectUI`, `ExcellonObjectUI`, `GeometryObjectUI`, `CNCObjectUI`) están generados desde la interfaz
+ * PyQt5 real por `tools/gui_dump/dump_panels.py` y `gen_cpp.py --panels` en `src/gui/generated/` (no se editan); estas
+ * clases les agregan la lógica de cada objeto: llenar las tablas (`build_ui`), copiar opciones entre el panel y el
+ * proyecto (`loadOptions` = `to_form`, `saveOptions` = `read_form`), convertir unidades (`scaleUnits`) y los
+ * manejadores de los botones, que la aplicación fija con las funciones `onXxx`.
+ *
+ * ### Nivel Avanzado y errores del original
+ * Qué se ve en cada nivel sale del `set_ui` original (AGENTS.md 11.12 ad, `oracle_app_level.py`, `GuiAppLevel.*`). Los
+ * errores del original que tocan estos paneles (la casilla "Dibujar" sin conectar, las filas de la tabla de la
+ * Geometría que no guardan lo editado, los combos de desplazamiento y tipo, etc.) están corregidos detrás de
+ * `reproduceOriginalBugs()` (sección 14 de AGENTS.md, rondas 19 a 22 y 32).
+ *
+ * ### Verificación
+ * `GuiApp.*`, `GuiAppLevel.*`, `GuiAudit.Round19*`, `Round20*`, `Round21*`, `Round25*` y `Round27*` (opciones de los
+ * paneles, unidades y proyectos).
  */
 #pragma once
 #include "io/JsonValue.h"
@@ -28,15 +45,15 @@ public:
     /** @brief Crea el panel. @param parent Widget padre. */
     explicit GerberObjectUI(QWidget* parent = nullptr);
 
-    /**
-     * @brief Carga el objeto en el panel (`build_ui`): nombre, dibujo y, si está visible, la tabla de aperturas.
-     * @param obj Objeto.
-     */
     /** @brief to_form de las opciones guardadas en el proyecto (los campos del panel). @param o Opciones. @param f Factor
      * de unidades de los largos. */
     void loadOptions(const JsonValue& o, double f);
     /** @brief read_form: escribe en las opciones los campos del panel. @param o Opciones. */
     void saveOptions(JsonValue& o) const;
+    /**
+     * @brief Carga el objeto en el panel (`build_ui`): nombre, dibujo y, si está visible, la tabla de aperturas.
+     * @param obj Objeto.
+     */
     void build(GerberObject& obj);
     /** @brief convert_units de las opciones del objeto: los márgenes del panel. @param factor Factor de escala. */
     void scaleUnits(double factor);
@@ -45,6 +62,7 @@ public:
     std::function<void()> onReplot;
 
 private:
+    /** @brief Arma la tabla de aperturas (código, tipo, tamaño, dimensiones, marcado) de `build_ui`. @param obj Objeto. */
     void buildAperturesTable(GerberObject& obj);
     GerberObject* obj_{nullptr};
     bool optionsLoaded_{false};  ///< Ya se cargaron las opciones del proyecto.
@@ -57,16 +75,16 @@ public:
     /** @brief Crea el panel. @param parent Widget padre. */
     explicit ExcellonObjectUI(QWidget* parent = nullptr);
 
-    /**
-     * @brief Carga el objeto en el panel (`build_ui`): la tabla de herramientas ordenada por diámetro, con la cantidad de
-     * agujeros y ranuras de cada una y los totales.
-     * @param obj Objeto.
-     */
     /** @brief to_form de las opciones guardadas en el proyecto (los campos del panel). @param o Opciones. @param f Factor
      * de unidades de los largos. */
     void loadOptions(const JsonValue& o, double f);
     /** @brief read_form: escribe en las opciones los campos del panel. @param o Opciones. */
     void saveOptions(JsonValue& o) const;
+    /**
+     * @brief Carga el objeto en el panel (`build_ui`): la tabla de herramientas ordenada por diámetro, con la cantidad de
+     * agujeros y ranuras de cada una y los totales.
+     * @param obj Objeto.
+     */
     void build(ExcellonObject& obj);
     /** @brief convert_units de las opciones del objeto: los diámetros del fresado. @param factor Factor de escala. */
     void scaleUnits(double factor);
@@ -96,7 +114,6 @@ class GeometryObjectUI : public GeometryObjectUIBase {
 public:
     /** @brief Crea el panel. @param parent Widget padre. */
     explicit GeometryObjectUI(QWidget* parent = nullptr);
-    /** @brief Carga el objeto (`build_ui`): tabla de herramientas y parámetros de la primera. @param obj Objeto. */
     /** @brief convert_units de las opciones: el diámetro nuevo, el pulido y la Z de las áreas. @param factor Factor. */
     void scaleUnits(double factor);
     /** @brief to_form de las opciones guardadas en el proyecto (los campos del panel). @param o Opciones. @param f Factor
@@ -104,6 +121,7 @@ public:
     void loadOptions(const JsonValue& o, double f);
     /** @brief read_form: escribe en las opciones los campos del panel. @param o Opciones. */
     void saveOptions(JsonValue& o) const;
+    /** @brief Carga el objeto (`build_ui`): tabla de herramientas y parámetros de la primera. @param obj Objeto. */
     void build(GeometryObject& obj);
     /** @brief Herramientas elegidas en la tabla, o la única si no hay selección (`on_generatecnc_button_click`). @return Los identificadores. */
     std::vector<int> toolsForCnc() const;

@@ -1,6 +1,11 @@
 /**
  * @file InvertTool.h
  * @brief Herramienta Invertir Gerber (port de `appTools/ToolInvertGerber.py`).
+ *
+* ### Origen y verificación
+ * `ToolInvertGerber.on_grb_invert` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolInvertGerber.py`); el cálculo está en `src/tools/InvertGerber.*`. Atajo Alt+G.
+ * `oracle_invert.py` sobre el contorno de "luz de noche" con los tres tipos de esquina y el logo del dosificador:
+ * idéntico con GEOS 3.12 salvo una figura; con 3.15 la resta da otros vértices con la misma geometría.
  */
 #pragma once
 
