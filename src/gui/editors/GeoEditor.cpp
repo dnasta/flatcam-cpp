@@ -149,6 +149,17 @@ GeoTransformTool::GeoTransformTool(GeoEditor* ed, QWidget* parent) : GeoTransfor
     connect(flipy_button, &QPushButton::clicked, this, [this] { onFlipY(); });
     connect(buffer_button, &QPushButton::clicked, this, [this] { onBufferByDistance(); });
     connect(buffer_factor_button, &QPushButton::clicked, this, [this] { onBufferByFactor(); });
+    // OptionalInputSection(skew_link_cb / scale_link_cb, [... Y ...], logic=False): con "Link" marcado los campos Y se
+    // deshabilitan.
+    auto optional = [](QCheckBox* cb, std::vector<QWidget*> ws) {
+        auto apply = [cb, ws] {
+            for (QWidget* w : ws) w->setEnabled(!cb->isChecked());
+        };
+        apply();
+        QObject::connect(cb, &QCheckBox::toggled, cb, apply);
+    };
+    optional(skew_link_cb, {skewy_label, skewy_entry, skewy_button});
+    optional(scale_link_cb, {scaley_label, scaley_entry, scaley_button});
 }
 
 void GeoTransformTool::setToolUi() {

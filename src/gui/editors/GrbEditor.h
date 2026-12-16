@@ -49,6 +49,8 @@ public:
     void save(GerberObject* obj);
     /** @brief `deactivate_grb_editor`. */
     void deactivate();
+    /** @brief `on_array_type_radio`: los controles del arreglo lineal o del circular. @param val `linear` o `circular`. */
+    void onArrayType(const QString& val);
     /** @brief La rama `grb_editor` de `MainGUI.keyPressEvent`. @param key Tecla. @param modifiers Modificadores.
      *  @return Si se usó. */
     bool handleKey(int key, Qt::KeyboardModifiers modifiers);

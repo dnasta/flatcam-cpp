@@ -993,9 +993,14 @@ bool CncJob::geometryToolGcode(const ShapeList& geometry, const GeometryJobSetti
                 g += singlePass(ctx, item);
             } else {
                 int nrCuts = 0;  // por la cantidad de pasadas
-                for (double depth = std::fabs(ts.cutZ); depth > 0; depth -= ts.depthPerPass) {
-                    ++nrCuts;
-                    if (ts.depthPerPass <= 0) break;
+                if (!reproduceOriginalBugs()) {
+                    // Corregido: las mismas pasadas que escribe `multiPass` (el recuento en coma flotante sumaba una de más).
+                    nrCuts = static_cast<int>(drillDepths(-std::fabs(ts.cutZ), ts.depthPerPass).size());
+                } else {
+                    for (double depth = std::fabs(ts.cutZ); depth > 0; depth -= ts.depthPerPass) {
+                        ++nrCuts;
+                        if (ts.depthPerPass <= 0) break;
+                    }
                 }
                 totalCut += length * nrCuts;
                 g += multiPass(ctx, item, current);
@@ -1254,9 +1259,13 @@ bool CncJob::generateFromGeometry2(const ShapeList& solid, const Geometry2Settin
                 g += singlePass(ctx, item);
             } else {
                 int nrCuts = 0;
-                for (double depth = std::fabs(zCut); depth > 0; depth -= perCut) {
-                    ++nrCuts;
-                    if (perCut <= 0) break;
+                if (!reproduceOriginalBugs()) {
+                    nrCuts = static_cast<int>(drillDepths(-std::fabs(zCut), perCut).size());
+                } else {
+                    for (double depth = std::fabs(zCut); depth > 0; depth -= perCut) {
+                        ++nrCuts;
+                        if (perCut <= 0) break;
+                    }
                 }
                 totalCut += length * nrCuts;
                 g += multiPass(ctx, item, current);

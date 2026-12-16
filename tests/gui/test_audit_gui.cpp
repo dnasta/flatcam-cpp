@@ -1375,6 +1375,12 @@ TEST(GuiAudit, Round20PanelOptionsVTipAndDisplayControls) {
     EXPECT_TRUE(cnc->plotData().fill.empty());  // sin los cortes
     cui->cncplot_method_combo->setValue(QString("all"));
     cui->updateplot_button->click();
+    // Ronda 32: elegir el tipo en el radio redibuja sin apretar el botón (on_plot_kind_change).
+    Q_EMIT cui->cncplot_method_combo->activatedCustom("travel");
+    EXPECT_TRUE(cnc->plotData().fill.empty());
+    EXPECT_EQ(cnc->plotKind(), QString("travel"));
+    Q_EMIT cui->cncplot_method_combo->activatedCustom("all");
+    EXPECT_FALSE(cnc->plotData().fill.empty());
     static_cast<QCheckBox*>(cui->cnc_tools_table->cellWidget(0, 6))->setChecked(false);
     EXPECT_TRUE(cnc->plotData().fill.empty());
 }
@@ -1984,4 +1990,93 @@ TEST(GuiAudit, Round31ShortcutsOfTheToolsDatabaseRunScriptAndApplyParamToAll) {
     app.nccTool->ncc_overlap_entry->setValue(33.0);
     app.nccTool->apply_param_to_all->click();
     for (const auto& [id, t] : app.nccTool->tools()) EXPECT_NEAR(t.overlap, 33.0, 1e-9) << id;
+}
+
+// Ronda 32: los campos del tipo de puente de Corte, el arreglo circular del editor de Gerber, "Link" del editor de
+// Geometría, el tipo de dibujo del CNC Job, la geometría manual y los puentes manuales de Corte.
+TEST(GuiAudit, Round32CutoutGapTypeGerberArrayGeometryLinkAndManualCutout) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    FlatCAMObj* edge = app.openByExtension(kLuz + "Edge_Cuts.gbr");
+    ASSERT_NE(edge, nullptr);
+    select(app, edge);
+    app.ui()->cutout_btn->trigger();
+    CutOutTool* t = app.cutoutTool;
+    // Tipo de puente: cada uno muestra sus campos.
+    Q_EMIT t->gaptype_radio->activatedCustom("bt");
+    EXPECT_FALSE(t->thin_depth_entry->isHidden());
+    EXPECT_TRUE(t->mb_dia_entry->isHidden());
+    Q_EMIT t->gaptype_radio->activatedCustom("mb");
+    EXPECT_TRUE(t->thin_depth_entry->isHidden());
+    EXPECT_FALSE(t->mb_dia_entry->isHidden());
+    EXPECT_FALSE(t->mb_spacing_entry->isHidden());
+    Q_EMIT t->gaptype_radio->activatedCustom("b");
+    EXPECT_TRUE(t->mb_dia_entry->isHidden());
+
+    // Geometría manual: el contorno sin puentes.
+    t->obj_combo->setValue(edge->name());
+    t->dia->setValue(1.2);
+    auto* cut = dynamic_cast<GeometryObject*>(t->manualGeo());
+    ASSERT_NE(cut, nullptr);
+    EXPECT_EQ(cut->name(), edge->name() + "_cutout");
+    EXPECT_EQ(cut->tools().size(), 1u);
+
+    // Puentes manuales: un clic abre un hueco en el perímetro y el clic derecho termina.
+    t->man_object_combo->setValue(cut->name());
+    t->gapsize->setValue(1.0);
+    t->gaptype_radio->setValue(QString("b"));
+    const BoundingBox bb = *Shape::collection(cut->solidGeometry()).bounds();
+    const QPointF onEdge(bb.xmin, (bb.ymin + bb.ymax) / 2);
+    const auto lengthOf = [&] {
+        double len = 0;
+        for (const Shape& s : cut->solidGeometry()) len += s.length();
+        return len;
+    }();
+    t->man_gaps_creation_btn->click();
+    ASSERT_TRUE(t->manualActive());
+    PlotCanvas* canvas = app.ui()->plotCanvas();
+    Q_EMIT canvas->mouseMoved(onEdge);
+    EXPECT_TRUE(canvas->hasLayer(-17));
+    Q_EMIT canvas->mouseReleased(onEdge, Qt::LeftButton, false);
+    double after = 0;
+    for (const Shape& s : cut->solidGeometry()) after += s.length();
+    EXPECT_LT(after, lengthOf - 0.5);
+    Q_EMIT canvas->mouseReleased(onEdge, Qt::RightButton, false);
+    EXPECT_FALSE(t->manualActive());
+    EXPECT_FALSE(canvas->hasLayer(-17));
+
+    // Escape también corta la elección.
+    t->man_gaps_creation_btn->click();
+    ASSERT_TRUE(t->manualActive());
+    t->finishManual(true);
+    EXPECT_FALSE(t->manualActive());
+
+    // Editor de Gerber: el arreglo circular muestra su dirección y su ángulo.
+    FlatCAMObj* cu = app.openByExtension(kLuz + "B_Cu.gbr");
+    ASSERT_NE(cu, nullptr);
+    select(app, cu);
+    app.objectToEditor();
+    GrbEditorUIBase* g = app.grbEditor->panel();
+    Q_EMIT g->array_type_radio->activatedCustom("circular");
+    EXPECT_FALSE(g->pad_direction_radio->isHidden());
+    EXPECT_FALSE(g->pad_angle_entry->isHidden());
+    EXPECT_TRUE(g->pad_pitch_entry->isHidden());
+    Q_EMIT g->array_type_radio->activatedCustom("linear");
+    EXPECT_TRUE(g->pad_direction_radio->isHidden());
+    EXPECT_FALSE(g->pad_pitch_entry->isHidden());
+    app.editorToObject(true);
+
+    // Editor de Geometría: "Link" desactiva los campos Y.
+    select(app, cut);
+    app.objectToEditor();
+    GeoTransformTool* tr = app.geoEditor->transformTool();
+    ASSERT_NE(tr, nullptr);
+    tr->scale_link_cb->setChecked(false);
+    EXPECT_TRUE(tr->scaley_entry->isEnabled());
+    tr->scale_link_cb->setChecked(true);
+    EXPECT_FALSE(tr->scaley_entry->isEnabled());
+    tr->skew_link_cb->setChecked(false);
+    EXPECT_TRUE(tr->skewy_entry->isEnabled());
+    app.editorToObject(true);
 }

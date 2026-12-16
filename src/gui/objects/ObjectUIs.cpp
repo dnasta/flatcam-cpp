@@ -1075,6 +1075,11 @@ void CNCObjectUI::build(CNCJobObject& obj) {
             o->setPlotKind(cncplot_method_combo->value().toString());
             if (onReplot) onReplot();
         });
+        // cncplot_method_combo.activated_custom -> on_plot_kind_change: redibuja con el tipo elegido.
+        connect(cncplot_method_combo, &RadioSet::activatedCustom, this, [this, o](const QString& kind) {
+            o->setPlotKind(kind);
+            if (onReplot) onReplot();
+        });
         connect(annotation_cb, &QCheckBox::toggled, this, [this, o](bool on) {
             o->setAnnotations(on);
             if (onReplot) onReplot();

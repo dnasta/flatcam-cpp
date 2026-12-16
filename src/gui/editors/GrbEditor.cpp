@@ -92,6 +92,13 @@ GrbEditor::GrbEditor(App* app) : QObject(app), app_(app) {
     });
     connect(ui_->exit_editor_button, &QPushButton::clicked, this, [this] { app_->editorToObject(); });
     connect(ui_->addaperture_btn, &QPushButton::clicked, this, [this] { addAperture(); });
+    connect(ui_->apdim_entry, &QLineEdit::returnPressed, this, [this] { addAperture(); });
+    // on_array_type_radio / on_linear_angle_radio.
+    connect(ui_->array_type_radio, &RadioSet::activatedCustom, this, [this](const QString& v) { onArrayType(v); });
+    connect(ui_->pad_axis_radio, &RadioSet::activatedCustom, this, [this](const QString& v) {
+        ui_->linear_angle_spinner->setVisible(v == "A");
+        ui_->linear_angle_label->setVisible(v == "A");
+    });
     connect(ui_->delaperture_btn, &QPushButton::clicked, this, [this] { deleteApertures(); });
     connect(ui_->name_entry, &QLineEdit::returnPressed, this, [this] { editedName_ = ui_->name_entry->text(); });
     connect(ui_->apertures_table, &QTableWidget::cellPressed, this, [this](int row, int) { rowSelected(row); });
@@ -203,6 +210,7 @@ void GrbEditor::edit(GerberObject* obj) {
     ui_->aptype_cb->setCurrentText(defStr("gerber_editor_newtype"));
     ui_->apdim_entry->setText(defStr("gerber_editor_newdim"));
     ui_->array_type_radio->setValue(QString("linear"));
+    onArrayType("linear");
     ui_->pad_array_size_entry->setValue(defInt("gerber_editor_array_size", 5));
     ui_->pad_axis_radio->setValue(defVariant("gerber_editor_lin_axis"));
     ui_->pad_pitch_entry->setValue(defNum("gerber_editor_lin_pitch"));
@@ -221,6 +229,21 @@ void GrbEditor::edit(GerberObject* obj) {
         ui_->apcode_entry->setValue(any ? maxCode + 1 : defInt("gerber_editor_newcode", 10));
     }
     replot();
+}
+
+void GrbEditor::onArrayType(const QString& val) {
+    const bool linear = val == "linear";
+    for (QWidget* w : std::initializer_list<QWidget*>{ui_->pad_axis_label, ui_->pad_axis_radio, ui_->pad_pitch_label,
+                                                      ui_->pad_pitch_entry, ui_->linear_angle_label,
+                                                      ui_->linear_angle_spinner, ui_->lin_separator_line})
+        w->setVisible(linear);
+    for (QWidget* w : std::initializer_list<QWidget*>{ui_->pad_direction_label, ui_->pad_direction_radio,
+                                                      ui_->pad_angle_label, ui_->pad_angle_entry, ui_->circ_separator_line})
+        w->setVisible(!linear);
+    if (!linear) {
+        deleteUtility();
+        app_->ui()->inform(tr_("Click on the circular array Center position"));
+    }
 }
 
 void GrbEditor::deactivate() {
@@ -491,7 +514,7 @@ void GrbEditor::onPress(const QPointF& world, Qt::MouseButton button) {
         const auto* a = model_.aperture(t.target);
         if (!a) return;
         const int size = ui_->pad_array_size_entry->value();
-        if (ui_->array_type_radio->value().toInt() == 0) {
+        if (ui_->array_type_radio->value().toString() == "linear") {
             if (!t.last) return;
             const char axis = ui_->pad_axis_radio->value().toString().at(0).toLatin1();
             for (const Point2D& p : excdraw::linearArray(*t.last, size, axis, ui_->pad_pitch_entry->value(),
@@ -648,7 +671,7 @@ void GrbEditor::updateUtility(const Point2D& data) {
     const bool gridOn = ui->grid_snap_btn->isChecked();
     ShapeList geo;
     const QString n = t.name;
-    if (n == "pad" || (n == "array" && ui_->array_type_radio->value().toInt() == 0)) {
+    if (n == "pad" || (n == "array" && ui_->array_type_radio->value().toString() == "linear")) {
         const auto* a = model_.aperture(t.target);
         if (!a) return;
         t.last = data;

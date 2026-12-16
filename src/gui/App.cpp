@@ -1474,6 +1474,10 @@ bool App::handleKey(int key, Qt::KeyboardModifiers modifiers) {
                 moveTool->cancel();
                 return true;
             }
+            if (cutoutTool && cutoutTool->manualActive()) {
+                cutoutTool->finishManual(true);  // on_key_press de Corte: Escape corta la elección de puentes
+                return true;
+            }
             if (picker_->cancelByEscape()) {
                 ui->inform("[WARNING_NOTCL] " + tr_("Cancelled by user request."));
                 return true;

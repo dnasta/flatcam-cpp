@@ -2,6 +2,8 @@
 #include "gui/Preferences.h"
 #include "gui/tools/CutOutTool.h"
 
+#include <cmath>
+
 #include "gui/App.h"
 #include "gui/Translation.h"
 #include "gui/tools/ClearingTools.h"
@@ -12,10 +14,26 @@
 
 namespace flatcam::gui {
 
+void CutOutTool::onGapType(const QString& val) {
+    const bool thin = val == "bt", bites = val == "mb";
+    for (QWidget* w : std::initializer_list<QWidget*>{thin_depth_label, thin_depth_entry}) w->setVisible(thin);
+    for (QWidget* w : std::initializer_list<QWidget*>{mb_dia_label, mb_dia_entry, mb_spacing_label, mb_spacing_entry})
+        w->setVisible(bites);
+}
+
 CutOutTool::CutOutTool(App* app, QWidget* parent) : CutOutToolUIBase(parent), app_(app) {
     setupUi();
     connect(ff_cutout_object_btn, &QPushButton::clicked, this, [this] { freeformCutout(); });
     connect(rect_cutout_object_btn, &QPushButton::clicked, this, [this] { rectangularCutout(); });
+    connect(man_geo_creation_btn, &QPushButton::clicked, this, [this] { manualGeo(); });
+    // El combo de puentes manuales sigue a la colección (en el original es un combo sobre el grupo Geometría).
+    for (auto sig : {&QAbstractItemModel::rowsInserted, &QAbstractItemModel::rowsRemoved})
+        connect(app_->collection(), sig, this, [this] { fillManualCombo(); });
+    connect(app_->collection(), &QAbstractItemModel::modelReset, this, [this] { fillManualCombo(); });
+    connect(app_->collection(), &ObjectCollection::objectRenamed, this, [this] { fillManualCombo(); });
+    connect(man_gaps_creation_btn, &QPushButton::clicked, this, [this] { manualGaps(); });
+    // on_gap_type_radio: según el tipo de puente se ven la profundidad de los finos o los "mouse bites".
+    connect(gaptype_radio, &RadioSet::activatedCustom, this, [this](const QString& v) { onGapType(v); });
     // "Buscar y agregar" (on_tool_add): busca en la base comparando tool_target con el texto "Cutout" (la base guarda
     // números: no encuentra nunca) y deja la herramienta de fábrica (on_tool_default_add: los parámetros del corte de
     // fábrica; el diámetro queda el escrito).
@@ -81,6 +99,7 @@ void CutOutTool::applyCutoutData(const JsonValue& d) {
     margin->setValue(num("tools_cutout_margin", margin->value()));
     gapsize->setValue(num("tools_cutout_gapsize", gapsize->value()));
     if (d["tools_cutout_gap_type"].isString()) gaptype_radio->setValue(QString::fromStdString(d["tools_cutout_gap_type"].text()));
+    onGapType(gaptype_radio->value().toString());
     thin_depth_entry->setValue(num("tools_cutout_gap_depth", thin_depth_entry->value()));
     mb_dia_entry->setValue(num("tools_cutout_mb_dia", mb_dia_entry->value()));
     mb_spacing_entry->setValue(num("tools_cutout_mb_spacing", mb_spacing_entry->value()));
@@ -115,6 +134,7 @@ void CutOutTool::setToolUi() {
     const bool gerber = !active || active->kind() == ObjectKind::Gerber;
     type_obj_radio->setValue(gerber ? "grb" : "geo");
     onTypeObjChanged();
+    fillManualCombo();
     if (active && (active->kind() == ObjectKind::Gerber || active->kind() == ObjectKind::Geometry))
         obj_combo->setValue(active->name());
     // tools_cutout_* de las preferencias (update_ui con default_data; de fábrica: 2.4, margen 0.1, puentes de 4, -1.8).
@@ -125,11 +145,16 @@ void CutOutTool::setToolUi() {
 }
 
 FlatCAMObj* CutOutTool::freeformCutout() { return cutout(false); }
+FlatCAMObj* CutOutTool::manualGeo() { return cutout(false, true); }
 FlatCAMObj* CutOutTool::rectangularCutout() { return cutout(true); }
 
-FlatCAMObj* CutOutTool::cutout(bool rectangular) {
+FlatCAMObj* CutOutTool::cutout(bool rectangular, bool manual) {
     const QString name = obj_combo->currentText();
     FlatCAMObj* src = app_->collection()->byName(name);
+    if (manual && src && src->kind() != ObjectKind::Gerber) {
+        app_->ui()->inform("[ERROR_NOTCL] " + tr_("The selected object has to be of Gerber type.\nSelect a Gerber file and try again."));
+        return nullptr;
+    }
     if (!src) {
         app_->ui()->inform("[ERROR_NOTCL] " + tr_("There is no object selected for Cutout.\nSelect one and try again."));
         return nullptr;
@@ -156,7 +181,8 @@ FlatCAMObj* CutOutTool::cutout(bool rectangular) {
     o.gapSize = gapsize->value();
     o.convexBox = convex_box_cb->isChecked();
     o.kind = obj_kind_combo->value().toString() == "panel" ? CutoutKind::Multi : CutoutKind::Single;
-    const QString gapType = gaptype_radio->value().toString();
+    const QString gapType = manual ? QString("b") : gaptype_radio->value().toString();
+    if (manual) o.gaps = CutoutGaps::None;  // on_manual_geo: el contorno sin puentes
     o.thinBridges = gapType == "bt";
     o.thinDepth = thin_depth_entry->value();
     o.mouseBites = gapType == "mb";
@@ -217,9 +243,169 @@ FlatCAMObj* CutOutTool::cutout(bool rectangular) {
         obj->tools()[9999] = thin;
     }
     FlatCAMObj* added = app_->addObjectWithSource(std::move(obj));
-    app_->ui()->inform("[success] " + (rectangular ? tr_("Rectangular CutOut operation finished.")
-                                                   : tr_("Any-form Cutout operation finished.")));
+    if (!manual)
+        app_->ui()->inform("[success] " + (rectangular ? tr_("Rectangular CutOut operation finished.")
+                                                       : tr_("Any-form Cutout operation finished.")));
     return added;
+}
+
+
+void CutOutTool::fillManualCombo() {
+    const QString cur = man_object_combo->currentText();
+    man_object_combo->clear();
+    for (FlatCAMObj* o : app_->collection()->objects())
+        if (o->kind() == ObjectKind::Geometry) man_object_combo->addItem(o->name());
+    if (!cur.isEmpty()) man_object_combo->setValue(cur);
+}
+
+void CutOutTool::manualGaps() {
+    if (manualActive_) return;
+    const QString name = man_object_combo->currentText();
+    FlatCAMObj* o = app_->collection()->byName(name);
+    if (!o || o->kind() != ObjectKind::Geometry) {
+        app_->ui()->inform("[ERROR_NOTCL] " + tr_("Could not retrieve object") + ": " + name);
+        return;
+    }
+    app_->ui()->inform(tr_("Click on the selected geometry object perimeter to create a bridge gap ..."));
+    manObj_ = o;
+    auto* geo = static_cast<GeometryObject*>(o);
+    manualSolid_ = CutOut::flatten(geo->solidGeometry());
+    manDia_ = dia->value();
+    if (manDia_ == 0.0) {
+        app_->ui()->inform("[ERROR_NOTCL] " + tr_("Tool Diameter is zero value. Change it to a positive real number."));
+        return;
+    }
+    mbSolid_.clear();
+    mbCuts_.clear();
+    if (gaptype_radio->value().toString() == "mb") {
+        const double bDia = manDia_ / 2.0 - mb_dia_entry->value() / 2.0;
+        std::vector<Shape> rings = Shape::unaryUnion(manualSolid_).buffer(bDia).interiors();
+        mbSolid_ = CutOut::flatten(ShapeList(rings.begin(), rings.end()));
+    }
+    manGap_ = gapsize->value();
+    manualActive_ = true;
+    PlotCanvas* canvas = app_->ui()->plotCanvas();
+    for (auto& c : manConns_) disconnect(c);
+    manConns_.clear();
+    manConns_.push_back(connect(canvas, &PlotCanvas::mouseMoved, this, [this](QPointF w) { drawManualCursor(w); }));
+    manConns_.push_back(connect(canvas, &PlotCanvas::mouseReleased, this, [this](QPointF w, Qt::MouseButton b, bool dragged) {
+        if (!manualActive_) return;
+        if (b == Qt::LeftButton) {
+            app_->ui()->inform(tr_("Making manual bridge gap..."));
+            addManualGap(w);
+        } else if (b == Qt::RightButton && !dragged) {
+            finishManual(false);
+        }
+    }));
+    app_->ui()->setCanvasHandlersEnabled(false);
+}
+
+void CutOutTool::endManualConnections() {
+    for (auto& c : manConns_) disconnect(c);
+    manConns_.clear();
+    app_->ui()->setCanvasHandlersEnabled(true);
+    app_->ui()->plotCanvas()->removeLayer(kManualLayer);
+}
+
+void CutOutTool::drawManualCursor(const QPointF& pos) {
+    if (!manualActive_ || !manObj_) return;
+    Shape cut = CutOut::cuttingBox({pos.x(), pos.y()}, manDia_, manGap_);
+    // get_angle: la inclinación del tramo del contorno que cruza la caja (la caja se gira con él).
+    double rot = 0.0;
+    for (const Shape& el : manualSolid_) {
+        if (!cut.intersects(el)) continue;
+        const std::vector<Point2D> c = cut.intersection(el).coordinates();
+        if (c.size() >= 2) {
+            const double dx = c[0].x - c[1].x, dy = c[0].y - c[1].y;
+            if (dx != 0 && dy != 0) rot = std::atan(dx / dy) * 180.0 / M_PI;
+        }
+        if (rot != 0) break;
+    }
+    if (rot != 0) cut = cut.rotate(-rot);
+    PlotLayerData d;
+    d.lineColor = colorFromFlatCam(defStr("global_draw_color") + "80");
+    PlotGroup g;
+    QRectF bounds;
+    FlatCAMObj::addShapeTo(cut, g, bounds, false);
+    d.lines = std::move(g.lines);
+    app_->ui()->plotCanvas()->setLayer(kManualLayer, std::move(d));
+}
+
+void CutOutTool::addManualGap(const QPointF& pos) {
+    auto* geo = static_cast<GeometryObject*>(manObj_.data());
+    if (!geo) {
+        app_->ui()->inform("[ERROR_NOTCL] " + tr_("Geometry object for manual cutout not found"));
+        return;
+    }
+    const Point2D p{pos.x(), pos.y()};
+    const Shape cut = CutOut::cuttingBox(p, manDia_, manGap_);
+    const QString gapType = gaptype_radio->value().toString();
+    ShapeList gapsSolid;
+    if (gapType == "bt" && thin_depth_entry->value() != 0) gapsSolid = CutOut::intersectGeo(manualSolid_, cut);
+    if (gapType == "mb") {
+        const ShapeList rests = CutOut::intersectGeo(mbSolid_, cut);
+        mbCuts_.insert(mbCuts_.end(), rests.begin(), rests.end());
+    }
+    const Shape merged = CutOut::manualGap(Shape::collection(geo->solidGeometry()), p, manDia_, manGap_);
+    auto first = geo->tools().find(1);
+    if (first == geo->tools().end()) {
+        app_->ui()->inform("[ERROR_NOTCL] " + tr_("No tool in the Geometry object."));
+        return;
+    }
+    geo->solidGeometry() = {merged};
+    first->second.solidGeometry = {merged};
+    first->second.data.cutZ = cutz_entry->value();
+    first->second.data.multidepth = mpass_cb->isChecked();
+    first->second.data.depthPerPass = maxdepth_entry->value();
+    if (!gapsSolid.empty()) {
+        auto thin = geo->tools().find(9999);
+        if (thin == geo->tools().end()) {
+            GeometryTool t = first->second;
+            t.tooldia = dia->value();
+            t.data.cutZ = thin_depth_entry->value();
+            t.overrideColor = colorFromFlatCam("#29a3a3fa");
+            t.solidGeometry = gapsSolid;
+            geo->tools()[9999] = t;
+        } else {
+            thin->second.solidGeometry.insert(thin->second.solidGeometry.end(), gapsSolid.begin(), gapsSolid.end());
+        }
+    }
+    app_->ui()->plotCanvas()->setLayer(geo->id(), geo->plotData());
+    app_->ui()->inform(tr_("Added manual Bridge Gap. Left click to add another or right click to finish."));
+    app_->markChanged();
+}
+
+void CutOutTool::finishManual(bool escape) {
+    if (!manualActive_) return;
+    manualActive_ = false;
+    endManualConnections();
+    if (escape) return;
+    auto* geo = static_cast<GeometryObject*>(manObj_.data());
+    if (geo) app_->ui()->plotCanvas()->setLayer(geo->id(), geo->plotData());
+    if (geo && gaptype_radio->value().toString() == "mb") {
+        // Los agujeros a lo largo de cada tramo, uno cada (diámetro + separación).
+        const double mbDia = mb_dia_entry->value(), mbSpacing = mb_spacing_entry->value();
+        std::vector<Point2D> holes;
+        for (const Shape& line : mbCuts_) {
+            double len = 0;
+            while (len < line.length()) {
+                const auto c = line.interpolate(len).coordinates();
+                if (!c.empty()) holes.push_back(c.front());
+                len += mbDia + mbSpacing;
+                if (mbDia + mbSpacing <= 0) break;
+            }
+        }
+        mbCuts_.clear();
+        if (holes.empty()) {
+            app_->ui()->inform("[ERROR_NOTCL] " + tr_("Mouse bites failed."));
+        } else {
+            auto exc = std::make_unique<Excellon>();
+            exc->addDrillTool(1, mbDia, holes);
+            exc->createGeometry();
+            app_->addObjectWithSource(std::make_unique<ExcellonObject>(geo->name() + "_mouse_bites", std::move(exc)));
+        }
+    }
+    app_->ui()->inform("[success] " + tr_("Finished manual adding of gaps."));
 }
 
 }  // namespace flatcam::gui

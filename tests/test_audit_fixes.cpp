@@ -2185,3 +2185,29 @@ TEST(AuditFixed, Round31IselIcpInchesAndMultiDepthPassesInInches) {
     for (std::size_t pos = g.find("G01 Z-"); pos != std::string::npos; pos = g.find("G01 Z-", pos + 1)) ++plunges;
     EXPECT_EQ(plunges, 3u) << g;
 }
+
+// Ronda 32: la distancia y el tiempo estimados cuentan las mismas pasadas que el G-code (el recuento en coma flotante
+// de -0,7 en pasadas de 0,1 sumaba una de más).
+TEST(AuditFixed, Round32MultiDepthEstimateCountsTheSamePassesAsTheGcode) {
+    auto travel = [](bool original) {
+        OriginalBugsScope scope(original);
+        GeometryJobSettings js;
+        js.preprocessor = "default";
+        js.order = DrillOrder::FileOrder;
+        auto& t = js.toolSettings;
+        t.toolDia = 1;
+        t.cutZ = -0.7;
+        t.multidepth = true;
+        t.depthPerPass = 0.1;
+        t.travelZ = 2;
+        t.feedrate = 100;
+        t.feedrateZ = 50;
+        t.endZ = 10;
+        t.toolchangeZ = 15;
+        CncJob job;
+        EXPECT_TRUE(job.generateFromGeometry({Shape::lineString({{0, 0}, {10, 0}})}, js)) << job.lastError();
+        return job.travelDistance();
+    };
+    EXPECT_NEAR(travel(false), 80.0, 1e-6);  // 7 pasadas de 10 mm + 10 de vuelta
+    EXPECT_NEAR(travel(true), 90.0, 1e-6);   // el original cuenta una de más
+}
