@@ -61,17 +61,15 @@ std::vector<double> drillDepths(double doc, double dpp) {
         }
         return out;
     }
-    const long long target = -std::llabs(static_cast<long long>(std::nearbyint(doc * 1e9)));
-    const long long step = static_cast<long long>(std::nearbyint(dpp * 1e9));
-    if (step <= 0) return {doc};  // menos de un nanómetro: no termina nunca
-    for (long long d = 0; d > target;) {
-        d -= step;
-        if (d <= target) {
-            out.push_back(doc);
-            break;
-        }
-        out.push_back(static_cast<double>(d) / 1e9);
-    }
+    // Cuántas pasadas hacen falta: el cociente con una tolerancia relativa al paso (en pulgadas, venidas de mm, el
+    // cociente exacto 3 sale 3,0000000001 y sobraba una pasada duplicada).
+    const double step = std::fabs(dpp);
+    if (!(step > 1e-9)) return {doc};  // menos de un nanómetro: no termina nunca
+    const double ratio = std::fabs(doc) / step;
+    long long passes = static_cast<long long>(std::ceil(ratio - 1e-6));
+    if (passes < 1) passes = 1;
+    for (long long i = 1; i < passes; ++i) out.push_back(-static_cast<double>(i) * step);
+    out.push_back(doc);
     return out;
 }
 
@@ -731,9 +729,12 @@ std::string multiPass(GeoContext& c, PathItem& item, const Point2D& oldPoint) {
     // acá es una sola pasada a la Z de corte.
     const bool fixed = !reproduceOriginalBugs();
     Point2D toolAt = item.coords.back();  // dónde queda la herramienta después de la última pasada
-    while (depth > zCut) {
+    // Corregido: con valores en pulgadas que vienen de mm el cociente exacto (3) queda a unos nanómetros de más y se
+    // hacía una pasada de más a la misma Z impresa; se tolera una millonésima del paso.
+    const long long tol = fixed ? std::max<long long>(1, perCut / 1000000) : 0;
+    while (depth > zCut + tol) {
         depth -= perCut;
-        if (depth < zCut || (fixed && perCut <= 0)) depth = zCut;
+        if (depth < zCut + tol || (fixed && perCut <= 0)) depth = zCut;
         const double depthValue = static_cast<double>(depth) / 1e9;
         if (item.isPoint) {
             g += point2gcode(c, item.coords.front());

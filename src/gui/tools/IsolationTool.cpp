@@ -29,6 +29,7 @@ IsolationTool::IsolationTool(App* app, QWidget* parent) : IsolationToolUIBase(pa
     setupUi();
     connect(generate_iso_button, &QPushButton::clicked, this, [this] { isolate(); });
     connect(reset_button, &QPushButton::clicked, this, [this] { setToolUi(); });
+    connect(apply_param_to_all, &QPushButton::clicked, this, [this] { applyClearingParamToAll(tools_table, tools_, app_->ui()); });
     connect(order_radio, &RadioSet::activatedCustom, this, [this] { rebuild(); });
     // FCTable(drag_drop=True): arrastrar filas renumera las herramientas en ese orden (rebuild_ui) y, a los 20 ms,
     // vuelve a armar la tabla (build_ui).

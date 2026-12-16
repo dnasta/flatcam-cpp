@@ -2142,3 +2142,46 @@ TEST(AuditFixed, Round30CutpathMixedToolsHugeApertureIdAndFarNearestQuery) {
     ASSERT_TRUE(n.has_value());
     EXPECT_LE(n->index, 1u);
 }
+
+// Ronda 31: ISEL_ICP_CNC en pulgadas, pasadas de profundidad múltiple en pulgadas y Compensación de grabado.
+TEST(AuditFixed, Round31IselIcpInchesAndMultiDepthPassesInInches) {
+    OriginalBugsScope fixed(false);
+    auto pp = makePreprocessor("ISEL_ICP_CNC");
+    ASSERT_NE(pp, nullptr);
+    PreprocessorParams p;
+    p.units = "IN";
+    p.x = 1.0;
+    p.y = 2.0;
+    p.zCut = PyNumber(-0.1);
+    p.zMove = PyNumber(0.1);
+    p.feedrate = PyNumber(60.0);
+    EXPECT_EQ(pp->positionCode(p), "X25400 Y50800");
+    EXPECT_EQ(pp->downCode(p), "MOVEABS Z-2540");
+    EXPECT_EQ(pp->liftCode(p), "FASTABS Z2540");
+    EXPECT_EQ(pp->feedrateCode(p), "VEL 25400");
+    p.units = "MM";
+    EXPECT_EQ(pp->positionCode(p), "X1000 Y2000");
+
+    // -1,5 mm en pasadas de 0,5 mm, pasados a pulgadas: tres pasadas, no cuatro.
+    GeometryJobSettings js;
+    js.preprocessor = "default";
+    js.order = DrillOrder::FileOrder;
+    js.units = "IN";
+    auto& t = js.toolSettings;
+    t.toolDia = 0.04;
+    t.cutZ = -1.5 / 25.4;
+    t.multidepth = true;
+    t.depthPerPass = 0.5 / 25.4;
+    t.travelZ = 0.1;
+    t.feedrate = 4;
+    t.feedrateZ = 2;
+    t.feedrateRapid = 40;
+    t.endZ = 0.4;
+    t.toolchangeZ = 0.6;
+    CncJob job;
+    ASSERT_TRUE(job.generateFromGeometry({Shape::lineString({{0, 0}, {1, 0}})}, js)) << job.lastError();
+    const std::string g = job.gcode();
+    std::size_t plunges = 0;
+    for (std::size_t pos = g.find("G01 Z-"); pos != std::string::npos; pos = g.find("G01 Z-", pos + 1)) ++plunges;
+    EXPECT_EQ(plunges, 3u) << g;
+}

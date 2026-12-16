@@ -106,6 +106,13 @@ void scaleSpinners(std::initializer_list<FCDoubleSpinner*> fields, double factor
  * @param table Tabla.
  * @return Los identificadores.
  */
+/**
+ * @brief `on_apply_param_to_all_clicked`: los parámetros (`data`) de la herramienta de la fila actual (o la primera) pasan
+ * a todas; el diámetro, el tipo, la forma y el desplazamiento propios de cada una quedan como estaban.
+ * @param table Tabla de herramientas. @param tools Herramientas por identificador. @param ui Ventana (mensajes).
+ */
+void applyClearingParamToAll(const QTableWidget* table, std::map<int, ClearingTool>& tools, MainGUI* ui);
+
 std::vector<int> selectedClearingTools(const QTableWidget* table);
 
 /**

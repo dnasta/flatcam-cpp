@@ -1927,3 +1927,61 @@ TEST(GuiAudit, Round30ObjectsMenuAndHoverAfterNewProject) {
     EXPECT_FALSE(app.ui()->plotCanvas()->hasLayer(App::kHoverLayerId));
     EXPECT_TRUE(names().isEmpty());
 }
+
+// Ronda 31: Shift+S ejecuta un script, Ctrl+S y Ctrl+C en la pestaña de la base de herramientas actúan sobre la base, y
+// "Aplicar parám. a todas" de NCC, Paint, Isolation y Perforación copia los parámetros de la fila actual.
+TEST(GuiAudit, Round31ShortcutsOfTheToolsDatabaseRunScriptAndApplyParamToAll) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    QTemporaryDir data;
+    App app;
+    app.setDataPath(data.path());
+    ToolsDatabase::ensureFile(data.path());
+
+    app.ui()->inform("");
+    auto key = [&](int k, Qt::KeyboardModifiers m) {
+        QKeyEvent e(QEvent::KeyPress, k, m);
+        QApplication::sendEvent(app.ui(), &e);
+    };
+    // Shift+S abre el diálogo de "Ejecutar script"; se lo cierra apenas aparece.
+    bool dialogSeen = false;
+    QTimer closer;
+    QObject::connect(&closer, &QTimer::timeout, [&] {
+        if (QWidget* w = QApplication::activeModalWidget()) {
+            dialogSeen = true;
+            w->close();
+        }
+    });
+    closer.start(20);
+    key(Qt::Key_S, Qt::ShiftModifier);
+    closer.stop();
+    EXPECT_TRUE(dialogSeen);
+
+    app.ui()->menuoptions_tools_db->trigger();
+    auto* tab = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->currentWidget());
+    ASSERT_NE(tab, nullptr);
+    tab->addTool();
+    EXPECT_TRUE(tab->changed());
+    const int before = tab->tree_widget->topLevelItemCount();
+    tab->tree_widget->setCurrentItem(tab->tree_widget->topLevelItem(0));
+    tab->tree_widget->topLevelItem(0)->setSelected(true);
+    key(Qt::Key_C, Qt::ControlModifier);
+    EXPECT_EQ(tab->tree_widget->topLevelItemCount(), before + 1);
+    key(Qt::Key_S, Qt::ControlModifier);
+    EXPECT_FALSE(tab->changed());
+
+    FlatCAMObj* logo = app.openByExtension(kLuz + "Logo.gbr");
+    select(app, logo);
+    app.ui()->ncc_btn->trigger();
+    auto& tools = app.nccTool->tools();
+    ASSERT_GE(tools.size(), 1u);
+    app.nccTool->new_tooldia_entry->setValue(0.3);
+    app.nccTool->add_newtool_button->click();
+    ASSERT_GE(app.nccTool->tools().size(), 2u);
+    app.nccTool->tools_table->clearSelection();
+    app.nccTool->tools_table->selectRow(0);
+    app.nccTool->tools_table->setCurrentCell(0, 1, QItemSelectionModel::NoUpdate);
+    app.nccTool->ncc_overlap_entry->setValue(33.0);
+    app.nccTool->apply_param_to_all->click();
+    for (const auto& [id, t] : app.nccTool->tools()) EXPECT_NEAR(t.overlap, 33.0, 1e-9) << id;
+}

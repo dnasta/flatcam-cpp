@@ -20,6 +20,7 @@ NccTool::NccTool(App* app, QWidget* parent) : NccToolUIBase(parent), app_(app) {
     connect(generate_ncc_button, &QPushButton::clicked, this, [this] { clearCopper(); });
     connect(type_obj_radio, &RadioSet::activatedCustom, this, [this] { onTypeObjChanged(); });
     connect(reset_button, &QPushButton::clicked, this, [this] { setToolUi(); });
+    connect(apply_param_to_all, &QPushButton::clicked, this, [this] { applyClearingParamToAll(tools_table, tools_, app_->ui()); });
     connect(ncc_order_radio, &RadioSet::activatedCustom, this, [this] { rebuild(); });
     // FCTable(drag_drop=True): arrastrar filas renumera las herramientas en ese orden (rebuild_ui) y, a los 20 ms,
     // vuelve a armar la tabla (build_ui).

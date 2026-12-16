@@ -276,23 +276,28 @@ public:
         st.semicolon = true;
         return defaultLikeStart(p, st);
     }
-    std::string startzCode(const PreprocessorParams& p) const override {
-        return p.startZ ? "FASTABS Z" + pyInt(p.startZ->value() * 1000) : "";
+        /// Corregido (sección 14): la máquina trabaja en milésimas de mm; con la aplicación en pulgadas los valores se
+    /// multiplicaban por 1000 sin pasarlos a mm (salían 25,4 veces más chicos).
+    static double mm(const PreprocessorParams& p, double v) {
+        return (!reproduceOriginalBugs() && upper(p.units) == "IN") ? v * 25.4 : v;
+    }
+std::string startzCode(const PreprocessorParams& p) const override {
+        return p.startZ ? "FASTABS Z" + pyInt(mm(p, p.startZ->value()) * 1000) : "";
     }
     std::string liftCode(const PreprocessorParams& p) const override {
-        return "FASTABS Z" + pyInt(p.zMove.value() * 1000);
+        return "FASTABS Z" + pyInt(mm(p, p.zMove.value()) * 1000);
     }
-    std::string downCode(const PreprocessorParams& p) const override { return "MOVEABS Z" + pyInt(p.zCut.value() * 1000); }
+    std::string downCode(const PreprocessorParams& p) const override { return "MOVEABS Z" + pyInt(mm(p, p.zCut.value()) * 1000); }
     std::string toolchangeCode(const PreprocessorParams& p) const override {
         const std::map<std::string, std::string> v = {{"tool", std::to_string(p.tool)},
                                                       {"toolC", fmt(p.decimals, p.toolC.value())}};
         std::string gcode = pyFormat(kISEL_ICP_CNC_toolchange_code[p.options.type == "Excellon" ? 0 : 1], v);
-        if (p.fPlunge) gcode += "\nFASTABS Z" + pyInt(p.zMove.value() * 1000);
+        if (p.fPlunge) gcode += "\nFASTABS Z" + pyInt(mm(p, p.zMove.value()) * 1000);
         return gcode;
     }
     std::string upToZeroCode(const PreprocessorParams&) const override { return "MOVEABS Z0"; }
     std::string positionCode(const PreprocessorParams& p) const override {
-        return "X" + pyInt(p.x * 1000) + " Y" + pyInt(p.y * 1000);
+        return "X" + pyInt(mm(p, p.x) * 1000) + " Y" + pyInt(mm(p, p.y) * 1000);
     }
     std::string rapidCode(const PreprocessorParams& p) const override { return "FASTABS " + positionCode(p); }
     std::string linearCode(const PreprocessorParams& p) const override { return "MOVEABS " + positionCode(p); }
@@ -300,10 +305,10 @@ public:
         return "WPCLEAR\nFASTABS Z0\nFASTABS X0 Y0\nPROGEND";
     }
     std::string feedrateCode(const PreprocessorParams& p) const override {
-        return "VEL " + pyInt(p.feedrate.value() / 60 * 1000);
+        return "VEL " + pyInt(mm(p, p.feedrate.value()) / 60 * 1000);
     }
     std::string zFeedrateCode(const PreprocessorParams& p) const override {
-        return "VEL " + pyInt(p.zFeedrate.value() / 60 * 1000);
+        return "VEL " + pyInt(mm(p, p.zFeedrate.value()) / 60 * 1000);
     }
     std::string spindleCode(const PreprocessorParams& p) const override {
         const std::string sdir = p.spindleDir == "CCW" ? "SPINDLE CCW" : "SPINDLE CW";

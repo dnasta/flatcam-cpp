@@ -55,6 +55,20 @@ DrillingTool::DrillingTool(App* app, QWidget* parent) : DrillingToolUIBase(paren
     // FCTable(drag_drop=True): arrastrar filas cambia el orden de las herramientas (drag_drop_sig -> rebuild_ui).
     tools_table->setDragDrop(true);
     connect(tools_table, &FCTable::dragDropped, this, [this] { rebuildUi(); });
+    connect(reset_button, &QPushButton::clicked, this, [this] { setToolUi(); });
+    connect(search_load_db_btn, &QPushButton::clicked, this, [this] { loadToolsFromDb(); });
+    connect(apply_param_to_all, &QPushButton::clicked, this, [this] {
+        // on_apply_param_to_all_clicked: los parámetros de la fila actual (o la primera) pasan a todas las herramientas.
+        if (tools_table->rowCount() == 0 || tableOrder_.empty()) return;
+        int row = tools_table->currentRow();
+        if (row < 0) row = 0;
+        if (row >= static_cast<int>(tableOrder_.size())) row = 0;
+        const auto src = storage_.find(tableOrder_[static_cast<std::size_t>(row)]);
+        if (src == storage_.end()) return;
+        const ToolData d = src->second;
+        for (auto& [id, t] : storage_) t = d;
+        app_->ui()->inform("[success] " + tr_("Current Tool parameters were applied to all tools."));
+    });
     connect(tools_table, &QTableWidget::itemSelectionChanged, this, [this] { onRowSelectionChange(); });
     connect(generate_cnc_button, &QPushButton::clicked, this, [this] { generateCnc(); });
     connect(pp_excellon_name_cb, &QComboBox::currentTextChanged, this, [this] { onPpChanged(); });

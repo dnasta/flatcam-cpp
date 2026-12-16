@@ -1351,7 +1351,13 @@ bool App::handleKey(int key, Qt::KeyboardModifiers modifiers) {
             case Qt::Key_A: onSelectAll(); return true;
             case Qt::Key_Q: onFileOpenPdf(); return true;  // pdf_tool.run()
             case Qt::Key_P: onFilePrintPdf(); return true;  // on_file_save_objects_pdf
-            case Qt::Key_C: copySelected(); return true;
+            case Qt::Key_C:
+                if (auto* db = qobject_cast<ToolsDBTab*>(ui->plot_tab_area->currentWidget())) {
+                    db->copyTools();  // on_tool_copy de la pestaña de la base
+                    return true;
+                }
+                copySelected();
+                return true;
             case Qt::Key_D: openToolsDatabase(); return true;
             case Qt::Key_E: onFileOpenExcellon(); return true;
             case Qt::Key_G: {
@@ -1371,6 +1377,10 @@ bool App::handleKey(int key, Qt::KeyboardModifiers modifiers) {
                 // En la pestaña Preferencias, Ctrl+S aplica (on_save_button(save_to_file=False)).
                 if (ui->plot_tab_area->currentWidget() && ui->plot_tab_area->currentWidget()->objectName() == "preferences_tab") {
                     prefs_->onSave(false);
+                    return true;
+                }
+                if (auto* db = qobject_cast<ToolsDBTab*>(ui->plot_tab_area->currentWidget())) {
+                    db->save();  // on_save_tools_db
                     return true;
                 }
                 onFileSaveProject();
@@ -1393,6 +1403,7 @@ bool App::handleKey(int key, Qt::KeyboardModifiers modifiers) {
                 return true;
             }
             case Qt::Key_E: onToggleCodeEditor(); return true;
+            case Qt::Key_S: onFileRunScript(); return true;  // on_filerunscript
             case Qt::Key_G: ui->onToggleGridLines(); return true;
             case Qt::Key_H: ui->onToggleHud(); return true;
             case Qt::Key_J: onLocate(); return true;

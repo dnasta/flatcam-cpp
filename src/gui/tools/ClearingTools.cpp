@@ -125,6 +125,28 @@ void connectClearingTableEdits(QTableWidget* table, std::map<int, ClearingTool>*
     table->setProperty("clearingTools", QVariant::fromValue(static_cast<void*>(tools)));
 }
 
+void applyClearingParamToAll(const QTableWidget* table, std::map<int, ClearingTool>& tools, MainGUI* ui) {
+    if (table->rowCount() == 0) return;  // no hay herramientas: nada que guardar
+    int row = table->currentRow();
+    if (row < 0) row = 0;
+    const QTableWidgetItem* idItem = table->item(row, 3);
+    if (!idItem) return;
+    const auto src = tools.find(idItem->text().toInt());
+    if (src == tools.end()) return;
+    const ClearingTool source = src->second;
+    for (auto& [id, t] : tools) {
+        ClearingTool n = source;
+        n.geo.tooldia = t.geo.tooldia;
+        n.geo.offset = t.geo.offset;
+        n.geo.offsetValue = t.geo.offsetValue;
+        n.geo.type = t.geo.type;
+        n.geo.toolType = t.geo.toolType;
+        n.geo.solidGeometry = t.geo.solidGeometry;
+        t = n;
+    }
+    ui->inform("[success] " + tr_("Current Tool parameters were applied to all tools."));
+}
+
 std::vector<int> selectedClearingTools(const QTableWidget* table) {
     std::vector<int> rows;
     for (const QTableWidgetItem* it : table->selectedItems())

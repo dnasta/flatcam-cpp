@@ -1,6 +1,7 @@
 #include "gui/tools/EtchTool.h"
 
 #include "gui/App.h"
+#include "core/OriginalBugs.h"
 #include "gui/Preferences.h"
 #include "gui/Translation.h"
 #include "gui/objects/FlatCAMObj.h"
@@ -71,7 +72,10 @@ FlatCAMObj* EtchTool::compensate() {
         return nullptr;
     }
     const Gerber& g = static_cast<GerberObject*>(src)->gerber();
-    EtchResult r = etchCompensate(g, *off, defInt("gerber_circle_steps", 64));
+    // Corregido (sección 14): el desplazamiento sale en mm (espesor en micras / 1000) y el original lo aplicaba tal cual a
+    // un Gerber en pulgadas (25,4 veces más grande).
+    const double offset = (!reproduceOriginalBugs() && appUnitsKind() == Units::Inches) ? *off / 25.4 : *off;
+    EtchResult r = etchCompensate(g, offset, defInt("gerber_circle_steps", 64));
     auto out = std::make_unique<Gerber>();
     out->restore(std::move(r.solid), std::move(r.follow), std::move(r.apertures), g.intDigits(), g.fracDigits(),
                  std::string());
