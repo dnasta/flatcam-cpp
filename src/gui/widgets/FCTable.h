@@ -6,6 +6,8 @@
 
 #include <QTableWidget>
 
+#include <functional>
+
 namespace flatcam::gui {
 
 /**
@@ -32,6 +34,11 @@ public:
      * @param on Activarlo.
      */
     void setDragDrop(bool on);
+    /**
+     * @brief `setupContextMenu` + `addContextMenu`: agrega una entrada al menú del clic derecho de la tabla.
+     * @param text Texto de la entrada. @param fn Qué hace. @param iconPath Ruta del ícono (recurso), o vacía.
+     */
+    void addContextMenu(const QString& text, std::function<void()> fn, const QString& iconPath = QString());
     /** @brief Si está activo el arrastre de filas. @return `true` si lo está. */
     bool dragDrop() const { return dragDrop_; }
     /**

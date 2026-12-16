@@ -284,6 +284,14 @@ ExcellonObjectUI::ExcellonObjectUI(QWidget* parent) : ExcellonObjectUIBase(paren
         autoload_db_cb->show();
     }
     connect(table_visibility_cb, &QCheckBox::toggled, this, [this](bool on) { tools_table->setVisible(on); });
+    // on_toggle_rows: un clic en el encabezado elige todas las herramientas o ninguna (sin las 2 filas de totales).
+    connect(tools_table->horizontalHeader(), &QHeaderView::sectionClicked, this, [this] {
+        std::set<int> rows;
+        for (const QModelIndex& i : tools_table->selectionModel()->selectedIndexes()) rows.insert(i.row());
+        if (static_cast<int>(rows.size()) == tools_table->rowCount() - 2) tools_table->clearSelection();
+        else tools_table->selectAll();
+        onRowSelectionChange();
+    });
     connect(solid_cb, &QCheckBox::toggled, this, [this](bool on) {
         if (!obj_) return;
         obj_->setPlotSolid(on);
@@ -484,6 +492,11 @@ GeometryObjectUI::GeometryObjectUI(QWidget* parent) : GeometryObjectUIBase(paren
     over_z_entry->setValue(defNum("geometry_area_overz", over_z_entry->value()));
     connect(search_and_add_btn, &QPushButton::clicked, this, [this] { addTool(addtool_entry->value()); });
     connect(deltool_btn, &QPushButton::clicked, this, [this] { deleteTools(); });
+    // set_ui del original: el menú del clic derecho de la tabla y el clic en su encabezado.
+    geo_tools_table->addContextMenu(tr_("Pick from DB"), [this] { if (onAddFromDb) onAddFromDb(); }, ":/images/plus16.png");
+    geo_tools_table->addContextMenu(tr_("Copy"), [this] { copyTools(); }, ":/images/copy16.png");
+    geo_tools_table->addContextMenu(tr_("Delete"), [this] { deleteTools(); }, ":/images/trash16.png");
+    connect(geo_tools_table->horizontalHeader(), &QHeaderView::sectionClicked, this, [this] { toggleAllRows(); });
     connect(addtool_from_db_btn, &QPushButton::clicked, this, [this] {
         if (onAddFromDb) onAddFromDb();
     });
@@ -941,6 +954,37 @@ void GeometryObjectUI::deleteTools() {
     build(*obj_);
     if (inform) inform("[success] " + tr_("Tool was deleted in Tool Table."));
     if (onToolsChanged) onToolsChanged();
+}
+
+void GeometryObjectUI::copyTools() {
+    if (!obj_) return;
+    const std::vector<int> rows = selectedRows();
+    if (rows.empty()) {
+        if (inform) inform("[WARNING_NOTCL] " + tr_("Failed. Select a tool to copy."));
+        return;
+    }
+    std::vector<int> ids;
+    for (int r : rows) ids.push_back(toolAt(r));
+    auto& tools = obj_->tools();
+    int maxUid = tools.empty() ? 0 : tools.rbegin()->first;
+    for (int id : ids) {
+        auto it = tools.find(id);
+        if (it != tools.end()) tools[++maxUid] = it->second;
+    }
+    build(*obj_);
+    if (inform) inform("[success] " + tr_("Tool was copied in Tool Table."));
+    if (onToolsChanged) onToolsChanged();
+}
+
+void GeometryObjectUI::toggleAllRows() {
+    std::set<int> rows;
+    for (const QModelIndex& i : geo_tools_table->selectionModel()->selectedIndexes()) rows.insert(i.row());
+    const bool all = static_cast<int>(rows.size()) != geo_tools_table->rowCount();
+    if (all) geo_tools_table->selectAll();
+    else geo_tools_table->clearSelection();
+    // Como el original: el rótulo se escribe después de la selección, así que gana sobre el de la fila elegida.
+    tool_data_label->setText(QString("<b>%1: <font color=\"%3\">%2</font></b>")
+                                 .arg(tr_("Parameters for"), all ? tr_("Multiple Tools") : tr_("No Tool Selected"), fgBlue()));
 }
 
 void GeometryObjectUI::formToStorage() {

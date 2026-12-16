@@ -62,6 +62,11 @@ IsolationTool::IsolationTool(App* app, QWidget* parent) : IsolationToolUIBase(pa
         });
     });
     connect(deltool_btn, &QPushButton::clicked, this, [this] { onToolDelete(); });
+    // Menú del clic derecho de la tabla (setupContextMenu / addContextMenu del original).
+    tools_table->addContextMenu(tr_("Search and Add"), [this] { app_->onToolAddKeypress(); }, ":/images/plus16.png");
+    tools_table->addContextMenu(tr_("Pick from DB"), [this] { app_->onToolAddKeypress(); }, ":/images/search_db32.png");
+    tools_table->addContextMenu(tr_("Delete"), [this] { onToolDelete(); }, ":/images/delete32.png");
+
     // on_find_optimal_tooldia: el diámetro seguro pasa al campo de la herramienta nueva.
     connect(find_optimal_button, &QToolButton::clicked, this, [this] { findOptimalToolDia(); });
     // form_to_storage: lo que se cambia va a las herramientas elegidas.

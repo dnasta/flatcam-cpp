@@ -2090,3 +2090,48 @@ TEST(GuiAudit, Round32CutoutGapTypeGerberArrayGeometryLinkAndManualCutout) {
     EXPECT_TRUE(tr->skewy_entry->isEnabled());
     app.editorToObject(true);
 }
+
+// Ronda 34: el clic en el encabezado de las tablas (Excellon, Geometría) elige todo o nada y las tablas de herramientas
+// tienen su menú del clic derecho.
+TEST(GuiAudit, Round34TableHeaderToggleAndToolTableContextMenus) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    FlatCAMObj* drl = app.openByExtension(kLuz + "PTH.drl");
+    ASSERT_NE(drl, nullptr);
+    select(app, drl);
+    auto* eui = static_cast<ExcellonObjectUI*>(drl->propertiesUi());
+    eui->tools_table->clearSelection();
+    Q_EMIT eui->tools_table->horizontalHeader()->sectionClicked(0);
+    std::set<int> rows;
+    for (const QModelIndex& i : eui->tools_table->selectionModel()->selectedIndexes()) rows.insert(i.row());
+    EXPECT_EQ(static_cast<int>(rows.size()), eui->tools_table->rowCount() - 2);
+    Q_EMIT eui->tools_table->horizontalHeader()->sectionClicked(0);
+    EXPECT_TRUE(eui->tools_table->selectedItems().isEmpty());
+
+    auto* geo = static_cast<GeometryObject*>(app.newGeometryObject());
+    select(app, geo);
+    auto* gui = static_cast<GeometryObjectUI*>(geo->propertiesUi());
+    gui->geo_tools_table->clearSelection();
+    Q_EMIT gui->geo_tools_table->horizontalHeader()->sectionClicked(0);
+    EXPECT_FALSE(gui->geo_tools_table->selectedItems().isEmpty());
+    EXPECT_TRUE(gui->tool_data_label->text().contains(tr_("Multiple Tools"))) << gui->tool_data_label->text().toStdString();
+    Q_EMIT gui->geo_tools_table->horizontalHeader()->sectionClicked(0);
+    EXPECT_TRUE(gui->geo_tools_table->selectedItems().isEmpty());
+    EXPECT_TRUE(gui->tool_data_label->text().contains(tr_("No Tool Selected")));
+
+    // Menú del clic derecho: Pick from DB, Copy y Delete; Copy duplica la herramienta elegida.
+    EXPECT_EQ(gui->geo_tools_table->contextMenuPolicy(), Qt::ActionsContextMenu);
+    ASSERT_EQ(gui->geo_tools_table->actions().size(), 3);
+    const size_t before = geo->tools().size();
+    gui->geo_tools_table->selectRow(0);
+    gui->geo_tools_table->actions().at(1)->trigger();
+    EXPECT_EQ(geo->tools().size(), before + 1);
+    gui->geo_tools_table->selectRow(0);
+    gui->geo_tools_table->actions().at(2)->trigger();
+    EXPECT_EQ(geo->tools().size(), before);
+    EXPECT_EQ(app.nccTool->tools_table->actions().size(), 3);
+    EXPECT_EQ(app.paintTool->tools_table->actions().size(), 3);
+    EXPECT_EQ(app.isolationTool->tools_table->actions().size(), 3);
+    EXPECT_EQ(app.solderPasteTool->tools_table->actions().size(), 2);
+}

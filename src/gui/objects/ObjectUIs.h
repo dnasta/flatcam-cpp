@@ -126,6 +126,10 @@ public:
     void addTool(double dia);
     /** @brief Borra las herramientas elegidas (`on_tool_delete`). */
     void deleteTools();
+    /** @brief Copia las herramientas elegidas (`on_tool_copy`). */
+    void copyTools();
+    /** @brief Elige todas las filas o ninguna (`on_toggle_all_rows`). */
+    void toggleAllRows();
 
 private:
     void updateUi();

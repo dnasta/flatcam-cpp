@@ -53,6 +53,11 @@ NccTool::NccTool(App* app, QWidget* parent) : NccToolUIBase(parent), app_(app) {
         });
     });
     connect(deltool_btn, &QPushButton::clicked, this, [this] { onToolDelete(); });
+    // Menú del clic derecho de la tabla (setupContextMenu / addContextMenu del original).
+    tools_table->addContextMenu(tr_("Add"), [this] { app_->onToolAddKeypress(); }, ":/images/plus16.png");
+    tools_table->addContextMenu(tr_("Add from DB"), [this] { app_->onToolAddKeypress(); }, ":/images/plus16.png");
+    tools_table->addContextMenu(tr_("Delete"), [this] { onToolDelete(); }, ":/images/delete32.png");
+
     // form_to_storage: lo que se cambia va a las herramientas elegidas.
     for (FCDoubleSpinner* w : {ncc_overlap_entry, ncc_margin_entry, ncc_offset_spinner})
         connect(w, &QDoubleSpinBox::valueChanged, this, [this, w] { formToStorage(w); });

@@ -1,6 +1,9 @@
 #include "core/OriginalBugs.h"
 #include "gui/widgets/FCTable.h"
 
+#include <QAction>
+#include <QIcon>
+
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QHeaderView>
@@ -45,6 +48,13 @@ void FCTable::mousePressEvent(QMouseEvent* ev) {
         for (const QTableWidgetItem* it : selectedItems()) rowsDragged_ << it->row();
         QTableWidget::mousePressEvent(ev);
     }
+}
+
+void FCTable::addContextMenu(const QString& text, std::function<void()> fn, const QString& iconPath) {
+    setContextMenuPolicy(Qt::ActionsContextMenu);
+    QAction* a = new QAction(iconPath.isEmpty() ? QIcon() : QIcon(iconPath), text, this);
+    connect(a, &QAction::triggered, this, [fn = std::move(fn)] { fn(); });
+    addAction(a);
 }
 
 void FCTable::setDragDrop(bool on) {

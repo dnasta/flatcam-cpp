@@ -1,5 +1,6 @@
 #include "gui/ExclusionAreasManager.h"
 
+#include <QHeaderView>
 #include <QItemSelectionModel>
 #include <QPointer>
 #include <QPushButton>
@@ -151,6 +152,11 @@ void ExclusionAreasManager::bindPanel(FCCheckBox* cb, QWidget* frame, RadioSet* 
             cncButton->setStyleSheet(kCncDefaultStyle);
             cncButton->setToolTip(tr_("Generate the CNC Job object."));
         }
+    });
+    // exclusion_table_toggle_all: un clic en el encabezado elige todas las áreas o ninguna.
+    connect(table->horizontalHeader(), &QHeaderView::sectionClicked, table, [table] {
+        if (!table->selectionModel()->selectedIndexes().isEmpty()) table->clearSelection();
+        else table->selectAll();
     });
     connect(this, &ExclusionAreasManager::changed, table, [this, table] { fillTable(table); });
     fillTable(table);

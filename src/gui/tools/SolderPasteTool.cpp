@@ -34,6 +34,9 @@ SolderPasteTool::SolderPasteTool(App* app, QWidget* parent) : SolderPasteToolUIB
     setupUi();
     connect(addtool_btn, &QPushButton::clicked, this, [this] { addTool(); });
     connect(deltool_btn, &QPushButton::clicked, this, [this] { deleteTools(); });
+    // Menú del clic derecho de la tabla (setupContextMenu / addContextMenu del original).
+    tools_table->addContextMenu(tr_("Add"), [this] { addTool(); }, ":/images/plus16.png");
+    tools_table->addContextMenu(tr_("Delete"), [this] { deleteTools(); }, ":/images/delete32.png");
     connect(soldergeo_btn, &QPushButton::clicked, this, [this] { createGeometry(); });
     connect(solder_gcode_btn, &QPushButton::clicked, this, [this] { createGcode(); });
     connect(solder_gcode_view_btn, &QPushButton::clicked, this, [this] {
