@@ -9,7 +9,7 @@
  * - `reference/FlatCAM_2024_4/FlatCAM/app_Main.py`: `App.export_svg` (cabecera `<svg ... viewBox ...>`, la escala
  *   `scale(1,-1)` y los grupos de un CNC Job) y `save_pdf` (Archivo -> Imprimir).
  * - `reference/FlatCAM_2024_4/FlatCAM/appObjects/FlatCAMCNCJob.py`: `CNCjob.export_svg` (viajes y cortes).
- * - `shapely/geometry/*.py` (Shapely 1.8): `svg()` de cada tipo de figura.
+ * - los módulos de `shapely/geometry` (Shapely 1.8): `svg()` de cada tipo de figura.
  *
  * ### Qué incluye
  * Un **mini XML** (`XmlNode`, `parseMiniXml`, `prettyMiniXml`, `lxmlToString`) que imita lo que el original usa de
