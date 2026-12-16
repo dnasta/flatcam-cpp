@@ -1,6 +1,22 @@
 /**
  * @file Excellon.h
  * @brief Lectura de archivos de taladrado Excellon (port de `Excellon` en `appParsers/ParseExcellon.py`).
+ *
+ * ### Origen en el original
+ * Clase `Excellon` de `reference/FlatCAM_2024_4/FlatCAM/appParsers/ParseExcellon.py`: `parse_file`, `parse_lines`,
+ * `create_geometry`, `parse_number` y las transformaciones (`scale`, `offset`, `mirror`, `rotate`, `skew`,
+ * `buffer`, `convert_units`).
+ *
+ * ### Unidades
+ * Los diámetros y las posiciones quedan en las unidades del archivo (`METRIC` o `INCH`, ver
+ * `Excellon::unitsFound`); la aplicación convierte a las suyas con `Excellon::convertUnits`.
+ *
+ * ### Errores del original corregidos (sección 14 de AGENTS.md; detrás de `reproduceOriginalBugs()`)
+ * Con el interruptor apagado (la aplicación): el diámetro inventado de un archivo sin diámetros sale en mm si el
+ * archivo es métrico; volver a elegir una herramienta sin diámetro conserva el declarado; el ruteo se apaga con
+ * `M16`/`M17`/`G05` (el original no lo apagaba nunca y perdía los agujeros siguientes); una línea con una
+ * coordenada con punto y otra sin punto se lee con el formato del archivo; el BOM UTF-8 se descarta; las
+ * repeticiones `R` tienen tope de 10.000. Con el interruptor encendido se reproduce a Python.
  */
 #pragma once
 
@@ -21,10 +37,10 @@ namespace flatcam {
  * "dibujar" cada agujero con su diámetro.
  */
 struct ExcellonTool {
-    double tooldia{0.0};                                   ///< Diámetro de la herramienta.
-    std::vector<Point2D> drills;                           ///< Posiciones de los agujeros (`drills`).
+    double tooldia{0.0};                                   ///< Diámetro de la herramienta (`tooldia`), en las unidades del archivo.
+    std::vector<Point2D> drills;                           ///< Posiciones de los agujeros (`drills`), en el orden del archivo.
     std::vector<std::pair<Point2D, Point2D>> slots;        ///< Ranuras: punto inicial y final (`slots`).
-    ShapeList solidGeometry;                               ///< Círculos y ranuras ya dibujados.
+    ShapeList solidGeometry;                               ///< Círculos y ranuras ya dibujados (`solid_geometry`).
 };
 
 /**
@@ -33,7 +49,7 @@ struct ExcellonTool {
  * Los valores por defecto son los de las preferencias de FlatCAM 8.994 / 2024.4.
  */
 struct ExcellonOptions {
-    std::string zeros{"L"};                 ///< Supresión de ceros: `"L"`, `"T"` o vacío si el archivo no la indica.
+    std::string zeros{"L"};                 ///< Supresión de ceros por defecto (`excellon_zeros`): `"L"`, `"T"` o vacío.
     int formatUpperMm{3};                   ///< Dígitos enteros en milímetros (`excellon_format_upper_mm`).
     int formatLowerMm{3};                   ///< Dígitos decimales en milímetros.
     int formatUpperIn{2};                   ///< Dígitos enteros en pulgadas.
@@ -41,7 +57,7 @@ struct ExcellonOptions {
     std::string excellonUnits{"INCH"};      ///< Unidades por defecto del archivo: `"INCH"` o `"METRIC"`.
     int circleSteps{64};                    ///< Segmentos por circunferencia completa.
     Units units{Units::Millimeters};        ///< Unidades de la aplicación (`units`).
-    double toollessDiameter{1.0};           ///< Diámetro inventado cuando el archivo no trae diámetros.
+    double toollessDiameter{1.0};           ///< Diámetro base inventado (en mm) cuando el archivo no trae diámetros; la herramienta `n` suma `(n - 1) / 100`.
 };
 
 /**
@@ -51,6 +67,9 @@ struct ExcellonOptions {
  * repeticiones (`R`), ranuras con `G85` o con `G00`/`G01`, archivos sin cabecera y los comentarios de
  * Allegro y Altium. Tras leer el archivo se debe llamar a @ref createGeometry (el programa original lo hace
  * en `new_object`); @ref parseFile lo hace automáticamente.
+ *
+ * ### Errores de lectura
+ * Los métodos de lectura devuelven `false` en lugar de lanzar y dejan el motivo en @ref lastError.
  *
  * ### Diferencias respecto de Python
  * - La herramienta activa antes de cualquier `Tn` se guarda en la herramienta 0 (Python usaba la clave `""`).
@@ -78,6 +97,8 @@ public:
 
     /**
      * @brief Lee un archivo Excellon y crea su geometría (`parse_file` + `create_geometry`).
+     *
+     * Acepta los fines de línea `\n`, `\r\n` y `\r` y guarda el texto en @ref sourceFile.
      * @param path Ruta del archivo.
      * @return `true` si se leyó sin errores.
      */
@@ -85,6 +106,8 @@ public:
 
     /**
      * @brief Interpreta un Excellon ya dividido en líneas (`parse_lines`).
+     *
+     * No crea la geometría: hay que llamar a @ref createGeometry.
      * @param lines Líneas del archivo.
      * @return `true` si se leyó sin errores (ver @ref lastError).
      */
@@ -104,17 +127,20 @@ public:
     /**
      * @brief Crea la geometría de cada agujero y ranura (`create_geometry`).
      * @return `true` si se creó correctamente.
+     * @note Cada herramienta recibe un círculo por agujero (de `circleSteps` segmentos) y una ranura engrosada por
+     *       cada ranura; el resultado queda en @ref ExcellonTool::solidGeometry y en @ref Geometry::tools.
      */
     bool createGeometry();
 
     /**
      * @brief Interpreta una coordenada sin punto decimal (`parse_number`).
      * @param text Texto numérico, con signo opcional.
-     * @return El valor, o `std::nullopt` si no se pudo interpretar.
+     * @return El valor en las unidades del archivo, según el formato y la supresión de ceros vigentes, o
+     *         `std::nullopt` si no se pudo interpretar.
      */
     std::optional<double> parseNumber(const std::string& text) const;
 
-    /** @brief Herramientas de taladrado por número. @return El mapa de herramientas. */
+    /** @brief Herramientas de taladrado por número (`tools`). @return El mapa de herramientas. */
     const std::map<int, ExcellonTool>& drillTools() const { return drillTools_; }
 
     /**
@@ -145,14 +171,14 @@ public:
      * @param id Número de la herramienta (tiene que existir). @param drills Posiciones.
      */
     void appendDrills(int id, const std::vector<Point2D>& drills);
-    /** @brief Cambia el diámetro de una herramienta. @param id Número. @param dia Diámetro. */
+    /** @brief Cambia el diámetro de una herramienta (sin rehacer su geometría). @param id Número. @param dia Diámetro. */
     void setToolDiameter(int id, double dia);
 
     /** @brief Supresión de ceros leída (`"L"`, `"T"` o vacío). @return El valor. */
     const std::string& zeros() const { return zeros_; }
     /** @brief Cambia la supresión de ceros (`zeros`, por ejemplo al panelizar). @param z El valor. */
     void setZeros(std::string z) { zeros_ = std::move(z); }
-    /** @brief Unidades que declaró el archivo, si las declaró. @return Las unidades. */
+    /** @brief Unidades que declaró el archivo (`units_found`), si las declaró. @return Las unidades. */
     const std::optional<Units>& unitsFound() const { return unitsFound_; }
     /** @brief Dígitos enteros del formato en milímetros. @return La cantidad. */
     int formatUpperMm() const { return formatUpperMm_; }
@@ -166,10 +192,14 @@ public:
     const std::string& sourceFile() const { return sourceFile_; }
     /** @brief Reemplaza el texto fuente (`source_file`, por ejemplo después de moverlo). @param text El texto. */
     void setSourceFile(std::string text) { sourceFile_ = std::move(text); }
-    /** @brief Mensaje del último error de lectura. @return El mensaje, vacío si no hubo. */
+    /** @brief Mensaje del último error de lectura (vacío si no hubo). @return El mensaje. */
     const std::string& lastError() const { return lastError_; }
 
-    /** @brief Convierte unidades, escalando agujeros y diámetros (`convert_units`). @param objUnits Unidades de destino. @return Factor aplicado. */
+    /**
+     * @brief Convierte unidades, escalando agujeros y diámetros (`convert_units`).
+     * @param objUnits Unidades de destino.
+     * @return Factor aplicado (1 si ya estaba en esas unidades).
+     */
     double convertUnits(Units objUnits) override;
     /** @brief Escala agujeros y ranuras (`scale`). @param xfactor Factor en X. @param yfactor Factor en Y. @param point Punto fijo (origen por defecto). */
     void scale(double xfactor, double yfactor, const std::optional<Point2D>& point = std::nullopt) override;

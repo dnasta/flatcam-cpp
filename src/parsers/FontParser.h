@@ -10,6 +10,22 @@
  *
  * En el SVG el original también intenta escribir los textos (`getsvgtext`), pero llama a `ParseFont()` sin la
  * aplicación y el error queda atrapado: nunca importa un texto (ver `core/OriginalBugs.h`).
+ *
+ * ### Origen en el original
+ * Clase `ParseFont` de `appParsers/ParseFont.py`: `get_win32_font_path`, `get_linux_font_paths`, `get_mac_font_paths`,
+ * `get_fonts`, `get_font_name`, `get_fonts_by_types` y `font_to_geometry`.
+ *
+ * ### Unidades y escala
+ * Las coordenadas de FreeType están en 1/64 de punto; el original las escala con factores fijos según las unidades
+ * (mm o pulgadas) alrededor de la posición pedida. El resultado queda en las unidades de la aplicación.
+ *
+ * ### Errores del original corregidos (sección 14 de AGENTS.md; `FontsFixed.*`)
+ * Con `reproduceOriginalBugs()` apagado (la aplicación): el kerning usa los índices de glifo (no el código de la
+ * letra); negrita más cursiva da "bi" y no solo negrita; la cursiva "Oblique" conserva su nombre completo; además de
+ * `.ttf` se leen `.otf` y `.ttc` (la primera fuente de la colección); las curvas se aplanan con
+ * `FT_Outline_Decompose` (8 tramos por curva) en lugar de usar los puntos de control, y los contornos de cada letra se
+ * combinan con la diferencia simétrica (la "o", la "a" y el "8" quedan con su agujero); un tamaño que no es entero
+ * se usa tal cual. Con el interruptor encendido se reproduce al original, fallas incluidas.
  */
 #ifndef FLATCAM_PARSERS_FONTPARSER_H
 #define FLATCAM_PARSERS_FONTPARSER_H
@@ -30,7 +46,10 @@ namespace flatcam {
  */
 class FontParser {
 public:
-    /** @brief Si el port se compiló con FreeType. @return Verdadero si hay FreeType. */
+    /**
+     * @brief Si el port se compiló con FreeType (macro `FLATCAM_HAVE_FREETYPE`).
+     * @return Verdadero si hay FreeType; si no, @ref fontToGeometry no puede dibujar ninguna fuente.
+     */
     static bool available();
 
     /**
@@ -46,6 +65,8 @@ public:
     /**
      * @brief Los archivos `.ttf` de unas carpetas (`get_fonts`), con su ruta absoluta y sin repetir, en el orden en que
      * los lista cada carpeta (como `glob`).
+     *
+     * Con las correcciones activas también entran `.otf` y `.ttc`.
      * @param dirs Carpetas.
      * @return Las rutas.
      */
@@ -64,11 +85,18 @@ public:
      * @brief Reparte las fuentes por tipo según su nombre (`get_fonts_by_types`), con las mismas reglas del original
      * (incluida su falla: una "Oblique" que no es negrita queda en las cursivas con su nombre completo).
      * @param files Archivos de fuentes (los que no se pueden leer se saltean).
+     * @note Reemplaza el contenido de @ref regular, @ref bold, @ref italic y @ref boldItalic. Cada mapa va del
+     *       nombre que muestra el combo al archivo.
      */
     void loadFonts(const std::vector<std::string>& files);
 
     /**
      * @brief Pasa un texto a polígonos (`font_to_geometry`).
+     *
+     * Cada letra se carga con FreeType a 72 ppp y se coloca a continuación de la anterior (avance de la letra más el
+     * kerning de la fuente); un salto de línea es una letra más (no baja de línea). Cada contorno de cada letra es un
+     * polígono. Al final todo se escala alrededor de `(coordx, coordy)` con el factor fijo 0,0080187969924812 (mm) o
+     * 0,00031570066 (pulgadas), los mismos del original.
      * @param text Texto (UTF-8); cada carácter es una letra, también los saltos de línea.
      * @param fontName Nombre de la fuente (la familia que muestra el combo).
      * @param fontType "regular", "bold", "italic" o "bi".
