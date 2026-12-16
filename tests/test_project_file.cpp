@@ -294,11 +294,44 @@ TEST(ProjectFileCompact, WritesToDiskCompressedAndPlain) {
 TEST(ProjectFileCompact, BadReferencesAreErrors) {
     JsonValue v;
     std::string err;
-    EXPECT_FALSE(ProjectFile::parse("{\"x\": {\"__ref__\": 5}}", v, err));
-    EXPECT_FALSE(ProjectFile::parse("{\"x\": {\"__ref__\": -1}}", v, err));
-    EXPECT_FALSE(ProjectFile::parse("{\"x\": {\"__ref__\": 99999999999999999999}}", v, err));
+    EXPECT_FALSE(ProjectFile::parse("{\"__compact__\": true, \"x\": {\"__ref__\": 5}}", v, err));
+    EXPECT_FALSE(ProjectFile::parse("{\"__compact__\": true, \"x\": {\"__ref__\": -1}}", v, err));
+    EXPECT_FALSE(ProjectFile::parse("{\"__compact__\": true, \"x\": {\"__ref__\": 99999999999999999999}}", v, err));
     // Un objeto con otros miembros, o con un valor que no es entero, no es una referencia.
     ASSERT_TRUE(ProjectFile::parse("{\"x\": {\"__ref__\": 1, \"y\": 2}, \"z\": {\"__ref__\": \"a\"}}", v, err)) << err;
     EXPECT_TRUE(v["x"].isObject());
     EXPECT_TRUE(v["z"].isObject());
+}
+
+// Un valor de usuario con la forma de una referencia no se confunde con una (ronda 36): sin la marca del formato compacto
+// es un dato común, y el escritor compacto lo escapa.
+TEST(ProjectFileCompact, UserObjectShapedLikeAReferenceIsPreserved) {
+    const std::string big(5000, 'a');
+    std::string err;
+    JsonValue doc = JsonValue::object();
+    doc.members().emplace_back("a", JsonValue::string(big));
+    doc.members().emplace_back("b", JsonValue::string(big));  // repetida: el compacto la escribe como referencia
+    JsonValue user = JsonValue::object();
+    user.members().emplace_back("__ref__", JsonValue::number("0"));
+    doc.members().emplace_back("user_note", user);
+    for (const bool compact : {false, true}) {
+        const std::string text = ProjectFile::dump(doc, true, compact);
+        JsonValue back;
+        ASSERT_TRUE(ProjectFile::parse(text, back, err)) << "compact=" << compact << ": " << err;
+        EXPECT_EQ(back["a"].text(), big);
+        EXPECT_EQ(back["b"].text(), big);
+        ASSERT_TRUE(back["user_note"].isObject()) << "compact=" << compact;  // antes: la cadena de 5000 'a'
+        EXPECT_EQ(back["user_note"]["__ref__"].text(), "0");
+        EXPECT_EQ(back["__compact__"].isNull(), true);  // la marca no es un dato del documento
+        EXPECT_EQ(ProjectFile::dump(back, true, compact), text);  // ida y vuelta estable
+    }
+    // Sin cadenas largas: el compacto escapa igual el objeto y el archivo compatible lo deja literal.
+    JsonValue only = JsonValue::object();
+    only.members().emplace_back("user_note", user);
+    for (const bool compact : {false, true}) {
+        JsonValue back;
+        ASSERT_TRUE(ProjectFile::parse(ProjectFile::dump(only, true, compact), back, err)) << err;
+        ASSERT_TRUE(back["user_note"].isObject());
+        EXPECT_EQ(back["user_note"]["__ref__"].text(), "0");
+    }
 }

@@ -21,6 +21,10 @@ namespace {
 constexpr std::size_t kCompactMinBytes = 4096;
 /// Clave del objeto de referencia del formato compacto.
 constexpr const char* kRefKey = "__ref__";
+/// Marca del formato compacto: primera clave del documento (valor `true`); sin ella `{"__ref__": N}` es un dato común.
+constexpr const char* kCompactKey = "__compact__";
+/// Clave que envuelve un objeto de usuario con la forma de una referencia (`{"__ref__": X}`) en el formato compacto.
+constexpr const char* kLiteralKey = "__literal__";
 
 // ---------------------------------------------------------------- fuentes de bytes
 
@@ -270,7 +274,11 @@ private:
                 const bool keep = store && !(skip_ && skip_(path_, obj));
                 JsonValue v = parseValue(&obj, keep);
                 path_.pop_back();
-                if (store) obj.members().emplace_back(std::move(key), std::move(v));
+                if (path_.empty() && key == kCompactKey && v.isBool() && v.toBool()) {
+                    refsEnabled_ = true;  // marca del formato compacto: no es un dato del documento
+                } else if (store) {
+                    obj.members().emplace_back(std::move(key), std::move(v));
+                }
                 skipWs();
                 const int d = get();
                 if (d == '}') break;
@@ -278,7 +286,16 @@ private:
             }
             if (!store) return JsonValue();
             // Formato compacto: {"__ref__": N} es la cadena larga número N (por orden de aparición).
-            if (obj.members().size() == 1 && obj.members()[0].first == kRefKey && obj.members()[0].second.isInteger()) {
+            if (refsEnabled_ && obj.members().size() == 1 && obj.members()[0].first == kRefKey &&
+                obj.members()[0].second.isObject() && obj.members()[0].second.members().size() == 1 &&
+                obj.members()[0].second.members()[0].first == kLiteralKey) {
+                // Un objeto de usuario con la forma de una referencia, escapado por el escritor.
+                JsonValue lit = JsonValue::object();
+                lit.members().emplace_back(kRefKey, std::move(obj.members()[0].second.members()[0].second));
+                return lit;
+            }
+            if (refsEnabled_ && obj.members().size() == 1 && obj.members()[0].first == kRefKey &&
+                obj.members()[0].second.isInteger()) {
                 const std::string& n = obj.members()[0].second.text();
                 std::size_t idx = registry_.size();
                 if (n.size() < 15 && n[0] != '-') idx = static_cast<std::size_t>(std::stoull(n));
@@ -354,6 +371,7 @@ private:
     std::vector<std::string> path_;
     std::string scratch_;  ///< Búfer reutilizado para leer las cadenas que se descartan.
     std::vector<std::shared_ptr<const std::string>> registry_;  ///< Cadenas largas por ordinal.
+    bool refsEnabled_{false};  ///< Se vio la marca del formato compacto: `{"__ref__": N}` es una referencia.
     std::unordered_map<std::size_t, std::vector<std::shared_ptr<const std::string>>> byHash_;  ///< Para compartirlas.
 };
 
@@ -419,6 +437,7 @@ void dumpString(std::string& out, const std::string& s) {
 struct DumpRegistry {
     std::unordered_map<std::size_t, std::vector<std::pair<std::size_t, const std::string*>>> byHash;
     std::size_t count{0};
+    bool needMarker{false};  ///< Se escribió una referencia o un escape: el documento lleva la marca del formato compacto.
 };
 
 void dumpValue(std::string& out, const JsonValue& v, int indent, bool sortKeys, DumpRegistry* reg) {
@@ -440,6 +459,7 @@ void dumpValue(std::string& out, const JsonValue& v, int indent, bool sortKeys, 
             for (const auto& [ordinal, original] : bucket) {
                 if (*original != s) continue;
                 out.resize(start);  // ya escrita: una referencia a la primera aparición
+                reg->needMarker = true;
                 out += "{\n" + pad + "\"" + kRefKey + "\": " + std::to_string(ordinal) + "\n" +
                        std::string(static_cast<std::size_t>(indent), ' ') + "}";
                 return;
@@ -471,11 +491,20 @@ void dumpValue(std::string& out, const JsonValue& v, int indent, bool sortKeys, 
             if (sortKeys)
                 std::stable_sort(sorted.begin(), sorted.end(), [](auto* a, auto* b) { return a->first < b->first; });
             out += "{\n";
+            // Un objeto de usuario con la forma de una referencia se escapa para que no se lea como tal.
+            const bool escape = reg && sorted.size() == 1 && sorted[0]->first == kRefKey;
+            if (escape) reg->needMarker = true;
             for (std::size_t i = 0; i < sorted.size(); ++i) {
                 out += pad;
                 dumpString(out, sorted[i]->first);
                 out += ": ";
-                dumpValue(out, sorted[i]->second, indent + 2, sortKeys, reg);
+                if (escape) {
+                    out += "{\n" + pad + "  \"" + kLiteralKey + "\": ";
+                    dumpValue(out, sorted[i]->second, indent + 4, sortKeys, reg);
+                    out += "\n" + pad + "}";
+                } else {
+                    dumpValue(out, sorted[i]->second, indent + 2, sortKeys, reg);
+                }
                 out += i + 1 < sorted.size() ? ",\n" : "\n";
             }
             out += std::string(static_cast<std::size_t>(indent), ' ') + "}";
@@ -526,6 +555,9 @@ std::string ProjectFile::dump(const JsonValue& value, bool sortKeys, bool compac
     std::string out;
     DumpRegistry reg;
     dumpValue(out, value, 0, sortKeys, compact ? &reg : nullptr);
+    // La marca del formato compacto va como primera clave (así el lector sabe desde el principio que hay referencias).
+    if (reg.needMarker && out.compare(0, 2, "{\n") == 0)
+        out.insert(2, std::string("  \"") + kCompactKey + "\": true,\n");
     return out;
 }
 

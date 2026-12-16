@@ -39,8 +39,13 @@ using JsonSkipFn = std::function<bool(const std::vector<std::string>& path, cons
  * (`JsonValue::sharedString`). **Valores descartados:** el lector no sabe si una referencia apunta a una cadena que cae
  * en una parte que descarta (`JsonSkipFn`), así que registra también las cadenas largas descartadas (las lee a un
  * búfer, las comparte con una igual ya registrada y las libera al terminar la lectura); es la estrategia más simple y
- * correcta, y no cambia la memoria de los archivos viejos porque las copias iguales comparten el texto. Un archivo sin
- * referencias (viejo, o nuevo sin cadenas repetidas) es idéntico al formato de siempre.
+ * correcta. En los proyectos reales no usa más memoria que antes (las copias descartadas son iguales a otras ya
+ * guardadas y comparten el texto: medido, igual o menos pico), pero con muchas cadenas largas DISTINTAS dentro de lo
+ * descartado el pico sube (un archivo sintético de 400 MB pasó de 3 a 546 MB). **Marca:** un documento que usa
+ * referencias (o escapes) lleva como primera clave `"__compact__": true`; el lector solo interpreta `{"__ref__": N}`
+ * como referencia después de verla, así que en un archivo compatible o viejo ese objeto es un dato común. Un objeto de
+ * usuario con esa forma se escribe en el compacto como `{"__ref__": {"__literal__": X}}` y se lee de vuelta tal cual.
+ * Un archivo sin referencias (viejo, o nuevo sin cadenas repetidas) es idéntico al formato de siempre.
  */
 class ProjectFile {
 public:
