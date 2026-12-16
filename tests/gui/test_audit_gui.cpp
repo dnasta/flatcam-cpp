@@ -2055,12 +2055,6 @@ TEST(GuiAudit, Round32CutoutGapTypeGerberArrayGeometryLinkAndManualCutout) {
     t->finishManual(true);
     EXPECT_FALSE(t->manualActive());
     EXPECT_FALSE(canvas->cursorBig());
-    // Nuevo proyecto a mitad del modo no lo deja trabado.
-    t->man_gaps_creation_btn->click();
-    ASSERT_TRUE(t->manualActive());
-    app.onFileNew();
-    EXPECT_FALSE(t->manualActive());
-    app.ui()->cutout_btn->trigger();
 
     // Editor de Gerber: el arreglo circular muestra su dirección y su ángulo.
     FlatCAMObj* cu = app.openByExtension(kLuz + "B_Cu.gbr");
@@ -2089,6 +2083,12 @@ TEST(GuiAudit, Round32CutoutGapTypeGerberArrayGeometryLinkAndManualCutout) {
     tr->skew_link_cb->setChecked(false);
     EXPECT_TRUE(tr->skewy_entry->isEnabled());
     app.editorToObject(true);
+
+    // Nuevo proyecto a mitad del modo no lo deja trabado.
+    t->man_gaps_creation_btn->click();
+    ASSERT_TRUE(t->manualActive());
+    app.onFileNew();
+    EXPECT_FALSE(t->manualActive());
 }
 
 // Ronda 34: el clic en el encabezado de las tablas (Excellon, Geometría) elige todo o nada y las tablas de herramientas
@@ -2134,4 +2134,29 @@ TEST(GuiAudit, Round34TableHeaderToggleAndToolTableContextMenus) {
     EXPECT_EQ(app.paintTool->tools_table->actions().size(), 3);
     EXPECT_EQ(app.isolationTool->tools_table->actions().size(), 3);
     EXPECT_EQ(app.solderPasteTool->tools_table->actions().size(), 2);
+}
+
+// Ronda 35: los atajos del editor de Gerber son los del original y los de su menú (Ctrl+E borrador, Alt+A marcar área,
+// Alt+N poligonizar, Shift+M distancia mínima, K ajuste a esquinas); los Shift+E/A/N no existen.
+TEST(GuiAudit, Round35GerberEditorShortcutsMatchTheOriginal) {
+    AutoAccept accept;
+    App app;
+    FlatCAMObj* cu = app.openByExtension(kLuz + "B_Cu.gbr");
+    ASSERT_NE(cu, nullptr);
+    select(app, cu);
+    app.objectToEditor();
+    GrbEditor* ed = app.grbEditor;
+    auto tool = [&](int key, Qt::KeyboardModifiers m) {
+        ed->selectTool("select");
+        const bool handled = ed->handleKey(key, m);
+        return std::make_pair(handled, ed->activeToolName());
+    };
+    EXPECT_EQ(tool(Qt::Key_E, Qt::ControlModifier), std::make_pair(true, QString("eraser")));
+    EXPECT_EQ(tool(Qt::Key_A, Qt::AltModifier), std::make_pair(true, QString("markarea")));
+    EXPECT_TRUE(tool(Qt::Key_N, Qt::AltModifier).first);  // poligonizar actúa de una vez y vuelve a "select"
+    EXPECT_FALSE(tool(Qt::Key_E, Qt::ShiftModifier).first);
+    EXPECT_FALSE(tool(Qt::Key_A, Qt::ShiftModifier).first);
+    EXPECT_FALSE(tool(Qt::Key_N, Qt::ShiftModifier).first);
+    EXPECT_TRUE(tool(Qt::Key_M, Qt::ShiftModifier).first);
+    app.editorToObject(true);
 }

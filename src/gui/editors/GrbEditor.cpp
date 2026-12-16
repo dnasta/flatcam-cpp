@@ -891,18 +891,19 @@ bool GrbEditor::handleKey(int key, Qt::KeyboardModifiers mods) {
     if (mods == Qt::ControlModifier) {
         if (key == Qt::Key_S) app_->editorToObject();
         else if (key == Qt::Key_M) app_->distanceTool->run();
+        else if (key == Qt::Key_E) selectTool("eraser");  // on_eraser
         else return false;
         return true;
     }
     if (mods == Qt::ShiftModifier) {
-        if (key == Qt::Key_E) selectTool("eraser");
-        else if (key == Qt::Key_A) selectTool("markarea");
-        else if (key == Qt::Key_N) selectTool("poligonize");
+        if (key == Qt::Key_M) app_->distanceMinTool->run();
         else return false;
         return true;
     }
     if (mods == Qt::AltModifier) {
         if (key == Qt::Key_R) selectTool("transform");
+        else if (key == Qt::Key_A) selectTool("markarea");   // on_markarea
+        else if (key == Qt::Key_N) selectTool("poligonize");  // on_poligonize
         else return false;
         return true;
     }
@@ -975,6 +976,7 @@ bool GrbEditor::handleKey(int key, Qt::KeyboardModifiers mods) {
         case Qt::Key_D: selectTool("disc"); return true;
         case Qt::Key_E: selectTool("semidisc"); return true;
         case Qt::Key_J: app_->onJumpTo(); return true;
+        case Qt::Key_K: ui->corner_snap_btn->trigger(); return true;  // ajuste a esquinas
         case Qt::Key_M:
             selectTool("move");
             if (tool_) tool_->origin = mouse_;
