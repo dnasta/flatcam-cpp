@@ -1,4 +1,17 @@
-// Ayudantes internos de los postprocesadores (formato de números como Python y bloques comunes). No es API pública.
+/**
+ * @file PpCommon.h
+ * @brief Ayudantes internos de los postprocesadores (formato de números como Python y bloques comunes). No es API pública.
+ *
+ * Reúne lo que comparten los 20 postprocesadores de `MorePreprocessors.cpp` y los dos de `Preprocessor.cpp`: los formatos
+ * de Python (`'%.*f' % ...`, `'{: >9s}'.format`, `int()`, `str()` con `None`), los bloques de código comunes de `default`
+ * (`positionCodeCommon`, `spindleCodeCommon`, `endCodeCommon`), la sustitución de plantillas multilínea
+ * (`pyFormat`; las plantillas originales están en `cam/generated/PreprocessorTemplates.h`, generado por
+ * `tools/gen_pp_templates.py`) y la cabecera y el cambio de herramienta de `default`, que las demás variantes reutilizan
+ * con pequeños cambios (`StartStyle`, `defaultLikeStart`, `defaultLikeToolchange`). Los desvíos y rarezas del
+ * original están en la sección 11.14 de AGENTS.md.
+ *
+ * @note Es un encabezado interno: no incluirlo desde fuera de `src/cam/`.
+ */
 #pragma once
 
 #include <algorithm>
@@ -12,7 +25,7 @@
 
 namespace flatcam::pp_internal {
 
-/// Equivale a `'%.*f' % (decimals, value)`.
+/// Equivale a `'%.*f' % (decimals, value)` (con `snprintf`).
 inline std::string fmt(int decimals, double value) {
     char buf[64];
     std::snprintf(buf, sizeof(buf), "%.*f", decimals, value);
@@ -24,11 +37,13 @@ inline std::string right9(const std::string& text) {
     return text.size() >= 9 ? text : std::string(9 - text.size(), ' ') + text;
 }
 
+/// Equivale a `str.lower()` (solo ASCII).
 inline std::string lower(std::string s) {
     for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     return s;
 }
 
+/// Equivale a `str.upper()` (solo ASCII).
 inline std::string upper(std::string s) {
     for (char& c : s) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
     return s;
@@ -42,16 +57,19 @@ inline std::string pair(int decimals, const std::array<PyNumber, 2>& xy) {
     return fmt(decimals, xy[0].value()) + ", " + fmt(decimals, xy[1].value());
 }
 
+/// `position_code` de `default`: `X{x} Y{y}` con los decimales de las coordenadas.
 inline std::string positionCodeCommon(const PreprocessorParams& p) {
     return "X" + fmt(p.coordsDecimals, p.x) + " Y" + fmt(p.coordsDecimals, p.y);
 }
 
+/// `spindle_code` de `default`: `M03` (o `M04` con sentido CCW) y, si hay velocidad, ` S{velocidad}`.
 inline std::string spindleCodeCommon(const PreprocessorParams& p) {
     const std::string sdir = (p.spindleDir == "CCW") ? "M04" : "M03";
     if (p.spindleSpeed && p.spindleSpeed->truthy()) return sdir + " S" + p.spindleSpeed->str();
     return sdir;
 }
 
+/// `end_code` de `default`: `G00 Z{final}` y, si hay X,Y final, `G00 X.. Y..` (los valores con `str()`).
 inline std::string endCodeCommon(const PreprocessorParams& p) {
     std::string gcode = "G00 Z" + fmt(p.frDecimals, p.zEnd.value()) + "\n";
     if (p.xyEnd) gcode += "G00 X" + (*p.xyEnd)[0].str() + " Y" + (*p.xyEnd)[1].str() + "\n";
@@ -109,7 +127,8 @@ std::string defaultLikeToolchange(const PreprocessorParams& p, const char* const
 /// `int(v)` de Python (trunca hacia cero) como texto.
 inline std::string pyInt(double v) { return std::to_string(static_cast<long long>(std::trunc(v))); }
 
-/// Los postprocesadores que no son `default` ni `GRBL_laser`.
+/// Crea los postprocesadores que no son `default` ni `GRBL_laser` (los otros 17 y `Paste_1`); nada si el nombre no existe.
+/// @p flavor se ignora: solo `GRBL_laser` cambia con la variante.
 std::unique_ptr<Preprocessor> makeOtherPreprocessor(const std::string& name, GcodeFlavor flavor);
 
 }  // namespace flatcam::pp_internal
