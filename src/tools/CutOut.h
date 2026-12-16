@@ -1,6 +1,36 @@
 /**
  * @file CutOut.h
  * @brief Herramienta de corte de contorno con puentes (port de `appTools/ToolCutOut.py`).
+ *
+ * ### Origen en el original
+ * `ToolCutOut` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolCutOut.py`): `on_freeform_cutout`,
+ * `on_rectangular_cutout`, `on_manual_cutout` y sus auxiliares `cutout_handler`, `cutout_rect_handler`, `flatten`,
+ * `recursive_bounds`, `subtract_poly_from_geo`, `subtract_geo` e `intersect_geo`. Rodea el objeto (normalmente el
+ * contorno `Edge_Cuts`) con una línea desplazada la mitad de la fresa más el margen y le abre puentes restando
+ * franjas. La Geometría resultante, los puentes finos, los "mouse bites" y el modo manual con el mouse están en
+ * `gui/tools/CutOutTool.*`.
+ *
+ * ### Unidades
+ * mm (las del objeto): fresa, margen, ancho de los puentes y de los agujeros. El hueco de cada puente mide
+ * `gapSize / 2 + toolDia / 2` de cada lado del centro, es decir `gapSize + toolDia` en total (la fresa también ocupa
+ * lugar).
+ *
+ * ### Verificación
+ * `tests/tools/oracle_cutout.py` ejecuta `on_freeform_cutout` y `on_rectangular_cutout` originales (con una interfaz
+ * simulada) sobre `Edge_Cuts.gm1` y 38 casos, además de 3 de puente manual: contorno, puentes finos y agujeros vértice
+ * por vértice (requiere Shapely 1.8.4). Casos donde el original falla y el port también: rectangular sin puentes, con
+ * margen negativo en varias figuras y con "mouse bites" en varias figuras. De punta a punta: `Edge_Cuts.gm1` -> corte
+ * rectangular (fresa 1,2, puentes arriba y abajo de 0,4) -> G-code idéntico byte por byte a `DosCau_PPal-Edge_Cuts.nc`,
+ * y el corte libre de "luz de noche" idéntico al `.nc` de la 2024.4 (`tests/test_cutout.cpp`,
+ * `tests/test_luz_de_noche.cpp`).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()` (`GuiFixed.*`, `AuditFixed.*`): el original corre el centro de los
+ * puentes en el margen y suma dos veces el margen al largo (con un margen grande los puentes quedaban afuera o
+ * corridos); en el corte rectangular, las franjas de los puentes parten de los límites del objeto sin el margen ni el
+ * radio (con un margen de más de medio puente no llegaban a los lados y la placa quedaba sin puentes); el corte
+ * rectangular sin puentes falla (ahora da el contorno entero). Siguen fallando, como el original, el corte rectangular
+ * con margen negativo y varias figuras y con "mouse bites" y varias figuras.
  */
 #pragma once
 
@@ -44,7 +74,12 @@ struct CutoutOptions {
     double mbSpacing{0.25};       ///< Espacio entre agujeros (`tools_cutout_mb_spacing`).
 };
 
-/** @brief Resultado del corte de contorno. */
+/**
+ * @brief Resultado del corte de contorno.
+ *
+ * Con puentes finos (`thinBridges`) el contorno `solidGeometry` queda abierto en los puentes y `gapsSolidGeometry`
+ * trae los tramos de esos puentes, que la GUI corta con la herramienta de profundidad reducida (T9999 en el G-code).
+ */
 struct CutoutResult {
     Shape solidGeometry;                 ///< Contorno final con los puentes abiertos (líneas unidas).
     ShapeList gapsSolidGeometry;         ///< Tramos de los puentes finos (solo con @ref CutoutOptions::thinBridges).
@@ -78,8 +113,10 @@ public:
      *        geometría (el contorno se usa tal cual).
      * @param options Opciones del corte.
      * @param[out] result Contorno, puentes finos y agujeros.
-     * @param[out] error Mensaje si falla.
+     * @param[out] error Mensaje si falla (por ejemplo "Tool Diameter is zero value...", "No cut line is left" o "The
+     *        offset outline is not a single polygon").
      * @return `true` si se generó el contorno.
+     * @note No lanza: los errores de GEOS se atrapan y se devuelven en @p error.
      */
     static bool freeform(const ShapeList& objectGeometry, bool isGerber, const CutoutOptions& options,
                          CutoutResult& result, std::string& error);

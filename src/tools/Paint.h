@@ -1,6 +1,31 @@
 /**
  * @file Paint.h
  * @brief Herramienta de pintado: cubre polígonos con trayectorias (port de `appTools/ToolPaint.py`).
+ *
+ * ### Origen en el original
+ * `ToolPaint` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolPaint.py`): `paint_poly_all` (todos los polígonos),
+ * `paint_geo` / `job_rest_clear` (mecanizado de resto) y `paint_polygon_worker` (el método de cada polígono, incluido
+ * "Líneas láser" con `Geometry.fill_with_lines` de `camlib.py`). Los métodos Estándar, Semilla, Líneas y Combo viven en
+ * `cam/PolygonClearing.*`. El panel, la elección con el mouse (polígono, área, objeto de referencia) y la Geometría
+ * `<objeto>_mt_paint` están en `gui/tools/PaintTool.*`.
+ *
+ * ### Unidades
+ * mm (las del objeto): diámetro, margen y achique. El solape va de 0 a 1 (el panel lo escribe en %).
+ *
+ * ### Verificación
+ * `tests/tools/oracle_paint.py` ejecuta `clear_polygon` (con `rtree` real) y `geometry_tool_gcode_gen` originales sobre
+ * el `Logo` del usuario y 8 casos sintéticos: trayectorias vértice por vértice (< 1e-9). `oracle_laser_lines.py`
+ * ejecuta `paint_polygon_worker` con "Líneas láser" (con GEOS 3.11.0 el original pierde la pasada central de los
+ * trazos por un error de esa GEOS; el oráculo emula la GEOS corregida y el port conserva la pasada). `oracle_clearing_
+ * methods.py` y `oracle_rest_machining.py` cubren los otros métodos y el resto. Contra el ejecutable 2024.4 del usuario:
+ * Paint del Logo, 72 trazados y 13.553 puntos iguales.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()` (`LaserLinesFixed.*`): en "Líneas láser" las regiones y las macros se
+ * rellenan como un pad si están dentro del polígono, y un trazo cuyas líneas se unen en una sola ya no se pierde;
+ * Paint agrega sus herramientas con forma "V" (ahora la de las preferencias); y el comando Tcl `paint` no pintaba
+ * nunca. Con los errores del original activos, una apertura de tamaño 0 (regiones) se agrega a los trazos de todos los
+ * polígonos y hace fallar `fill_with_lines`; una macro (sin `size`) hace fallar todo el polígono.
  */
 #pragma once
 

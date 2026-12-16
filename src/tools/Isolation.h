@@ -1,6 +1,31 @@
 /**
  * @file Isolation.h
  * @brief Aislamiento de pistas: recorridos alrededor del cobre a una distancia dada (port de `ToolIsolation.py`).
+ *
+ * ### Origen en el original
+ * `ToolIsolation` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolIsolation.py`): `isolate`, `combined_normal`,
+ * `combined_rest`, `generate_envelope`, `generate_rest_geometry`, `area_subtraction`, `area_intersection` y
+ * `poly2rings`, sobre `Geometry.isolation_geometry` de `camlib.py`. Este núcleo no tiene interfaz: recibe la selección
+ * ya resuelta y devuelve los recorridos de cada objeto Geometría que crearía FlatCAM. El panel, la selección por área,
+ * polígono y objeto de referencia con el mouse y la creación de los objetos están en `gui/tools/IsolationTool.*`.
+ *
+ * ### Unidades
+ * mm (las del objeto). El solape va de 0 a 1.
+ *
+ * ### Verificación
+ * `tests/tools/oracle_isolation.py` no transcribe: toma del fuente original con `ast` los métodos de `ToolIsolation`
+ * y los ejecuta con una interfaz simulada. 27 escenarios sintéticos (exterior, interior y completo; concordancia y
+ * convencional; varias pasadas; pasadas separadas; varias herramientas; resta de taladros; recorte a un área; seguimiento
+ * de líneas; resto en los tres órdenes, forzado y sin forzar; selección por polígono; diámetro negativo; objeto de
+ * referencia) coinciden figura por figura, con el mismo sentido y los mismos vértices, con GEOS 3.12 y 3.15. Con `B_Cu`
+ * real coincide vértice por vértice con GEOS 3.11; con 3.12 y 3.15 el buffer de 16 segmentos del resto da hasta 0,35 %
+ * menos vértices con la misma longitud a menos de una micra. El usuario no tiene `.nc` de aislamiento para comparar.
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()`: la herramienta nueva tiene tipo `"           Iso"` (con espacios) y
+ * forma "V" (ahora la forma de las preferencias y el tipo "Iso"); el rótulo "Ninguna herramienta seleccionada" lleva
+ * `color=#7777FF""`; la búsqueda en la base de herramientas compara contra un texto (GUI). En el comando Tcl `isolate`
+ * se corrigen el `eval` de la preferencia, las pasadas con el mismo nombre y `-follow` con cualquier texto.
  */
 #pragma once
 
@@ -84,7 +109,8 @@ struct IsolationOutcome {
  * - Con pasadas separadas y un Gerber de un solo polígono el original no puede iterar el resultado; acá se devuelve.
  * - En el resto, si el buffer de un polígono da varias partes (solo con @ref IsolationOptions::negativeDia) se
  *   conservan todas; el original las descarta (al invertir) o falla (sin invertir).
- * - No está portada la verificación de diámetro seguro (`tools_iso_check_valid`), que solo informa.
+ * - La verificación de diámetro seguro (`tools_iso_check_valid`, que en el original solo informa) está en
+ *   @ref safeToolDiameter; la casilla "Comprobar validez" y el botón "Óptimo" son de la GUI.
  */
 class Isolation {
 public:

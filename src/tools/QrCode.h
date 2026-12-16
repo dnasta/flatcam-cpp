@@ -3,6 +3,33 @@
  * @brief Códigos QR: port de la biblioteca de Python `qrcode` 7.4.2 (la que usa FlatCAM; BSD, ver NOTICE) y de la
  * herramienta `ToolQRCode` (`appTools/ToolQRCode.py`): la matriz, los SVG que escribe la biblioteca, la geometría que
  * arma FlatCAM con ellos y su inserción en un Gerber.
+ *
+ * ### Origen en el original
+ * - La biblioteca `qrcode` 7.4.2 (`qrcode/main.py`, `qrcode/util.py`, `qrcode/base.py`, `qrcode/image/svg.py`):
+ *   `QRCode.add_data` con `optimize=20`, `make`, `best_fit`, la elección de máscara por `lost_point`, Reed-Solomon sobre
+ *   GF(256), y `SvgFragmentImage` / `SvgPathImage`. Se portó con las mismas tablas (`tools/gen_qr_tables.py` las
+ *   genera en `generated/QrTables.h`).
+ * - `ToolQRCode.execute`, `convert_svg_to_geo`, `make` y `export_svg_file`
+ *   (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolQRCode.py`). La herramienta (vista previa, clic, PNG y SVG) está en
+ *   `gui/tools/QRCodeTool.*` (Alt+Q).
+ *
+ * ### Unidades
+ * Un módulo mide `box_size / 10` mm (en el SVG de fragmentos, 10 píxeles = 1 mm); el borde se cuenta en módulos.
+ *
+ * ### Verificación
+ * `tests/tools/oracle_qrcode.py` ejecuta la biblioteca real y `execute`, `convert_svg_to_geo`, `make` y
+ * `export_svg_file` originales sobre el cobre de "luz de noche" (13 casos: modos numérico, alfanumérico y de bytes con
+ * trozos, UTF-8, "\n" final, versiones 1 a 21, los cuatro niveles, borde 0, polaridad negativa, esquinas redondeadas y
+ * un texto que no entra): la misma versión, los mismos módulos, el SVG exportado texto por texto, la geometría y el
+ * Gerber con el código (polígonos, aperturas y borrado).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Corregidos detrás de `reproduceOriginalBugs()` (`GuiFixed.QRCodeCanBeCancelledAndIsUnited`): no se puede cancelar
+ * (GUI); la geometría sólida queda sin unir y el cobre que no contiene entera la máscara queda debajo del código (ahora
+ * se corta todo el cobre que la toca y se une todo); la apertura nueva con ancho y alto agrandados 1 %; y en polaridad
+ * negativa el Gerber exportado tenía el código al revés (ahora el negativo va como región de la "0" después del
+ * borrado). Desvíos conscientes: el PNG sale siempre en 8 bits por canal; si el texto no entra, el port avisa y no
+ * espera el clic.
  */
 #pragma once
 
@@ -48,6 +75,8 @@ QrMatrix qrMake(const std::string& data, int version, QrErrorCorrection ec);
 
 /**
  * @brief El texto de `SvgFragmentImage` (`<svg:svg ...>` con un `<svg:rect>` por módulo, en mm: 10 píxeles = 1 mm).
+ *
+ * Es el SVG que FlatCAM le pasa a su importador (`convert_svg_to_geo`); por eso lleva los prefijos `svg:`.
  * @param qr La matriz. @param boxSize `box_size`. @param border `border` (en módulos).
  * @return El documento.
  */
@@ -71,6 +100,7 @@ struct QrGeometry {
  * @brief `convert_svg_to_geo` del SVG de fragmentos y la unión engrosada.
  * @param qr La matriz. @param boxSize `box_size`. @param border `border`. @param circleSteps `geometry_circle_steps`.
  * @return La geometría.
+ * @throws QrError Si el importador de SVG rechaza el documento (no debería pasar con un SVG armado por `qrSvgFragment`).
  */
 QrGeometry qrGeometry(const QrMatrix& qr, int boxSize, int border, int circleSteps = 64);
 
@@ -85,9 +115,15 @@ struct QrGerber {
  * @brief `make(pos)`: corta del cobre que contiene entera la máscara (la caja del código agrandada el borde), agrega
  * los módulos (o la máscara menos los módulos, en negativo) corridos a @p pos, una apertura R del tamaño del módulo con
  * los cuadrados y un borrado de la máscara en la apertura "0".
- * @param g El Gerber. @param qr La geometría. @param pos Posición. @param boxSize `box_size`. @param border `border`.
+ *
+ * Con las correcciones activas se corta todo el cobre que toca la máscara, la geometría sólida se une, la apertura mide
+ * exactamente el módulo (no 1 % más) y en polaridad negativa no se crea la apertura de los módulos (`newAperture` queda
+ * vacío): la máscara menos los módulos va como región de la "0" después del borrado.
+ * @param g El Gerber (no se modifica). @param qr La geometría. @param pos Posición, en mm.
+ * @param boxSize `box_size`. @param border `border`.
  * @param rounded Esquinas redondeadas (`r`) o rectas (`s`). @param negative Polaridad negativa.
  * @return El Gerber.
+ * @throws GeometryError Si GEOS falla.
  */
 QrGerber qrInsert(const Gerber& g, const QrGeometry& qr, const Point2D& pos, int boxSize, int border, bool rounded,
                   bool negative);

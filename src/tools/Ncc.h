@@ -1,6 +1,31 @@
 /**
  * @file Ncc.h
  * @brief Limpieza de cobre (Non-Copper Clearing): quita el cobre sobrante de toda la placa (port de `ToolNCC.py`).
+ *
+ * ### Origen en el original
+ * `ToolNCC` (`reference/FlatCAM_2024_4/FlatCAM/appTools/ToolNCC.py`): `clear_copper` (`clear_polygon_worker`),
+ * `gen_clear_area_rest` (mecanizado de resto), `calculate_bounding_box`, `apply_margin_to_bounding_box`,
+ * `get_ncc_empty_area`, `get_tool_empty_area`, `generate_envelope`, `poly2rings` y la operación "Aislamiento"
+ * (`isotooldia`). El panel, la elección con el mouse, el diámetro óptimo y la Geometría `<objeto>_ncc` están en
+ * `gui/tools/NccTool.*`.
+ *
+ * ### Unidades
+ * mm (las del objeto). El solape va de 0 a 1.
+ *
+ * ### Verificación
+ * `tests/tools/oracle_ncc.py` transcribe `clear_copper` y compara 8 casos sintéticos (con GEOS 3.12 vértice por
+ * vértice; con 3.15 algunos contornos empiezan en otro vértice y se compara cantidad, puntos y longitud);
+ * `oracle_ncc_isolation.py` toma con `ast` los métodos de aislamiento del original; `oracle_rest_machining.py` el resto.
+ * Contra el ejecutable 2024.4 del usuario: NCC de `B_Cu` con los mismos 272 trazados (GEOS 3.11 y 3.12; solo cambian
+ * empates de `rtree.nearest`). Contra el `.nc` de la 8.994 (`B_Cu.nc`): 746 trazados contra 723 y 0,05 % de diferencia
+ * de puntos (prueba lenta con `FLATCAM_SLOW_TESTS=1`).
+ *
+ * ### Errores del original (sección 14 de AGENTS.md)
+ * Con la operación "Aislamiento" se reproducen sus rarezas (el original exige al menos una herramienta de "Limpiar", el
+ * área excluye la envolvente de la **última** herramienta de aislamiento, el tipo de fresado es el que muestra el
+ * formulario y con un margen menor que la herramienta avisa que el aislamiento está roto). En la GUI se corrigen (detrás
+ * de `reproduceOriginalBugs()`) la búsqueda en la base de herramientas por número (no por un texto) y el comando Tcl
+ * `ncc_clear`.
  */
 #pragma once
 
