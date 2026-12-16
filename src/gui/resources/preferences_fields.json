@@ -63,6 +63,10 @@
   "member": "general_app_group_save_type_cb",
   "py": "FCCheckBox"
  },
+ "global_project_compat": {
+  "member": "general_app_group_project_compat_cb",
+  "py": "FCCheckBox"
+ },
  "global_autosave": {
   "member": "general_app_group_autosave_cb",
   "py": "FCCheckBox"

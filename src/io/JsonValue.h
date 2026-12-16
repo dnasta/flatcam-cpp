@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -33,6 +34,15 @@ public:
     static JsonValue integer(long long v);
     /** @brief Crea un texto. @param s Texto en UTF-8. @return El valor. */
     static JsonValue string(std::string s);
+    /**
+     * @brief Crea un texto que comparte su contenido con otros valores (sin copiarlo).
+     *
+     * Lo usa el lector de proyectos para las cadenas largas repetidas (formato compacto): todas las copias apuntan
+     * al mismo texto en memoria. Copiar el valor también comparte el contenido.
+     * @param s Contenido (no nulo), inmutable.
+     * @return El valor.
+     */
+    static JsonValue sharedString(std::shared_ptr<const std::string> s);
     /** @brief Crea una lista vacía. @return El valor. */
     static JsonValue array();
     /** @brief Crea un objeto vacío. @return El valor. */
@@ -60,7 +70,7 @@ public:
     /** @brief Valor numérico. @param def Si no es número. @return El valor. */
     double toDouble(double def = 0.0) const;
     /** @brief Texto (de un texto o de un número). @return El texto. */
-    const std::string& text() const { return text_; }
+    const std::string& text() const { return shared_ ? *shared_ : text_; }
 
     /** @brief Elementos de una lista. @return Los elementos. */
     const std::vector<JsonValue>& items() const { return items_; }
@@ -91,6 +101,7 @@ private:
     Type type_{Type::Null};
     bool bool_{false};
     std::string text_;  ///< Texto, o el número tal como se escribió.
+    std::shared_ptr<const std::string> shared_;  ///< Si no es nulo, el texto compartido (reemplaza a `text_`).
     std::vector<JsonValue> items_;
     std::vector<std::pair<std::string, JsonValue>> members_;
 };

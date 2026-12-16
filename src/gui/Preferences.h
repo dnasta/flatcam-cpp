@@ -101,6 +101,17 @@ class PreferencesTab : public PreferencesTabUIBase {
 public:
     /** @brief Crea y arma la pestaña. @param parent Widget padre. */
     explicit PreferencesTab(QWidget* parent = nullptr);
+
+    /**
+     * @brief Casilla "Guardar compatible con el FlatCAM original" (`global_project_compat`), propia del port.
+     *
+     * Se agrega a mano debajo de "Guardar proyecto comprimido" (la pestaña generada es la del original). Apagada
+     * (de fábrica) el proyecto se guarda en el formato compacto, más chico pero que el original no abre.
+     */
+    FCCheckBox* general_app_group_project_compat_cb{nullptr};
+
+    /** @brief Los widgets con nombre de la pestaña generada más la casilla propia del port. @return Nombre -> widget. */
+    std::map<std::string, QObject*> allMembersByName() const;
 };
 
 /**

@@ -252,6 +252,7 @@
   "global_proj_item_dis_color": "",
   "global_project_at_startup": false,
   "global_project_autohide": true,
+  "global_project_compat": false,
   "global_recent_limit": 10,
   "global_save_compressed": true,
   "global_sel_draw_color": "#0000FF",

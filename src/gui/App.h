@@ -98,7 +98,9 @@ public:
 
     /**
      * @brief Guarda el proyecto (`save_project`): todos los objetos y las opciones, comprimido con XZ como el original
-     * (`global_save_compressed`, nivel `global_compression_level`).
+     * (`global_save_compressed`, nivel `global_compression_level`). Con `global_project_compat` apagada (de fábrica) usa
+     * el formato compacto (cadenas largas repetidas como referencias, `ProjectFile`): el archivo es mucho más chico
+     * pero el FlatCAM original no lo abre; encendida, escribe como el original.
      * @param filename Ruta del `.FlatPrj`.
      * @return `true` si se pudo escribir.
      */

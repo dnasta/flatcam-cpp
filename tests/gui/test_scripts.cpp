@@ -13,6 +13,7 @@
 #include <QToolButton>
 
 #include "gui/App.h"
+#include "gui/Preferences.h"
 #include "gui/AppTextEditor.h"
 #include "gui/ProjectIO.h"
 #include "gui/objects/DocumentObject.h"
@@ -159,6 +160,8 @@ TEST(GuiScript, ProjectRoundTrip) {
     d->setSourceFile("<b>hola</b>");
     QTemporaryDir tmp;
     const QString f = tmp.filePath("p.FlatPrj");
+    if (!qgetenv("FLATCAM_SAVE_COPY").isEmpty())  // el original no abre el formato compacto
+        app.preferences()->set("global_project_compat", flatcam::JsonValue::boolean(true));
     ASSERT_TRUE(app.saveProject(f));
     // Para comprobar que lo abre el original: tests/tools/check_project_in_original.py <archivo>.
     if (const QByteArray copy = qgetenv("FLATCAM_SAVE_COPY"); !copy.isEmpty()) {

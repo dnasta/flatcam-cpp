@@ -141,3 +141,164 @@ TEST(ProjectFile, WritesWhatPythonWritesAndReadsItBack) {
     std::filesystem::remove(plain);
     std::filesystem::remove(xz);
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Formato compacto: las cadenas largas repetidas se escriben como {"__ref__": N}.
+// ---------------------------------------------------------------------------------------------------------------
+
+namespace {
+
+std::size_t countOf(const std::string& text, const std::string& what) {
+    std::size_t n = 0;
+    for (std::size_t p = text.find(what); p != std::string::npos; p = text.find(what, p + what.size())) ++n;
+    return n;
+}
+
+/// Un documento con la misma cadena larga 4 veces en lugares distintos (y otra, dos veces).
+JsonValue repeatedDoc(const std::string& big, const std::string& other) {
+    JsonValue root = JsonValue::object();
+    root.set("a", JsonValue::string(big));
+    JsonValue b = JsonValue::object();
+    b.set("c", JsonValue::string(big));
+    root.set("b", b);
+    JsonValue d = JsonValue::array();
+    d.push(JsonValue::string(big));
+    d.push(JsonValue::string("corta"));
+    JsonValue inner = JsonValue::object();
+    inner.set("x", JsonValue::string(big));
+    d.push(inner);
+    root.set("d", d);
+    root.set("e", JsonValue::string(other));
+    root.set("f", JsonValue::string(other));
+    return root;
+}
+
+}  // namespace
+
+TEST(ProjectFileCompact, RepeatedLongStringsBecomeReferencesAndComeBack) {
+    const std::string big(5000, 'x'), other(4096, 'y');
+    const JsonValue root = repeatedDoc(big, other);
+    const std::string plain = ProjectFile::dump(root);
+    const std::string compact = ProjectFile::dump(root, true, true);
+    EXPECT_EQ(countOf(plain, "__ref__"), 0u);
+    EXPECT_EQ(countOf(compact, "\"__ref__\": 0"), 3u);  // a es la primera (0); b.c, d[0] y d[2].x son referencias
+    EXPECT_EQ(countOf(compact, "\"__ref__\": 1"), 1u);  // f -> e
+    EXPECT_LT(compact.size(), plain.size() / 2);
+    JsonValue back;
+    std::string err;
+    ASSERT_TRUE(ProjectFile::parse(compact, back, err)) << err;
+    EXPECT_EQ(ProjectFile::dump(back), plain);
+    // Comparten la memoria: no hay cuatro copias.
+    EXPECT_EQ(&back["a"].text(), &back["b"]["c"].text());
+    EXPECT_EQ(&back["a"].text(), &back["d"].items()[0].text());
+    EXPECT_EQ(&back["a"].text(), &back["d"].items()[2]["x"].text());
+    EXPECT_EQ(&back["e"].text(), &back["f"].text());
+    // Un valor compartido se copia sin duplicar el texto.
+    const JsonValue copy = back["a"];
+    EXPECT_EQ(&copy.text(), &back["a"].text());
+}
+
+TEST(ProjectFileCompact, ReferencesToStringsInDiscardedPartsStillResolve) {
+    const std::string big(6000, 'q'), other(4500, 'r');
+    const JsonValue root = repeatedDoc(big, other);
+    const std::string compact = ProjectFile::dump(root, true, true);
+    JsonValue lean;
+    std::string err;
+    // Se descartan la primera aparición ("a") y "e" (la primera de la otra): las referencias de después las necesitan.
+    const JsonSkipFn skip = [](const std::vector<std::string>& path, const JsonValue&) {
+        return path.size() == 1 && (path[0] == "a" || path[0] == "e");
+    };
+    ASSERT_TRUE(ProjectFile::parse(compact, lean, err, skip)) << err;
+    EXPECT_TRUE(lean["a"].isNull());
+    EXPECT_TRUE(lean["e"].isNull());
+    EXPECT_EQ(lean["b"]["c"].text(), big);
+    EXPECT_EQ(lean["d"].items()[2]["x"].text(), big);
+    EXPECT_EQ(lean["f"].text(), other);
+    // Y lo que se descarta en el medio no desordena los ordinales.
+    const JsonSkipFn skipMiddle = [](const std::vector<std::string>& path, const JsonValue&) {
+        return path.size() == 2 && path[0] == "b";
+    };
+    JsonValue lean2;
+    ASSERT_TRUE(ProjectFile::parse(compact, lean2, err, skipMiddle)) << err;
+    EXPECT_EQ(lean2["d"].items()[0].text(), big);
+    EXPECT_EQ(lean2["f"].text(), other);
+}
+
+TEST(ProjectFileCompact, OrdinalsCountTheEscapedLengthWithNonAscii) {
+    // 1400 "é" miden 2800 bytes en memoria pero 8400 escritos (\u00e9): entran en el registro; una de 300 no.
+    std::string accents, shortAccents;
+    for (int i = 0; i < 1400; ++i) accents += "\xC3\xA9";
+    for (int i = 0; i < 300; ++i) shortAccents += "\xC3\xA9";
+    const std::string big(4096, 'z');
+    JsonValue root = JsonValue::object();
+    root.set("a", JsonValue::string(accents));
+    root.set("b", JsonValue::string(shortAccents));
+    root.set("c", JsonValue::string(shortAccents));
+    root.set("d", JsonValue::string(big));
+    root.set("e", JsonValue::string(accents));
+    root.set("f", JsonValue::string(big));
+    const std::string compact = ProjectFile::dump(root, true, true);
+    EXPECT_EQ(countOf(compact, "__ref__"), 2u);  // e -> a (0) y f -> d (1); b y c son cortas
+    JsonValue back;
+    std::string err;
+    ASSERT_TRUE(ProjectFile::parse(compact, back, err)) << err;
+    EXPECT_EQ(ProjectFile::dump(back), ProjectFile::dump(root));
+    EXPECT_EQ(back["e"].text(), accents);
+    EXPECT_EQ(back["f"].text(), big);
+}
+
+TEST(ProjectFileCompact, SmallDocumentsAndOldFilesAreUnchanged) {
+    JsonValue root;
+    std::string err;
+    ASSERT_TRUE(ProjectFile::read(kProject, root, err)) << err;
+    // El modo compatible escribe exactamente lo de siempre (9.426.607 bytes, como Python).
+    EXPECT_EQ(ProjectFile::dump(root, true, false).size(), 9426607u);
+    EXPECT_EQ(ProjectFile::dump(root, true, false), pythonText(kProject));
+    // Sin cadenas largas repetidas, el compacto es idéntico.
+    JsonValue small = JsonValue::object();
+    small.set("k", JsonValue::string("corta"));
+    small.set("l", JsonValue::string(std::string(4095, 'a')));
+    small.set("m", JsonValue::string(std::string(4095, 'a')));
+    EXPECT_EQ(ProjectFile::dump(small, true, true), ProjectFile::dump(small, true, false));
+    // El proyecto real guardado compacto y vuelto a leer da el mismo documento, en menos bytes.
+    const std::string compact = ProjectFile::dump(root, true, true);
+    EXPECT_LE(compact.size(), 9426607u);
+    JsonValue back;
+    ASSERT_TRUE(ProjectFile::parse(compact, back, err)) << err;
+    EXPECT_EQ(ProjectFile::dump(back), ProjectFile::dump(root));
+    // Un archivo viejo con una cadena larga repetida (sin referencias) se lee tal cual.
+    const std::string old = ProjectFile::dump(repeatedDoc(std::string(5000, 'x'), std::string(4200, 'y')));
+    JsonValue oldBack;
+    ASSERT_TRUE(ProjectFile::parse(old, oldBack, err)) << err;
+    EXPECT_EQ(ProjectFile::dump(oldBack), old);
+}
+
+TEST(ProjectFileCompact, WritesToDiskCompressedAndPlain) {
+    const std::string big(20000, 'w');
+    const JsonValue root = repeatedDoc(big, std::string(4100, 'v'));
+    const auto dir = std::filesystem::temp_directory_path();
+    const std::string a = (dir / "flatcam_test_compact_a.FlatPrj").string();
+    const std::string b = (dir / "flatcam_test_compact_b.FlatPrj").string();
+    std::string err;
+    ASSERT_TRUE(ProjectFile::write(a, root, false, 3, err, false)) << err;
+    ASSERT_TRUE(ProjectFile::write(b, root, false, 3, err, true)) << err;
+    EXPECT_LT(std::filesystem::file_size(b), std::filesystem::file_size(a) / 2);
+    ASSERT_TRUE(ProjectFile::write(b, root, true, 3, err, true)) << err;  // comprimido
+    JsonValue back;
+    ASSERT_TRUE(ProjectFile::read(b, back, err)) << err;
+    EXPECT_EQ(ProjectFile::dump(back), ProjectFile::dump(root));
+    std::filesystem::remove(a);
+    std::filesystem::remove(b);
+}
+
+TEST(ProjectFileCompact, BadReferencesAreErrors) {
+    JsonValue v;
+    std::string err;
+    EXPECT_FALSE(ProjectFile::parse("{\"x\": {\"__ref__\": 5}}", v, err));
+    EXPECT_FALSE(ProjectFile::parse("{\"x\": {\"__ref__\": -1}}", v, err));
+    EXPECT_FALSE(ProjectFile::parse("{\"x\": {\"__ref__\": 99999999999999999999}}", v, err));
+    // Un objeto con otros miembros, o con un valor que no es entero, no es una referencia.
+    ASSERT_TRUE(ProjectFile::parse("{\"x\": {\"__ref__\": 1, \"y\": 2}, \"z\": {\"__ref__\": \"a\"}}", v, err)) << err;
+    EXPECT_TRUE(v["x"].isObject());
+    EXPECT_TRUE(v["z"].isObject());
+}

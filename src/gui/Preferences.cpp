@@ -13,6 +13,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGridLayout>
 #include <QIcon>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -447,7 +448,45 @@ std::vector<double> defDias(const std::string& key) {
     return out;
 }
 
-PreferencesTab::PreferencesTab(QWidget* parent) : PreferencesTabUIBase(parent) { setupUi(); }
+PreferencesTab::PreferencesTab(QWidget* parent) : PreferencesTabUIBase(parent) {
+    setupUi();
+    // La casilla del formato compacto va justo debajo de "Guardar proyecto comprimido": las filas siguientes bajan una.
+    auto* lay = qobject_cast<QGridLayout*>(general_app_group_save_type_cb->parentWidget()->layout());
+    if (!lay) return;
+    int row = 0, col = 0, rs = 0, cs = 0;
+    const int idx = lay->indexOf(general_app_group_save_type_cb);
+    if (idx < 0) return;
+    lay->getItemPosition(idx, &row, &col, &rs, &cs);
+    struct Moved {
+        QLayoutItem* item;
+        int row, col, rs, cs;
+    };
+    std::vector<Moved> below;
+    for (int i = lay->count() - 1; i >= 0; --i) {
+        int r = 0, c = 0, rspan = 0, cspan = 0;
+        lay->getItemPosition(i, &r, &c, &rspan, &cspan);
+        if (r > row) below.push_back({lay->takeAt(i), r, c, rspan, cspan});
+    }
+    for (const Moved& m : below) {
+        if (QWidget* w = m.item->widget()) lay->addWidget(w, m.row + 1, m.col, m.rs, m.cs);
+        else lay->addItem(m.item, m.row + 1, m.col, m.rs, m.cs);
+        if (m.item->widget()) delete m.item;
+    }
+    general_app_group_project_compat_cb = new FCCheckBox(nullptr);
+    general_app_group_project_compat_cb->setText(
+        tr_("Save project compatible with the original FlatCAM"));
+    general_app_group_project_compat_cb->setToolTip(
+        tr_("When unchecked (the default) the project is saved in a compact format: repeated geometry is stored only "
+            "once, so the file is much smaller, but the original FlatCAM cannot open it.\nCheck it to write the same "
+            "format as the original FlatCAM."));
+    lay->addWidget(general_app_group_project_compat_cb, row + 1, 0, 1, 2);
+}
+
+std::map<std::string, QObject*> PreferencesTab::allMembersByName() const {
+    auto m = membersByName();
+    if (general_app_group_project_compat_cb) m["general_app_group_project_compat_cb"] = general_app_group_project_compat_cb;
+    return m;
+}
 
 Preferences::Preferences(MainGUI* ui, QObject* parent) : QObject(parent), ui_(ui) {
     defaults_ = factoryDefaults();
@@ -614,7 +653,7 @@ PreferencesTab* Preferences::tab() {
     if (!tab_) {
         tab_ = new PreferencesTab();
         tab_->setObjectName("preferences_tab");
-        members_ = tab_->membersByName();
+        members_ = tab_->allMembersByName();
         // LOAD LANGUAGES: los idiomas por su nombre.
         for (const QString& code : availableLanguages())
             tab_->general_app_group_language_cb->addItem(languageName(code));

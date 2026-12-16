@@ -28,6 +28,19 @@ using JsonSkipFn = std::function<bool(const std::vector<std::string>& path, cons
  * XZ) si `global_save_compressed` está activo (el valor por defecto). Un proyecto puede pesar más de un gigabyte sin
  * comprimir (el NCC por láser guarda tres copias de su geometría), por eso la lectura es en streaming y permite
  * descartar lo que no hace falta sin guardarlo. Las figuras van como `{"__class__": "Shply", "__inst__": "<WKT>"}`.
+ *
+ * **Formato compacto** (desvío consciente, el FlatCAM original no lo abre). Un proyecto guarda cada geometría varias
+ * veces (la del objeto y la de cada herramienta, idénticas byte a byte): más del 90 % del archivo son esas cadenas WKT.
+ * Con `compact` el escritor "registra", por orden de aparición en el documento (claves ordenadas), toda cadena valor
+ * cuyo texto escrito entre las comillas mida 4096 bytes o más (las claves no cuentan); la primera aparición se
+ * escribe normal y las siguientes iguales (mismo contenido) se escriben como el objeto `{"__ref__": N}`, con N el
+ * ordinal (0, 1, 2...) de la cadena registrada. El lector hace el mismo registro, con el mismo umbral y en el mismo
+ * orden, y reemplaza cada objeto cuyo único miembro es `__ref__` (un entero) por esa cadena, compartiendo la memoria
+ * (`JsonValue::sharedString`). **Valores descartados:** el lector no sabe si una referencia apunta a una cadena que cae
+ * en una parte que descarta (`JsonSkipFn`), así que registra también las cadenas largas descartadas (las lee a un
+ * búfer, las comparte con una igual ya registrada y las libera al terminar la lectura); es la estrategia más simple y
+ * correcta, y no cambia la memoria de los archivos viejos porque las copias iguales comparten el texto. Un archivo sin
+ * referencias (viejo, o nuevo sin cadenas repetidas) es idéntico al formato de siempre.
  */
 class ProjectFile {
 public:
@@ -55,9 +68,10 @@ public:
      * @brief Texto JSON como `json.dumps(value, indent=2, sort_keys=True)` de Python (claves ordenadas, `ensure_ascii`).
      * @param value Documento.
      * @param sortKeys `false` para el orden de inserción (`json.dump(..., indent=2)` sin `sort_keys`).
+     * @param compact `true` para el formato compacto (referencias a las cadenas largas repetidas, ver la clase).
      * @return El texto.
      */
-    static std::string dump(const JsonValue& value, bool sortKeys = true);
+    static std::string dump(const JsonValue& value, bool sortKeys = true, bool compact = false);
 
     /**
      * @brief Guarda un proyecto.
@@ -66,9 +80,11 @@ public:
      * @param compressed Comprimir con XZ (`global_save_compressed`).
      * @param level Nivel de compresión 0 a 9 (`global_compression_level`).
      * @param[out] error Motivo si falla.
+     * @param compact `true` para el formato compacto (ver la clase); `false` escribe como el original.
      * @return `true` si se pudo escribir.
      */
-    static bool write(const std::string& path, const JsonValue& root, bool compressed, int level, std::string& error);
+    static bool write(const std::string& path, const JsonValue& root, bool compressed, int level, std::string& error,
+                      bool compact = false);
 };
 
 }  // namespace flatcam

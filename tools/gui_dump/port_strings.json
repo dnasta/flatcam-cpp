@@ -273,5 +273,25 @@
   "ro": "Umplerea este prea fină: ar avea peste un milion de celule.",
   "ru": "Заполнение слишком мелкое: в нём было бы больше миллиона ячеек.",
   "tr": "Dolgu çok ince: bir milyondan fazla hücresi olurdu."
+ },
+ "Save project compatible with the original FlatCAM": {
+  "es": "Guardar proyecto compatible con el FlatCAM original",
+  "de": "Projekt kompatibel mit dem originalen FlatCAM speichern",
+  "fr": "Enregistrer le projet compatible avec le FlatCAM d'origine",
+  "it": "Salva il progetto compatibile con il FlatCAM originale",
+  "pt_BR": "Salvar projeto compatível com o FlatCAM original",
+  "ro": "Salvează proiectul compatibil cu FlatCAM original",
+  "ru": "Сохранять проект, совместимый с оригинальным FlatCAM",
+  "tr": "Projeyi orijinal FlatCAM ile uyumlu kaydet"
+ },
+ "When unchecked (the default) the project is saved in a compact format: repeated geometry is stored only once, so the file is much smaller, but the original FlatCAM cannot open it.\nCheck it to write the same format as the original FlatCAM.": {
+  "es": "Con la casilla destildada (de fábrica) el proyecto se guarda en un formato compacto: la geometría repetida se guarda una sola vez, así que el archivo es mucho más chico, pero el FlatCAM original no lo abre.\nTildala para escribir el mismo formato que el FlatCAM original.",
+  "de": "Ohne Haken (Standard) wird das Projekt in einem kompakten Format gespeichert: wiederholte Geometrie wird nur einmal abgelegt, die Datei ist also viel kleiner, aber das originale FlatCAM kann sie nicht öffnen.\nMit Haken wird dasselbe Format wie im originalen FlatCAM geschrieben.",
+  "fr": "Décochée (par défaut), le projet est enregistré dans un format compact : la géométrie répétée n'est stockée qu'une fois, le fichier est donc bien plus petit, mais le FlatCAM d'origine ne peut pas l'ouvrir.\nCochez-la pour écrire le même format que le FlatCAM d'origine.",
+  "it": "Se non selezionata (predefinito) il progetto viene salvato in un formato compatto: la geometria ripetuta è memorizzata una sola volta, quindi il file è molto più piccolo, ma il FlatCAM originale non può aprirlo.\nSelezionala per scrivere lo stesso formato del FlatCAM originale.",
+  "pt_BR": "Desmarcada (padrão), o projeto é salvo em um formato compacto: a geometria repetida é armazenada apenas uma vez, então o arquivo fica muito menor, mas o FlatCAM original não consegue abri-lo.\nMarque para gravar o mesmo formato do FlatCAM original.",
+  "ro": "Când este debifată (implicit), proiectul este salvat într-un format compact: geometria repetată este stocată o singură dată, deci fișierul este mult mai mic, dar FlatCAM original nu îl poate deschide.\nBifează pentru a scrie același format ca FlatCAM original.",
+  "ru": "Если флажок снят (по умолчанию), проект сохраняется в компактном формате: повторяющаяся геометрия хранится один раз, поэтому файл намного меньше, но оригинальный FlatCAM его не откроет.\nУстановите флажок, чтобы записывать тот же формат, что и оригинальный FlatCAM.",
+  "tr": "İşaretli değilken (varsayılan) proje kompakt bir biçimde kaydedilir: tekrarlanan geometri yalnızca bir kez saklanır, bu yüzden dosya çok daha küçüktür ancak orijinal FlatCAM onu açamaz.\nOrijinal FlatCAM ile aynı biçimi yazmak için işaretleyin."
  }
 }

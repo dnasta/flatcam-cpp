@@ -638,7 +638,8 @@ bool App::saveProject(const QString& filename) {
         const JsonValue root = ProjectIO::projectDict(collection_->objects(), options);
         // Como el original (self.defaults): las preferencias, no las opciones guardadas en el proyecto abierto.
         ok = ProjectFile::write(filename.toStdString(), root, defaults()["global_save_compressed"].toBool(true),
-                                static_cast<int>(defaults()["global_compression_level"].toDouble(3)), error);
+                                static_cast<int>(defaults()["global_compression_level"].toDouble(3)), error,
+                                /*compact=*/!defaults()["global_project_compat"].toBool(false));
     }
     if (!ok) {
         ui_->inform(QString("[ERROR_NOTCL] %1").arg(tr_("The object is used by another application.")));

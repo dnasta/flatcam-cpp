@@ -6,13 +6,21 @@
 #include <cstdio>
 #include <cctype>
 #include <cstring>
+#include <functional>
 #include <memory>
+#include <string_view>
+#include <unordered_map>
 #include <stdexcept>
 #include <cstdint>
 
 namespace flatcam {
 
 namespace {
+
+/// Largo mínimo (bytes escritos entre las comillas) de una cadena valor para entrar en el registro del formato compacto.
+constexpr std::size_t kCompactMinBytes = 4096;
+/// Clave del objeto de referencia del formato compacto.
+constexpr const char* kRefKey = "__ref__";
 
 // ---------------------------------------------------------------- fuentes de bytes
 
@@ -88,6 +96,23 @@ private:
 class Parser {
 public:
     Parser(ByteSource& src, const JsonSkipFn& skip) : src_(src), skip_(skip), buf_(1 << 20) {}
+
+    /**
+     * Registra una cadena valor larga (formato compacto): le da el siguiente ordinal y comparte la memoria con una
+     * igual ya registrada (sea de una parte guardada o de una descartada).
+     */
+    std::shared_ptr<const std::string> registerLong(std::string&& s) {
+        auto& bucket = byHash_[std::hash<std::string_view>{}(std::string_view(s))];
+        for (const auto& p : bucket)
+            if (*p == s) {
+                registry_.push_back(p);
+                return p;
+            }
+        auto p = std::make_shared<const std::string>(std::move(s));
+        bucket.push_back(p);
+        registry_.push_back(p);
+        return p;
+    }
 
     int depth_{0};  ///< Profundidad de anidamiento de parseValue.
 
@@ -251,7 +276,16 @@ private:
                 if (d == '}') break;
                 if (d != ',') fail("se esperaba ',' o '}'");
             }
-            return store ? obj : JsonValue();
+            if (!store) return JsonValue();
+            // Formato compacto: {"__ref__": N} es la cadena larga número N (por orden de aparición).
+            if (obj.members().size() == 1 && obj.members()[0].first == kRefKey && obj.members()[0].second.isInteger()) {
+                const std::string& n = obj.members()[0].second.text();
+                std::size_t idx = registry_.size();
+                if (n.size() < 15 && n[0] != '-') idx = static_cast<std::size_t>(std::stoull(n));
+                if (idx >= registry_.size()) fail("referencia a una cadena que no existe");
+                return JsonValue::sharedString(registry_[idx]);
+            }
+            return obj;
         }
         if (c == '[') {
             get();
@@ -275,12 +309,18 @@ private:
         }
         if (c == '"') {
             get();
+            // Las cadenas largas se registran (también las que se descartan: una referencia posterior puede apuntar
+            // a una de ellas). El largo es el de los bytes escritos entre las comillas.
+            const std::size_t startOffset = offset_;
             if (!store) {
-                parseString(nullptr);
+                scratch_.clear();
+                parseString(&scratch_);
+                if (offset_ - startOffset - 1 >= kCompactMinBytes) registerLong(std::move(scratch_));
                 return {};
             }
             std::string s;
             parseString(&s);
+            if (offset_ - startOffset - 1 >= kCompactMinBytes) return JsonValue::sharedString(registerLong(std::move(s)));
             return JsonValue::string(std::move(s));
         }
         if (c == 't') {
@@ -312,6 +352,9 @@ private:
     std::vector<char> buf_;
     std::size_t pos_{0}, len_{0}, offset_{0};
     std::vector<std::string> path_;
+    std::string scratch_;  ///< Búfer reutilizado para leer las cadenas que se descartan.
+    std::vector<std::shared_ptr<const std::string>> registry_;  ///< Cadenas largas por ordinal.
+    std::unordered_map<std::size_t, std::vector<std::shared_ptr<const std::string>>> byHash_;  ///< Para compartirlas.
 };
 
 // ---------------------------------------------------------------- escritura
@@ -372,13 +415,38 @@ void dumpString(std::string& out, const std::string& s) {
     out += '"';
 }
 
-void dumpValue(std::string& out, const JsonValue& v, int indent, bool sortKeys) {
+/// Cadenas largas ya escritas (formato compacto): por hash del contenido, su ordinal y un puntero al texto original.
+struct DumpRegistry {
+    std::unordered_map<std::size_t, std::vector<std::pair<std::size_t, const std::string*>>> byHash;
+    std::size_t count{0};
+};
+
+void dumpValue(std::string& out, const JsonValue& v, int indent, bool sortKeys, DumpRegistry* reg) {
     const std::string pad(static_cast<std::size_t>(indent + 2), ' ');
     switch (v.type()) {
         case JsonValue::Type::Null: out += "null"; return;
         case JsonValue::Type::Bool: out += v.toBool() ? "true" : "false"; return;
         case JsonValue::Type::Number: out += v.text(); return;
-        case JsonValue::Type::String: dumpString(out, v.text()); return;
+        case JsonValue::Type::String: {
+            if (!reg) {
+                dumpString(out, v.text());
+                return;
+            }
+            const std::size_t start = out.size();
+            dumpString(out, v.text());
+            if (out.size() - start - 2 < kCompactMinBytes) return;
+            const std::string& s = v.text();
+            auto& bucket = reg->byHash[std::hash<std::string_view>{}(std::string_view(s))];
+            for (const auto& [ordinal, original] : bucket) {
+                if (*original != s) continue;
+                out.resize(start);  // ya escrita: una referencia a la primera aparición
+                out += "{\n" + pad + "\"" + kRefKey + "\": " + std::to_string(ordinal) + "\n" +
+                       std::string(static_cast<std::size_t>(indent), ' ') + "}";
+                return;
+            }
+            bucket.emplace_back(reg->count++, &s);
+            return;
+        }
         case JsonValue::Type::Array: {
             if (v.items().empty()) {
                 out += "[]";
@@ -387,7 +455,7 @@ void dumpValue(std::string& out, const JsonValue& v, int indent, bool sortKeys) 
             out += "[\n";
             for (std::size_t i = 0; i < v.items().size(); ++i) {
                 out += pad;
-                dumpValue(out, v.items()[i], indent + 2, sortKeys);
+                dumpValue(out, v.items()[i], indent + 2, sortKeys, reg);
                 out += i + 1 < v.items().size() ? ",\n" : "\n";
             }
             out += std::string(static_cast<std::size_t>(indent), ' ') + "]";
@@ -407,7 +475,7 @@ void dumpValue(std::string& out, const JsonValue& v, int indent, bool sortKeys) 
                 out += pad;
                 dumpString(out, sorted[i]->first);
                 out += ": ";
-                dumpValue(out, sorted[i]->second, indent + 2, sortKeys);
+                dumpValue(out, sorted[i]->second, indent + 2, sortKeys, reg);
                 out += i + 1 < sorted.size() ? ",\n" : "\n";
             }
             out += std::string(static_cast<std::size_t>(indent), ' ') + "}";
@@ -454,15 +522,16 @@ bool ProjectFile::read(const std::string& path, JsonValue& root, std::string& er
     }
 }
 
-std::string ProjectFile::dump(const JsonValue& value, bool sortKeys) {
+std::string ProjectFile::dump(const JsonValue& value, bool sortKeys, bool compact) {
     std::string out;
-    dumpValue(out, value, 0, sortKeys);
+    DumpRegistry reg;
+    dumpValue(out, value, 0, sortKeys, compact ? &reg : nullptr);
     return out;
 }
 
 bool ProjectFile::write(const std::string& path, const JsonValue& root, bool compressed, int level,
-                        std::string& error) {
-    const std::string text = dump(root);
+                        std::string& error, bool compact) {
+    const std::string text = dump(root, true, compact);
     std::FILE* f = std::fopen(path.c_str(), "wb");
     if (!f) {
         error = "no se pudo escribir " + path;

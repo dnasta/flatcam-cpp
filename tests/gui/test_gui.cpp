@@ -1238,12 +1238,61 @@ TEST(GuiProject, OpensTheUsersProject) {
     EXPECT_GT(drill->plotData().fill.size(), 1000u);
 }
 
+// Formato compacto de proyectos (global_project_compat): el proyecto real de "luz de noche" guardado compacto y en modo
+// compatible da los mismos objetos, y el compacto pesa menos sin comprimir.
+TEST(GuiProject, CompactFormatKeepsTheObjectsAndShrinksTheFile) {
+    const std::string dir = std::string(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/";
+    QTemporaryDir tmp;
+    const QString compact = tmp.filePath("compacto.FlatPrj"), compat = tmp.filePath("compatible.FlatPrj");
+    QStringList names;
+    {
+        App app;
+        ASSERT_TRUE(app.openProject(QString::fromStdString(dir + "luz_de_noche_reducido.FlatPrj")));
+        names = app.collection()->names();
+        app.preferences()->set("global_save_compressed", flatcam::JsonValue::boolean(false));
+        EXPECT_FALSE(app.defaults()["global_project_compat"].toBool(true));  // de fábrica: compacto
+        ASSERT_TRUE(app.saveProject(compact));
+        app.preferences()->set("global_project_compat", flatcam::JsonValue::boolean(true));
+        ASSERT_TRUE(app.saveProject(compat));
+    }
+    EXPECT_LT(QFileInfo(compact).size(), QFileInfo(compat).size());
+    QFile f(compact);
+    ASSERT_TRUE(f.open(QIODevice::ReadOnly));
+    EXPECT_TRUE(f.readAll().contains("__ref__"));
+    f.close();
+    QFile g(compat);
+    ASSERT_TRUE(g.open(QIODevice::ReadOnly));
+    EXPECT_FALSE(g.readAll().contains("__ref__"));
+    g.close();
+    App a, b;
+    ASSERT_TRUE(a.openProject(compact));
+    ASSERT_TRUE(b.openProject(compat));
+    EXPECT_EQ(a.collection()->names(), names);
+    EXPECT_EQ(b.collection()->names(), names);
+    for (const QString& n : names) {
+        auto* ja = dynamic_cast<CNCJobObject*>(a.collection()->byName(n));
+        auto* jb = dynamic_cast<CNCJobObject*>(b.collection()->byName(n));
+        ASSERT_EQ(ja == nullptr, jb == nullptr) << n.toStdString();
+        if (ja) EXPECT_EQ(ja->exportText(), jb->exportText()) << n.toStdString();
+        auto* ga = dynamic_cast<GerberObject*>(a.collection()->byName(n));
+        auto* gb = dynamic_cast<GerberObject*>(b.collection()->byName(n));
+        ASSERT_EQ(ga == nullptr, gb == nullptr) << n.toStdString();
+        if (ga) {
+            EXPECT_EQ(ga->gerber().solidGeometry().size(), gb->gerber().solidGeometry().size()) << n.toStdString();
+            EXPECT_EQ(ga->gerber().apertures().size(), gb->gerber().apertures().size()) << n.toStdString();
+        }
+    }
+}
+
 TEST(GuiProject, SavesAndReopensWhatItOpened) {
     App app;
     const std::string dir = std::string(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/";
     ASSERT_TRUE(app.openProject(QString::fromStdString(dir + "luz_de_noche_reducido.FlatPrj")));
     QTemporaryDir tmp;
     const QString saved = tmp.filePath("copia.FlatPrj");
+    // Para el FlatCAM original (FLATCAM_SAVE_COPY2) se escribe sin referencias: el original no abre el formato compacto.
+    if (qEnvironmentVariableIsSet("FLATCAM_SAVE_COPY2"))
+        app.preferences()->set("global_project_compat", flatcam::JsonValue::boolean(true));
     ASSERT_TRUE(app.saveProject(saved));
     if (qEnvironmentVariableIsSet("FLATCAM_SAVE_COPY2")) QFile::copy(saved, qEnvironmentVariable("FLATCAM_SAVE_COPY2"));
     EXPECT_TRUE(app.ui()->windowTitle().endsWith("copia.FlatPrj"));
@@ -1303,6 +1352,9 @@ TEST(GuiProject, SavesObjectsCreatedInThePort) {
 
     QTemporaryDir tmp;
     const QString saved = tmp.filePath("nuevo.FlatPrj");
+    // Para el FlatCAM original (FLATCAM_SAVE_COPY) se escribe sin referencias: el original no abre el formato compacto.
+    if (qEnvironmentVariableIsSet("FLATCAM_SAVE_COPY"))
+        app.preferences()->set("global_project_compat", flatcam::JsonValue::boolean(true));
     ASSERT_TRUE(app.saveProject(saved));
     // Para verificarlo con el FlatCAM original: tests/tools/check_project_in_original.py.
     if (qEnvironmentVariableIsSet("FLATCAM_SAVE_COPY")) QFile::copy(saved, qEnvironmentVariable("FLATCAM_SAVE_COPY"));

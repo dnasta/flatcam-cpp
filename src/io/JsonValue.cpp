@@ -37,6 +37,13 @@ JsonValue JsonValue::string(std::string s) {
     return v;
 }
 
+JsonValue JsonValue::sharedString(std::shared_ptr<const std::string> s) {
+    JsonValue v;
+    v.type_ = Type::String;
+    v.shared_ = std::move(s);
+    return v;
+}
+
 JsonValue JsonValue::array() {
     JsonValue v;
     v.type_ = Type::Array;
