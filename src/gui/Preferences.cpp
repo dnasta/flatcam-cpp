@@ -451,7 +451,14 @@ std::vector<double> defDias(const std::string& key) {
 PreferencesTab::PreferencesTab(QWidget* parent) : PreferencesTabUIBase(parent) {
     setupUi();
     // La casilla del formato compacto va justo debajo de "Guardar proyecto comprimido": las filas siguientes bajan una.
-    auto* lay = qobject_cast<QGridLayout*>(general_app_group_save_type_cb->parentWidget()->layout());
+    // La casilla está en una grilla anidada dentro del layout vertical del grupo: se busca la que la contiene.
+    QGridLayout* lay = nullptr;
+    if (general_app_group_layout) {
+        for (int i = 0; i < general_app_group_layout->count() && !lay; ++i) {
+            auto* g = qobject_cast<QGridLayout*>(general_app_group_layout->itemAt(i)->layout());
+            if (g && g->indexOf(general_app_group_save_type_cb) >= 0) lay = g;
+        }
+    }
     if (!lay) return;
     int row = 0, col = 0, rs = 0, cs = 0;
     const int idx = lay->indexOf(general_app_group_save_type_cb);

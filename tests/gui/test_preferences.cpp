@@ -83,6 +83,29 @@ TEST(GuiPreferences, CreatesTheDataFilesLikeTheOriginal) {
     EXPECT_EQ(t.p()->value("global_theme").text(), "white");
 }
 
+TEST(GuiPreferences, ProjectCompatCheckboxExistsAndKeepsItsNeighbours) {
+    TempApp t;
+    Preferences* p = t.p();
+    auto* tab = p->tab();
+    ASSERT_NE(tab, nullptr);
+    // La casilla se crea (antes quedaba nula: la grilla está anidada en el layout del grupo) y sigue a su clave.
+    ASSERT_NE(tab->general_app_group_project_compat_cb, nullptr);
+    EXPECT_TRUE(tab->general_app_group_project_compat_cb->isVisibleTo(tab));
+    ASSERT_TRUE(p->formValue("global_project_compat").has_value());
+    EXPECT_FALSE(p->formValue("global_project_compat")->toBool());
+    tab->general_app_group_project_compat_cb->setChecked(true);
+    EXPECT_TRUE(p->formValue("global_project_compat")->toBool());
+    p->readForm();
+    EXPECT_TRUE(p->value("global_project_compat").toBool());
+    // Las demás opciones del grupo siguen leyendo su propia clave (las filas de abajo bajaron una).
+    for (const char* k : {"global_save_compressed", "global_compression_level", "global_autosave",
+                          "global_autosave_timeout"}) {
+        const auto v = p->formValue(k);
+        ASSERT_TRUE(v.has_value()) << k;
+        EXPECT_EQ(js(*v), js(p->value(k))) << k;
+    }
+}
+
 TEST(GuiPreferences, FormMatchesTheOriginalForEveryField) {
     TempApp t;
     Preferences* p = t.p();
