@@ -2132,6 +2132,16 @@ TEST(AuditFixed, Round37ExcEditorChangeDiaFromZeroDoesNotProduceNaN) {
         }
 }
 
+// Ronda 38: cambiar el diámetro de una herramienta por el mismo valor borraba la herramienta entera (el original, también).
+TEST(AuditFixed, Round38ExcEditorChangeDiaToTheSameValueKeepsTheHoles) {
+    ExcEditorModel m;
+    m.add(0.8, excdraw::drill({2.0, 3.0}, 0.8));
+    m.changeDia(0.8, 0.8);
+    const auto out = m.result();
+    ASSERT_EQ(out.size(), 1u);
+    EXPECT_EQ(out[0].drills.size(), 1u);
+}
+
 // Ronda 30: cortar trayectoria con un polígono, un punto y una línea (colección mixta), ids de apertura enormes y un
 // punto de consulta lejísimos del almacén de extremos.
 TEST(AuditFixed, Round30CutpathMixedToolsHugeApertureIdAndFarNearestQuery) {

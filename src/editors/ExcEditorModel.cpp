@@ -334,6 +334,8 @@ std::optional<std::vector<double>> ExcEditorModel::resize(const std::set<double>
 void ExcEditorModel::changeDia(double oldDia, double newDia) {
     EditorStorage* src = storage(oldDia);
     if (!src) return;
+    // Mismo diámetro: el original reinserta las formas en el mismo almacén y después lo borra (la herramienta entera).
+    if (oldDia == newDia) return;
     const auto objs = src->objects();
     if (!olddiaNewdia.count(newDia)) {
         ensure(newDia);
