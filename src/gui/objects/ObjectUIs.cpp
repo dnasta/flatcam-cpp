@@ -1038,18 +1038,25 @@ void GeometryObjectUI::onPpChanged(bool fromBuild) {
     const QString pp = pp_geometry_name_cb->currentText().toLower();
     if (pp == "hpgl") {
         // El plotter no tiene profundidad: sin pasadas múltiples y con cambio de herramienta (SPn).
-        oldPpState_ = mpass_cb->isChecked();
-        oldToolchangeState_ = toolchangeg_cb->isChecked();
+        // Corregido: pasar de hpgl a hpgl (o recargar) no pisa lo guardado con las casillas ya forzadas.
+        if (reproduceOriginalBugs() || !wasHpgl_) {
+            oldPpState_ = mpass_cb->isChecked();
+            oldToolchangeState_ = toolchangeg_cb->isChecked();
+        }
+        wasHpgl_ = true;
         mpass_cb->setChecked(false);
         mpass_cb->setDisabled(true);
         toolchangeg_cb->setChecked(true);
         toolchangeg_cb->setDisabled(true);
     } else {
         // Al abrir el panel (fromBuild) el original ya restauró estos valores antes de cargar los de la herramienta.
-        if (!fromBuild) {
+        // El original las restaura en cada cambio de postprocesador (aunque el anterior no fuera hpgl) y así
+        // apaga la profundidad múltiple y el cambio de herramienta del usuario; corregido: solo al salir de hpgl.
+        if (!fromBuild && (reproduceOriginalBugs() || wasHpgl_)) {
             mpass_cb->setChecked(oldPpState_);
             toolchangeg_cb->setChecked(oldToolchangeState_);
         }
+        wasHpgl_ = false;
         mpass_cb->setDisabled(false);
         toolchangeg_cb->setDisabled(false);
     }

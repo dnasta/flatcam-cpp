@@ -2160,3 +2160,45 @@ TEST(GuiAudit, Round35GerberEditorShortcutsMatchTheOriginal) {
     EXPECT_TRUE(tool(Qt::Key_M, Qt::ShiftModifier).first);
     app.editorToObject(true);
 }
+
+// Ronda 38: Pasta de soldar y Corte con diámetro 0 avisan sin agregar nada; cambiar el postprocesador de la Geometría entre
+// dos que no son hpgl no apaga la profundidad múltiple ni el cambio de herramienta.
+TEST(GuiAudit, Round38ZeroDiameterToolsAndGeometryPostprocessorChange) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    FlatCAMObj* cu = app.openByExtension(kLuz + "B_Cu.gbr");
+    ASSERT_NE(cu, nullptr);
+    app.solderPasteTool->setToolUi();
+    const int rows = app.solderPasteTool->tools_table->rowCount();
+    app.solderPasteTool->addtool_entry->setValue(0.0);
+    app.solderPasteTool->addTool(0.0);
+    EXPECT_EQ(app.solderPasteTool->tools_table->rowCount(), rows);
+
+    FlatCAMObj* edge = app.openByExtension(kLuz + "Edge_Cuts.gbr");
+    ASSERT_NE(edge, nullptr);
+    select(app, edge);
+    app.ui()->cutout_btn->trigger();
+    app.cutoutTool->dia->setValue(0.0);
+    const int objs = app.collection()->objects().size();
+    app.cutoutTool->add_newtool_button->click();
+    EXPECT_EQ(app.collection()->objects().size(), objs);
+
+    app.cutoutTool->dia->setValue(1.2);
+    auto* geo = dynamic_cast<GeometryObject*>(app.cutoutTool->freeformCutout());
+    ASSERT_NE(geo, nullptr);
+    app.ui()->collection_view->setCurrentIndex(app.collection()->indexOf(geo));
+    auto* ui = qobject_cast<GeometryObjectUI*>(app.ui()->properties_scroll_area->widget());
+    ASSERT_NE(ui, nullptr);
+    ui->mpass_cb->setChecked(true);
+    ui->toolchangeg_cb->setChecked(true);
+    ui->pp_geometry_name_cb->setValue("GRBL_11_no_M6");
+    ui->pp_geometry_name_cb->setValue("Marlin");
+    EXPECT_TRUE(ui->mpass_cb->isChecked());
+    EXPECT_TRUE(ui->toolchangeg_cb->isChecked());
+    ui->pp_geometry_name_cb->setValue("hpgl");
+    EXPECT_FALSE(ui->mpass_cb->isChecked());
+    ui->pp_geometry_name_cb->setValue("default");
+    EXPECT_TRUE(ui->mpass_cb->isChecked());
+    EXPECT_TRUE(ui->toolchangeg_cb->isChecked());
+}

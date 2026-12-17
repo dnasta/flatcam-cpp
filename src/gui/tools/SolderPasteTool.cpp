@@ -113,6 +113,10 @@ void SolderPasteTool::buildUi() {
 
 void SolderPasteTool::addTool(double dia) {
     const double d = QString::number(dia > 0 ? dia : addtool_entry->value(), 'f', appDecimals()).toDouble();
+    if (d == 0.0) {  // on_tool_add: un diámetro 0 avisa y no agrega nada
+        app_->ui()->inform("[WARNING_NOTCL] " + tr_("Please enter a tool diameter with non-zero value, in Float format."));
+        return;
+    }
     for (const auto& [uid, v] : tools_)
         if (v == d) {
             app_->ui()->inform("[WARNING_NOTCL] " + tr_("Cancelled. Tool already in Tool Table."));

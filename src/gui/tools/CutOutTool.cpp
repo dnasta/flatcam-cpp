@@ -38,6 +38,11 @@ CutOutTool::CutOutTool(App* app, QWidget* parent) : CutOutToolUIBase(parent), ap
     // números: no encuentra nunca) y deja la herramienta de fábrica (on_tool_default_add: los parámetros del corte de
     // fábrica; el diámetro queda el escrito).
     connect(add_newtool_button, &QPushButton::clicked, this, [this] {
+        if (dia_value() == 0.0) {  // on_tool_add: un diámetro 0 avisa y vuelve sin tocar nada
+            app_->ui()->inform("[WARNING_NOTCL] " +
+                               tr_("Please enter a tool diameter with non-zero value, in Float format."));
+            return;
+        }
         JsonValue dbTool;
         double dia = 0;
         const QString cut = tr_("Cutout");

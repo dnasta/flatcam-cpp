@@ -167,6 +167,7 @@ private:
     int toolAt(int row) const;
     GeometryObject* obj_{nullptr};
     bool optionsLoaded_{false};  ///< Ya se cargaron las opciones del proyecto.
+    bool wasHpgl_{false};             ///< El postprocesador anterior era hpgl (solo entonces se restauran las casillas).
     bool oldPpState_{false};          ///< `old_pp_state`: profundidad múltiple antes de elegir hpgl.
     bool oldToolchangeState_{false};  ///< `old_toolchangeg_state`: cambio de herramienta antes de elegir hpgl.
     double oldCutz_{0};               ///< `old_cutz`: la Z de corte antes de elegir una punta en V.
