@@ -280,6 +280,7 @@ std::optional<std::vector<double>> ExcEditorModel::resize(const std::set<double>
             const ShapeType t = s->geo.type();
             if (t == ShapeType::MultiLineString) {
                 const double f = newDia / selDia;
+                if (!std::isfinite(f)) return std::nullopt;  // selDia 0: ZeroDivisionError en el original
                 geometry.push_back(s->geo.scale(f, f));
             } else if (t == ShapeType::Polygon) {
                 geometry.push_back(resizedSlot(s->geo, newDia));
@@ -339,6 +340,8 @@ void ExcEditorModel::changeDia(double oldDia, double newDia) {
         olddiaNewdia[newDia] = newDia;
     }
     const double f = newDia / oldDia;
+    // Un diámetro viejo de 0 (el original falla con ZeroDivisionError) daría factor infinito y coordenadas NaN.
+    if (!std::isfinite(f)) return;
     for (const auto& s : objs) {
         Shape g;
         if (s->geo.type() == ShapeType::MultiLineString) {

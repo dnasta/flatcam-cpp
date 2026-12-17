@@ -2118,6 +2118,20 @@ TEST(AuditFixed, Round29EmptySlotResizeAndEmptyCentroidDoNotCrash) {
     EXPECT_THROW(empty.representativePoint(), GeometryError);
 }
 
+// Ronda 37: cambiar el diámetro de una herramienta a 0 y después cambiar esa herramienta dejaba agujeros con NaN
+// (factor infinito); el original falla con ZeroDivisionError.
+TEST(AuditFixed, Round37ExcEditorChangeDiaFromZeroDoesNotProduceNaN) {
+    ExcEditorModel m;
+    m.add(1.5, excdraw::drill({2.0, 3.0}, 1.5));
+    m.changeDia(1.5, 0.0);
+    m.changeDia(0.0, 1.1);
+    for (const auto& t : m.result())
+        for (const Point2D& p : t.drills) {
+            EXPECT_TRUE(std::isfinite(p.x));
+            EXPECT_TRUE(std::isfinite(p.y));
+        }
+}
+
 // Ronda 30: cortar trayectoria con un polígono, un punto y una línea (colección mixta), ids de apertura enormes y un
 // punto de consulta lejísimos del almacén de extremos.
 TEST(AuditFixed, Round30CutpathMixedToolsHugeApertureIdAndFarNearestQuery) {
