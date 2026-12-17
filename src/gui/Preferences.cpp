@@ -14,6 +14,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGridLayout>
+#include <QLabel>
+#include <QHBoxLayout>
 #include <QIcon>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -479,14 +481,27 @@ PreferencesTab::PreferencesTab(QWidget* parent) : PreferencesTabUIBase(parent) {
         else lay->addItem(m.item, m.row + 1, m.col, m.rs, m.cs);
         if (m.item->widget()) delete m.item;
     }
-    general_app_group_project_compat_cb = new FCCheckBox(nullptr);
-    general_app_group_project_compat_cb->setText(
-        tr_("Save project compatible with the original FlatCAM"));
-    general_app_group_project_compat_cb->setToolTip(
+    // Una QCheckBox no parte su texto en renglones: en la columna angosta del grupo salía cortado en los 9 idiomas.
+    // La casilla va sin texto y su rótulo es un QLabel con ajuste de línea (buddy: un clic en el rótulo la tilda).
+    const QString compatTip =
         tr_("When unchecked (the default) the project is saved in a compact format: repeated geometry is stored only "
             "once, so the file is much smaller, but the original FlatCAM cannot open it.\nCheck it to write the same "
-            "format as the original FlatCAM."));
-    lay->addWidget(general_app_group_project_compat_cb, row + 1, 0, 1, 2);
+            "format as the original FlatCAM.");
+    auto* holder = new QWidget(nullptr);
+    auto* hl = new QHBoxLayout(holder);
+    hl->setContentsMargins(0, 0, 0, 0);
+    general_app_group_project_compat_cb = new FCCheckBox(nullptr);
+    general_app_group_project_compat_cb->setToolTip(compatTip);
+    auto* compatLabel = new QLabel(tr_("Save project compatible with the original FlatCAM"), holder);
+    compatLabel->setObjectName("general_app_group_project_compat_label");
+    compatLabel->setWordWrap(true);
+    // Dentro de un área con scroll un rótulo con ajuste de línea pide una sola línea de alto: reservar tres.
+    compatLabel->setMinimumHeight(3 * compatLabel->fontMetrics().lineSpacing() + 2);
+    compatLabel->setBuddy(general_app_group_project_compat_cb);
+    compatLabel->setToolTip(compatTip);
+    hl->addWidget(general_app_group_project_compat_cb, 0, Qt::AlignTop);
+    hl->addWidget(compatLabel, 1);
+    lay->addWidget(holder, row + 1, 0, 1, 2);
 }
 
 std::map<std::string, QObject*> PreferencesTab::allMembersByName() const {

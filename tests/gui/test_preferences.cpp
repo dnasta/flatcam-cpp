@@ -1,6 +1,8 @@
 // Tests de las Preferencias (port de FlatCAMDefaults y PreferencesUIManager), contra el original con
 // tests/data/preferences/oracle.json (tests/tools/oracle_preferences.py).
 #include <gtest/gtest.h>
+#include <QCoreApplication>
+#include <QLabel>
 
 #include <QApplication>
 #include <QFile>
@@ -104,6 +106,22 @@ TEST(GuiPreferences, ProjectCompatCheckboxExistsAndKeepsItsNeighbours) {
         ASSERT_TRUE(v.has_value()) << k;
         EXPECT_EQ(js(*v), js(p->value(k))) << k;
     }
+}
+
+TEST(GuiPreferences, ProjectCompatLabelWrapsAndIsNotClipped) {
+    TempApp t;
+    auto* tab = t.p()->tab();
+    ASSERT_NE(tab, nullptr);
+    tab->resize(1000, 700);
+    tab->show();
+    QCoreApplication::processEvents();
+    auto* label = tab->findChild<QLabel*>("general_app_group_project_compat_label");
+    ASSERT_NE(label, nullptr);
+    EXPECT_TRUE(label->wordWrap());
+    // Entero a la vista: el alto que pide con su ancho actual cabe en el que tiene (antes el texto salía cortado).
+    EXPECT_GE(label->height(), label->heightForWidth(label->width()));
+    // Un clic en el rótulo tilda la casilla (buddy).
+    EXPECT_EQ(label->buddy(), tab->general_app_group_project_compat_cb);
 }
 
 TEST(GuiPreferences, FormMatchesTheOriginalForEveryField) {
