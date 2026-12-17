@@ -167,7 +167,7 @@ TEST(GuiAudit, ClearingToolsDeletedWhilePickingTheArea) {
     app.nccTool->deltool_btn->click();
     pickArea(app);
     EXPECT_EQ(app.collection()->objects().size(), objects);
-    EXPECT_TRUE(info(app).contains(tr_("No selected tools in Tool Table."))) << info(app).toStdString();
+    EXPECT_TRUE(info(app).contains(tr_("There are no tools selected in the Tool Table."))) << info(app).toStdString();
 
     select(app, logo);
     app.ui()->paint_btn->trigger();
@@ -2201,4 +2201,17 @@ TEST(GuiAudit, Round38ZeroDiameterToolsAndGeometryPostprocessorChange) {
     ui->pp_geometry_name_cb->setValue("default");
     EXPECT_TRUE(ui->mpass_cb->isChecked());
     EXPECT_TRUE(ui->toolchangeg_cb->isChecked());
+}
+
+// Ronda 40: los mensajes propios del port que antes salían en inglés en los demás idiomas están traducidos.
+TEST(GuiAudit, Round40PortMessagesAreTranslatedInEveryLanguage) {
+    struct Restore {
+        ~Restore() { setLanguage("es"); }
+    } restore;
+    for (const char* lang : {"es", "de", "fr", "it", "pt_BR", "ro", "ru", "tr"}) {
+        ASSERT_TRUE(setLanguage(lang)) << lang;
+        for (const char* k : {"There is no CNCJob object.", "Paint Done.", "Incomplete command",
+                              "There are no tools selected in the Tool Table.", "No shape selected."})
+            EXPECT_NE(tr_(k), QString(k)) << lang << ": " << k;
+    }
 }

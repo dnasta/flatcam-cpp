@@ -293,5 +293,35 @@
   "ro": "Când este debifată (implicit), proiectul este salvat într-un format compact: geometria repetată este stocată o singură dată, deci fișierul este mult mai mic, dar FlatCAM original nu îl poate deschide.\nBifează pentru a scrie același format ca FlatCAM original.",
   "ru": "Если флажок снят (по умолчанию), проект сохраняется в компактном формате: повторяющаяся геометрия хранится один раз, поэтому файл намного меньше, но оригинальный FlatCAM его не откроет.\nУстановите флажок, чтобы записывать тот же формат, что и оригинальный FlatCAM.",
   "tr": "İşaretli değilken (varsayılan) proje kompakt bir biçimde kaydedilir: tekrarlanan geometri yalnızca bir kez saklanır, bu yüzden dosya çok daha küçüktür ancak orijinal FlatCAM onu açamaz.\nOrijinal FlatCAM ile aynı biçimi yazmak için işaretleyin."
+ },
+ "There is no CNCJob object.": {
+  "es": "No hay ningún objeto CNCJob.",
+  "de": "Es gibt kein CNCJob-Objekt.",
+  "fr": "Il n'y a aucun objet CNCJob.",
+  "it": "Non c'è nessun oggetto CNCJob.",
+  "pt_BR": "Não há nenhum objeto CNCJob.",
+  "ro": "Nu există niciun obiect CNCJob.",
+  "ru": "Нет объекта CNCJob.",
+  "tr": "CNCJob nesnesi yok."
+ },
+ "Paint Done.": {
+  "es": "Pintado terminado.",
+  "de": "Malen abgeschlossen.",
+  "fr": "Peinture terminée.",
+  "it": "Pittura completata.",
+  "pt_BR": "Pintura concluída.",
+  "ro": "Pictarea s-a terminat.",
+  "ru": "Закраска завершена.",
+  "tr": "Boyama tamamlandı."
+ },
+ "Incomplete command": {
+  "es": "Comando incompleto",
+  "de": "Unvollständiger Befehl",
+  "fr": "Commande incomplète",
+  "it": "Comando incompleto",
+  "pt_BR": "Comando incompleto",
+  "ro": "Comandă incompletă",
+  "ru": "Неполная команда",
+  "tr": "Eksik komut"
  }
 }

@@ -478,7 +478,7 @@ void GrbEditor::newTool(const QString& name) {
             for (const auto& s : model_.selected)
                 if (const auto c = model_.codeOf(s))
                     if (std::find(t->codes.begin(), t->codes.end(), *c) == t->codes.end()) t->codes.push_back(*c);
-        ui->inform(model_.selected.empty() ? "[WARNING_NOTCL] " + tr_("Cancelled. No shape selected.")
+        ui->inform(model_.selected.empty() ? "[WARNING_NOTCL] " + tr_("No shape selected.")
                                            : tr_("Click on reference location ..."));
     }
     tool_ = std::move(t);

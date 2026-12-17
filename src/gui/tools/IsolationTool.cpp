@@ -404,7 +404,7 @@ std::vector<FlatCAMObj*> IsolationTool::runIsolation(GerberObject* grb, const st
     for (int id : idsIn)
         if (tools_.count(id)) ids.push_back(id);
     if (ids.empty()) {
-        app_->ui()->inform("[ERROR_NOTCL] " + tr_("No selected tools in Tool Table."));
+        app_->ui()->inform("[ERROR_NOTCL] " + tr_("There are no tools selected in the Tool Table."));
         return {};
     }
     std::vector<FlatCAMObj*> created;
