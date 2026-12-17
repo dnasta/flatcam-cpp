@@ -774,6 +774,46 @@ TEST(AuditFixed, MultiDepthPassesWithExclusionAreasDoNotRapidAtDepth) {
     EXPECT_EQ(rapidsBelowZero(fix.gcode()), 0);
 }
 
+// Ronda 40: el rápido al comienzo del corte extra es plano en el original (sin `travel_coordinates`): en modo original no
+// debe aparecer la subida a la Z del área de exclusión que antes se agregaba (partiendo de un punto obsoleto).
+TEST(AuditFixed, Round40ExtraCutRapidIsFlatInOriginalMode) {
+    const ShapeList g{Shape::lineString({{-3.875, -2.174}, {-8.018, 3.239}}),
+                      Shape::fromWkt("LINEARRING (-0.7 -10.3543, -7.2095 -2.65, -12.91 -10.35, -7.2 -13.7647, -0.7 -10.3543)")};
+    GeometryJobSettings js;
+    js.preprocessor = "default";
+    GeometryToolSettings& t = js.toolSettings;
+    t.toolDia = 1;
+    t.cutZ = -1.5;
+    t.travelZ = 2;
+    t.startZ = 0.7;
+    t.feedrate = 100;
+    t.feedrateZ = 50;
+    t.feedrateRapid = 1000;
+    t.toolchangeZ = 15;
+    t.endZ = 15;
+    t.extracut = true;
+    t.extracutLength = 2.73;
+    js.order = DrillOrder::FileOrder;
+    ExclusionArea a;
+    a.shape = Shape::fromWkt("POLYGON ((-6.6 -1.3697, -12.53 6.3056, -17.8079 -1.4, -12.5316 -5.1, -6.6 -1.3697))");
+    a.strategy = "over";
+    a.overZ = 4.3;
+    js.exclusionAreas.push_back(a);
+    CncJob withArea, without;
+    ASSERT_TRUE(withArea.generateFromGeometry(g, js)) << withArea.lastError();
+    GeometryJobSettings plain = js;
+    plain.exclusionAreas.clear();
+    ASSERT_TRUE(without.generateFromGeometry(g, plain));
+    auto count = [](const std::string& s, const std::string& k) {
+        std::size_t n = 0;
+        for (auto pos = s.find(k); pos != std::string::npos; pos = s.find(k, pos + 1)) ++n;
+        return n;
+    };
+    // El área solo cruza el rápido al corte extra: en el original no hay ninguna subida a su Z.
+    EXPECT_EQ(count(without.gcode(), "Z4.3000"), 0u);
+    EXPECT_EQ(count(withArea.gcode(), "G00 Z4.3000"), count(without.gcode(), "G00 Z4.3000"));
+}
+
 TEST(AuditFixed, TinyDepthPerPassIsAnErrorInsteadOfHanging) {
     // Una profundidad por pasada ínfima (Tcl -dpp, un proyecto) colgaba el programa o escribía gigas de G-code; con
     // menos de un nanómetro el taladrado no terminaba nunca. Más de 10000 pasadas es un error (en los dos modos).

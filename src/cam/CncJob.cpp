@@ -581,6 +581,14 @@ std::string travelTo(GeoContext& c, double x, double y) {
     return exclusionTravel(c.pp, c.p, c.areas, from, {x, y}, c.ts.toolDia, c.inches, c.ts.travelZ);
 }
 
+/// El rápido al comienzo del corte extra (`linear2gcode_extra`): el original emite un `rapid_code` plano, sin
+/// `travel_coordinates` (no rodea las áreas de exclusión). Corregido: viaja como el resto, desde donde está la fresa.
+std::string extraTravelTo(GeoContext& c, double x, double y) {
+    if (!reproduceOriginalBugs()) return travelTo(c, x, y);
+    c.toolAt = Point2D{x, y};
+    return exclusionTravel(c.pp, c.p, nullptr, c.oldPoint, {x, y}, c.ts.toolDia, c.inches, c.ts.travelZ);
+}
+
 /// Baja a la Z de corte: avance Z, bajada y avance de trabajo. Como en el original, solo `down_code` recibe la Z de la
 /// pasada (`z_cut=...`); en las demás llamadas `z_cut` es el del trabajo.
 std::string plunge(GeoContext& c, double x, double y, double zCut) {
@@ -668,7 +676,7 @@ std::string linear2gcodeExtra(GeoContext& c, const std::vector<Point2D>& line, d
     if (extraLen == 0.0) {
         const std::vector<Point2D> extra{path.back(), path.front(), path.at(1)};
         g += liftKw(c, prev.x, prev.y);
-        g += travelTo(c, extra[0].x, extra[0].y);
+        g += extraTravelTo(c, extra[0].x, extra[0].y);
         g += plunge(c, extra[0].x, extra[0].y, zCut);
         for (std::size_t i = 1; i < extra.size(); ++i) {
             g += linearTo(c, extra[i].x, extra[i].y);
@@ -681,7 +689,7 @@ std::string linear2gcodeExtra(GeoContext& c, const std::vector<Point2D>& line, d
         const double startLength = length - (extraLen * 0.5);
         std::vector<Point2D> extra = target.substring(startLength, length).coordinates();
         g += liftKw(c, prev.x, prev.y);
-        g += travelTo(c, extra[0].x, extra[0].y);
+        g += extraTravelTo(c, extra[0].x, extra[0].y);
         g += plunge(c, extra[0].x, extra[0].y, zCut);
         for (std::size_t i = 1; i < extra.size(); ++i) {
             g += linearTo(c, extra[i].x, extra[i].y);
