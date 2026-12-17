@@ -2142,6 +2142,29 @@ TEST(AuditFixed, Round38ExcEditorChangeDiaToTheSameValueKeepsTheHoles) {
     EXPECT_EQ(out[0].drills.size(), 1u);
 }
 
+// Ronda 39: una ranura G85 sin X o Y toma la coordenada de la ranura anterior (modal, `slot_current_x/y` del original) y
+// una región Gerber degenerada de 3 coordenadas (primera = última) no tumba el archivo (Shapely 1.8 rellena a 4).
+TEST(AuditFixed, Round39ModalSlotCoordinatesAndDegenerateRegion) {
+    for (bool bugs : {true, false}) {
+        OriginalBugsScope scope(bugs);
+        ExcellonOptions opt;
+        opt.zeros = "T";
+        opt.excellonUnits = "METRIC";
+        Excellon ex(opt);
+        ASSERT_TRUE(ex.parseLines({"M48", "METRIC,TZ", "T1C1.0", "%", "T1", "X1.0Y1.0G85X5.0Y1.0", "Y2.0G85Y3.0",
+                                   "X7.0Y7.0G85X8.0", "M30"}))
+            << bugs;
+        std::size_t slots = 0;
+        for (const auto& [id, t] : ex.drillTools()) slots += t.slots.size();
+        EXPECT_EQ(slots, 3u) << bugs;
+
+        Gerber g;
+        ASSERT_TRUE(g.parseLines({"%FSLAX46Y46*%", "%MOMM*%", "%ADD10C,0.2*%", "D10*", "X0Y0D02*", "X5000000Y0D01*",
+                                  "G36*", "X0Y5000000D02*", "X5000000Y5000000D01*", "X0Y5000000D01*", "G37*", "M02*"}))
+            << bugs;
+    }
+}
+
 // Ronda 30: cortar trayectoria con un polígono, un punto y una línea (colección mixta), ids de apertura enormes y un
 // punto de consulta lejísimos del almacén de extremos.
 TEST(AuditFixed, Round30CutpathMixedToolsHugeApertureIdAndFarNearestQuery) {

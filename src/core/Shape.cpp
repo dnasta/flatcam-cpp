@@ -78,6 +78,12 @@ GEOSCoordSequence* makeSeq(const std::vector<Point2D>& pts, bool closeRing) {
 }
 
 GEOSGeometry* makeRing(const std::vector<Point2D>& pts) {
+    // Shapely 1.8 rellena un anillo ya cerrado de 3 coordenadas a 4 (repite la última): queda degenerado, sin área.
+    if (pts.size() == 3 && pts.front() == pts.back()) {
+        std::vector<Point2D> padded = pts;
+        padded.push_back(pts.back());
+        return makeRing(padded);
+    }
     // Igual que Shapely: un anillo cerrado necesita al menos 4 coordenadas (o ninguna, si es vacío).
     const bool needClose = !pts.empty() && pts.front() != pts.back();
     const std::size_t total = pts.size() + (needClose ? 1 : 0);

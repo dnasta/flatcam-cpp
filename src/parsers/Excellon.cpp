@@ -198,6 +198,7 @@ bool Excellon::parseLines(const std::vector<std::string>& elines) {
     std::optional<int> currentTool;
     bool inHeader = false, headerless = false;
     std::optional<double> currentX, currentY;
+    std::optional<double> slotCurX, slotCurY;  // slot_current_x/y: se arrastran entre líneas G85 (coordenadas modales)
     std::optional<double> slotStartX, slotStartY, slotStopX, slotStopY;
     int nameTool = 0;
     bool allegroWarning = false, lineUnitsFound = false;
@@ -354,7 +355,6 @@ bool Excellon::parseLines(const std::vector<std::string>& elines) {
                         if (mc->y) { y = conv(mc->y); curY = y; } else { y = curY; }
                         return true;
                     };
-                    std::optional<double> slotCurX, slotCurY;
                     for (const bool period : {false, true}) {
                         std::optional<double> sx, sy, ex, ey;
                         if (!parsePair(period, startPart, sx, sy, slotCurX, slotCurY)) continue;
