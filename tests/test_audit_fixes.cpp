@@ -36,6 +36,7 @@
 #include "tools/CutOut.h"
 #include "tools/QrCode.h"
 #include "tools/Fiducials.h"
+#include "tools/CornerMarkers.h"
 #include "editors/GeoEditorModel.h"
 #include "editors/GrbEditorModel.h"
 #include "tools/PunchGerber.h"
@@ -2397,4 +2398,31 @@ TEST(AuditFixed, Round41NoToolchangeHeaderAndTotalDrillsLikeTheOriginal) {
         EXPECT_EQ(job.startGcode().find("(Tool: 1 -> Dia"), std::string::npos);
         EXPECT_NE(job.startGcode().find("(Tool: 2 -> Dia: 1.0)"), std::string::npos);
     }
+}
+
+// Fiduciales automáticos con un margen negativo que se come la caja: el engrosado es vacío, sus límites son `()` y el
+// original falla al desempacar `x0, y0, x1, y1`. Antes el port devolvía puntos (la caja sin margen) y creaba fiduciales.
+TEST(AuditFixed, Round43FiducialAutoPointsWithAMarginThatEatsTheBoxAreEmpty) {
+    const BoundingBox b{0, 0, 10, 4};
+    EXPECT_TRUE(fiducialAutoPoints(b, -2.5, "up", 4, 64).empty());      // más que la mitad del alto
+    EXPECT_TRUE(fiducialAutoPoints(b, -100.0, "down", 4, 64).empty());
+    EXPECT_EQ(fiducialAutoPoints(b, -1.0, "up", 4, 64).size(), 3u);    // un margen razonable sigue andando
+}
+
+// Marcas de esquina con grosor o largo 0: el original (add_corners_geo con el export_gerber real) crea igual el Gerber, con
+// los trazos de seguimiento y sin cobre nuevo (grosor 0) o con puntos (largo 0); el port hace lo mismo.
+TEST(AuditFixed, Round43CornerMarkersDegenerateSizesLikeTheOriginal) {
+    Gerber g;
+    ASSERT_TRUE(g.parseFile(std::string(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-Edge_Cuts.gbr"));
+    const CornerSelection all{true, true, true, true};
+    struct Case { double thick, length, margin; std::size_t solid; };
+    for (const Case& c : {Case{0.0, 3.0, 0.0, 1}, Case{0.1, 0.0, 0.0, 5}, Case{1.0, 1.0, 0.5, 5}}) {
+        SCOPED_TRACE(std::to_string(c.thick) + " " + std::to_string(c.length));
+        const ShapeList lines = cornerLines(g.bounds(), all, false, c.thick, c.length, c.margin);
+        ASSERT_EQ(lines.size(), 8u);
+        const CornersGerber r = addCornerMarkers(g, lines, c.thick);
+        EXPECT_EQ(r.solid.size(), c.solid);
+        EXPECT_EQ(r.follow.size(), g.followGeometry().size() + 8);
+    }
+    EXPECT_EQ(cornerDrills(g.bounds(), all, 0.0, 0.0).size(), 4u);  // los taladros no dependen del grosor
 }

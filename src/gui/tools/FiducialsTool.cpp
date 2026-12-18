@@ -118,6 +118,11 @@ void FiducialsTool::addFiducials() {
         const QRectF b = grb_->bounds();
         points_ = fiducialAutoPoints({b.left(), b.top(), b.right(), b.bottom()}, margin, secPosition_.toStdString(),
                                      appDecimals(), defInt("gerber_circle_steps", 64));
+        if (points_.empty()) {  // margen negativo mayor que la mitad de la placa: el original falla al desempacar los límites
+            app_->ui()->inform("[ERROR_NOTCL] " + tr_("Failed."));
+            setPicking(false);
+            return;
+        }
         // '(%.*f, %.*f)' del punto sin redondear: el mismo texto que el punto redondeado.
         const int dec = appDecimals();
         auto txt = [dec](const Point2D& p) {

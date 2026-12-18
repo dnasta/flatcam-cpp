@@ -30,7 +30,13 @@ Shape square(double xc, double yc, double side) {
 
 std::vector<Point2D> fiducialAutoPoints(const BoundingBox& b, double margin, const std::string& second, int decimals,
                                         int steps) {
-    const BoundingBox r = Shape::box(b.xmin, b.ymin, b.xmax, b.ymax).buffer(margin, steps, JoinStyle::Mitre).bounds().value_or(b);
+    const Shape buffered = Shape::box(b.xmin, b.ymin, b.xmax, b.ymax).buffer(margin, steps, JoinStyle::Mitre);
+    // Con un margen negativo que se come toda la caja el engrosado es vacío y sus límites son `()`: el original falla al
+    // desempacar `x0, y0, x1, y1`. No hay puntos que devolver (antes salían los de la caja sin margen o el (0, 0)).
+    if (buffered.isEmpty()) return {};
+    const auto bb = buffered.bounds();
+    if (!bb) return {};
+    const BoundingBox r = *bb;
     std::vector<Point2D> pts{{roundPy(r.xmin, decimals), roundPy(r.ymin, decimals)},
                              {roundPy(r.xmax, decimals), roundPy(r.ymax, decimals)}};
     if (second == "up") pts.push_back({roundPy(r.xmin, decimals), roundPy(r.ymax, decimals)});
