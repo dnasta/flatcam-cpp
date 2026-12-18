@@ -47,6 +47,7 @@
 #include "core/GeometryError.h"
 #include "tools/Subtract.h"
 #include "parsers/Gerber.h"
+#include "golden_drill.h"
 
 using namespace flatcam;
 
@@ -2325,5 +2326,75 @@ TEST(AuditFixed, Round33ExcellonWithUtf8BomKeepsItsDrills) {
     {
         flatcam::OriginalBugsScope orig(true);
         EXPECT_LT(area(bom), plain * 0.01);  // como el original
+    }
+}
+
+// Ronda 41: la cabecera y el bloque de cambio de herramienta del taladrado de ToolDrilling.on_cnc_button_click.
+namespace {
+Excellon loadDrillForRound41() {
+    ExcellonOptions opt;
+    opt.zeros = "T";
+    opt.excellonUnits = "METRIC";
+    Excellon ex(opt);
+    EXPECT_TRUE(ex.parseFile(std::string(FLATCAM_TEST_DATA_DIR) + "/PCB principal-Drill.drl"));
+    ex.mirror(Axis::Y, {0, 0});
+    return ex;
+}
+
+/// Los ajustes de golden_drill con solo las herramientas elegidas en `tools` (el resto queda en `headerTools`).
+DrillJobSettings partialDrillSettings(bool toolchange) {
+    DrillJobSettings s = golden_drill::settings();
+    s.headerTools = s.tools;
+    for (auto it = s.tools.begin(); it != s.tools.end();) {
+        if (std::find(golden_drill::kPartialSel.begin(), golden_drill::kPartialSel.end(), it->first) ==
+            golden_drill::kPartialSel.end())
+            it = s.tools.erase(it);
+        else
+            ++it;
+    }
+    s.toolchange = toolchange;
+    return s;
+}
+}  // namespace
+
+// Con una selección parcial el original le pasa TODAS las herramientas del Excellon al generador: la cabecera lista las de
+// todas (solo "Tools Offset" lleva las elegidas). Idéntico al original ejecutado (golden_drill, oracle_drill.py).
+TEST(AuditFixed, Round41PartialSelectionHeaderListsEveryToolLikeTheOriginal) {
+    const Excellon ex = loadDrillForRound41();
+    flatcam::OriginalBugsScope orig(true);
+    CncJob job(partialDrillSettings(true));
+    ASSERT_TRUE(job.generateFromExcellon(ex)) << job.lastError();
+    EXPECT_EQ(job.startGcode(), golden_drill::kPartialStart);
+    ASSERT_EQ(job.toolGcodes().size(), golden_drill::kPartialTools.size());
+    for (std::size_t i = 0; i < job.toolGcodes().size(); ++i)
+        EXPECT_EQ(job.toolGcodes()[i], golden_drill::kPartialTools[i]) << i;
+    EXPECT_NE(job.startGcode().find("(Tool: 1 -> Dia: 0.8)"), std::string::npos);
+    EXPECT_NE(job.startGcode().find("(Tool: 4 -> Z_Move: 2)"), std::string::npos);
+}
+
+// Sin cambio de herramienta el original imprime igual "Z Toolchange" y "X,Y Toolchange" en la cabecera y el bloque de cambio
+// dice "Total drills for tool T2 = <total de las elegidas>" (una sola fila en `Tools_in_use`).
+TEST(AuditFixed, Round41NoToolchangeHeaderAndTotalDrillsLikeTheOriginal) {
+    const Excellon ex = loadDrillForRound41();
+    {
+        flatcam::OriginalBugsScope orig(true);
+        CncJob job(partialDrillSettings(false));
+        ASSERT_TRUE(job.generateFromExcellon(ex)) << job.lastError();
+        EXPECT_EQ(job.startGcode(), golden_drill::kNoToolchangeStart);
+        ASSERT_EQ(job.toolGcodes().size(), golden_drill::kNoToolchangeTools.size());
+        EXPECT_EQ(job.toolGcodes()[0], golden_drill::kNoToolchangeTools[0]);
+        EXPECT_NE(job.startGcode().find("(Z Toolchange: 19.0 mm)"), std::string::npos);
+        EXPECT_NE(job.toolGcodes()[0].find("Total drills for tool T2 = 98)"), std::string::npos);
+    }
+    {
+        // Corregido: el total de agujeros vale igual (es lo que se taladra con esa herramienta); la cabecera solo lista las
+        // herramientas elegidas y no imprime el cambio de herramienta con la casilla apagada.
+        flatcam::OriginalBugsScope fixed(false);
+        CncJob job(partialDrillSettings(false));
+        ASSERT_TRUE(job.generateFromExcellon(ex)) << job.lastError();
+        EXPECT_NE(job.toolGcodes()[0].find("Total drills for tool T2 = 98)"), std::string::npos);
+        EXPECT_EQ(job.startGcode().find("Z Toolchange"), std::string::npos);
+        EXPECT_EQ(job.startGcode().find("(Tool: 1 -> Dia"), std::string::npos);
+        EXPECT_NE(job.startGcode().find("(Tool: 2 -> Dia: 1.0)"), std::string::npos);
     }
 }

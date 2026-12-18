@@ -136,6 +136,11 @@ struct DrillJobSettings {
     /// por número de herramienta.
     std::vector<int> toolOrder;
     std::map<int, DrillToolSettings> tools;   ///< Parámetros por número de herramienta (la clave es el número del Excellon).
+    /// Parámetros de TODAS las herramientas del Excellon (`excellon_tools`), también las no elegidas. El original le pasa
+    /// todas a `excellon_tool_gcode_gen` y la cabecera lista las de todas (diámetro, avances, Z de corte, profundidad y
+    /// Z de viaje; solo "Tools Offset" lleva las elegidas). Se usa solo reproduciendo los errores del original
+    /// (@ref reproduceOriginalBugs); corregido, la cabecera lista las elegidas. Vacío: solo las de @ref tools.
+    std::map<int, DrillToolSettings> headerTools;
 };
 
 /**

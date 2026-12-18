@@ -663,15 +663,18 @@ FlatCAMObj* DrillingTool::generateCnc() {
     Excellon renumbered = excellon_->excellon().renumbered(tableOrder_);
     for (std::size_t pos = 0; pos < tableOrder_.size(); ++pos) {
         const int id = tableOrder_[pos];
-        if (std::find(sel.begin(), sel.end(), id) == sel.end()) continue;
         const int newId = static_cast<int>(pos) + 1;
+        // excellon_tools del original son todas las herramientas: la cabecera del G-code las lista a todas (con los
+        // errores del original), también las no elegidas.
+        if (storage_.count(id)) js.headerTools[newId] = storage_.at(id).s;
+        if (diaOverride_.count(id)) renumbered.setToolDiameter(newId, toolDia(id));
+        if (std::find(sel.begin(), sel.end(), id) == sel.end()) continue;
         js.toolOrder.push_back(newId);
         js.tools[newId] = storage_.at(id).s;
         const ExcellonTool& t = excellon_->excellon().drillTools().at(id);
         CncToolRow row;
         row.tool = newId;
         row.dia = toolDia(id);
-        if (diaOverride_.count(id)) renumbered.setToolDiameter(newId, row.dia);
         // create_drill_points: con "Taladrar ranuras" (de la herramienta) cada ranura pasa a ser una fila de agujeros.
         const ToolData& d = storage_.at(id);
         std::vector<Point2D> converted;

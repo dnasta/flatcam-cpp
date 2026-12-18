@@ -277,18 +277,43 @@ PreprocessorParams CncJob::drillParams(const DrillJobSettings& s, int tool, cons
         p.options.ymax = PyNumber(bounds->ymax);
     }
     p.options.type = "Excellon";
+    // ToolDrilling.on_cnc_button_click llama siempre a `excellon_tool_gcode_gen(..., toolchange=True)`: la cabecera
+    // imprime "Z Toolchange" y "X,Y Toolchange" aunque la casilla de cambio de herramienta esté apagada. Corregido (la
+    // casilla manda) solo se imprimen con ella.
+    if (reproduceOriginalBugs()) p.toolchange = true;
     for (const DrillToolSummary& t : tools) {
-        if (!s.tools.count(t.id)) continue;
-        const DrillToolSettings& st = s.tools.at(t.id);
-        if (t.drills > 0) p.options.toolsInUse.push_back(ToolInUse{t.id, PyNumber(t.dia), t.drills, t.slots});
-        p.excTools.push_back(ExcToolInfo{t.id, PyNumber(t.dia), st.feedrateZ, st.feedrateRapid, st.cutZ, st.offsetZ,
-                                         st.depthPerPass, st.travelZ});
-        if (t.drills > 0) {
+        const DrillToolSettings* st = nullptr;
+        const bool chosen = s.tools.count(t.id) > 0;
+        if (chosen) {
+            st = &s.tools.at(t.id);
+        } else if (reproduceOriginalBugs()) {
+            // exc_tools del original son todas las herramientas del Excellon, no solo las elegidas.
+            const auto it = s.headerTools.find(t.id);
+            if (it != s.headerTools.end()) st = &it->second;
+        }
+        if (!st) continue;
+        if (chosen && t.drills > 0) p.options.toolsInUse.push_back(ToolInUse{t.id, PyNumber(t.dia), t.drills, t.slots});
+        p.excTools.push_back(ExcToolInfo{t.id, PyNumber(t.dia), st->feedrateZ, st->feedrateRapid, st->cutZ, st->offsetZ,
+                                         st->depthPerPass, st->travelZ});
+        if (chosen && t.drills > 0) {
             ExcToolInfo cnc;
             cnc.tool = t.id;
-            cnc.offsetZ = st.offsetZ;
+            cnc.offsetZ = st->offsetZ;
             p.excCncTools.push_back(cnc);
         }
+    }
+    // Sin cambio de herramienta todo se taladra con la primera herramienta: el original reemplaza `Tools_in_use` por
+    // una sola fila (la usada, su diámetro y el TOTAL de agujeros y ranuras de las elegidas) y el bloque de cambio
+    // imprime "Total drills for tool T1 = <total>".
+    if (!s.toolchange && !p.options.toolsInUse.empty()) {
+        int drills = 0, slots = 0;
+        for (const ToolInUse& u : p.options.toolsInUse) {
+            drills += u.drills;
+            slots += u.slots;
+        }
+        PyNumber dia = p.toolC;
+        ToolInUse used{tool, dia, drills, slots};
+        p.options.toolsInUse.assign(1, used);
     }
     return p;
 }
