@@ -63,6 +63,10 @@ def pair(en, other, pairs):
         pairs[en][other] += 1
 
 
+with open(os.path.join(HERE, "translation_fixes.json"), encoding="utf-8") as _fh:
+    TRANSLATION_FIXES = {k: v for k, v in json.load(_fh).items() if not k.startswith("_")}
+
+
 def main():
     dumps = sys.argv[1]
     os.makedirs(OUT, exist_ok=True)
@@ -91,6 +95,12 @@ def main():
                 msg[k] = tr[lang]
         # Los mensajes del port con %1, %2... que el núcleo arma con un valor adentro (tr_ los reconoce por la forma).
         patterns = sorted(k for k in port if not k.startswith("_") and "%1" in k and port[k].get("pattern"))
+        fx = TRANSLATION_FIXES.get(lang, {})
+        for k, v in fx.items():  # textos pegados del original (translation_fixes.json)
+            if k in ui:
+                ui[k] = v
+            if k in msg or k not in ui:
+                msg[k] = v
         data = {"code": lang, "name": name, "patterns": patterns, "ui": dict(sorted(ui.items())),
                 "msg": dict(sorted(msg.items()))}
         with open(os.path.join(OUT, lang + ".json"), "w", encoding="utf-8") as fh:

@@ -2204,6 +2204,31 @@ TEST(GuiAudit, Round38ZeroDiameterToolsAndGeometryPostprocessorChange) {
 }
 
 // Ronda 40: los mensajes propios del port que antes salían en inglés en los demás idiomas están traducidos.
+// Ronda 43: textos del original con dos traducciones pegadas ("Eliminar todosEliminar taladro") y la frase del cuadro
+// "Aplicar idioma" con el verbo al final (alemán, turco: lleva %1).
+TEST(GuiAudit, Round43GluedTranslationsAreFixedAndLanguageQuestionHasPlaceholder) {
+    struct Restore {
+        ~Restore() { setLanguage("es"); }
+    } restore;
+    ASSERT_TRUE(setLanguage("es"));
+    EXPECT_EQ(trUi_("Delete All"), QString("Eliminar todos"));
+    EXPECT_EQ(trUi_("Extension:"), QString("Extensión:"));
+    EXPECT_EQ(trUi_("Around"), QString("Alrededor"));
+    ASSERT_TRUE(setLanguage("de"));
+    EXPECT_EQ(trUi_("<b>Alignment Type:</b>"), QString("<b>Ausrichtungstyp:</b>"));
+    EXPECT_EQ(tr_("Alignment Type"), QString("Ausrichtungstyp"));
+    EXPECT_EQ(trUi_("Laser_lines"), QString("Laserlinien"));
+    EXPECT_EQ(trUi_("Normal"), QString("Normal"));
+    for (const char* lang : {"de", "tr"}) {
+        ASSERT_TRUE(setLanguage(lang)) << lang;
+        EXPECT_TRUE(tr_("Are you sure do you want to change the current language to").contains("%1")) << lang;
+    }
+    ASSERT_TRUE(setLanguage("it"));
+    EXPECT_EQ(tr_("Region"), QString("Regione"));
+    ASSERT_TRUE(setLanguage("pt_BR"));
+    EXPECT_EQ(trUi_("Calculate Bounds Values"), QString("Calcular valores de limites"));
+}
+
 TEST(GuiAudit, Round40PortMessagesAreTranslatedInEveryLanguage) {
     struct Restore {
         ~Restore() { setLanguage("es"); }
@@ -2214,4 +2239,23 @@ TEST(GuiAudit, Round40PortMessagesAreTranslatedInEveryLanguage) {
                               "There are no tools selected in the Tool Table.", "No shape selected."})
             EXPECT_NE(tr_(k), QString(k)) << lang << ": " << k;
     }
+}
+
+// Fiduciales automáticos con un margen negativo que se come toda la placa: no se crea nada (el original falla al desempacar
+// los límites vacíos); antes salían fiduciales en el origen.
+TEST(GuiAudit, Round43AutoFiducialsWithAMarginLargerThanTheBoardCreateNothing) {
+    OriginalBugsScope fixed(false);
+    AutoAccept accept;
+    App app;
+    FlatCAMObj* cu = app.openByExtension(kLuz + "B_Cu.gbr");
+    select(app, cu);
+    app.ui()->fiducials_btn->trigger();
+    app.fiducialsTool->mode_radio->setValue(QString("auto"));
+    app.fiducialsTool->margin_entry->setValue(-5000.0);
+    const std::size_t before = app.collection()->objects().size();
+    const double area = static_cast<GerberObject*>(cu)->gerber().solidGeometry().size();
+    app.fiducialsTool->addFiducials();
+    EXPECT_EQ(app.collection()->objects().size(), before);
+    EXPECT_EQ(static_cast<GerberObject*>(cu)->gerber().solidGeometry().size(), static_cast<std::size_t>(area));
+    EXPECT_FALSE(app.fiducialsTool->isPicking());
 }

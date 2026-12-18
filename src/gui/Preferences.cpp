@@ -979,8 +979,11 @@ bool Preferences::onLanguageApply() {
     if (!autoAnswer_) {
         QMessageBox box;
         box.setText(tr_("The application will restart."));
-        box.setInformativeText(QString("%1 %2?").arg(tr_("Are you sure do you want to change the current language to"),
-                                                      name));
+        // Como el original ("... to" + " %s?"), salvo que la traducción traiga %1 donde va el idioma (alemán, turco: el
+        // verbo va al final de la frase).
+        QString question = tr_("Are you sure do you want to change the current language to");
+        box.setInformativeText(question.contains("%1") ? question.replace("%1", name)
+                                                       : QString("%1 %2?").arg(question, name));
         box.setWindowTitle(tr_("Apply Language") + " ...");
         box.setWindowIcon(QIcon(":/images/language32.png"));
         box.setIcon(QMessageBox::Question);

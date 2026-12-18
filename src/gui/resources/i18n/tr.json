@@ -2261,7 +2261,7 @@
 "Applying Skew": "Eğriltme işlemi uygulanıyor",
 "Appying Rotate": "Döndürme işlemi uygulanıyor",
 "Arc": "Yay",
-"Are you sure do you want to change the current language to": "Mevcut dili değiştirmek istediğinizden emin misiniz",
+"Are you sure do you want to change the current language to": "Geçerli dili %1 olarak değiştirmek istediğinizden emin misiniz?",
 "Are you sure you want to continue?": "Devam etmek istiyor musunuz?",
 "Are you sure you want to delete the GUI Settings? \n": "Arayüz sıfırlamak istediğinizden emin misiniz?\n",
 "Are you sure you want to permanently delete\nthe selected objects?": "Seçilen nesneleri kalıcı olarak silmek istediğinizden emin misiniz?",

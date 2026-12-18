@@ -1,0 +1,23 @@
+{
+  "_comentario": "Correcciones de traducciones del original (translate/*.bin) que traen dos textos pegados, y la frase del cuadro Aplicar idioma (con %1 donde va el nombre del idioma). Se aplican a 'ui' y 'msg' de cada idioma en build_translations.py y con apply_translation_fixes.py sobre los .json ya generados.",
+  "es": {
+    "Delete All": "Eliminar todos",
+    "Extension:": "Extensión:",
+    "Extension": "Extensión",
+    "Area Exclusion": "Exclusión de área",
+    "<b>Area Exclusion:</b>": "<b>Exclusión de área:</b>",
+    "Around": "Alrededor"
+  },
+  "de": {
+    "Alignment Type": "Ausrichtungstyp",
+    "<b>Alignment Type:</b>": "<b>Ausrichtungstyp:</b>",
+    "Laser_lines": "Laserlinien",
+    "Normal": "Normal",
+    "Are you sure do you want to change the current language to": "Möchten Sie die Sprache wirklich auf %1 ändern?"
+  },
+  "it": {"Region": "Regione"},
+  "pt_BR": {"Calculate Bounds Values": "Calcular valores de limites"},
+  "tr": {
+    "Are you sure do you want to change the current language to": "Geçerli dili %1 olarak değiştirmek istediğinizden emin misiniz?"
+  }
+}
