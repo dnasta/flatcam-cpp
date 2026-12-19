@@ -1,2 +1,2 @@
-// Ícono del ejecutable en Windows (el mismo de FlatCAM).
-IDI_ICON1 ICON "images/flatcam_icon256.ico"
+// Ícono del ejecutable en Windows (el logo de FlatCAM C++).
+IDI_ICON1 ICON "images/flatcam_cpp_logo.ico"

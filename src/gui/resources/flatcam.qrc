@@ -144,6 +144,13 @@
     <file>images/film16.png</file>
     <file>images/film32.png</file>
     <file>images/find32.png</file>
+    <file>images/flatcam_cpp_logo16.png</file>
+    <file>images/flatcam_cpp_logo24.png</file>
+    <file>images/flatcam_cpp_logo32.png</file>
+    <file>images/flatcam_cpp_logo48.png</file>
+    <file>images/flatcam_cpp_logo128.png</file>
+    <file>images/flatcam_cpp_logo256.png</file>
+    <file>images/flatcam_cpp_logo512.png</file>
     <file>images/flatcam_icon128.png</file>
     <file>images/flatcam_icon128_inv.png</file>
     <file>images/flatcam_icon16.ico</file>

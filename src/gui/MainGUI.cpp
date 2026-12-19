@@ -15,10 +15,11 @@ namespace flatcam::gui {
 MainGUI::MainGUI(QWidget* parent) : MainGUIBase(parent) {
     setupUi();
 
-    // MainGUI.__init__: ícono de la ventana en varios tamaños.
+    // MainGUI.__init__: ícono de la ventana en varios tamaños (el logo de FlatCAM C++; los flatcam_icon* del original
+    // siguen siendo los de Gerber en los menús).
     QIcon appIcon;
-    for (int s : {16, 24, 32, 48, 128, 256}) {
-        appIcon.addFile(QString(":/images/flatcam_icon%1.png").arg(s), QSize(s, s));
+    for (int s : {16, 24, 32, 48, 128, 256, 512}) {
+        appIcon.addFile(QString(":/images/flatcam_cpp_logo%1.png").arg(s), QSize(s, s));
     }
     setWindowIcon(appIcon);
 

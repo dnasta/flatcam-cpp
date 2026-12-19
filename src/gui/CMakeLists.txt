@@ -215,8 +215,8 @@ if(UNIX AND NOT APPLE)
     set_target_properties(flatcam PROPERTIES OUTPUT_NAME "flatcam")
     install(TARGETS flatcam RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(FILES resources/linux/flatcam.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-    foreach(size 16 24 32 128 256)
-        install(FILES resources/images/flatcam_icon${size}.png
+    foreach(size 16 24 32 48 128 256 512)
+        install(FILES resources/images/flatcam_cpp_logo${size}.png
                 DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps RENAME flatcam.png)
     endforeach()
 endif()
