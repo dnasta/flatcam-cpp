@@ -2219,6 +2219,7 @@
 "At least two objects are required for join. Objects currently selected": "Cel puțin două obiecte sunt necesare pentru a fi unite. Obiectele selectate în prezent",
 "Attributions": "Atribuiri",
 "Author of the C++ port": "Autorul portului C++",
+"Author of the C++ port; fixed some bugs of the original and added a few new features": "Autorul portării în C++; a corectat câteva erori ale originalului și a adăugat câteva funcții noi",
 "Auto Completer": "Autocompletare",
 "Auto load from DB": "Încărcare automată din DB",
 "Autocompleter Keywords": "Cuvinte cheie pt autocomplete",

@@ -87,7 +87,7 @@ std::unique_ptr<QDialog> App::aboutDialog() {
         for (const Cell& x : cells) g->removeItem(x.it);
         for (const Cell& x : cells) g->addWidget(x.it->widget(), x.r == 0 ? 0 : x.r + 2, x.c, x.rs, x.cs);
         g->addWidget(new QLabel("Dario Nasta"), 1, 0);
-        g->addWidget(new QLabel(tr_("Author of the C++ port")), 1, 1);
+        g->addWidget(new QLabel(tr_("Author of the C++ port; fixed some bugs of the original and added a few new features")), 1, 1);
         g->addWidget(new QLabel(), 2, 0);
     }
     return d;
