@@ -1,0 +1,8 @@
+<!--title: Consola Tcl-->
+<p>La consola Tcl se abre con la tecla <b>S</b> o con el botón de la barra de estado. Escribí un comando y apretá Enter; el historial se recorre con las flechas y Tab completa nombres. <code>help</code> lista los comandos y
+<code>help comando</code> explica uno. Están los 65 comandos de FlatCAM (<code>open_gerber</code>, <code>new_geometry</code>, <code>isolate</code>, <code>ncc_clear</code>, <code>cncjob</code>, <code>write_gcode</code>, <code>drillcncjob</code>, <code>panelize</code>, <code>set_sys</code>...), más todo el lenguaje Tcl.</p>
+<p>Un <b>Script</b> (Archivo -&gt; Nuevo -&gt; Script) es un archivo de comandos; se ejecuta línea por línea.</p>
+<pre>open_gerber placa-B_Cu.gbl -outname cobre
+isolate cobre -dia 0.2 -passes 2 -outname aislar
+cncjob aislar -dia 0.2 -z_cut -0.1 -z_move 2 -feedrate 120 -ppname_g GRBL_11 -outname aislar_cnc
+write_gcode aislar_cnc aislar.nc</pre>

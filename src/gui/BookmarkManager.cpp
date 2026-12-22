@@ -90,7 +90,7 @@ void App::installBookmarks(std::optional<BookmarkDict> dict) {
         // claves se renumeran (también después de arrastrar filas en el administrador: protected_rows).
         BookmarkDict src = dict ? *dict : bm;
         const QString backup = tr_("Backup Site");
-        BookmarkDict out{{"1", {"FlatCAM", "http://flatcam.org"}}, {"2", {backup, ""}}};
+        BookmarkDict out{{"1", {"FlatCAM", "https://github.com/dnasta/flatcam-cpp"}}, {"2", {backup, ""}}};
         for (const auto& e : src)
             if (e.second.first != "FlatCAM" && e.second.first != backup) out.push_back(e);
         for (const auto& e : src)  // si el usuario cambió el enlace de respaldo, se conserva
@@ -100,7 +100,7 @@ void App::installBookmarks(std::optional<BookmarkDict> dict) {
         bm = out;
     } else if (!dict) {
         // dict.update: las claves que ya están conservan su lugar (y se pisan), las nuevas van al final.
-        for (const auto& [k, b] : BookmarkDict{{"1", {"FlatCAM", "http://flatcam.org"}}, {"2", {tr_("Backup Site"), ""}}}) {
+        for (const auto& [k, b] : BookmarkDict{{"1", {"FlatCAM", "https://github.com/dnasta/flatcam-cpp"}}, {"2", {tr_("Backup Site"), ""}}}) {
             auto it = std::find_if(bm.begin(), bm.end(), [&k = k](const auto& e) { return e.first == k; });
             if (it != bm.end()) it->second = b;
             else bm.push_back({k, b});
@@ -157,10 +157,8 @@ BookmarkManager* App::onBookmarksManager() {
 
 void App::onBackupSite() {
     QMessageBox box(ui_.get());
-    box.setText(tr_("This entry will resolve to another website if:\n\n1. FlatCAM.org website is down\n2. Someone "
-                    "forked FlatCAM project and wants to point\nto his own website\n\nIf you can't get any "
-                    "informations about the application\nuse the YouTube channel link from the Help menu."));
-    box.setWindowTitle(tr_("Alternative website"));
+    box.setText(tr_("This bookmark has no destination.\n\nEdit its destination in Help -> Bookmarks -> Bookmarks Manager."));
+    box.setWindowTitle(tr_("Bookmark without destination"));
     box.setWindowIcon(QIcon(":/images/globe16.png"));
     box.setIcon(QMessageBox::Question);
     QPushButton* close = box.addButton(tr_("Close"), QMessageBox::YesRole);

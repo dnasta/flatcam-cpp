@@ -1,0 +1,52 @@
+<!--title: Paso a paso: grabar la placa con láser-->
+<p>Con un láser no se corta el cobre con una fresa: se quita (se "limpia") todo el cobre que no es pista, o se pinta la
+forma que querés dejar. FlatCAM tiene dos herramientas para eso: <b>NCC</b> (limpieza de cobre) y <b>Pintura</b>.</p>
+<h2>Paso 1. Preparar</h2>
+<ol>
+<li>Abrí el Gerber del cobre y el contorno como en <a href="tut_cnc.html">Fresar una placa</a>; reflejá lo que sea de la
+cara inferior.</li>
+<li>El postprocesador de láser (<code>GRBL_laser</code>, <code>Marlin_laser_*</code> o <code>Z_laser</code>) enciende el
+láser (<code>M3</code>/<code>M4</code> con la potencia) donde se corta y lo apaga en los viajes.</li>
+</ol>
+<h2>Paso 2. Limpiar el cobre sobrante (NCC)</h2>
+<ol>
+<li>Elegí el Gerber y abrí [[Tool]] -&gt; [[Non-Copper Clearing]].</li>
+<li><b>Tipo de objeto</b>: {{w:tool_ncc.type_obj_radio}}. <b>Objeto</b>: elegí el cobre.</li>
+<li><b>Diá. de Herram</b>: el ancho del haz del láser (por ejemplo 0,1 mm); agregalo con <b>Buscar y agregar</b>.</li>
+<li><b>Operación</b>: {{w:tool_ncc.op_radio}}.
+{{if w:tool_ncc.op_radio=0}}"Limpiar" borra el cobre alrededor de las pistas.{{endif}}
+{{if w:tool_ncc.op_radio=1}}"Aislamiento" solo dibuja el contorno de aislamiento de las pistas.{{endif}}</li>
+<li><b>Método</b>: {{w:tool_ncc.ncc_method_combo}}.
+{{if w:tool_ncc.ncc_method_combo=0}}El método estándar recorre el área con anillos concéntricos desde el borde hacia
+adentro: es el más usado.{{endif}}
+{{if w:tool_ncc.ncc_method_combo=1}}"Semilla" parte de un punto y crece en espiral.{{endif}}
+{{if w:tool_ncc.ncc_method_combo=2}}"Líneas" cruza el área con líneas paralelas.{{endif}}
+{{if w:tool_ncc.ncc_method_combo=3}}"Combo" mezcla los anillos y las líneas.{{endif}}</li>
+<li><b>Superposición</b>: {{w:tool_ncc.ncc_overlap_entry}} (cuánto se solapan las pasadas; con un haz fino conviene 70-90 %).
+<b>Margen</b>: {{w:tool_ncc.ncc_margin_entry}}.</li>
+<li>{{if w:tool_ncc.ncc_connect_cb=on}}<b>Conectar</b> está activo: las pasadas vecinas se unen para que el láser se apague
+menos veces.{{else}}Con "Conectar" apagado cada pasada es un trazado aparte (más viajes con el láser apagado).{{endif}}
+{{if w:tool_ncc.ncc_contour_cb=on}}<b>Contorno</b> activo: también se recorre el borde de la zona.{{endif}}</li>
+<li><b>Selección</b>: {{w:tool_ncc.select_combo}}. {{if w:tool_ncc.select_combo=0}}Se limpia toda la placa (el recuadro
+envolvente del cobre).{{endif}}{{if w:tool_ncc.select_combo=1}}Se limpia solo el área que dibujes con el mouse.{{endif}}{{if
+w:tool_ncc.select_combo=2}}Se limpia el área de otro objeto de referencia.{{endif}}</li>
+<li>Apretá <b>[[Generate Geometry]]</b> (puede tardar con placas grandes: el indicador de actividad gira).</li>
+</ol>
+<h2>Paso 3. Pintar formas (logos, serigrafía)</h2>
+<ol>
+<li>Elegí el Gerber del logo y abrí [[Tool]] -&gt; [[Paint Tool]].</li>
+<li><b>Método</b>: {{w:tool_paint.paintmethod_combo}}. {{if w:tool_paint.paintmethod_combo=3}}"Líneas láser" usa el centro
+de cada trazo y relleno de las formas con el ancho del láser.{{endif}}</li>
+<li><b>Selección</b>: {{w:tool_paint.selectmethod_combo}}.</li>
+<li>Apretá <b>[[Generate Geometry]]</b>.</li>
+</ol>
+<h2>Paso 4. Código G</h2>
+<ol>
+<li>Elegí la Geometría resultante y, en [[Properties]], poné la <b>potencia</b> (velocidad del husillo, S), el <b>avance X-Y</b> y el
+<b>postprocesador</b> del láser. En láser no hay profundidad: el programa no escribe movimientos en Z si el postprocesador no los
+usa.</li>
+<li><b>[[Generate CNCJob object]]</b> y <b>[[Save CNC Code]]</b>.</li>
+<li>Hacé una prueba en un trozo de la misma placa con poca potencia, mirá el resultado y subí la potencia o bajá el avance.</li>
+</ol>
+<p class="warn"><b>Láser:</b> usá siempre protección ocular adecuada a la longitud de onda y no dejes la máquina sin
+atender.</p>

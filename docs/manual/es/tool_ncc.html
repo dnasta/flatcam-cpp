@@ -1,0 +1,14 @@
+<!--title: NCC: limpieza de cobre-->
+<p>NCC (<i>Non-Copper Clearing</i>) quita el cobre que sobra alrededor de las pistas. En fresado deja la placa lisa; con láser es el
+método habitual porque el haz es muy fino. Genera una Geometría con pasadas que cubren toda el área sin cobre.</p>
+<p>El paso a paso con láser está en <a href="tut_laser.html">Grabado con láser</a>. Detalles de cada campo:</p>
+<ul>
+<li><b>Operación</b> ({{w:tool_ncc.op_radio}}): "Limpiar" o "Aislamiento" (solo el contorno de aislamiento; si lo elegís aparecen
+los diámetros de aislamiento).</li>
+<li><b>Método</b> ({{w:tool_ncc.ncc_method_combo}}): estándar, semilla, líneas o combo; cambia la forma del recorrido, no el área.</li>
+<li><b>Mecanizado de resto</b>: {{if w:tool_ncc.ncc_rest_cb=on}}activo: se pasan primero las herramientas grandes y después las
+chicas solo donde las grandes no llegaron.{{else}}apagado: cada herramienta limpia toda el área.{{endif}}</li>
+<li><b>Margen</b> y <b>Superposición</b>: el margen agranda el área a limpiar alrededor de la placa; la superposición ({{w:tool_ncc.ncc_overlap_entry}}) es lo que
+se solapan pasadas contiguas.</li>
+</ul>
+<p>Con placas grandes y herramientas finas el cálculo puede tardar minutos; el indicador de la barra de estado gira mientras tanto.</p>

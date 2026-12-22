@@ -1,0 +1,29 @@
+<!--title: Herramienta de Aislamiento-->
+<p>Crea la Geometría que rodea el cobre de un Gerber para separar electrónicamente las pistas: la fresa pasa por el borde del
+cobre y deja una ranura aislante. Es la herramienta principal para fabricar con fresadora.</p>
+<h2>Cómo funciona</h2>
+<ul>
+<li>Toma las formas del Gerber y calcula un contorno a la distancia <i>radio de la herramienta</i> de cada una. Con varias
+<b>pasadas</b> ({{w:tool_isolation.passes_entry}}) agrega anillos más separados, cada uno desplazado el diámetro por la
+superposición ({{w:tool_isolation.iso_overlap_entry}}).</li>
+<li>{{if w:tool_isolation.combine_passes_cb=on}}Las pasadas salen combinadas en un único objeto.{{else}}Cada pasada se crea como un objeto aparte.{{endif}}</li>
+<li>El orden de las pasadas ({{w:tool_isolation.order_radio}}): "No" las deja como salen; "Adelante" empieza por la más cercana al
+cobre; "Atrás" por la más lejana.</li>
+<li>{{if w:tool_isolation.valid_cb=on}}"Comprobar validez" está activo: antes de generar se verifica que la fresa entre entre las
+pistas; el botón <b>Óptimo</b> calcula el diámetro máximo que pasa entre todas.{{else}}Activá "Comprobar validez" para que avise si la
+fresa es muy gruesa para el espacio entre pistas.{{endif}}</li>
+<li>{{if w:tool_isolation.except_cb=on}}"Excepto": no se aísla lo que cae dentro del área o los polígonos elegidos.{{endif}}</li>
+</ul>
+<h2>Elegir qué aislar</h2>
+<p>La <b>selección</b> está en <b>{{w:tool_isolation.select_combo}}</b>:
+{{if w:tool_isolation.select_combo=0}}se aísla todo el objeto.{{endif}}
+{{if w:tool_isolation.select_combo=1}}se aísla solo el rectángulo o polígono que marcás con el mouse en el canvas (clics para los vértices; botón derecho termina; Esc cancela).{{endif}}
+{{if w:tool_isolation.select_combo=2}}se aísla el área de otro objeto de referencia.{{endif}}
+{{if w:tool_isolation.select_combo=3}}se aíslan solo los polígonos que marcás con un clic (un segundo clic los desmarca).{{endif}}</p>
+<h2>Consejos</h2>
+<ul>
+<li>Usá una fresa en V de 20-30° o una fresa cónica para pistas finas; para pasar entre pads de TQFP necesitás un ancho efectivo
+de 0,1-0,2 mm.</li>
+<li>Si dos pistas quedan a menos de un diámetro, el aislamiento queda "roto" y avisa. Resolvelo con "Resto" y una fresa más
+fina.</li>
+</ul>

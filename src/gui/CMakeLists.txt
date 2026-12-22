@@ -15,6 +15,8 @@ add_library(flatcam_gui STATIC
     AppJoin.cpp
     AppConvert.cpp
     AppHelp.cpp
+    AppHelpContext.cpp
+    help/ManualTemplate.cpp
     AppExport.cpp
     AppImport.cpp
     AppScripts.cpp
@@ -122,7 +124,6 @@ add_library(flatcam_gui STATIC
     generated/DrillingToolUIBase.cpp
     generated/CutOutToolUIBase.cpp
     generated/AboutDialogUIBase.cpp
-    generated/HowtoDialogUIBase.cpp
     generated/PreferencesTabUIBase.cpp
     Preferences.cpp
     PreferencesGroups.cpp
@@ -151,6 +152,7 @@ target_include_directories(flatcam_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 # El núcleo usa identificadores como `slots` (ExcellonTool::slots, como en FlatCAM): sin las palabras clave de Qt no se
 # convierten en macros y las estructuras del núcleo tienen el mismo tamaño en la GUI. Se usa Q_SIGNALS/Q_SLOTS/Q_EMIT.
 target_compile_definitions(flatcam_gui PUBLIC QT_NO_KEYWORDS)
+target_compile_definitions(flatcam_gui PRIVATE FLATCAM_APP_VERSION="${PROJECT_VERSION}")
 target_link_libraries(flatcam_gui PUBLIC flatcam::core Qt6::Widgets Qt6::OpenGLWidgets Qt6::Svg Qt6::PrintSupport)
 # La consola Tcl (ToolShell) usa el intérprete Tcl real (8.6 o 9; el FlatCAM en Python usa el 8.6 de tkinter).
 # pkg-config `tcl` (en macOS, el tcl-tk de Homebrew); si no, FindTCL de CMake.
@@ -185,6 +187,52 @@ find_package(Qt6 QUIET COMPONENTS SerialPort)
 if(TARGET Qt6::SerialPort)
     target_link_libraries(flatcam_gui PUBLIC Qt6::SerialPort)
     target_compile_definitions(flatcam_gui PRIVATE FLATCAM_HAVE_SERIALPORT)
+endif()
+# Manual del usuario (Qt Help): un .qch por idioma que arma tools/manual/build_manual.py con qhelpgenerator y que va
+# embebido en el programa. Si falta Qt6::Help, qhelpgenerator o Python, el programa se arma igual y "Manual del usuario"
+# abre la página del proyecto.
+find_package(Qt6 QUIET COMPONENTS Help Sql)
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(TARGET Qt6::qhelpgenerator)
+    get_target_property(FLATCAM_QHELPGEN_TARGET Qt6::qhelpgenerator IMPORTED_LOCATION)
+    if(FLATCAM_QHELPGEN_TARGET)
+        set(FLATCAM_QHELPGEN_PATH "${FLATCAM_QHELPGEN_TARGET}")
+    endif()
+endif()
+if(NOT FLATCAM_QHELPGEN_PATH)
+    find_program(FLATCAM_QHELPGEN_PATH qhelpgenerator
+        HINTS "${Qt6_DIR}/../../../libexec" "${Qt6_DIR}/../../../bin" "${Qt6_DIR}/../../../share/qt/libexec"
+              "${QT6_INSTALL_PREFIX}/libexec" "${QT6_INSTALL_PREFIX}/share/qt/libexec" "${QT6_INSTALL_PREFIX}/bin"
+        PATHS /usr/lib/qt6/libexec /usr/lib/qt6/bin /opt/homebrew/opt/qt/share/qt/libexec /opt/homebrew/opt/qt/bin)
+endif()
+if(TARGET Qt6::Help AND FLATCAM_QHELPGEN_PATH AND Python3_FOUND)
+    set(FLATCAM_MANUAL_DIR ${CMAKE_CURRENT_BINARY_DIR}/manual)
+    set(FLATCAM_MANUAL_LANGS en es de fr it pt_BR ro ru tr)
+    set(FLATCAM_MANUAL_QCH "")
+    foreach(l ${FLATCAM_MANUAL_LANGS})
+        list(APPEND FLATCAM_MANUAL_QCH ${FLATCAM_MANUAL_DIR}/flatcam_manual_${l}.qch ${FLATCAM_MANUAL_DIR}/flatcam_manual_${l}.qhc)
+    endforeach()
+    file(GLOB_RECURSE FLATCAM_MANUAL_SRC CONFIGURE_DEPENDS
+        ${CMAKE_SOURCE_DIR}/docs/manual/*.html ${CMAKE_SOURCE_DIR}/docs/manual/*.json ${CMAKE_SOURCE_DIR}/docs/manual/*.png)
+    file(GLOB FLATCAM_MANUAL_I18N CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/resources/i18n/*.json)
+    file(GLOB FLATCAM_MANUAL_PANELS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/tools/gui_dump/panels/*.json)
+    add_custom_command(
+        OUTPUT ${FLATCAM_MANUAL_QCH} ${FLATCAM_MANUAL_DIR}/manual.qrc
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/manual/build_manual.py
+                --out ${FLATCAM_MANUAL_DIR} --qhelpgenerator ${FLATCAM_QHELPGEN_PATH}
+        DEPENDS ${CMAKE_SOURCE_DIR}/tools/manual/build_manual.py ${CMAKE_SOURCE_DIR}/tools/gui_dump/main_gui.json
+                ${CMAKE_CURRENT_SOURCE_DIR}/resources/preferences_fields.json
+                ${FLATCAM_MANUAL_SRC} ${FLATCAM_MANUAL_I18N} ${FLATCAM_MANUAL_PANELS}
+        COMMENT "Armando el manual del usuario (Qt Help)")
+    add_custom_target(flatcam_manual DEPENDS ${FLATCAM_MANUAL_QCH})
+    add_dependencies(flatcam_gui flatcam_manual)
+    target_sources(flatcam_gui PRIVATE help/ManualWindow.cpp ${FLATCAM_MANUAL_DIR}/manual.qrc)
+    set_source_files_properties(${FLATCAM_MANUAL_DIR}/manual.qrc PROPERTIES GENERATED TRUE)
+    target_link_libraries(flatcam_gui PUBLIC Qt6::Help)
+    target_compile_definitions(flatcam_gui PUBLIC FLATCAM_HAVE_QTHELP)
+    message(STATUS "Manual del usuario: Qt Help + ${FLATCAM_QHELPGEN_PATH}")
+else()
+    message(STATUS "Manual del usuario: sin Qt6::Help, qhelpgenerator o Python: se abre la página del proyecto")
 endif()
 if(MSVC)
     target_compile_options(flatcam_gui PRIVATE /W4 /permissive- /utf-8)

@@ -1,0 +1,9 @@
+<!--title: Step by step: laser engraving-->
+<h2>1. Prepare</h2><p>Open and mirror files as in <a href="tut_cnc.html">milling</a>. Use a laser postprocessor (<code>GRBL_laser</code>, <code>Marlin_laser_*</code>, <code>Z_laser</code>).</p>
+<h2>2. NCC</h2><ol><li>Open [[Non-Copper Clearing]]; pick the copper object and the beam width as tool diameter.</li>
+<li>Operation: {{w:tool_ncc.op_radio}}. Method: {{w:tool_ncc.ncc_method_combo}}. Overlap {{w:tool_ncc.ncc_overlap_entry}}, margin {{w:tool_ncc.ncc_margin_entry}}.</li>
+<li>{{if w:tool_ncc.ncc_connect_cb=on}}Connect is on: neighbor passes are joined.{{else}}Connect is off: each pass is separate.{{endif}}</li>
+<li>Selection: {{w:tool_ncc.select_combo}}. Press <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. Paint (logos)</h2><p>[[Paint Tool]] with method {{w:tool_paint.paintmethod_combo}} and selection {{w:tool_paint.selectmethod_combo}}.</p>
+<h2>4. G-code</h2><p>Set power (spindle speed), feed and postprocessor; <b>[[Generate CNCJob object]]</b>, <b>[[Save CNC Code]]</b>. Test on scrap at low power.</p>
+<p class="warn"><b>Laser:</b> always wear eye protection and never leave the machine unattended.</p>

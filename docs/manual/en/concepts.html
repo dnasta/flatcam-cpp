@@ -1,0 +1,15 @@
+<!--title: Basic concepts-->
+<h2>The path of a board</h2>
+<ol>
+<li><b>Design files</b>: Gerber for copper, outline (Edge Cuts), silkscreen and mask; Excellon for drills.</li>
+<li><b>Objects</b>: each opened file becomes a project object (<a href="obj_gerber.html">Gerber</a>, <a href="obj_excellon.html">Excellon</a>).</li>
+<li><b>Geometry</b>: a tool (<a href="tool_isolation.html">Isolation</a>, <a href="tool_ncc.html">NCC</a>, <a href="tool_paint.html">Paint</a>, <a href="tool_cutout.html">Cutout</a>) computes where the cutter goes and creates a <a href="obj_geometry.html">Geometry</a>.</li>
+<li><b>CNC Job</b>: you add depths, speeds and the <a href="postprocessors.html">postprocessor</a> of your machine.</li>
+<li><b>G-code</b>: the CNC Job is exported to a <code>.nc</code> file your controller reads.</li>
+</ol>
+<h2>Units and origin</h2>
+<p>The program works in <b>millimeters</b> or <b>inches</b> (Preferences -&gt; General); the current unit is <b>{{p:units}}</b>. All coordinates are measured from the <b>origin (0, 0)</b>; use [[Edit]] -&gt; move to origin so the board corner is at (0, 0) before generating jobs.</p>
+<h2>Top and bottom</h2>
+<p>Bottom copper must be <b>mirrored</b> (keys <b>X</b> / <b>Y</b>) before engraving; drills mirror the same way. <a href="tool_dblsided.html">2-Sided PCB</a> mirrors around an axis.</p>
+<h2>Heights</h2>
+<ul><li><b>Cut Z</b>: cutting depth (negative).</li><li><b>Travel Z</b>: safe height between cuts (positive).</li><li><b>Multi-depth</b>: several passes instead of one.</li></ul>

@@ -35,7 +35,6 @@ FilmToolUI
 ImageToolUI
 ToolsDB2UI
 AboutDialogUI
-HowtoDialogUI
 GeoEditorUI
 GeoPaintToolUI
 GeoTransformToolUI

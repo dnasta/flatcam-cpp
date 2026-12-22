@@ -1,0 +1,34 @@
+<!--title: Primeros pasos-->
+<h2>Antes de empezar</h2>
+<ol>
+<li><b>Unidades.</b> Están en <b>{{p:units}}</b>. Si tus archivos y tus herramientas están en otra unidad, cambiá en
+[[Edit]] -&gt; [[Preferences]] -&gt; General (o con la tecla <b>Q</b>).</li>
+<li><b>Postprocesador.</b> Elegí el de tu máquina (por ejemplo <code>GRBL_11</code>, <code>default</code> para Mach3 o
+<code>GRBL_laser</code> para un láser con GRBL). Si no sabés cuál, ver <a href="postprocessors.html">Postprocesadores</a>.</li>
+<li><b>Los archivos.</b> Exportalos de tu programa de PCB: un Gerber por capa y los taladros en Excellon (con los
+taladros pasantes y los no pasantes, o juntos).</li>
+</ol>
+<h2>Abrir los archivos</h2>
+<ul>
+<li>[[File]] -&gt; [[Open Gerber]] (Ctrl+G) y [[File]] -&gt; [[Open Excellon]] (Ctrl+E); o arrastrar los archivos a la ventana; o
+pasarlos en la línea de comandos.</li>
+<li>Cada archivo aparece en la pestaña [[Project]] y se dibuja en el canvas. Si no lo ves, apretá <b>V</b> (encuadrar todo).</li>
+<li>Eligiendo un objeto, la pestaña [[Properties]] muestra sus datos: límites, cantidad de aperturas, herramientas de taladro...</li>
+</ul>
+<h2>Elegir el camino</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><th>Si querés...</th><th>Usá</th></tr>
+<tr><td>Fresar la placa (el cobre se separa con una fresa en V o de punta)</td><td><a href="tut_cnc.html">Aislamiento + Taladro + Corte</a></td></tr>
+<tr><td>Quemar o grabar el cobre con un láser</td><td><a href="tut_laser.html">NCC / Pintura con láser</a></td></tr>
+<tr><td>Una placa con cobre en las dos caras</td><td><a href="tut_twosided.html">PCB a 2 caras</a></td></tr>
+<tr><td>Muchas copias en una misma placa</td><td><a href="tool_panelize.html">Panelizar</a></td></tr>
+<tr><td>Una película (film) para insolar</td><td><a href="tool_film.html">Film</a></td></tr>
+</table>
+<h2>Guardar el trabajo</h2>
+<ul>
+<li>[[File]] -&gt; [[Save Project]] guarda todo (objetos, valores de las herramientas) en un archivo <code>.FlatPrj</code>,
+comprimido. De fábrica el proyecto se guarda en un formato compacto que es más chico que el del FlatCAM original; si
+necesitás abrirlo en el FlatCAM de Python, activá en Preferencias -&gt; General la casilla "Guardar compatible con FlatCAM
+original".</li>
+<li>El código G se guarda desde el CNC Job con el botón <b>[[Save CNC Code]]</b>.</li>
+</ul>

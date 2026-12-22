@@ -1,0 +1,14 @@
+<!--title: Step by step: milling a board-->
+<p>Takes a single-sided board from design files to three G-code files. Steps change with what is chosen in the tool panels.</p>
+<h2>1. Open the files</h2><ol><li>[[Open Gerber]] for copper and outline; [[Open Excellon]] for drills.</li><li>Press <b>V</b>. For bottom-side copper press <b>X</b> (mirror), likewise drills and outline.</li><li>Move everything to the origin.</li></ol>
+<h2>2. Isolation</h2><ol><li>Select the copper and open [[Tool]] -&gt; [[Isolation Tool]].</li><li>Enter the tool diameter and add it.</li>
+<li><b>Passes</b>: <b>{{w:tool_isolation.passes_entry}}</b>. {{if w:tool_isolation.combine_passes_cb=on}}Combine is on: all rings go in one object.{{else}}Combine is off: one object per pass.{{endif}}</li>
+<li>Milling type: {{w:tool_isolation.milling_type_radio}}; isolation type: {{w:tool_isolation.iso_type_radio}}.</li>
+<li>{{if w:tool_isolation.follow_cb=on}}Follow is on: the tool follows the track centers.{{else}}Follow is off: the tool goes around the copper.{{endif}}</li>
+<li>Press <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. CNC Job</h2><ol><li>Select the geometry; set <b>Cut Z</b> (e.g. -0.1), <b>Travel Z</b> (2), feed rates and postprocessor.</li><li><b>[[Generate CNCJob object]]</b>, then <b>[[Save CNC Code]]</b>.</li></ol>
+<h2>4. Drilling</h2><ol><li>Select the Excellon, open [[Drilling Tool]]; choose diameters.</li>
+<li>Cut Z {{w:tool_drilling.cutz_entry}}, Travel Z {{w:tool_drilling.travelz_entry}}. {{if w:tool_drilling.mpass_cb=on}}Multi-depth is on (step {{w:tool_drilling.maxdepth_entry}}).{{else}}Multi-depth is off.{{endif}} {{if w:tool_drilling.toolchange_cb=on}}Tool change is on: the code stops to change the bit.{{else}}No tool change: one bit for all holes.{{endif}}</li>
+<li>Generate and save.</li></ol>
+<h2>5. Cutout</h2><ol><li>Select the outline Gerber and open [[Cutout PCB]]; tool diameter, margin, gap type ({{w:tool_cutout.gaptype_radio}}) and gaps ({{w:tool_cutout.gaps}}).</li><li>Generate the geometry, then a CNC Job with multi-depth to the board thickness.</li></ol>
+<h2>6. Before cutting</h2><p>Review the three <code>.nc</code> files, dry-run in the air, and check the origin.</p>

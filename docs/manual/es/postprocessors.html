@@ -1,0 +1,15 @@
+<!--title: Postprocesadores-->
+<p>El postprocesador convierte el recorrido en el dialecto de código G de tu controlador. Los disponibles son:</p>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><th>Nombre</th><th>Para</th></tr>
+<tr><td>default</td><td>Mach3 / uso general</td></tr>
+<tr><td>GRBL_11, GRBL_11_no_M6, grbl_11</td><td>GRBL 1.1 con y sin M6 (cambio de herramienta)</td></tr>
+<tr><td>GRBL_laser, Z_laser</td><td>Láser con GRBL: M3/M5 en vez de subir y bajar</td></tr>
+<tr><td>Marlin, Marlin_laser_FAN_pin, Marlin_laser_Spindle_pin</td><td>Impresoras 3D adaptadas, láser con pin de ventilador o de husillo</td></tr>
+<tr><td>Repetier</td><td>Firmware Repetier</td></tr>
+<tr><td>Berta_CNC, ISEL_CNC, ISEL_ICP_CNC, Roland_MDX_20</td><td>Máquinas específicas</td></tr>
+<tr><td>Toolchange_Custom, Toolchange_Manual, Toolchange_Probe_MACH3</td><td>Cambio de herramienta personalizado, manual o con sonda</td></tr>
+<tr><td>line_xyz, hpgl, Default_no_M6</td><td>Un movimiento por línea, plotter HPGL, sin M6</td></tr>
+<tr><td>Paste_1</td><td>Dosificador de pasta de soldar</td></tr>
+</table>
+<p>Si tu máquina no está en la lista, probá <code>default</code> y revisá el código antes de usarlo. Se elige en el panel de la Geometría o de Perforación (por herramienta).</p>

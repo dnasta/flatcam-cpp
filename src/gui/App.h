@@ -68,6 +68,7 @@
 #include <algorithm>
 
 #include "gui/MainGUI.h"
+#include "gui/help/ManualTemplate.h"
 #include "gui/objects/ObjectCollection.h"
 #include "gui/tools/ToolPanels.h"
 
@@ -615,14 +616,25 @@ public:
     void onSkewSelection(char axis, std::optional<double> preset = std::nullopt);
     /** @brief El diálogo Acerca de (`on_about`), sin mostrar. @return El diálogo. */
     std::unique_ptr<class QDialog> aboutDialog();
-    /** @brief El diálogo "Cómo empezar" (`on_howto`), sin mostrar. @return El diálogo. */
-    std::unique_ptr<class QDialog> howtoDialog();
     /** @brief La pestaña con la lista de atajos (`ShortcutsTab`). @return La pestaña. */
     QWidget* shortcutsTab();
     /** @brief Ayuda -> Lista de atajos (`on_shortcut_list`, F3): agrega la pestaña al área de dibujo. */
     void onShortcutList();
-    /** @brief Abre en el navegador el manual (0, F1) o los videos (1, F4). @param which Cuál. */
+    /** @brief F1 (0): abre el manual del usuario en la página de lo que está a la vista. @param which Cuál. */
     void openHelpLink(int which);
+    /**
+     * @brief Abre el manual del usuario (Qt Help). Si el programa se armó sin Qt Help abre la página del proyecto.
+     * @param pageId Página (`tool_ncc`, `index`...); vacía: la que corresponde a lo que está a la vista (@ref currentHelpPage).
+     */
+    void openUserManual(const QString& pageId = QString());
+    /** @brief La página del manual de lo que el usuario tiene a la vista (editor, herramienta, objeto, Preferencias). */
+    QString currentHelpPage() const;
+    /** @brief Arma la función que da, para el manual, el estado de los controles de los paneles y de Preferencias. */
+    std::function<std::optional<HelpValue>(const QString&, QChar, const QString&)> helpResolver();
+    /** @brief El panel de una página del manual (`tool_ncc`...: la herramienta; `obj_*`: el objeto activo de ese tipo). */
+    QWidget* helpPanel(const QString& id);
+    /** @brief La ventana del manual, si se abrió (para probar). @return Puntero nulo si no está abierta. */
+    class ManualWindow* manualWindow() const;
     /** @brief Los marcadores (`global_bookmarks`), en el orden del diccionario. @return Clave y marcador. */
     std::vector<std::pair<QString, std::pair<QString, QString>>> bookmarks() const;
     /** @brief Cambia `global_bookmarks`. @param dict Los marcadores. */
@@ -838,6 +850,7 @@ private:
     /** @brief Crea las preferencias y conecta la pestaña, el menú y el rótulo de la barra de estado. */
     void setupPreferences();
     class Preferences* prefs_{nullptr};  ///< Preferencias.
+    QPointer<class ManualWindow> manual_;  ///< La ventana del manual del usuario.
     std::optional<bool> unitsAutoAnswer_;   ///< Respuesta automática al aviso de unidades (tests).
     class ExclusionAreasManager* excAreas_{nullptr};  ///< Áreas de exclusión.  ///< Carpeta de datos elegida (vacía: la de la aplicación).
     class QMenu* menuProject_{nullptr};  ///< `menuproject`: menú contextual de la pestaña Proyecto.

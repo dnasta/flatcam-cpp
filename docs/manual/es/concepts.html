@@ -1,0 +1,47 @@
+<!--title: Conceptos básicos-->
+<h2>El camino de una placa</h2>
+<p>Fabricar una placa con FlatCAM siempre sigue la misma cadena:</p>
+<ol>
+<li><b>Archivos de diseño</b> (los exporta tu programa de PCB): Gerber del cobre, del contorno ("Edge Cuts"), de la serigrafía
+y de la máscara; y Excellon de los taladros.</li>
+<li><b>Objetos</b>: cada archivo que abrís se convierte en un objeto del proyecto (<a href="obj_gerber.html">Gerber</a>,
+<a href="obj_excellon.html">Excellon</a>).</li>
+<li><b>Geometría</b>: una herramienta (<a href="tool_isolation.html">Aislamiento</a>, <a href="tool_ncc.html">NCC</a>,
+<a href="tool_paint.html">Pintura</a>, <a href="tool_cutout.html">Corte</a>) calcula por dónde debe pasar la herramienta y crea
+un objeto <a href="obj_geometry.html">Geometría</a>.</li>
+<li><b>Trabajo CNC</b> (<a href="obj_cncjob.html">CNC Job</a>): a la geometría le agregás las alturas (profundidad de corte,
+altura de viaje), las velocidades y el <a href="postprocessors.html">postprocesador</a> de tu máquina.</li>
+<li><b>Código G</b>: el CNC Job se exporta a un archivo <code>.nc</code> que lee tu controlador (GRBL, Mach3, LinuxCNC...).</li>
+</ol>
+<h2>Tipos de objeto</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><th>Objeto</th><th>Qué es</th><th>Cómo se obtiene</th></tr>
+<tr><td>Gerber</td><td>Formas de cobre, contorno, serigrafía</td><td>Abrir un archivo Gerber; Invertir, Restar, Panelizar...</td></tr>
+<tr><td>Excellon</td><td>Taladros y ranuras con su diámetro</td><td>Abrir un archivo Excellon; Extraer taladros</td></tr>
+<tr><td>Geometría</td><td>Líneas que recorre la herramienta</td><td>Aislamiento, NCC, Pintura, Corte, Fresar agujeros...</td></tr>
+<tr><td>CNC Job</td><td>El código G con su vista previa</td><td>Generar objeto CNCJob desde una Geometría o un Excellon</td></tr>
+<tr><td>Script / Documento</td><td>Texto: scripts Tcl y notas</td><td>Archivo -&gt; Nuevo</td></tr>
+</table>
+<h2>Unidades y origen</h2>
+<p>El programa trabaja en <b>milímetros</b> o <b>pulgadas</b> (Preferencias -&gt; General). Cambiar las unidades convierte los
+objetos abiertos y los valores de las herramientas. La unidad actual es
+<b>{{p:units}}</b>. El código G que se escribe usa las mismas unidades (<code>G21</code> milímetros,
+<code>G20</code> pulgadas).</p>
+<p>Todas las coordenadas se miden desde el <b>origen (0, 0)</b>. Para que la máquina corte donde esperás, el origen de la
+pieza en la máquina tiene que coincidir con el del proyecto: usá [[Edit]] -&gt; mover al origen para llevar la placa a (0, 0)
+antes de generar los trabajos.</p>
+<h2>Cara superior e inferior</h2>
+<p>El cobre inferior se ve "desde arriba" en los archivos de diseño: para grabarlo hay que <b>reflejarlo</b> (voltear en X o
+en Y, teclas <b>X</b> / <b>Y</b>). Los taladros y los agujeros de alineación se reflejan igual. La herramienta
+<a href="tool_dblsided.html">PCB a 2 caras</a> calcula el reflejo respecto de un eje.</p>
+<h2>Postprocesador</h2>
+<p>Cada controlador entiende un "dialecto" de código G distinto. El postprocesador traduce el recorrido al dialecto de tu
+máquina: la cabecera, cómo se sube y baja la herramienta, el cambio de herramienta, el husillo o el láser. Ver
+<a href="postprocessors.html">Postprocesadores</a>.</p>
+<h2>Alturas: Z</h2>
+<ul>
+<li><b>Corte Z</b>: la profundidad a la que corta la herramienta (negativa, por debajo de la superficie de la placa).</li>
+<li><b>Viaje Z</b>: la altura segura a la que se mueve la herramienta entre cortes (positiva).</li>
+<li><b>Profundidad múltiple</b>: en vez de cortar todo de una vez, se baja de a poco en varias pasadas.</li>
+</ul>
+<p>Si el valor está en el signo equivocado el programa lo corrige y lo avisa, salvo que actives el modo "machinist".</p>

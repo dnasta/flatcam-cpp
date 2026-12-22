@@ -53,7 +53,7 @@ jobs:
         with:
           version: '6.8.*'
           arch: win64_msvc2022_64
-          modules: qtserialport
+          modules: qtserialport qttools
           cache: true
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Compilar
@@ -88,7 +88,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build dpkg-dev file libgeos-dev \
-            liblzma-dev qt6-base-dev qt6-base-dev-tools qt6-svg-dev libqt6opengl6-dev qt6-serialport-dev qt6-wayland \
+            liblzma-dev qt6-base-dev qt6-base-dev-tools qt6-svg-dev libqt6opengl6-dev qt6-serialport-dev qt6-tools-dev qt6-tools-dev-tools libqt6sql6-sqlite qt6-wayland \
             libgl-dev tcl-dev libfreetype-dev libfuse2 xvfb xauth libgl1-mesa-dri libxkbcommon-x11-0 libxcb-cursor0 \
             libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0
       - name: Compilar
@@ -118,7 +118,7 @@ jobs:
       - name: Dependencias
         run: |
           dnf install -y git cmake ninja-build gcc-c++ rpm-build geos-devel xz-devel qt6-qtbase-devel qt6-qtsvg-devel \
-            qt6-qtserialport-devel tcl-devel freetype-devel mesa-libGL-devel xorg-x11-server-Xvfb mesa-dri-drivers
+            qt6-qtserialport-devel qt6-qttools-devel tcl-devel freetype-devel mesa-libGL-devel xorg-x11-server-Xvfb mesa-dri-drivers
       - uses: actions/checkout@v4
       - name: Compilar
         run: |

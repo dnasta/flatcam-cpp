@@ -1,0 +1,34 @@
+<!--title: Paso a paso: placa de dos caras-->
+<p>Para dos caras hace falta que las dos mitades coincidan: se hacen <b>agujeros de alineación</b> que sirven de
+referencia al dar vuelta la placa.</p>
+<h2>Paso 1. Los archivos</h2>
+<ol>
+<li>Abrí los Gerber de las dos caras (<code>F_Cu</code> y <code>B_Cu</code>), el contorno y el Excellon.</li>
+<li>Poné el origen en la esquina de la placa y elegí el eje de giro: la placa se da vuelta alrededor del eje <b>X</b> o del
+eje <b>Y</b>. Anotá cuál usás.</li>
+</ol>
+<h2>Paso 2. Reflejar la cara inferior</h2>
+<ol>
+<li>Abrí [[Tool]] -&gt; [[2-Sided PCB]].</li>
+<li><b>Tipo</b>: {{w:tool_dblsided.object_type_radio}}. Elegí el objeto de la cara inferior.</li>
+<li><b>Eje</b>: {{w:tool_dblsided.mirror_axis}}. <b>Referencia</b>: {{w:tool_dblsided.axis_location}}.
+{{if w:tool_dblsided.axis_location=0}}Con "Punto" el eje pasa por el punto que escribas y agregues con <b>Agregar</b>.{{endif}}
+{{if w:tool_dblsided.axis_location=1}}Con "Caja" el eje pasa por el centro de la caja del objeto de referencia que elijas
+(normalmente el contorno).{{endif}}
+{{if w:tool_dblsided.axis_location=2}}Con "Agujero" el eje pasa por un agujero que elegís con el mouse en el Excellon.{{endif}}</li>
+<li>Apretá <b>Reflejar</b>.</li>
+</ol>
+<h2>Paso 3. Agujeros de alineación</h2>
+<ol>
+<li>En la sección de agujeros de alineación escribí el <b>diámetro</b> ({{w:tool_dblsided.drill_dia}}), el <b>eje</b> de
+reflejo y la <b>referencia</b> (la coordenada del eje).</li>
+<li>Agregá las coordenadas de uno o dos agujeros con <b>Agregar</b>: la herramienta crea también su reflejo respecto del eje
+(así, dos coordenadas dan cuatro agujeros).</li>
+<li>Apretá <b>Crear objeto Excellon</b> y taladralo con la <a href="tool_drilling.html">herramienta de Perforación</a>.</li>
+</ol>
+<h2>Paso 4. Fabricar</h2>
+<ol>
+<li>Primero taladrá los agujeros de alineación; con clavijas en ellos, grabá la cara superior, dá vuelta la placa sobre el
+eje elegido y grabá la inferior (ya reflejada).</li>
+<li>Los taladros de componentes se hacen al final, desde la cara superior.</li>
+</ol>

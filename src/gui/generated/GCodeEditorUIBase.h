@@ -3,6 +3,7 @@
 
 #include <map>
 #include <string>
+#include "gui/PanelMembers.h"
 #include <QDialog>
 #include <QAction>
 #include <QPixmap>
@@ -58,7 +59,7 @@ namespace flatcam::gui {
  * `setupUi()` arma los mismos widgets, textos, valores de fábrica y layouts que el original. Los miembros tienen
  * el nombre del atributo del original; la lógica va en una clase derivada.
  */
-class GCodeEditorUIBase : public QWidget {
+class GCodeEditorUIBase : public QWidget, public PanelMembers {
 public:
     /** @brief Crea el panel vacío. @param parent Widget padre. */
     explicit GCodeEditorUIBase(QWidget* parent = nullptr) : QWidget(parent) {}
@@ -85,7 +86,7 @@ public:
     ///@}
 
     /** @brief Los miembros por su nombre (después de setupUi). @return Nombre -> objeto. */
-    std::map<std::string, QObject*> membersByName() const;
+    std::map<std::string, QObject*> membersByName() const override;
 };
 
 }  // namespace flatcam::gui

@@ -1,0 +1,17 @@
+<!--title: FlatCAM C++ User Manual-->
+<p><b>FlatCAM C++</b> is a 2D CAM program for making printed circuit boards (PCB): from the files your design program exports (Gerber for copper, silkscreen and outline; Excellon for drills) it computes the tool paths and writes the <b>G-code</b> that drives a CNC mill, a laser engraver or a drill.</p>
+<p>This manual explains every part of the program with step-by-step examples. It is the manual of the C++ version (port of FlatCAM 2024.4 β).</p>
+<h2>How to use this manual</h2>
+<ul>
+<li><b>Contextual help.</b> Press <b>F1</b> (or [[Help]] -&gt; <b>User Manual</b>) and it opens on the page for what you have in front of you: the tool open in the [[Tool]] tab, the selected object, the active editor or Preferences.</li>
+<li><b>The manual follows what you change.</b> The reference table of each tool has a <i>Current state</i> column showing what each checkbox, drop-down and radio button of the panel has right now, and the steps change with your choices. The page refreshes while you change the panel.</li>
+<li><b>Language.</b> The manual uses the language selected in [[Preferences]] -&gt; General -&gt; Languages. Menu, button and field names come from the program itself, so they always match what you see.</li>
+</ul>
+<h2>Where to start</h2>
+<ul>
+<li>New to FlatCAM: <a href="concepts.html">Concepts</a>, <a href="interface.html">The main window</a>, <a href="quickstart.html">First steps</a>.</li>
+<li>Milling a board: <a href="tut_cnc.html">Isolation, drilling and cutout</a>. Laser: <a href="tut_laser.html">Laser engraving</a>. Two sides: <a href="tut_twosided.html">Two-sided PCB</a>.</li>
+<li>Reference: <a href="objects.html">Objects</a>, <a href="tools.html">Tools</a>, <a href="editors.html">Editors</a>, <a href="prefs.html">Preferences</a>, <a href="menus.html">Menus</a>.</li>
+<li>If something goes wrong: <a href="troubleshooting.html">Troubleshooting</a>.</li>
+</ul>
+<p class="warn"><b>Safety.</b> The program generates G-code that moves real machines. Review the code before using a new file, test it in the air with the cutter raised or the laser off, and keep the emergency stop within reach.</p>

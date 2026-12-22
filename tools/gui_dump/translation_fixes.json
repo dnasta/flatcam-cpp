@@ -6,18 +6,36 @@
     "Extension": "Extensión",
     "Area Exclusion": "Exclusión de área",
     "<b>Area Exclusion:</b>": "<b>Exclusión de área:</b>",
-    "Around": "Alrededor"
+    "Around": "Alrededor",
+    "Close": "Salir"
   },
   "de": {
     "Alignment Type": "Ausrichtungstyp",
     "<b>Alignment Type:</b>": "<b>Ausrichtungstyp:</b>",
     "Laser_lines": "Laserlinien",
     "Normal": "Normal",
-    "Are you sure do you want to change the current language to": "Möchten Sie die Sprache wirklich auf %1 ändern?"
+    "Are you sure do you want to change the current language to": "Möchten Sie die Sprache wirklich auf %1 ändern?",
+    "Close": "Beenden"
   },
-  "it": {"Region": "Regione"},
-  "pt_BR": {"Calculate Bounds Values": "Calcular valores de limites"},
+  "it": {
+    "Region": "Regione",
+    "Close": "Esci"
+  },
+  "pt_BR": {
+    "Calculate Bounds Values": "Calcular valores de limites",
+    "Close": "Sair"
+  },
   "tr": {
-    "Are you sure do you want to change the current language to": "Geçerli dili %1 olarak değiştirmek istediğinizden emin misiniz?"
+    "Are you sure do you want to change the current language to": "Geçerli dili %1 olarak değiştirmek istediğinizden emin misiniz?",
+    "Close": "Çıkış"
+  },
+  "fr": {
+    "Close": "Quitter"
+  },
+  "ro": {
+    "Close": "Ieșire"
+  },
+  "ru": {
+    "Close": "Выход"
   }
 }

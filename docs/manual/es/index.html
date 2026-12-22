@@ -1,0 +1,36 @@
+<!--title: Manual del usuario de FlatCAM C++-->
+<p><b>FlatCAM C++</b> es un programa de CAM 2D para fabricar placas de circuito impreso (PCB): a partir de los archivos que
+genera tu programa de diseño (Gerber para el cobre, la serigrafía y el contorno; Excellon para los taladros) calcula las
+trayectorias de la herramienta y escribe el <b>código G</b> que mueve una fresadora CNC, un grabador láser o un
+taladro.</p>
+<p>Este manual explica cada parte del programa, con ejemplos paso a paso. Es el manual de la versión C++ (port de FlatCAM
+2024.4 β); todo lo que dice vale también para el FlatCAM original.</p>
+<h2>Cómo se usa este manual</h2>
+<ul>
+<li><b>Ayuda contextual.</b> Apretá <b>F1</b> (o [[Help]] -&gt; <b>Manual del usuario</b>) y se abre en la página de lo que
+tenés a la vista: la herramienta abierta en la pestaña [[Tool]], el objeto elegido en la pestaña de propiedades, el editor
+abierto o Preferencias.</li>
+<li><b>El manual sigue lo que cambiás.</b> Las tablas de referencia de cada herramienta tienen una columna <i>Estado
+actual</i> que muestra lo que tiene ahora cada casilla, lista desplegable y botón de opción de ese panel, y los pasos
+cambian según tus elecciones (por ejemplo, si activás la profundidad múltiple aparece el paso que explica la profundidad por
+pasada). La página se actualiza sola mientras cambiás el panel. En Preferencias se muestra el valor que escribís.</li>
+<li><b>Idioma.</b> El manual está en el idioma que elegiste en [[Preferences]] -&gt; General -&gt; Idiomas. Los nombres de
+menús, botones y campos salen del propio programa, así que siempre coinciden con lo que ves.</li>
+<li><b>Búsqueda.</b> Usá las pestañas de la izquierda: el contenido, el índice alfabético (cada campo de cada panel está
+indexado) y la búsqueda de texto.</li>
+</ul>
+<h2>Por dónde empezar</h2>
+<ul>
+<li>Si nunca usaste FlatCAM: <a href="concepts.html">Conceptos</a>, <a href="interface.html">La ventana principal</a> y
+<a href="quickstart.html">Primeros pasos</a>.</li>
+<li>Para fabricar una placa con fresadora: <a href="tut_cnc.html">De Gerber a código G con aislamiento, taladro y
+corte</a>.</li>
+<li>Para grabar con láser: <a href="tut_laser.html">Grabado con láser</a>.</li>
+<li>Placas de dos caras: <a href="tut_twosided.html">PCB a dos caras</a>.</li>
+<li>Qué hace cada cosa: <a href="objects.html">Objetos</a>, <a href="tools.html">Herramientas</a>,
+<a href="editors.html">Editores</a>, <a href="prefs.html">Preferencias</a> y <a href="menus.html">Menús y atajos</a>.</li>
+<li>Si algo no sale: <a href="troubleshooting.html">Solución de problemas</a>.</li>
+</ul>
+<p class="warn"><b>Seguridad.</b> El programa genera código G que mueve máquinas reales. Antes de usar un archivo nuevo,
+revisá el código (<a href="ed_gcode.html">Editor de código G</a>), probalo en el aire con la fresa levantada o con el láser
+apagado y tené siempre a mano el botón de parada de emergencia.</p>

@@ -1,0 +1,50 @@
+<!--title: La ventana principal-->
+<p>La ventana principal tiene seis zonas. Esta página las recorre una por una.</p>
+<p><img src="images/interfaz.png" width="760" alt="Ventana principal"></p>
+<h2>1. Barra de menús</h2>
+<p>[[File]], [[Edit]], [[Options]], [[View]], [[Objects]], [[Tool]] y [[Help]]. En <a href="menus.html">Menús y atajos</a> está
+cada entrada con su explicación y su tecla. En macOS la barra de menús es la del sistema, arriba de la pantalla.</p>
+<h2>2. Barras de herramientas</h2>
+<p>Los botones repiten las acciones más usadas de los menús: abrir archivos, guardar, ver, borrar, editar, las herramientas
+y los editores. Pasá el mouse por un botón para ver su explicación y su atajo.</p>
+<h2>3. Panel izquierdo (el "cuaderno")</h2>
+<p>Tiene tres pestañas, que también se eligen con las teclas <b>1</b>, <b>2</b> y <b>3</b>:</p>
+<ul>
+<li><b>[[Project]]</b> (tecla 1): el árbol del proyecto con todos los objetos, agrupados por tipo (Gerber, Excellon,
+Geometría, CNC Job, Script, Documento). Con clic se elige un objeto; con Ctrl o Shift, varios. Con el botón derecho se abre
+el menú del objeto (mostrar u ocultar, color, crear CNC Job, ver el texto fuente, copiar, borrar, propiedades). Arrastrando se
+reordena dentro de cada grupo: <b>el orden del árbol es el orden de dibujo</b> (el primero queda arriba).</li>
+<li><b>[[Properties]]</b> (tecla 2): las propiedades y las acciones del objeto elegido. Cambia según el tipo de objeto
+(<a href="objects.html">Objetos</a>).</li>
+<li><b>[[Tool]]</b> (tecla 3): el panel de la herramienta que abriste desde el menú [[Tool]] (<a href="tools.html">Herramientas</a>).</li>
+</ul>
+<p>Con <b>[[View]] -&gt; [[Toggle Panel]]</b> (tecla <b>`</b>) se oculta y se muestra todo el panel izquierdo para ganar espacio.</p>
+<h2>4. El área de dibujo (canvas)</h2>
+<p>Muestra los objetos con sus colores. Se maneja así:</p>
+<ul>
+<li><b>Rueda del mouse</b>: acerca y aleja alrededor del cursor.</li>
+<li><b>Botón del medio o derecho arrastrando</b>: desplaza la vista.</li>
+<li><b>Clic izquierdo</b> sobre un objeto lo elige; arrastrar de izquierda a derecha elige lo que queda <i>completamente
+dentro</i> del recuadro y de derecha a izquierda lo que <i>toca</i> el recuadro. Un clic sobre un objeto ya elegido lo
+deselecciona.</li>
+<li><b>Botón derecho</b>: menú con las grillas, copiar, borrar, mover y propiedades.</li>
+<li><b>Tecla V</b> o [[View]] -&gt; [[Zoom Fit]]: encuadra todo.</li>
+</ul>
+<p>En la esquina del dibujo hay un indicador con las coordenadas del cursor (X, Y), la distancia desde el último clic
+(Dx, Dy) y el ajuste a la grilla. Ver <a href="menus.html">Ver</a> para los ejes, la grilla y el área de trabajo.</p>
+<h2>5. Pestañas del área de dibujo</h2>
+<p>Junto al dibujo se abren pestañas: la <b>Lista de atajos</b> (F3), el <b>Editor de código</b>, el <b>Editor de Script</b>,
+el <b>Administrador de marcadores</b>, la <b>Base de datos de herramientas</b>, <b>Preferencias</b> y el editor activo
+(Geometría, Excellon o Gerber, con la pestaña en rojo). Se cierran con la cruz de la pestaña.</p>
+<h2>6. Barra de estado y consola</h2>
+<p>A la izquierda, los mensajes del programa (en colores: errores, avisos, resultados). Con el botón de la barra de estado
+se muestra la <b>consola Tcl</b> (tecla <b>S</b>) donde también aparecen los mensajes y se pueden escribir comandos (ver
+<a href="tcl.html">Consola Tcl</a>). A la derecha, el indicador de actividad (gira mientras el programa calcula), los botones
+de unidades y el de la grilla.</p>
+<h2>Ajuste a la grilla</h2>
+<p>Con "Ajustar a la grilla" activo los clics y las zonas elegidas con el mouse caen en los puntos de la grilla. Se configura
+en Preferencias -&gt; General (tamaño de grilla X e Y, enlazadas o no) y se activa o desactiva con la tecla <b>G</b>.</p>
+<h2>Selección y atajos</h2>
+<p>Las teclas con una sola letra actúan sobre el objeto elegido (por ejemplo <b>X</b> y <b>Y</b> para reflejarlo, <b>M</b>
+para moverlo, <b>E</b> para editarlo, <b>R</b> para girarlo, <b>O</b> para fijar el origen, <b>Supr</b> para borrar; <b>F5</b> redibuja todo). En la lista completa (F3) están todas; dentro de los editores
+hay otras.</p>

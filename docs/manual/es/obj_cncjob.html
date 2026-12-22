@@ -1,0 +1,20 @@
+<!--title: Objeto CNC Job-->
+<p>El CNC Job es el resultado final: el <b>código G</b> con su vista previa. El dibujo muestra los viajes (con la
+herramienta levantada) y los cortes (con la herramienta en el material); con <i>Opciones de dibujo</i> se ve todo, solo los
+viajes o solo los cortes, y con <i>Mostrar anotaciones</i> se numeran los tramos.</p>
+<h2>Datos del panel</h2>
+<ul>
+<li><b>Distancia recorrida</b> y <b>Tiempo estimado</b>: se calculan con los avances; el tiempo es una estimación sin
+aceleración.</li>
+<li><b>Guardar código CNC</b>: escribe el <code>.nc</code> con el postprocesador, las unidades y los fragmentos que
+elegiste. Si activás <i>Usar fragmentos de código CNC</i> se agregan al principio y al final los textos de Preferencias.</li>
+<li><b>Editor de código G</b>: abre el texto del archivo para revisarlo o editarlo (<a href="ed_gcode.html">ver</a>).</li>
+</ul>
+<h2>Autonivelación (nivel Avanzado)</h2>
+<p>Si la placa no está plana podés sondear su altura en una grilla de puntos: elegí el controlador (MACH3, MACH4, LinuxCNC
+o GRBL), el modo manual o en grilla, columnas y filas, y guardá o mirá el G-code de sondeo. Con GRBL conectado se puede mover
+la máquina y mandar comandos desde el panel. Cargar un mapa de alturas existente es posible; <b>aplicar</b> la nivelación al
+G-code no está hecho (igual que en el FlatCAM original) y es un trabajo previsto para una próxima versión.</p>
+<h2>Cómo se lee el G-code abierto</h2>
+<p>Con [[File]] -&gt; [[Open G-Code]] se abre un <code>.nc</code> como CNC Job para verlo y editarlo. Los tramos con
+láser se dibujan según los <code>M3</code>/<code>M5</code> del archivo.</p>

@@ -1,0 +1,22 @@
+<!--title: Objeto Gerber-->
+<p>Un Gerber contiene formas de cobre, contornos o serigrafía. El objeto guarda: la <b>geometría sólida</b> (lo que se ve
+como cobre), la <b>geometría de seguimiento</b> (el recorrido de los trazos, para "Seguir") y la <b>tabla de aperturas</b>
+(las formas con las que se dibuja: círculos, rectángulos, óvalos, polígonos y macros).</p>
+<h2>Qué se puede hacer desde su panel</h2>
+<ul>
+<li><b>Sólido</b> / <b>Multicolor</b>: dibujo relleno o con un color por apertura.</li>
+<li><b>Tabla de aperturas</b>: marcá una apertura para resaltar en el canvas dónde se usa (útil para ver qué pads
+tienen cierto tamaño). <i>Marcar todas</i> las resalta todas.</li>
+<li><b>Aislamiento</b>, <b>NCC</b> y <b>Corte</b>: abren esas herramientas con este objeto ya elegido.</li>
+<li><b>Utilidades</b>: <i>Generar geometría de región sin cobre</i> (el rectángulo de la placa menos el cobre, con margen y
+esquinas redondeadas opcionales) y <i>Caja delimitadora</i> (el rectángulo que rodea todo, útil para cortar la placa).</li>
+<li><b>Buffer de geometría sólida</b>: engrosa o achica el cobre.</li>
+<li><b>Editor de Gerber</b> (tecla <b>E</b>): ver <a href="ed_gerber.html">Editor de Gerber</a>.</li>
+</ul>
+<h2>Detalles que conviene saber</h2>
+<ul>
+<li>Un Gerber en pulgadas se convierte a milímetros al abrirlo si el programa trabaja en milímetros.</li>
+<li>Las regiones (G36/G37) y las aperturas con agujero se leen completas; las polaridades clara (LPC) y oscura (LPD) se
+respetan en el orden del archivo.</li>
+<li>Al exportar (Archivo -&gt; Exportar -&gt; Gerber) lo editado o transformado se vuelve a escribir como Gerber válido.</li>
+</ul>

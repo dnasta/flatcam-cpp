@@ -12,6 +12,9 @@
 #include "core/OriginalBugs.h"
 #include "gui/Preferences.h"
 #include "gui/App.h"
+#include <QTextBrowser>
+#include "gui/help/ManualWindow.h"
+#include "gui/help/ManualTemplate.h"
 #include "gui/AppTextEditor.h"
 #include "gui/MainGUI.h"
 #include "gui/objects/ObjectCollection.h"
@@ -2736,8 +2739,6 @@ TEST(GuiEditViewMenus, HelpMenu) {
     auto* tabs = about->findChild<QTabWidget*>();
     ASSERT_NE(tabs, nullptr);
     EXPECT_GE(tabs->count(), 6);
-    auto howto = app.howtoDialog();
-    EXPECT_NE(howto->findChild<QTabWidget*>(), nullptr);
     // F3: la pestaña de atajos, con el texto del original.
     QKeyEvent f3(QEvent::KeyPress, Qt::Key_F3, Qt::NoModifier);
     QApplication::sendEvent(ui, &f3);
@@ -4294,3 +4295,60 @@ TEST(GuiFixed, TapFileOpensOnceByItsContent) {
     out.close();
     EXPECT_NE(dynamic_cast<CNCJobObject*>(app.openByExtension(m48)), nullptr);
 }
+
+// Manual del usuario: Ayuda sin YouTube ni "Cómo", "Salir" en lugar de "Cerrar", marcadores al repositorio y el manual contextual.
+TEST(GuiHelpManual, HelpMenuHasTheManualAndNoVideoOrHowTo) {
+    App app;
+    MainGUI* ui = app.ui();
+    QStringList texts;
+    for (QAction* a : ui->menuhelp->actions()) texts << a->text();
+    EXPECT_FALSE(texts.join("|").contains("YouTube", Qt::CaseInsensitive));
+    EXPECT_TRUE(ui->menuhelp_manual->text().startsWith(tr_("User Manual")));
+    EXPECT_FALSE(ui->menuhelp_readme->isVisible() && ui->menuhelp->actions().contains(ui->menuhelp_readme));
+    EXPECT_FALSE(ui->menuhelp->actions().contains(ui->menuhelp_videohelp));
+    EXPECT_EQ(tr_("Close"), QString("Salir"));
+    for (const auto& kv : app.bookmarks()) EXPECT_FALSE(kv.second.second.contains("flatcam.org"));
+}
+
+TEST(GuiHelpManual, AboutDialogMentionsThePortAndItsAuthor) {
+    App app;
+    auto about = app.aboutDialog();
+    QString all;
+    for (QLabel* l : about->findChildren<QLabel*>()) all += l->text() + "\n";
+    EXPECT_TRUE(all.contains("github.com/dnasta/flatcam-cpp"));
+    EXPECT_TRUE(all.contains("Dario Nasta"));
+    EXPECT_FALSE(all.contains("youtube", Qt::CaseInsensitive));
+}
+
+TEST(GuiManualTemplate, ConditionalsAndValues) {
+    auto resolve = [](QChar kind, const QString& name) -> std::optional<HelpValue> {
+        if (kind == 'w' && name == "x.cb") return HelpValue{"on", {"on"}};
+        if (kind == 'w' && name == "x.combo") return HelpValue{"Lines", {"2", "Lines"}};
+        return std::nullopt;
+    };
+    EXPECT_EQ(renderManualTemplate("{{if w:x.cb=on}}A{{else}}B{{endif}}", resolve), "A");
+    EXPECT_EQ(renderManualTemplate("{{ifnot w:x.cb=on}}A{{else}}B{{endif}}", resolve), "B");
+    EXPECT_EQ(renderManualTemplate("{{if w:x.combo=2}}L{{endif}}-{{w:x.combo}}", resolve), "L-<b>Lines</b>");
+    EXPECT_EQ(renderManualTemplate("{{w:nope.x}}", resolve), "-");
+    EXPECT_EQ(renderManualTemplate("{{if w:nope.x=on}}A{{else}}B{{endif}}", resolve), "B");
+}
+
+#ifdef FLATCAM_HAVE_QTHELP
+TEST(GuiHelpManual, ManualFollowsTheToolPanelAndOpensContextually) {
+    App app;
+    app.openUserManual("tool_isolation");
+    ManualWindow* m = app.manualWindow();
+    ASSERT_NE(m, nullptr);
+    ASSERT_TRUE(m->isReady());
+    EXPECT_EQ(m->currentPageId(), "tool_isolation");
+    EXPECT_FALSE(m->renderedHtml().contains("{{"));
+    // Cambiar un control del panel cambia lo que dice la página.
+    app.openUserManual("tut_cnc");
+    const QString before = m->renderedHtml();
+    app.isolationTool->combine_passes_cb->setChecked(!app.isolationTool->combine_passes_cb->isChecked());
+    app.openUserManual("tut_cnc");
+    EXPECT_NE(m->renderedHtml(), before);
+    EXPECT_FALSE(m->renderedHtml().contains("{{"));
+    EXPECT_EQ(app.currentHelpPage(), "index");
+}
+#endif

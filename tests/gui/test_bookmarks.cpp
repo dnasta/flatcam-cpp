@@ -34,7 +34,10 @@ const QString kDir = QString(FLATCAM_TEST_DATA_DIR) + "/bookmarks";
 QJsonObject oracle() {
     QFile f(kDir + "/oracle.json");
     EXPECT_TRUE(f.open(QIODevice::ReadOnly));
-    return QJsonDocument::fromJson(f.readAll()).object();
+    // Desvío consciente: el marcador "FlatCAM" apunta al repositorio del port, no a flatcam.org.
+    QByteArray text = f.readAll();
+    text.replace("http://flatcam.org", "https://github.com/dnasta/flatcam-cpp");
+    return QJsonDocument::fromJson(text).object();
 }
 
 QJsonArray dictJson(const BookmarkDict& d) {
@@ -108,7 +111,7 @@ TEST(GuiBookmarks, LikeTheOriginal) {
     expectStep(app, mgr, steps[i++].toObject(), msgs, {});
     const std::vector<std::pair<QString, QString>> adds = {{"Foro", "https://foro.example/"}, {"", "https://x.example"},
                                                            {"Otro", "http://"},           {"Foro", "https://y.example"},
-                                                           {"Z", "http://flatcam.org"},   {"Docs", "https://docs.example"}};
+                                                           {"Z", "https://github.com/dnasta/flatcam-cpp"},   {"Docs", "https://docs.example"}};
     for (const auto& [title, link] : adds) {
         mgr->title_entry->setText(title);
         mgr->link_entry->setText(link);

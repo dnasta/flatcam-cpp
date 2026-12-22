@@ -1,0 +1,13 @@
+<!--title: Corte (contorno)-->
+<p>Corta la placa por su contorno, dejando <b>puentes</b> que la mantienen unida hasta el final. Funciona sobre un Gerber con
+el contorno (un rectángulo o cualquier forma). Hay dos botones: <b>libre</b> (sigue la forma, redondeando esquinas con el radio de la fresa) y <b>rectangular</b>
+(corta el rectángulo que rodea la forma).</p>
+<ul>
+<li><b>Diámetro</b> de la fresa y <b>margen</b> (cuánto afuera del contorno pasa la fresa).</li>
+<li><b>Tamaño del hueco</b> ({{w:tool_cutout.gapsize}}): el largo de cada puente. <b>Cantidad de puentes</b> ({{w:tool_cutout.gaps}}):
+ninguno, izquierda/derecha, arriba/abajo, cuatro, o dos de cada lado.</li>
+<li><b>Tipo de puente</b> ({{w:tool_cutout.gaptype_radio}}): normal, fino o mordidas de ratón.</li>
+<li>Para poner puentes a mano: "Agregar huecos manuales" y clic en el contorno donde van; botón derecho termina.</li>
+</ul>
+<p>El resultado es una Geometría <code>_cutout</code>; para generar el CNC Job usá un Corte Z igual al espesor de la placa con
+profundidad múltiple.</p>

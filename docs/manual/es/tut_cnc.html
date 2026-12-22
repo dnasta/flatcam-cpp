@@ -1,0 +1,91 @@
+<!--title: Paso a paso: fresar una placa (aislamiento, taladro y corte)-->
+<p>Esta guía lleva una placa de una cara desde los archivos de diseño hasta tres archivos de código G: el aislamiento del
+cobre, el taladrado y el corte del contorno. Los pasos <i>cambian según lo que tengas elegido</i> en los paneles de las
+herramientas: abrí la herramienta, cambiá una opción y volvé a esta página para ver el efecto.</p>
+<h2>Paso 1. Abrir los archivos</h2>
+<ol>
+<li>[[File]] -&gt; [[Open Gerber]] y elegí el cobre (por ejemplo <code>placa-B_Cu.gbl</code> o <code>-F_Cu.gtl</code>) y el
+contorno (<code>-Edge_Cuts.gm1</code>).</li>
+<li>[[File]] -&gt; [[Open Excellon]] y elegí el archivo de taladros (<code>.drl</code>).</li>
+<li>Apretá <b>V</b> para encuadrar. Verificá en la pestaña [[Properties]] que los límites sean los de tu placa.</li>
+<li>Si el cobre es de la <b>cara inferior</b>, elegilo en el árbol y apretá <b>X</b> (reflejo). Reflejá también el
+taladro y el contorno con las mismas teclas para que todo coincida.</li>
+<li>Elegí todos los objetos y usá [[Edit]] -&gt; mover al origen para que la esquina inferior izquierda quede en (0, 0).</li>
+</ol>
+<h2>Paso 2. Aislamiento del cobre</h2>
+<ol>
+<li>Elegí el Gerber del cobre y abrí [[Tool]] -&gt; [[Isolation Tool]] (o el botón <b>[[Isolation Routing]]</b> de sus
+propiedades).</li>
+<li>En <b>Diá. de Herram</b> escribí el diámetro de la fresa (en una fresa en V, el ancho efectivo en la punta; por ejemplo
+0,2) y agregala con <b>Buscar y agregar</b>. Quedan en la tabla las herramientas elegidas.</li>
+<li><b>Pases</b>: ahora está en <b>{{w:tool_isolation.passes_entry}}</b>. Cada pasada agrega otro anillo alrededor del cobre.
+{{if w:tool_isolation.combine_passes_cb=on}}Como la casilla <i>Combinar</i> está activa, todos los anillos salen en un solo
+objeto <code>_iso_combined</code>.{{else}}Como la casilla <i>Combinar</i> está apagada, cada pasada sale en su propio objeto
+(<code>_iso1</code>, <code>_iso2</code>...).{{endif}}</li>
+<li><b>Superposición</b>: {{w:tool_isolation.iso_overlap_entry}} (porcentaje del diámetro que se solapa entre pasadas).</li>
+<li><b>Tipo de fresado</b>: {{w:tool_isolation.milling_type_radio}}. Ascenso (climb) es lo habitual con fresas pequeñas; el
+convencional gira en el otro sentido.</li>
+<li><b>Tipo de aislamiento</b>: {{w:tool_isolation.iso_type_radio}}.
+{{if w:tool_isolation.iso_type_radio=0}}"Completo" rodea cada forma de cobre por fuera y por dentro (agujeros y huecos).{{endif}}
+{{if w:tool_isolation.iso_type_radio=1}}"Ext" rodea solo por fuera: los huecos interiores no se aíslan.{{endif}}
+{{if w:tool_isolation.iso_type_radio=2}}"Int" aísla solo los huecos interiores del cobre.{{endif}}</li>
+<li>{{if w:tool_isolation.follow_cb=on}}<b>Seguir</b> está activo: en vez de rodear el cobre, la herramienta recorre el
+centro de las pistas. Úsalo solo si querés grabar sobre la propia pista (por ejemplo con láser).{{else}}"Seguir" está
+apagado: la herramienta rodea el cobre, que es lo normal para aislar con fresa.{{endif}}</li>
+<li>{{if w:tool_isolation.rest_cb=on}}<b>Resto</b> está activo: después de la herramienta más grande se pasan las más chicas
+solo donde la grande no llegó{{if w:tool_isolation.forced_rest_iso_cb=on}} (con "Resto forzado" también se mecaniza lo que
+ya estaba aislado){{endif}}.{{else}}Si el aislamiento queda cerrado entre pistas muy juntas, activá "Resto" y agregá una
+herramienta más fina.{{endif}}</li>
+<li>Apretá <b>[[Generate Geometry]]</b>. Aparece un objeto Geometría (<code>..._iso</code>) en el proyecto.</li>
+</ol>
+<h2>Paso 3. De la geometría al CNC Job</h2>
+<ol>
+<li>Elegí la Geometría <code>_iso</code>. En [[Properties]] aparecen los parámetros de corte de cada herramienta.</li>
+<li><b>Corte Z</b>: la profundidad de grabado, negativa y muy pequeña (por ejemplo -0,1 mm con una fresa en V; hacé una
+prueba y ajustá).</li>
+<li><b>Viaje Z</b>: la altura segura (por ejemplo 2 mm).</li>
+<li><b>Avance X-Y</b> y <b>Avance Z</b>: la velocidad horizontal y de bajada (mm/min).</li>
+<li>Si el cobre no es parejo, activá <b>Profund. Múlti</b>: la herramienta baja de a poco, en pasadas de la profundidad
+indicada.</li>
+<li><b>Postprocesador</b>: elegí el de tu máquina.</li>
+<li>Apretá <b>[[Generate CNCJob object]]</b>. Se crea <code>_iso_cnc</code> y se dibuja con los viajes en amarillo y los
+cortes en azul.</li>
+<li>Elegí el CNC Job y apretá <b>[[Save CNC Code]]</b> para guardar el <code>.nc</code>. Antes podés revisarlo con el
+botón del editor de código G.</li>
+</ol>
+<h2>Paso 4. Taladros</h2>
+<ol>
+<li>Elegí el Excellon y abrí [[Tool]] -&gt; [[Drilling Tool]].</li>
+<li>En la tabla elegí los diámetros a taladrar (con "Orden de las Herram" se decide en qué orden).</li>
+<li><b>Corte Z</b>: {{w:tool_drilling.cutz_entry}} (el espesor de la placa más un poco); <b>Viaje Z</b>:
+{{w:tool_drilling.travelz_entry}}.</li>
+<li>{{if w:tool_drilling.mpass_cb=on}}La <b>profundidad múltiple</b> está activa: el taladro baja de a
+{{w:tool_drilling.maxdepth_entry}} y sube a limpiar la viruta entre pasadas (picoteo).{{else}}Con la
+<b>profundidad múltiple</b> apagada el taladro baja de una vez; actívala para brocas finas o placas gruesas.{{endif}}</li>
+<li>{{if w:tool_drilling.toolchange_cb=on}}El <b>cambio de herramienta</b> está activo: el código G se detiene en cada
+diámetro para que cambies la broca (a la altura <b>{{w:tool_drilling.toolchangez_entry}}</b>).{{else}}Sin cambio de
+herramienta, todos los agujeros se hacen con la misma broca; activalo si tenés varias brocas.{{endif}}</li>
+<li>{{if w:tool_drilling.drill_slots_cb=on}}"Taladrar ranuras" está activo: las ranuras se hacen con una fila de
+agujeros.{{else}}Las ranuras del Excellon no se taladran; fresalas con "Fresar ranuras" (ver
+<a href="obj_excellon.html">Objeto Excellon</a>).{{endif}}</li>
+<li><b>Postprocesador</b> y apretá <b>[[Generate CNCJob object]]</b>; guardalo con <b>[[Save CNC Code]]</b>.</li>
+</ol>
+<h2>Paso 5. Corte del contorno</h2>
+<ol>
+<li>Elegí el Gerber del contorno y abrí [[Tool]] -&gt; [[Cutout PCB]].</li>
+<li><b>Diá. de Herram</b>: el de la fresa de corte (por ejemplo 1,0). <b>Margen</b>: separación del contorno.</li>
+<li><b>Tipo de hueco</b>: {{w:tool_cutout.gaptype_radio}} y <b>Huecos</b>: {{w:tool_cutout.gaps}}. Los puentes son los
+tramos que no se cortan y mantienen la placa sujeta al panel.
+{{if w:tool_cutout.gaptype_radio=2}}Con "M-Bites" se hacen pequeños taladros ("mordidas de ratón") para romper la placa
+a mano.{{endif}}{{if w:tool_cutout.gaptype_radio=1}}Con "Fino" los puentes se cortan a la profundidad {{w:tool_cutout.thin_depth_entry}}, dejando un
+resto delgado.{{endif}}</li>
+<li>Apretá <b>[[Generate Geometry]]</b> (libre o rectangular, según el botón) y repetí el paso 3 con la geometría
+<code>_cutout</code>: Corte Z negativo igual o mayor que el espesor de la placa (con profundidad múltiple), y generá y guardá
+el CNC Job.</li>
+</ol>
+<h2>Paso 6. Antes de cortar</h2>
+<ul>
+<li>Revisá los tres <code>.nc</code> en el editor de código y mirá el dibujo de cada CNC Job.</li>
+<li>Pasá la fresa en el aire (Corte Z positivo) para verificar el recorrido.</li>
+<li>Marcá el origen en la placa: debe ser el mismo (0, 0) del proyecto.</li>
+</ul>

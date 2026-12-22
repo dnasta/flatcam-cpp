@@ -1,0 +1,12 @@
+<!--title: Perforación-->
+<p>Genera el CNC Job para taladrar los agujeros de un Excellon. Elegí el objeto, las herramientas (diámetros) de la tabla y
+los parámetros comunes. El paso a paso está en <a href="tut_cnc.html">Fresar una placa</a>.</p>
+<ul>
+<li><b>Corte Z</b> {{w:tool_drilling.cutz_entry}}: profundidad del taladro (negativa). <b>Viaje Z</b> {{w:tool_drilling.travelz_entry}}:
+altura de desplazamiento.</li>
+<li>{{if w:tool_drilling.mpass_cb=on}}Profundidad múltiple: baja de a {{w:tool_drilling.maxdepth_entry}}.{{else}}Sin profundidad múltiple: una sola bajada.{{endif}}</li>
+<li><b>Orden</b> de las herramientas: por diámetro o por orden del archivo. Los agujeros de cada diámetro se ordenan con un
+recorrido corto (vecino más cercano mejorado con 2-opt).</li>
+<li>{{if w:tool_drilling.exclusion_cb=on}}Las áreas de exclusión están activas: el viaje no las cruza.{{else}}Podés activar áreas de exclusión para que el viaje rodee zonas con sujeciones.{{endif}}</li>
+<li>El código G numera las herramientas 1, 2, 3... en el orden de la tabla, como el original.</li>
+</ul>

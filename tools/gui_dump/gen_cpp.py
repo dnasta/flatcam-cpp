@@ -503,7 +503,7 @@ class Gen:
                    " * `setupUi()` arma los mismos widgets, textos, valores de fábrica y layouts que el original. Los miembros tienen",
                    " * el nombre del atributo del original; la lógica va en una clase derivada.",
                    " */",
-                   "class %s : public %s {" % (base, qbase),
+                   "class %s : public %s, public PanelMembers {" % (base, qbase),
                    "public:",
                    "    /** @brief Crea el panel vacío. @param parent Widget padre. */",
                    "    explicit %s(QWidget* parent = nullptr) : %s(parent) {}" % (base, qbase),
@@ -515,9 +515,9 @@ class Gen:
             header.append("    %s* %s{nullptr};  ///< `%s` del original." % (self.members[name], name, name))
         header += ["    ///@}", "",
                    "    /** @brief Los miembros por su nombre (después de setupUi). @return Nombre -> objeto. */",
-                   "    std::map<std::string, QObject*> membersByName() const;",
+                   "    std::map<std::string, QObject*> membersByName() const override;",
                    "};", "", "}  // namespace flatcam::gui", ""]
-        header.insert(3, "#include <map>\n#include <string>")
+        header.insert(3, "#include <map>\n#include <string>\n#include \"gui/PanelMembers.h\"")
         body = ["// ARCHIVO GENERADO por tools/gui_dump/gen_cpp.py a partir de la interfaz original - no editar a mano.",
                 '#include "gui/generated/%s.h"' % base, "", "#include <QKeySequence>", "#include <QSpacerItem>", "", "#include \"gui/Translation.h\"", "",
                 "namespace flatcam::gui {", "", "void %s::setupUi() {" % base]

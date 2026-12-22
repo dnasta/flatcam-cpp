@@ -323,5 +323,225 @@
   "ro": "Comandă incompletă",
   "ru": "Неполная команда",
   "tr": "Eksik komut"
+ },
+ "User Manual": {
+  "es": "Manual del usuario",
+  "de": "Benutzerhandbuch",
+  "fr": "Manuel de l'utilisateur",
+  "it": "Manuale utente",
+  "pt_BR": "Manual do usuário",
+  "ro": "Manualul utilizatorului",
+  "ru": "Руководство пользователя",
+  "tr": "Kullanıcı kılavuzu"
+ },
+ "Bookmark without destination": {
+  "es": "Marcador sin destino",
+  "de": "Lesezeichen ohne Ziel",
+  "fr": "Signet sans destination",
+  "it": "Segnalibro senza destinazione",
+  "pt_BR": "Favorito sem destino",
+  "ro": "Marcaj fără destinație",
+  "ru": "Закладка без адреса",
+  "tr": "Hedefi olmayan yer imi"
+ },
+ "This bookmark has no destination.\n\nEdit its destination in Help -> Bookmarks -> Bookmarks Manager.": {
+  "es": "Este marcador no tiene destino.\n\nEditá su destino en Ayuda -> Marcadores -> Administrador de marcadores.",
+  "de": "Dieses Lesezeichen hat kein Ziel.\n\nBearbeiten Sie das Ziel unter Hilfe -> Lesezeichen -> Lesezeichen-Manager.",
+  "fr": "Ce signet n'a pas de destination.\n\nModifiez sa destination dans Aide -> Signets -> Gestionnaire de signets.",
+  "it": "Questo segnalibro non ha una destinazione.\n\nModifica la destinazione in Aiuto -> Segnalibri -> Gestione segnalibri.",
+  "pt_BR": "Este favorito não tem destino.\n\nEdite o destino em Ajuda -> Favoritos -> Gerenciador de favoritos.",
+  "ro": "Acest marcaj nu are destinație.\n\nEditați destinația în Ajutor -> Marcaje -> Manager de marcaje.",
+  "ru": "У этой закладки нет адреса.\n\nИзмените адрес в меню Справка -> Закладки -> Менеджер закладок.",
+  "tr": "Bu yer imi bir hedefe sahip değil.\n\nHedefi Yardım -> Yer imleri -> Yer imi yöneticisi bölümünden düzenleyin."
+ },
+ "port of FlatCAM 2024.4 β": {
+  "es": "port de FlatCAM 2024.4 β",
+  "de": "Portierung von FlatCAM 2024.4 β",
+  "fr": "portage de FlatCAM 2024.4 β",
+  "it": "porting di FlatCAM 2024.4 β",
+  "pt_BR": "port do FlatCAM 2024.4 β",
+  "ro": "port al FlatCAM 2024.4 β",
+  "ru": "порт FlatCAM 2024.4 β",
+  "tr": "FlatCAM 2024.4 β portu"
+ },
+ "Native C++ port of FlatCAM 2024.4 β: 2D computer-aided printed circuit board manufacturing": {
+  "es": "Port nativo en C++ de FlatCAM 2024.4 β: fabricación de placas de circuito impreso asistida por computadora 2D",
+  "de": "Native C++-Portierung von FlatCAM 2024.4 β: 2D-computergestützte Leiterplattenfertigung",
+  "fr": "Portage natif en C++ de FlatCAM 2024.4 β : fabrication de circuits imprimés assistée par ordinateur 2D",
+  "it": "Porting nativo in C++ di FlatCAM 2024.4 β: produzione di circuiti stampati assistita da computer 2D",
+  "pt_BR": "Port nativo em C++ do FlatCAM 2024.4 β: fabricação de placas de circuito impresso assistida por computador 2D",
+  "ro": "Port nativ în C++ al FlatCAM 2024.4 β: fabricarea plăcilor de circuite imprimate asistată de calculator 2D",
+  "ru": "Нативный порт FlatCAM 2024.4 β на C++: 2D-САПР для изготовления печатных плат",
+  "tr": "FlatCAM 2024.4 β'nın yerel C++ portu: 2B bilgisayar destekli baskılı devre kartı üretimi"
+ },
+ "Source code": {
+  "es": "Código fuente",
+  "de": "Quellcode",
+  "fr": "Code source",
+  "it": "Codice sorgente",
+  "pt_BR": "Código-fonte",
+  "ro": "Cod sursă",
+  "ru": "Исходный код",
+  "tr": "Kaynak kodu"
+ },
+ "Download": {
+  "es": "Descargar",
+  "de": "Herunterladen",
+  "fr": "Télécharger",
+  "it": "Scarica",
+  "pt_BR": "Baixar",
+  "ro": "Descărcare",
+  "ru": "Скачать",
+  "tr": "İndir"
+ },
+ "Report an issue": {
+  "es": "Informar de un problema",
+  "de": "Problem melden",
+  "fr": "Signaler un problème",
+  "it": "Segnala un problema",
+  "pt_BR": "Relatar um problema",
+  "ro": "Raportează o problemă",
+  "ru": "Сообщить о проблеме",
+  "tr": "Sorun bildir"
+ },
+ "Author of the C++ port": {
+  "es": "Autor del port a C++",
+  "de": "Autor der C++-Portierung",
+  "fr": "Auteur du portage C++",
+  "it": "Autore del porting in C++",
+  "pt_BR": "Autor do port para C++",
+  "ro": "Autorul portului C++",
+  "ru": "Автор порта на C++",
+  "tr": "C++ portunun yazarı"
+ },
+ "Copyright of the C++ port": {
+  "es": "Copyright del port a C++",
+  "de": "Urheberrecht der C++-Portierung",
+  "fr": "Copyright du portage C++",
+  "it": "Copyright del porting in C++",
+  "pt_BR": "Copyright do port para C++",
+  "ro": "Drepturi de autor ale portului C++",
+  "ru": "Авторские права на порт C++",
+  "tr": "C++ portunun telif hakkı"
+ },
+ "Copyright of the original FlatCAM": {
+  "es": "Copyright del FlatCAM original",
+  "de": "Urheberrecht des ursprünglichen FlatCAM",
+  "fr": "Copyright du FlatCAM original",
+  "it": "Copyright del FlatCAM originale",
+  "pt_BR": "Copyright do FlatCAM original",
+  "ro": "Drepturi de autor ale FlatCAM original",
+  "ru": "Авторские права на оригинальный FlatCAM",
+  "tr": "Orijinal FlatCAM'in telif hakkı"
+ },
+ "and contributors": {
+  "es": "y colaboradores",
+  "de": "und Mitwirkende",
+  "fr": "et contributeurs",
+  "it": "e collaboratori",
+  "pt_BR": "e colaboradores",
+  "ro": "și colaboratori",
+  "ru": "и участники",
+  "tr": "ve katkıda bulunanlar"
+ },
+ "enabled": {
+  "es": "activado",
+  "de": "aktiviert",
+  "fr": "activé",
+  "it": "attivato",
+  "pt_BR": "ativado",
+  "ro": "activat",
+  "ru": "включено",
+  "tr": "etkin"
+ },
+ "disabled": {
+  "es": "desactivado",
+  "de": "deaktiviert",
+  "fr": "désactivé",
+  "it": "disattivato",
+  "pt_BR": "desativado",
+  "ro": "dezactivat",
+  "ru": "выключено",
+  "tr": "devre dışı"
+ },
+ "Contents": {
+  "es": "Contenido",
+  "de": "Inhalt",
+  "fr": "Sommaire",
+  "it": "Indice",
+  "pt_BR": "Conteúdo",
+  "ro": "Cuprins",
+  "ru": "Содержание",
+  "tr": "İçindekiler"
+ },
+ "Index": {
+  "es": "Índice alfabético",
+  "de": "Stichwortverzeichnis",
+  "fr": "Index",
+  "it": "Indice analitico",
+  "pt_BR": "Índice remissivo",
+  "ro": "Index",
+  "ru": "Указатель",
+  "tr": "Dizin"
+ },
+ "Search": {
+  "es": "Buscar",
+  "de": "Suchen",
+  "fr": "Rechercher",
+  "it": "Cerca",
+  "pt_BR": "Pesquisar",
+  "ro": "Căutare",
+  "ru": "Поиск",
+  "tr": "Ara"
+ },
+ "Back": {
+  "es": "Atrás",
+  "de": "Zurück",
+  "fr": "Précédent",
+  "it": "Indietro",
+  "pt_BR": "Voltar",
+  "ro": "Înapoi",
+  "ru": "Назад",
+  "tr": "Geri"
+ },
+ "Forward": {
+  "es": "Adelante",
+  "de": "Vorwärts",
+  "fr": "Suivant",
+  "it": "Avanti",
+  "pt_BR": "Avançar",
+  "ro": "Înainte",
+  "ru": "Вперёд",
+  "tr": "İleri"
+ },
+ "Home": {
+  "es": "Portada",
+  "de": "Startseite",
+  "fr": "Accueil",
+  "it": "Home",
+  "pt_BR": "Início",
+  "ro": "Acasă",
+  "ru": "Главная",
+  "tr": "Ana sayfa"
+ },
+ "Zoom in": {
+  "es": "Acercar",
+  "de": "Vergrößern",
+  "fr": "Agrandir",
+  "it": "Ingrandisci",
+  "pt_BR": "Aumentar",
+  "ro": "Mărește",
+  "ru": "Увеличить",
+  "tr": "Yakınlaştır"
+ },
+ "Zoom out": {
+  "es": "Alejar",
+  "de": "Verkleinern",
+  "fr": "Réduire",
+  "it": "Riduci",
+  "pt_BR": "Diminuir",
+  "ro": "Micșorează",
+  "ru": "Уменьшить",
+  "tr": "Uzaklaştır"
  }
 }

@@ -1,0 +1,19 @@
+<!--title: Objeto Excellon-->
+<p>Un Excellon trae taladros (y a veces ranuras) agrupados por herramienta (diámetro). Su panel muestra la tabla de
+herramientas con la cantidad de agujeros y ranuras de cada una; la columna de "dibujar" muestra u oculta cada diámetro.</p>
+<h2>Acciones del panel</h2>
+<ul>
+<li><b>Herramienta de perforación</b>: abre la <a href="tool_drilling.html">Perforación</a> con este objeto.</li>
+<li><b>Fresar agujeros</b> y <b>Fresar ranuras</b> (Utilidades): en lugar de taladrar, crean una Geometría que recorre el
+borde del agujero o de la ranura con una fresa del <b>diámetro de fresado</b> indicado. Sirven cuando no tenés la broca
+exacta o hay ranuras. Elegí antes los diámetros en la tabla.</li>
+<li><b>Cargar automáticamente de la base</b> (nivel Avanzado): al abrir la Perforación toma de la
+<a href="tool_database.html">base de herramientas</a> los parámetros de cada diámetro.</li>
+<li><b>Editor de Excellon</b> (tecla <b>E</b>): ver <a href="ed_excellon.html">Editor de Excellon</a>.</li>
+</ul>
+<h2>Detalles</h2>
+<ul>
+<li>Se leen los formatos de ceros y de unidades (métrico/pulgadas, ceros a la izquierda o a la derecha, absoluto,
+decimal) y los modos de ranura (<code>G85</code> y ruteo <code>G00/G01</code>).</li>
+<li>Al exportar el Excellon se reescribe con el formato configurado en Preferencias -&gt; Excellon.</li>
+</ul>

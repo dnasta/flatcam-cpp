@@ -113,7 +113,7 @@ def main():
             m.__version__ = "?"
             sys.modules[modname] = m
     try:
-        for meth, cls in (("on_about", "AboutDialogUI"), ("on_howto", "HowtoDialogUI")):
+        for meth, cls in (("on_about", "AboutDialogUI"),):
             captured.clear()
             getattr(fr.import_original("app_Main").App, meth)(fa)
             dlg = captured[0]

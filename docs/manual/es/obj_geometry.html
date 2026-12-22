@@ -1,0 +1,33 @@
+<!--title: Objeto Geometría-->
+<p>Una Geometría contiene <b>recorridos</b> (líneas y polígonos que debe seguir la herramienta). Se crea con las herramientas de
+Aislamiento, NCC, Pintura y Corte, al fresar agujeros o al convertir otros objetos. Todas las Geometrías de este programa
+tienen una <b>tabla de herramientas</b>: cada fila es una herramienta con su diámetro y sus propios parámetros de corte.</p>
+<h2>La tabla de herramientas</h2>
+<ul>
+<li>Cada fila tiene el <b>diámetro</b>, el <b>desplazamiento</b> (ninguno, interior, exterior o personalizado), el <b>tipo</b>
+(Rough, Acabado) y la <b>forma</b> de la herramienta: C1 a C4 (fresa cilíndrica) o V (en V).</li>
+<li>Con una fresa en V se pide el diámetro y el ángulo de la punta; el <b>Corte Z</b> se calcula para que a esa profundidad el
+ancho cortado sea el diámetro de la fila (<i>actualizar Z</i>).</li>
+<li>Los botones agregan una herramienta con el diámetro escrito, la buscan en la
+<a href="tool_database.html">base de herramientas</a> o borran la fila elegida. Las filas se reordenan arrastrándolas.</li>
+</ul>
+<h2>Parámetros por herramienta</h2>
+<p>Abajo de la tabla están los parámetros de la fila elegida: <b>Corte Z</b>, <b>Profundidad múltiple</b>
+({{if w:obj_geometry.mpass_cb=on}}activa, de a {{w:obj_geometry.maxdepth_entry}}{{else}}apagada{{endif}}), <b>Viaje Z</b>,
+avances X-Y, Z y rápidos, <b>Re-corte</b> (corre un tramo más al final para cerrar bien el contorno), velocidad del husillo,
+pausa, sonda y los datos del cambio de herramienta, la altura y el X,Y final. <i>Aplicar parámetros a todas las herramientas</i>
+copia los de la fila elegida a las demás.</p>
+<h2>Postprocesador y áreas de exclusión</h2>
+<ul>
+<li>El <b>postprocesador</b> elige el dialecto del código G. Al elegir <code>hpgl</code> se apaga la profundidad múltiple y
+se fuerza el cambio de herramienta (así lo exige ese formato).</li>
+<li>Con <b>Agregar áreas de exclusión</b> definís zonas que el recorrido no debe cruzar: la estrategia "Alrededor" las
+rodea con la herramienta levantada o no; "Por encima" sube a la altura indicada y pasa por encima.</li>
+</ul>
+<h2>Generar el trabajo y otras acciones</h2>
+<ul>
+<li><b>Generar objeto CNCJob</b> crea el <a href="obj_cncjob.html">CNC Job</a> con la herramienta elegida (o con todas).</li>
+<li>Los botones de herramientas (Fresado, Pintura, NCC) abren esas herramientas con esta geometría.</li>
+<li><b>Agregar acabado</b> ("pulir") agrega una pasada de pulido sobre la placa.</li>
+<li><b>Editor de Geometría</b> (tecla <b>E</b>): ver <a href="ed_geometry.html">Editor de Geometría</a>.</li>
+</ul>
