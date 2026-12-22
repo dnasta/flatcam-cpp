@@ -544,14 +544,14 @@
   "ru": "Уменьшить",
   "tr": "Uzaklaştır"
  },
- "Author of the C++ port; fixed some bugs of the original and added a few new features": {
-  "es": "Autor del port a C++; corrigió algunos errores del original y sumó unas pocas funciones nuevas",
-  "de": "Autor der C++-Portierung; hat einige Fehler des Originals behoben und ein paar neue Funktionen ergänzt",
-  "fr": "Auteur du portage C++ ; a corrigé quelques bogues de l'original et ajouté quelques nouvelles fonctions",
-  "it": "Autore del port in C++; ha corretto alcuni bug dell'originale e aggiunto alcune nuove funzioni",
-  "pt_BR": "Autor do port para C++; corrigiu alguns erros do original e acrescentou algumas funções novas",
-  "ro": "Autorul portării în C++; a corectat câteva erori ale originalului și a adăugat câteva funcții noi",
-  "ru": "Автор порта на C++; исправил несколько ошибок оригинала и добавил несколько новых функций",
-  "tr": "C++ portunun yazarı; orijinaldeki bazı hataları düzeltti ve birkaç yeni özellik ekledi"
+ "Author of the C++ port, fixes and features": {
+  "es": "Autor del port a C++, correcciones y características",
+  "de": "Autor der C++-Portierung, Korrekturen und Funktionen",
+  "fr": "Auteur du portage C++, corrections et fonctionnalités",
+  "it": "Autore del port in C++, correzioni e funzionalità",
+  "pt_BR": "Autor do port para C++, correções e funcionalidades",
+  "ro": "Autorul portării în C++, corecturi și funcționalități",
+  "ru": "Автор порта на C++, исправления и функции",
+  "tr": "C++ portunun yazarı, düzeltmeler ve özellikler"
  }
 }

@@ -2226,7 +2226,7 @@
 "At least two objects are required for join. Objects currently selected": "Zum Verbinden sind mindestens zwei Objekte erforderlich. Derzeit ausgewählte Objekte",
 "Attributions": "Zuschreibungen",
 "Author of the C++ port": "Autor der C++-Portierung",
-"Author of the C++ port; fixed some bugs of the original and added a few new features": "Autor der C++-Portierung; hat einige Fehler des Originals behoben und ein paar neue Funktionen ergänzt",
+"Author of the C++ port, fixes and features": "Autor der C++-Portierung, Korrekturen und Funktionen",
 "Auto Completer": "Auto-Vervollständiger",
 "Auto load from DB": "Automatisches Laden aus der DB",
 "Autocompleter Keywords": "Autocompleter-Schlüsselwörter",

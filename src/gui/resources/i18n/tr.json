@@ -2279,7 +2279,7 @@
 "At least two objects are required for join. Objects currently selected": "Birleştirme için en az iki nesne gerekir. Şu anda seçili olan nesneler",
 "Attributions": "Açıklamalar",
 "Author of the C++ port": "C++ portunun yazarı",
-"Author of the C++ port; fixed some bugs of the original and added a few new features": "C++ portunun yazarı; orijinaldeki bazı hataları düzeltti ve birkaç yeni özellik ekledi",
+"Author of the C++ port, fixes and features": "C++ portunun yazarı, düzeltmeler ve özellikler",
 "Auto": "Otomatik",
 "Auto Completer": "Otomatik Tamamlayıcı",
 "Auto load from DB": "Veri Tabanından Otomatik Yükle",

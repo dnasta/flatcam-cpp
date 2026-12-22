@@ -2278,7 +2278,7 @@
 "At least two objects are required for join. Objects currently selected": "Для объединения требуются как минимум два объекта. Объекты, выбранные в данный момент",
 "Attributions": "Пояснения",
 "Author of the C++ port": "Автор порта на C++",
-"Author of the C++ port; fixed some bugs of the original and added a few new features": "Автор порта на C++; исправил несколько ошибок оригинала и добавил несколько новых функций",
+"Author of the C++ port, fixes and features": "Автор порта на C++, исправления и функции",
 "Auto": "Авто",
 "Auto Completer": "Автозаполнение",
 "Auto load from DB": "Автоматическая загрузка из БД",

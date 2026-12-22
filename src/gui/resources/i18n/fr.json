@@ -2225,7 +2225,7 @@
 "At least one of the selected tools can do a complete isolation.": "Au moins un des outils sélectionnés peut effectuer une isolation complète.",
 "At least two objects are required for join. Objects currently selected": "Deux objets sont requis pour etre joint. Objets actuellement sélectionnés",
 "Author of the C++ port": "Auteur du portage C++",
-"Author of the C++ port; fixed some bugs of the original and added a few new features": "Auteur du portage C++ ; a corrigé quelques bogues de l'original et ajouté quelques nouvelles fonctions",
+"Author of the C++ port, fixes and features": "Auteur du portage C++, corrections et fonctionnalités",
 "Auto Completer": "Compléteur automatique",
 "Auto load from DB": "Chargement automatique depuis la BD",
 "Autocompleter Keywords": "Mots-clés d'auto-complétion",
