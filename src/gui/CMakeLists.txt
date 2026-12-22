@@ -203,7 +203,7 @@ if(NOT FLATCAM_QHELPGEN_PATH)
     find_program(FLATCAM_QHELPGEN_PATH qhelpgenerator
         HINTS "${Qt6_DIR}/../../../libexec" "${Qt6_DIR}/../../../bin" "${Qt6_DIR}/../../../share/qt/libexec"
               "${QT6_INSTALL_PREFIX}/libexec" "${QT6_INSTALL_PREFIX}/share/qt/libexec" "${QT6_INSTALL_PREFIX}/bin"
-        PATHS /usr/lib/qt6/libexec /usr/lib/qt6/bin /opt/homebrew/opt/qt/share/qt/libexec /opt/homebrew/opt/qt/bin)
+        PATHS /usr/lib/qt6/libexec /usr/lib/qt6/bin /usr/lib64/qt6/libexec /usr/lib64/qt6/bin /opt/homebrew/opt/qt/share/qt/libexec /opt/homebrew/opt/qt/bin)
 endif()
 if(TARGET Qt6::Help AND FLATCAM_QHELPGEN_PATH AND Python3_FOUND)
     set(FLATCAM_MANUAL_DIR ${CMAKE_CURRENT_BINARY_DIR}/manual)

@@ -17,9 +17,7 @@
 #include "gui/Preferences.h"
 #include "gui/Translation.h"
 #include "gui/widgets/RadioSet.h"
-#ifdef FLATCAM_HAVE_QTHELP
 #include "gui/help/ManualWindow.h"
-#endif
 
 namespace flatcam::gui {
 
@@ -217,6 +215,7 @@ QWidget* App::helpPanel(const QString& id) {
 ManualWindow* App::manualWindow() const { return manual_.data(); }
 
 void App::openUserManual(const QString& pageId) {
+    (void)pageId;  // sin Qt Help no se usa
 #ifdef FLATCAM_HAVE_QTHELP
     if (!manual_) manual_ = new ManualWindow(language(), [this] { return helpResolver(); }, ui_.get());
     if (manual_->isReady()) {

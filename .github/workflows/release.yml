@@ -118,7 +118,7 @@ jobs:
       - name: Dependencias
         run: |
           dnf install -y git cmake ninja-build gcc-c++ rpm-build geos-devel xz-devel qt6-qtbase-devel qt6-qtsvg-devel \
-            qt6-qtserialport-devel qt6-qttools-devel tcl-devel freetype-devel mesa-libGL-devel xorg-x11-server-Xvfb mesa-dri-drivers
+            qt6-qtserialport-devel qt6-qttools-devel qt6-qttools python3 tcl-devel freetype-devel mesa-libGL-devel xorg-x11-server-Xvfb mesa-dri-drivers
       - uses: actions/checkout@v4
       - name: Compilar
         run: |
