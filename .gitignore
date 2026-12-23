@@ -7,3 +7,6 @@ cmake-build-*/
 *.user
 __pycache__/
 *.pyc
+
+# Notas locales
+GUIA_GITHUB_ISSUES_Y_DEBATES.md

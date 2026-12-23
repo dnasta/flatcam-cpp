@@ -1,0 +1,18 @@
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de preguntar, probá el **Manual del usuario** (Ayuda → Manual del usuario, o F1 sobre lo que estás usando).
+        Si creés que es un error del programa, abrí un [issue](https://github.com/dnasta/flatcam-cpp/issues/new/choose).
+  - type: textarea
+    id: question
+    attributes:
+      label: Tu pregunta / Your question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto / Context
+      description: Versión, sistema operativo, qué herramienta usás y qué probaste.

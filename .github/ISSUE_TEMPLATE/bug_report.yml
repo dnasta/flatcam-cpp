@@ -1,0 +1,83 @@
+name: Informar un error / Bug report
+description: Algo no funciona o el resultado (por ejemplo el G-code) no es el esperado. / Something is broken or the output is wrong.
+title: "[Error] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. Cuanto más completo sea el reporte, más rápido se puede reproducir y corregir.
+        Si es una pregunta de uso, mejor usá [Debates](https://github.com/dnasta/flatcam-cpp/discussions/categories/q-a).
+        **No pegues datos personales** (rutas con tu nombre, contraseñas, etc.).
+  - type: input
+    id: version
+    attributes:
+      label: Versión / Version
+      description: Ayuda → Acerca de. / Help → About.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistema operativo / Operating system
+      options:
+        - macOS (Apple Silicon)
+        - Windows 10 / 11
+        - Linux (.deb / AppImage)
+        - Linux (.rpm)
+        - Compilado desde el código fuente / Built from source
+        - Otro / Other
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área / Area
+      options:
+        - Lectura de Gerber / Excellon
+        - NCC / Paint / Isolation
+        - Perforación (Drilling)
+        - Corte (CutOut) / PCB a 2 caras
+        - G-code o postprocesador
+        - Editores
+        - Importar / exportar
+        - Proyecto (.FlatPrj)
+        - Consola Tcl
+        - Interfaz / idioma / manual
+        - Otra / Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasa / What happens
+      description: Describí el problema. Si es una diferencia con FlatCAM original, decí con qué versión lo comparaste.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo / Steps to reproduce
+      placeholder: |
+        1. Abrir el Gerber ...
+        2. En la herramienta ... poner ...
+        3. Apretar ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qué esperabas / Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Archivos de ejemplo / Sample files
+      description: Arrastrá acá un Gerber, Excellon, proyecto o G-code (comprimido en .zip) que muestre el problema, o una captura de pantalla.
+  - type: textarea
+    id: log
+    attributes:
+      label: Mensajes de la consola o errores / Console output
+      render: text

@@ -1,0 +1,16 @@
+body:
+  - type: markdown
+    attributes:
+      value: Mostrá tus placas, flujos de trabajo y resultados. / Show your boards and workflows.
+  - type: textarea
+    id: show
+    attributes:
+      label: Qué hiciste / What you made
+      description: Podés arrastrar fotos o capturas.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Máquina y configuración / Machine and setup
+      description: CNC o láser, postprocesador, herramientas.

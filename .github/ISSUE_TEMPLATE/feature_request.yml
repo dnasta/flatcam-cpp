@@ -1,0 +1,25 @@
+name: Pedir una función / Feature request
+description: Una mejora o función nueva con un caso de uso concreto. / An improvement with a concrete use case.
+title: "[Función] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Si la idea todavía es vaga, conviene conversarla primero en [Debates](https://github.com/dnasta/flatcam-cpp/discussions/categories/ideas).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qué querés lograr / What do you want to achieve
+      description: Describí tu flujo de trabajo y qué te falta hoy, no solo la solución.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Cómo imaginás que funcionaría / Proposed behaviour
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas o comparaciones / Alternatives
+      description: ¿Lo hace el FlatCAM original u otro programa? ¿Cómo?

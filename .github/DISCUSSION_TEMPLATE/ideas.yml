@@ -1,0 +1,12 @@
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: La idea / The idea
+      description: Qué te gustaría que hiciera el programa.
+    validations:
+      required: true
+  - type: textarea
+    id: usecase
+    attributes:
+      label: Para qué la usarías / Use case
