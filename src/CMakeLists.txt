@@ -46,6 +46,7 @@ add_library(flatcam_core STATIC
     tools/Calibration.cpp
     tools/Film.cpp
     cam/Autolevel.cpp
+    cam/GcodeSimulation.cpp
     editors/EditorStorage.cpp
     editors/GeoEditorModel.cpp
     editors/ExcEditorModel.cpp
