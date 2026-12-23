@@ -1,10 +1,11 @@
 <p align="right"><a href="README.md">🇪🇸 Español</a> · <a href="README.en.md">🇬🇧 English</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.it.md">🇮🇹 Italiano</a> · <a href="README.pt-BR.md">🇧🇷 Português</a> · <a href="README.ro.md">🇷🇴 Română</a> · <a href="README.ru.md">🇷🇺 Русский</a> · <a href="README.tr.md">🇹🇷 Türkçe</a></p>
 
 <p align="center">
-  <img src="src/gui/resources/images/flatcam_icon256.png" width="140" alt="FlatCAM">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/cabecera-oscura.png">
+    <img src="docs/images/cabecera-clara.png" width="900" alt="FlatCAM-cpp">
+  </picture>
 </p>
-
-<h1 align="center">FlatCAM-cpp</h1>
 
 <p align="center">
   Port nativo do <strong>FlatCAM 2024.4</strong> para C++17, Qt 6 e GEOS, para fabricar placas de circuito impresso com uma CNC ou um laser.
