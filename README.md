@@ -167,8 +167,14 @@ Los instaladores están en la página de [**Releases**](https://github.com/dnast
 
 - **macOS 15 o posterior**, con **Apple Silicon** (M1 a M4).
 - Abrí `FlatCAM-1.0.0-macOS-arm64.dmg` y arrastrá **FlatCAM** a *Aplicaciones*.
-- La primera vez: clic derecho → **Abrir** (la firma es ad hoc, no está notarizada).
 - Incluye Qt, GEOS, FreeType y Tcl: no hace falta Homebrew.
+
+> **Si macOS dice "No se ha abierto FlatCAM".** La aplicación está firmada "ad hoc" y no está notarizada por Apple
+> (la notarización requiere una cuenta de desarrollador de pago), así que Gatekeeper la bloquea la primera vez.
+> No toques *Trasladar a la Papelera*: tocá **Aceptar**, abrí **Ajustes del Sistema → Privacidad y seguridad**, bajá
+> hasta el aviso de FlatCAM y elegí **Abrir igualmente** (pide la contraseña una sola vez). Alternativa desde la
+> terminal: `xattr -dr com.apple.quarantine /Applications/FlatCAM.app`. En las versiones recientes de macOS el clic
+> derecho → *Abrir* ya no alcanza.
 
 ### Windows
 
