@@ -56,6 +56,17 @@ const char* const kCustomToolKeys[] = {"custom_tool_id", "tool_on_code", "tool_o
 void setProjectWritesCustomTools(bool on) { g_projectWritesCustomTools = on; }
 bool projectWritesCustomTools() { return g_projectWritesCustomTools; }
 
+JsonValue withoutCustomToolKeysIfCompat(const JsonValue& data) {
+    if (g_projectWritesCustomTools || !data.isObject()) return data;
+    JsonValue clean = JsonValue::object();
+    for (const auto& [k, v] : data.members()) {
+        bool own = false;
+        for (const char* ck : kCustomToolKeys) own = own || k == ck;
+        if (!own) clean.set(k, v);
+    }
+    return clean;
+}
+
 JsonValue geometryToolDataJson(const GeometryTool& t, JsonValue base) {
     if (!base.isObject()) base = JsonValue::object();
     const GeometryToolSettings& d = t.data;

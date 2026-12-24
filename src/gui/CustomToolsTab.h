@@ -10,6 +10,7 @@
 #include <QPointer>
 #include <QWidget>
 #include <map>
+#include <functional>
 #include <string>
 
 #include "cam/CustomTool.h"
@@ -36,6 +37,8 @@ public:
 
     /** @brief Identificador de la herramienta elegida (vacío si no hay). @return El identificador. */
     std::string currentId() const { return currentId_; }
+    /// @brief Qué hacer al cambiar de herramienta con cambios sin guardar: 0 guardar, 1 descartar, 2 quedarse (para las pruebas).
+    std::function<int()> askUnsaved;
     /** @brief Elige una herramienta de la lista. @param id Identificador. @return `true` si estaba. */
     bool selectTool(const std::string& id);
     /** @brief Vuelve a armar la lista desde la biblioteca (conserva la elección si puede). */

@@ -7,6 +7,7 @@
 #include <iomanip>
 #include <random>
 #include <sstream>
+#include <unordered_map>
 
 #include "io/ProjectFile.h"
 
@@ -16,9 +17,54 @@ namespace {
 
 constexpr int kFormatVersion = 1;
 
-std::string lower(std::string s) {
-    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
+/// Minúsculas de ASCII y de las letras comunes de dos bytes en UTF-8 (latín con acentos, griego, cirílico, latín extendido A).
+std::string lower(const std::string& s) {
+    std::string out;
+    out.reserve(s.size());
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c < 0x80) {
+            out += static_cast<char>(std::tolower(c));
+            continue;
+        }
+        if ((c & 0xE0) == 0xC0 && i + 1 < s.size() && (static_cast<unsigned char>(s[i + 1]) & 0xC0) == 0x80) {
+            unsigned cp = ((c & 0x1Fu) << 6) | (static_cast<unsigned char>(s[i + 1]) & 0x3Fu);
+            if ((cp >= 0xC0 && cp <= 0xDE && cp != 0xD7) || (cp >= 0x391 && cp <= 0x3A9) || (cp >= 0x410 && cp <= 0x42F)) cp += 0x20;
+            else if (cp >= 0x400 && cp <= 0x40F) cp += 0x50;
+            else if (cp >= 0x100 && cp <= 0x137 && cp % 2 == 0) cp += 1;
+            else if (cp >= 0x139 && cp <= 0x148 && cp % 2 == 1) cp += 1;
+            else if (cp >= 0x14A && cp <= 0x177 && cp % 2 == 0) cp += 1;
+            out += static_cast<char>(0xC0 | (cp >> 6));
+            out += static_cast<char>(0x80 | (cp & 0x3F));
+            ++i;
+            continue;
+        }
+        out += static_cast<char>(c);
+    }
+    return out;
+}
+
+/// Si el texto es UTF-8 válido y sin caracteres de control (salvo salto de línea, retorno y tabulación).
+bool cleanText(const std::string& s) {
+    std::size_t i = 0;
+    while (i < s.size()) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c < 0x80) {
+            if ((c < 0x20 && c != '\n' && c != '\r' && c != '\t') || c == 0x7F) return false;
+            ++i;
+            continue;
+        }
+        std::size_t extra;
+        if (c >= 0xC2 && c <= 0xDF) extra = 1;
+        else if (c >= 0xE0 && c <= 0xEF) extra = 2;
+        else if (c >= 0xF0 && c <= 0xF4) extra = 3;
+        else return false;
+        if (i + extra >= s.size()) return false;
+        for (std::size_t k = 1; k <= extra; ++k)
+            if ((static_cast<unsigned char>(s[i + k]) & 0xC0) != 0x80) return false;
+        i += extra + 1;
+    }
+    return true;
 }
 
 std::string trim(const std::string& s) {
@@ -143,6 +189,11 @@ std::vector<std::string> CustomTool::validate() const {
         if (!(tipAngle > 0.0 && tipAngle < 180.0)) e.push_back("The tip angle must be between 0 and 180 degrees.");
     }
     if (feedCut < 0.0 || feedPlunge < 0.0 || feedRapid < 0.0) e.push_back("The feed rates cannot be negative.");
+    if (!cleanText(name) || !cleanText(technology) || !cleanText(onCode) || !cleanText(offCode) || !cleanText(notes))
+        e.push_back("The texts must be valid UTF-8 without control characters.");
+    if (!(feedCut > 0.0) || !(feedPlunge > 0.0)) e.push_back("The cutting and plunge feed rates must be greater than zero.");
+    if (!trim(onCode).empty() && trim(offCode).empty()) e.push_back("A tool with a turn-on code needs a turn-off code.");
+    if (pierceHeight > 0.0 && pierceHeight > travelZ) e.push_back("The pierce height cannot be above the travel Z.");
     if (spindle < 0.0) e.push_back("The spindle speed or power cannot be negative.");
     if (depthPerPass < 0.0) e.push_back("The depth per pass cannot be negative.");
     if (passes < 1 || passes > 1000) e.push_back("The number of passes must be between 1 and 1000.");
@@ -327,7 +378,11 @@ std::optional<ToolImportReport> ToolLibrary::importJson(const JsonValue& doc, st
         return std::nullopt;
     }
     const JsonValue* ver = doc.find("version");
-    if (ver && ver->isNumber() && ver->toDouble() > kFormatVersion) {
+    if (ver && (!ver->isNumber() || ver->toDouble() < 1.0)) {
+        error = "This is not a FlatCAM-cpp tool library.";
+        return std::nullopt;
+    }
+    if (ver && ver->toDouble() > kFormatVersion) {
         error = "This tool library was written by a newer version.";
         return std::nullopt;
     }
@@ -338,6 +393,26 @@ std::optional<ToolImportReport> ToolLibrary::importJson(const JsonValue& doc, st
     }
     ToolImportReport rep;
     int index = 0;
+    // Índices por id y por nombre (sin distinguir mayúsculas) para no recorrer la biblioteca por cada herramienta.
+    std::unordered_map<std::string, std::size_t> byId;
+    std::unordered_map<std::string, std::string> byName;  // nombre en minúsculas -> id
+    for (std::size_t i = 0; i < tools_.size(); ++i) {
+        byId[tools_[i].id] = i;
+        byName[lower(trim(tools_[i].name))] = tools_[i].id;
+    }
+    auto uniq = [&](const std::string& base, const std::string& exceptId) {
+        const std::string b = trim(base);
+        auto taken = [&](const std::string& n) {
+            const auto it = byName.find(lower(n));
+            return it != byName.end() && it->second != exceptId;
+        };
+        if (!taken(b)) return b;
+        for (int i = 2; i < 10000000; ++i) {
+            const std::string n = b + " (" + std::to_string(i) + ")";
+            if (!taken(n)) return n;
+        }
+        return b;
+    };
     for (const JsonValue& item : list->items()) {
         ++index;
         std::string err;
@@ -353,35 +428,36 @@ std::optional<ToolImportReport> ToolLibrary::importJson(const JsonValue& doc, st
             continue;
         }
         if (t->id.empty()) t->id = newId();
-        bool replaced = false;
-        for (CustomTool& cur : tools_) {
-            if (cur.id != t->id) continue;
+        const auto hit = byId.find(t->id);
+        if (hit != byId.end()) {
+            CustomTool& cur = tools_[hit->second];
             if (onlyMissing) {  // un proyecto no pisa la herramienta que el usuario ya tiene
                 ++rep.skipped;
-                replaced = true;
-                break;
+                continue;
             }
             // Mismo identificador: se reemplaza (si el nombre nuevo choca con otra, se renombra).
-            const std::string n = uniqueName(t->name, t->id);
+            const std::string n = uniq(t->name, t->id);
             if (n != trim(t->name)) ++rep.renamed;
             t->name = n;
             if (ProjectFile::dump(cur.toJson()) == ProjectFile::dump(t->toJson())) {
                 ++rep.skipped;
                 rep.messages.push_back("#" + std::to_string(index) + ": unchanged");
             } else {
+                byName.erase(lower(trim(cur.name)));
                 cur = *t;
+                byName[lower(trim(cur.name))] = cur.id;
                 ++rep.updated;
             }
-            replaced = true;
-            break;
+            continue;
         }
-        if (replaced) continue;
-        const std::string n = uniqueName(t->name, std::string());
+        const std::string n = uniq(t->name, std::string());
         if (n != trim(t->name)) {
             ++rep.renamed;
             rep.messages.push_back("#" + std::to_string(index) + ": renamed to " + n);
         }
         t->name = n;
+        byId[t->id] = tools_.size();
+        byName[lower(trim(t->name))] = t->id;
         tools_.push_back(*t);
         ++rep.added;
     }

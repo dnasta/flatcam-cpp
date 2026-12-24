@@ -795,7 +795,7 @@ PreferencesTab* Preferences::tab() {
                 continue;
             }
             tab_->geometry_opt_group_pp_geometry_name_cb->addItem(name);
-            if (name != "hpgl") tab_->tools_drill_group_pp_excellon_name_cb->addItem(name);
+            if (name != "hpgl" && name != "Generic_Custom") tab_->tools_drill_group_pp_excellon_name_cb->addItem(name);
         }
         for (FCComboBox* cb : {tab_->tools_solderpaste_group_pp_combo, tab_->geometry_opt_group_pp_geometry_name_cb,
                                tab_->tools_drill_group_pp_excellon_name_cb})

@@ -82,6 +82,22 @@ JsonValue geometryToolDataJson(const GeometryTool& t, JsonValue base = JsonValue
 void setProjectWritesCustomTools(bool on);
 /** @brief Si se escriben las claves de las herramientas personalizadas. @return El valor. */
 bool projectWritesCustomTools();
+/// @brief Quita de un `data` las claves de las herramientas personalizadas (propias del port) si el proyecto se escribe compatible.
+/// @param data El `data` de una herramienta de un CNC Job. @return El mismo `data`, sin esas claves cuando corresponde.
+JsonValue withoutCustomToolKeysIfCompat(const JsonValue& data);
+/// @brief Apaga o enciende la escritura de las claves de herramientas personalizadas mientras vive y restaura el valor anterior.
+class CustomToolsWriteScope {
+public:
+    /// @brief Fija el valor. @param on Verdadero: se escriben.
+    explicit CustomToolsWriteScope(bool on) : previous_(projectWritesCustomTools()) { setProjectWritesCustomTools(on); }
+    /// @brief Restaura el valor que había al crearlo.
+    ~CustomToolsWriteScope() { setProjectWritesCustomTools(previous_); }
+    CustomToolsWriteScope(const CustomToolsWriteScope&) = delete;
+    CustomToolsWriteScope& operator=(const CustomToolsWriteScope&) = delete;
+
+private:
+    bool previous_;
+};
 
 /**
  * @brief Cambia de unidades una herramienta (como `convert_units` de la Geometría): el diámetro redondeado a

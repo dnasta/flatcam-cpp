@@ -805,7 +805,16 @@ bool CncJob::generateFromGeometry(const ShapeList& geometry, const GeometryJobSe
     return generateFromGeometryTools({GeometryToolJob{geometry, settings}});
 }
 
-bool CncJob::generateFromGeometryTools(const std::vector<GeometryToolJob>& tools) {
+bool CncJob::generateFromGeometryTools(const std::vector<GeometryToolJob>& toolsIn) {
+    // Generic_Custom (plasma, agua, plotter...): la herramienta perfora y enciende una sola vez por trazado, así que no hay
+    // profundidad múltiple (repetiría la perforación y la espera en cada pasada, con la antorcha encendida al subir) ni
+    // corte extra (volvería a perforar sobre un tramo ya cortado).
+    std::vector<GeometryToolJob> tools = toolsIn;
+    for (GeometryToolJob& t : tools)
+        if (t.settings.preprocessor == "Generic_Custom") {
+            t.settings.toolSettings.multidepth = false;
+            t.settings.toolSettings.extracut = false;
+        }
     lastError_.clear();
     startGcode_.clear();
     gcode_.clear();

@@ -1,1987 +1,2087 @@
 {
- "_": "Textos propios del port (no están en el original): inglés -> {idioma: traducción}; \"pattern\": true si el núcleo arma el texto con un valor en lugar de %1. Los usa build_translations.py.",
- "The offset outline is not a single polygon: its exterior can not be taken": {
-  "es": "El contorno desplazado no es un polígono único: no se puede tomar su borde exterior",
-  "de": "Die versetzte Kontur ist kein einzelnes Polygon: ihr Außenrand kann nicht verwendet werden",
-  "fr": "Le contour décalé n'est pas un polygone unique : son bord extérieur ne peut pas être pris",
-  "it": "Il contorno spostato non è un poligono singolo: non se ne può prendere il bordo esterno",
-  "pt_BR": "O contorno deslocado não é um polígono único: não é possível obter sua borda externa",
-  "ro": "Conturul decalat nu este un singur poligon: marginea sa exterioară nu poate fi luată",
-  "ru": "Смещённый контур не является одним полигоном: его внешнюю границу взять нельзя",
-  "tr": "Kaydırılmış dış hat tek bir çokgen değil: dış kenarı alınamıyor"
- },
- "The offset outline is not a single polygon": {
-  "es": "El contorno desplazado no es un polígono único",
-  "de": "Die versetzte Kontur ist kein einzelnes Polygon",
-  "fr": "Le contour décalé n'est pas un polygone unique",
-  "it": "Il contorno spostato non è un poligono singolo",
-  "pt_BR": "O contorno deslocado não é um polígono único",
-  "ro": "Conturul decalat nu este un singur poligon",
-  "ru": "Смещённый контур не является одним полигоном",
-  "tr": "Kaydırılmış dış hat tek bir çokgen değil"
- },
- "The object has no bounds": {
-  "es": "El objeto no tiene límites",
-  "de": "Das Objekt hat keine Grenzen",
-  "fr": "L'objet n'a pas de limites",
-  "it": "L'oggetto non ha limiti",
-  "pt_BR": "O objeto não tem limites",
-  "ro": "Obiectul nu are limite",
-  "ru": "У объекта нет границ",
-  "tr": "Nesnenin sınırları yok"
- },
- "The mouse bites of a rectangular cutout with several shapes fail in the original (TypeError)": {
-  "es": "Los mouse bites del corte rectangular con varias figuras fallan en el original (TypeError)",
-  "de": "Die Mouse Bites eines rechteckigen Ausschnitts mit mehreren Formen schlagen im Original fehl (TypeError)",
-  "fr": "Les mouse bites d'une découpe rectangulaire avec plusieurs formes échouent dans l'original (TypeError)",
-  "it": "I mouse bites di un taglio rettangolare con più forme falliscono nell'originale (TypeError)",
-  "pt_BR": "Os mouse bites de um recorte retangular com várias formas falham no original (TypeError)",
-  "ro": "Mouse bites ale unei decupări dreptunghiulare cu mai multe forme eșuează în original (TypeError)",
-  "ru": "Mouse bites прямоугольной обрезки с несколькими фигурами не работают в оригинале (TypeError)",
-  "tr": "Birden çok şekilli dikdörtgen kesimin mouse bites'ı orijinalde başarısız olur (TypeError)"
- },
- "No cut line is left": {
-  "es": "No quedó ninguna línea de corte",
-  "de": "Es ist keine Schnittlinie übrig",
-  "fr": "Il ne reste aucune ligne de coupe",
-  "it": "Non è rimasta alcuna linea di taglio",
-  "pt_BR": "Não sobrou nenhuma linha de corte",
-  "ro": "Nu a rămas nicio linie de tăiere",
-  "ru": "Не осталось ни одной линии реза",
-  "tr": "Hiç kesim çizgisi kalmadı"
- },
- "Without gaps the rectangular cutout makes no lines (the original fails too)": {
-  "es": "Sin puentes el corte rectangular no genera líneas (el original también falla)",
-  "de": "Ohne Stege erzeugt der rechteckige Ausschnitt keine Linien (auch das Original schlägt fehl)",
-  "fr": "Sans ponts, la découpe rectangulaire ne produit aucune ligne (l'original échoue aussi)",
-  "it": "Senza ponticelli il taglio rettangolare non genera linee (anche l'originale fallisce)",
-  "pt_BR": "Sem pontes o recorte retangular não gera linhas (o original também falha)",
-  "ro": "Fără punți decuparea dreptunghiulară nu generează linii (și originalul eșuează)",
-  "ru": "Без перемычек прямоугольная обрезка не создаёт линий (оригинал тоже даёт ошибку)",
-  "tr": "Köprüler olmadan dikdörtgen kesim çizgi oluşturmaz (orijinal de başarısız olur)"
- },
- "The tool diameter must be positive": {
-  "es": "El diámetro de la herramienta debe ser positivo",
-  "de": "Der Werkzeugdurchmesser muss positiv sein",
-  "fr": "Le diamètre de l'outil doit être positif",
-  "it": "Il diametro dell'utensile deve essere positivo",
-  "pt_BR": "O diâmetro da ferramenta deve ser positivo",
-  "ro": "Diametrul uneltei trebuie să fie pozitiv",
-  "ru": "Диаметр инструмента должен быть положительным",
-  "tr": "Takım çapı pozitif olmalıdır"
- },
- "The isolation geometry is empty": {
-  "es": "La geometría de aislamiento quedó vacía",
-  "de": "Die Isolationsgeometrie ist leer",
-  "fr": "La géométrie d'isolation est vide",
-  "it": "La geometria di isolamento è vuota",
-  "pt_BR": "A geometria de isolação está vazia",
-  "ro": "Geometria de izolare este goală",
-  "ru": "Геометрия изоляции пуста",
-  "tr": "Yalıtım geometrisi boş"
- },
- "The Laser Lines method only works for Gerber objects": {
-  "es": "El método Líneas láser solo sirve para objetos Gerber",
-  "de": "Die Methode Laserlinien funktioniert nur mit Gerber-Objekten",
-  "fr": "La méthode Lignes laser ne fonctionne qu'avec des objets Gerber",
-  "it": "Il metodo Linee laser funziona solo con oggetti Gerber",
-  "pt_BR": "O método Linhas laser só funciona com objetos Gerber",
-  "ro": "Metoda Linii laser funcționează doar pentru obiecte Gerber",
-  "ru": "Метод «Лазерные линии» работает только с объектами Gerber",
-  "tr": "Lazer Çizgileri yöntemi yalnızca Gerber nesneleriyle çalışır"
- },
- "There are no polygons to paint": {
-  "es": "No hay polígonos para pintar",
-  "de": "Es gibt keine Polygone zum Malen",
-  "fr": "Il n'y a aucun polygone à peindre",
-  "it": "Non ci sono poligoni da dipingere",
-  "pt_BR": "Não há polígonos para pintar",
-  "ro": "Nu există poligoane de pictat",
-  "ru": "Нет полигонов для рисования",
-  "tr": "Boyanacak çokgen yok"
- },
- "A Polygon or MultiPolygon was expected (the original fails with other shapes)": {
-  "es": "Se esperaba un polígono o un multipolígono (el original falla con otras figuras)",
-  "de": "Ein Polygon oder MultiPolygon wurde erwartet (das Original schlägt bei anderen Formen fehl)",
-  "fr": "Un Polygon ou un MultiPolygon était attendu (l'original échoue avec d'autres formes)",
-  "it": "Era atteso un Polygon o un MultiPolygon (l'originale fallisce con altre forme)",
-  "pt_BR": "Era esperado um Polygon ou MultiPolygon (o original falha com outras formas)",
-  "ro": "Era așteptat un Polygon sau MultiPolygon (originalul eșuează cu alte forme)",
-  "ru": "Ожидался Polygon или MultiPolygon (оригинал не работает с другими фигурами)",
-  "tr": "Bir Polygon veya MultiPolygon bekleniyordu (orijinal diğer şekillerle başarısız olur)"
- },
- "The Excellon has no drills for the selected tools": {
-  "es": "El Excellon no tiene agujeros para las herramientas elegidas",
-  "de": "Das Excellon hat keine Bohrungen für die ausgewählten Werkzeuge",
-  "fr": "L'Excellon n'a aucun perçage pour les outils sélectionnés",
-  "it": "L'Excellon non ha fori per gli utensili selezionati",
-  "pt_BR": "O Excellon não tem furos para as ferramentas selecionadas",
-  "ro": "Excellon nu are găuri pentru uneltele selectate",
-  "ru": "В Excellon нет отверстий для выбранных инструментов",
-  "tr": "Excellon'da seçili takımlar için delik yok"
- },
- "The Cut Z of tool %1 is zero: there would be no cut": {
-  "pattern": true,
-  "es": "La Z de corte de la herramienta %1 es cero: no habría corte",
-  "de": "Die Schnitt-Z von Werkzeug %1 ist null: es gäbe keinen Schnitt",
-  "fr": "La Z de coupe de l'outil %1 est nulle : il n'y aurait pas de coupe",
-  "it": "La Z di taglio dell'utensile %1 è zero: non ci sarebbe taglio",
-  "pt_BR": "O Z de corte da ferramenta %1 é zero: não haveria corte",
-  "ro": "Z de tăiere al uneltei %1 este zero: nu ar exista tăiere",
-  "ru": "Глубина резания Z инструмента %1 равна нулю: резания не будет",
-  "tr": "%1 numaralı takımın kesim Z'si sıfır: kesim olmaz"
- },
- "Tool %1 has no drills": {
-  "pattern": true,
-  "es": "La herramienta %1 no tiene agujeros",
-  "de": "Werkzeug %1 hat keine Bohrungen",
-  "fr": "L'outil %1 n'a aucun perçage",
-  "it": "L'utensile %1 non ha fori",
-  "pt_BR": "A ferramenta %1 não tem furos",
-  "ro": "Unealta %1 nu are găuri",
-  "ru": "У инструмента %1 нет отверстий",
-  "tr": "%1 numaralı takımın deliği yok"
- },
- "There are no tools": {
-  "es": "No hay herramientas",
-  "de": "Es gibt keine Werkzeuge",
-  "fr": "Il n'y a aucun outil",
-  "it": "Non ci sono utensili",
-  "pt_BR": "Não há ferramentas",
-  "ro": "Nu există unelte",
-  "ru": "Нет инструментов",
-  "tr": "Takım yok"
- },
- "There are no lines to travel": {
-  "es": "No hay líneas para recorrer",
-  "de": "Es gibt keine Linien zum Abfahren",
-  "fr": "Il n'y a aucune ligne à parcourir",
-  "it": "Non ci sono linee da percorrere",
-  "pt_BR": "Não há linhas para percorrer",
-  "ro": "Nu există linii de parcurs",
-  "ru": "Нет линий для прохода",
-  "tr": "Gidilecek çizgi yok"
- },
- "Unknown preprocessor: %1": {
-  "pattern": true,
-  "es": "Postprocesador desconocido: %1",
-  "de": "Unbekannter Präprozessor: %1",
-  "fr": "Préprocesseur inconnu : %1",
-  "it": "Preprocessore sconosciuto: %1",
-  "pt_BR": "Pré-processador desconhecido: %1",
-  "ro": "Preprocesor necunoscut: %1",
-  "ru": "Неизвестный препроцессор: %1",
-  "tr": "Bilinmeyen önişlemci: %1"
- },
- "Error generating the G-code of the geometry: %1": {
-  "pattern": true,
-  "es": "Error al generar el G-code de la geometría: %1",
-  "de": "Fehler beim Erzeugen des G-Codes der Geometrie: %1",
-  "fr": "Erreur lors de la génération du G-code de la géométrie : %1",
-  "it": "Errore nella generazione del G-code della geometria: %1",
-  "pt_BR": "Erro ao gerar o G-code da geometria: %1",
-  "ro": "Eroare la generarea G-code-ului geometriei: %1",
-  "ru": "Ошибка при создании G-кода геометрии: %1",
-  "tr": "Geometrinin G kodu oluşturulurken hata: %1"
- },
- "the position was left as a tuple after AA": {
-  "es": "la posición quedó con una tupla después de AA",
-  "de": "die Position blieb nach AA ein Tupel",
-  "fr": "la position est restée un tuple après AA",
-  "it": "la posizione è rimasta una tupla dopo AA",
-  "pt_BR": "a posição ficou como uma tupla depois de AA",
-  "ro": "poziția a rămas un tuplu după AA",
-  "ru": "после AA позиция осталась кортежем",
-  "tr": "AA'dan sonra konum bir demet olarak kaldı"
- },
- "%1: the type \"%2\" can not be opened yet": {
-  "es": "%1: el tipo \"%2\" todavía no se abre",
-  "de": "%1: der Typ \"%2\" kann noch nicht geöffnet werden",
-  "fr": "%1 : le type \"%2\" ne peut pas encore être ouvert",
-  "it": "%1: il tipo \"%2\" non può ancora essere aperto",
-  "pt_BR": "%1: o tipo \"%2\" ainda não pode ser aberto",
-  "ro": "%1: tipul \"%2\" nu poate fi încă deschis",
-  "ru": "%1: тип \"%2\" пока нельзя открыть",
-  "tr": "%1: \"%2\" türü henüz açılamıyor"
- },
- "The Geometries of the port always have several tools (MultiGeo).": {
-  "es": "Las Geometrías del port son siempre de varias herramientas (MultiGeo).",
-  "de": "Die Geometrien dieser Version haben immer mehrere Werkzeuge (MultiGeo).",
-  "fr": "Les géométries de cette version ont toujours plusieurs outils (MultiGeo).",
-  "it": "Le geometrie di questa versione hanno sempre più utensili (MultiGeo).",
-  "pt_BR": "As geometrias desta versão sempre têm várias ferramentas (MultiGeo).",
-  "ro": "Geometriile acestei versiuni au întotdeauna mai multe unelte (MultiGeo).",
-  "ru": "Геометрии в этой версии всегда содержат несколько инструментов (MultiGeo).",
-  "tr": "Bu sürümün geometrilerinde her zaman birden çok takım vardır (MultiGeo)."
- },
- "The command %1 is not in the port yet.": {
-  "es": "El comando %1 todavía no está en el port.",
-  "de": "Der Befehl %1 ist in dieser Version noch nicht vorhanden.",
-  "fr": "La commande %1 n'est pas encore disponible dans cette version.",
-  "it": "Il comando %1 non è ancora disponibile in questa versione.",
-  "pt_BR": "O comando %1 ainda não está disponível nesta versão.",
-  "ro": "Comanda %1 nu este încă disponibilă în această versiune.",
-  "ru": "Команда %1 пока не поддерживается в этой версии.",
-  "tr": "%1 komutu bu sürümde henüz yok."
- },
- "Mouse bites diameter and spacing can't both be zero.": {
-  "es": "El diámetro y la separación de los mouse bites no pueden ser los dos cero.",
-  "de": "Durchmesser und Abstand der Mouse Bites dürfen nicht beide null sein.",
-  "fr": "Le diamètre et l'espacement des mouse bites ne peuvent pas être tous deux nuls.",
-  "it": "Diametro e spaziatura dei mouse bites non possono essere entrambi zero.",
-  "pt_BR": "O diâmetro e o espaçamento dos mouse bites não podem ser ambos zero.",
-  "ro": "Diametrul și distanța mouse bites nu pot fi ambele zero.",
-  "ru": "Диаметр и шаг mouse bites не могут быть одновременно равны нулю.",
-  "tr": "Mouse bites çapı ve aralığı ikisi birden sıfır olamaz."
- },
- "Exit the editor before changing the units.": {
-  "es": "Salga del editor antes de cambiar las unidades.",
-  "de": "Beenden Sie den Editor, bevor Sie die Einheiten ändern.",
-  "fr": "Quittez l'éditeur avant de changer les unités.",
-  "it": "Uscire dall'editor prima di cambiare le unità.",
-  "pt_BR": "Saia do editor antes de alterar as unidades.",
-  "ro": "Ieșiți din editor înainte de a schimba unitățile.",
-  "ru": "Закройте редактор перед изменением единиц измерения.",
-  "tr": "Birimleri değiştirmeden önce düzenleyiciden çıkın."
- },
- "The depth per pass is too small: more than 10000 passes": {
-  "es": "La profundidad por pasada es demasiado chica: más de 10000 pasadas",
-  "de": "Die Tiefe pro Durchgang ist zu klein: mehr als 10000 Durchgänge",
-  "fr": "La profondeur par passe est trop petite : plus de 10000 passes",
-  "it": "La profondità per passata è troppo piccola: più di 10000 passate",
-  "pt_BR": "A profundidade por passe é muito pequena: mais de 10000 passes",
-  "ro": "Adâncimea pe trecere este prea mică: peste 10000 de treceri",
-  "ru": "Слишком малая глубина за проход: больше 10000 проходов",
-  "tr": "Geçiş başına derinlik çok küçük: 10000'den fazla geçiş"
- },
- "The fill size and spacing can't both be zero.": {
-  "es": "El tamaño y la separación del relleno no pueden ser los dos cero.",
-  "de": "Größe und Abstand der Füllung dürfen nicht beide null sein.",
-  "fr": "La taille et l'espacement du remplissage ne peuvent pas être tous deux nuls.",
-  "it": "Dimensione e spaziatura del riempimento non possono essere entrambe zero.",
-  "pt_BR": "O tamanho e o espaçamento do preenchimento não podem ser ambos zero.",
-  "ro": "Dimensiunea și distanța umplerii nu pot fi ambele zero.",
-  "ru": "Размер и шаг заполнения не могут быть одновременно равны нулю.",
-  "tr": "Dolgu boyutu ve aralığı ikisi birden sıfır olamaz."
- },
- "The fill is too fine: it would have more than a million cells.": {
-  "es": "El relleno es demasiado fino: tendría más de un millón de celdas.",
-  "de": "Die Füllung ist zu fein: Sie hätte mehr als eine Million Zellen.",
-  "fr": "Le remplissage est trop fin : il aurait plus d'un million de cellules.",
-  "it": "Il riempimento è troppo fine: avrebbe più di un milione di celle.",
-  "pt_BR": "O preenchimento é fino demais: teria mais de um milhão de células.",
-  "ro": "Umplerea este prea fină: ar avea peste un milion de celule.",
-  "ru": "Заполнение слишком мелкое: в нём было бы больше миллиона ячеек.",
-  "tr": "Dolgu çok ince: bir milyondan fazla hücresi olurdu."
- },
- "Save project compatible with the original FlatCAM": {
-  "es": "Guardar proyecto compatible con el FlatCAM original",
-  "de": "Projekt kompatibel mit dem originalen FlatCAM speichern",
-  "fr": "Enregistrer le projet compatible avec le FlatCAM d'origine",
-  "it": "Salva il progetto compatibile con il FlatCAM originale",
-  "pt_BR": "Salvar projeto compatível com o FlatCAM original",
-  "ro": "Salvează proiectul compatibil cu FlatCAM original",
-  "ru": "Сохранять проект, совместимый с оригинальным FlatCAM",
-  "tr": "Projeyi orijinal FlatCAM ile uyumlu kaydet"
- },
- "When unchecked (the default) the project is saved in a compact format: repeated geometry is stored only once, so the file is much smaller, but the original FlatCAM cannot open it.\nCheck it to write the same format as the original FlatCAM.": {
-  "es": "Con la casilla destildada (de fábrica) el proyecto se guarda en un formato compacto: la geometría repetida se guarda una sola vez, así que el archivo es mucho más chico, pero el FlatCAM original no lo abre.\nTildala para escribir el mismo formato que el FlatCAM original.",
-  "de": "Ohne Haken (Standard) wird das Projekt in einem kompakten Format gespeichert: wiederholte Geometrie wird nur einmal abgelegt, die Datei ist also viel kleiner, aber das originale FlatCAM kann sie nicht öffnen.\nMit Haken wird dasselbe Format wie im originalen FlatCAM geschrieben.",
-  "fr": "Décochée (par défaut), le projet est enregistré dans un format compact : la géométrie répétée n'est stockée qu'une fois, le fichier est donc bien plus petit, mais le FlatCAM d'origine ne peut pas l'ouvrir.\nCochez-la pour écrire le même format que le FlatCAM d'origine.",
-  "it": "Se non selezionata (predefinito) il progetto viene salvato in un formato compatto: la geometria ripetuta è memorizzata una sola volta, quindi il file è molto più piccolo, ma il FlatCAM originale non può aprirlo.\nSelezionala per scrivere lo stesso formato del FlatCAM originale.",
-  "pt_BR": "Desmarcada (padrão), o projeto é salvo em um formato compacto: a geometria repetida é armazenada apenas uma vez, então o arquivo fica muito menor, mas o FlatCAM original não consegue abri-lo.\nMarque para gravar o mesmo formato do FlatCAM original.",
-  "ro": "Când este debifată (implicit), proiectul este salvat într-un format compact: geometria repetată este stocată o singură dată, deci fișierul este mult mai mic, dar FlatCAM original nu îl poate deschide.\nBifează pentru a scrie același format ca FlatCAM original.",
-  "ru": "Если флажок снят (по умолчанию), проект сохраняется в компактном формате: повторяющаяся геометрия хранится один раз, поэтому файл намного меньше, но оригинальный FlatCAM его не откроет.\nУстановите флажок, чтобы записывать тот же формат, что и оригинальный FlatCAM.",
-  "tr": "İşaretli değilken (varsayılan) proje kompakt bir biçimde kaydedilir: tekrarlanan geometri yalnızca bir kez saklanır, bu yüzden dosya çok daha küçüktür ancak orijinal FlatCAM onu açamaz.\nOrijinal FlatCAM ile aynı biçimi yazmak için işaretleyin."
- },
- "There is no CNCJob object.": {
-  "es": "No hay ningún objeto CNCJob.",
-  "de": "Es gibt kein CNCJob-Objekt.",
-  "fr": "Il n'y a aucun objet CNCJob.",
-  "it": "Non c'è nessun oggetto CNCJob.",
-  "pt_BR": "Não há nenhum objeto CNCJob.",
-  "ro": "Nu există niciun obiect CNCJob.",
-  "ru": "Нет объекта CNCJob.",
-  "tr": "CNCJob nesnesi yok."
- },
- "Paint Done.": {
-  "es": "Pintado terminado.",
-  "de": "Malen abgeschlossen.",
-  "fr": "Peinture terminée.",
-  "it": "Pittura completata.",
-  "pt_BR": "Pintura concluída.",
-  "ro": "Pictarea s-a terminat.",
-  "ru": "Закраска завершена.",
-  "tr": "Boyama tamamlandı."
- },
- "Incomplete command": {
-  "es": "Comando incompleto",
-  "de": "Unvollständiger Befehl",
-  "fr": "Commande incomplète",
-  "it": "Comando incompleto",
-  "pt_BR": "Comando incompleto",
-  "ro": "Comandă incompletă",
-  "ru": "Неполная команда",
-  "tr": "Eksik komut"
- },
- "User Manual": {
-  "es": "Manual del usuario",
-  "de": "Benutzerhandbuch",
-  "fr": "Manuel de l'utilisateur",
-  "it": "Manuale utente",
-  "pt_BR": "Manual do usuário",
-  "ro": "Manualul utilizatorului",
-  "ru": "Руководство пользователя",
-  "tr": "Kullanıcı kılavuzu"
- },
- "Bookmark without destination": {
-  "es": "Marcador sin destino",
-  "de": "Lesezeichen ohne Ziel",
-  "fr": "Signet sans destination",
-  "it": "Segnalibro senza destinazione",
-  "pt_BR": "Favorito sem destino",
-  "ro": "Marcaj fără destinație",
-  "ru": "Закладка без адреса",
-  "tr": "Hedefi olmayan yer imi"
- },
- "This bookmark has no destination.\n\nEdit its destination in Help -> Bookmarks -> Bookmarks Manager.": {
-  "es": "Este marcador no tiene destino.\n\nEditá su destino en Ayuda -> Marcadores -> Administrador de marcadores.",
-  "de": "Dieses Lesezeichen hat kein Ziel.\n\nBearbeiten Sie das Ziel unter Hilfe -> Lesezeichen -> Lesezeichen-Manager.",
-  "fr": "Ce signet n'a pas de destination.\n\nModifiez sa destination dans Aide -> Signets -> Gestionnaire de signets.",
-  "it": "Questo segnalibro non ha una destinazione.\n\nModifica la destinazione in Aiuto -> Segnalibri -> Gestione segnalibri.",
-  "pt_BR": "Este favorito não tem destino.\n\nEdite o destino em Ajuda -> Favoritos -> Gerenciador de favoritos.",
-  "ro": "Acest marcaj nu are destinație.\n\nEditați destinația în Ajutor -> Marcaje -> Manager de marcaje.",
-  "ru": "У этой закладки нет адреса.\n\nИзмените адрес в меню Справка -> Закладки -> Менеджер закладок.",
-  "tr": "Bu yer imi bir hedefe sahip değil.\n\nHedefi Yardım -> Yer imleri -> Yer imi yöneticisi bölümünden düzenleyin."
- },
- "port of FlatCAM 2024.4 β": {
-  "es": "port de FlatCAM 2024.4 β",
-  "de": "Portierung von FlatCAM 2024.4 β",
-  "fr": "portage de FlatCAM 2024.4 β",
-  "it": "porting di FlatCAM 2024.4 β",
-  "pt_BR": "port do FlatCAM 2024.4 β",
-  "ro": "port al FlatCAM 2024.4 β",
-  "ru": "порт FlatCAM 2024.4 β",
-  "tr": "FlatCAM 2024.4 β portu"
- },
- "Native C++ port of FlatCAM 2024.4 β: 2D computer-aided printed circuit board manufacturing": {
-  "es": "Port nativo en C++ de FlatCAM 2024.4 β: fabricación de placas de circuito impreso asistida por computadora 2D",
-  "de": "Native C++-Portierung von FlatCAM 2024.4 β: 2D-computergestützte Leiterplattenfertigung",
-  "fr": "Portage natif en C++ de FlatCAM 2024.4 β : fabrication de circuits imprimés assistée par ordinateur 2D",
-  "it": "Porting nativo in C++ di FlatCAM 2024.4 β: produzione di circuiti stampati assistita da computer 2D",
-  "pt_BR": "Port nativo em C++ do FlatCAM 2024.4 β: fabricação de placas de circuito impresso assistida por computador 2D",
-  "ro": "Port nativ în C++ al FlatCAM 2024.4 β: fabricarea plăcilor de circuite imprimate asistată de calculator 2D",
-  "ru": "Нативный порт FlatCAM 2024.4 β на C++: 2D-САПР для изготовления печатных плат",
-  "tr": "FlatCAM 2024.4 β'nın yerel C++ portu: 2B bilgisayar destekli baskılı devre kartı üretimi"
- },
- "Source code": {
-  "es": "Código fuente",
-  "de": "Quellcode",
-  "fr": "Code source",
-  "it": "Codice sorgente",
-  "pt_BR": "Código-fonte",
-  "ro": "Cod sursă",
-  "ru": "Исходный код",
-  "tr": "Kaynak kodu"
- },
- "Download": {
-  "es": "Descargar",
-  "de": "Herunterladen",
-  "fr": "Télécharger",
-  "it": "Scarica",
-  "pt_BR": "Baixar",
-  "ro": "Descărcare",
-  "ru": "Скачать",
-  "tr": "İndir"
- },
- "Report an issue": {
-  "es": "Informar de un problema",
-  "de": "Problem melden",
-  "fr": "Signaler un problème",
-  "it": "Segnala un problema",
-  "pt_BR": "Relatar um problema",
-  "ro": "Raportează o problemă",
-  "ru": "Сообщить о проблеме",
-  "tr": "Sorun bildir"
- },
- "Author of the C++ port": {
-  "es": "Autor del port a C++",
-  "de": "Autor der C++-Portierung",
-  "fr": "Auteur du portage C++",
-  "it": "Autore del porting in C++",
-  "pt_BR": "Autor do port para C++",
-  "ro": "Autorul portului C++",
-  "ru": "Автор порта на C++",
-  "tr": "C++ portunun yazarı"
- },
- "Copyright of the C++ port": {
-  "es": "Copyright del port a C++",
-  "de": "Urheberrecht der C++-Portierung",
-  "fr": "Copyright du portage C++",
-  "it": "Copyright del porting in C++",
-  "pt_BR": "Copyright do port para C++",
-  "ro": "Drepturi de autor ale portului C++",
-  "ru": "Авторские права на порт C++",
-  "tr": "C++ portunun telif hakkı"
- },
- "Copyright of the original FlatCAM": {
-  "es": "Copyright del FlatCAM original",
-  "de": "Urheberrecht des ursprünglichen FlatCAM",
-  "fr": "Copyright du FlatCAM original",
-  "it": "Copyright del FlatCAM originale",
-  "pt_BR": "Copyright do FlatCAM original",
-  "ro": "Drepturi de autor ale FlatCAM original",
-  "ru": "Авторские права на оригинальный FlatCAM",
-  "tr": "Orijinal FlatCAM'in telif hakkı"
- },
- "and contributors": {
-  "es": "y colaboradores",
-  "de": "und Mitwirkende",
-  "fr": "et contributeurs",
-  "it": "e collaboratori",
-  "pt_BR": "e colaboradores",
-  "ro": "și colaboratori",
-  "ru": "и участники",
-  "tr": "ve katkıda bulunanlar"
- },
- "enabled": {
-  "es": "activado",
-  "de": "aktiviert",
-  "fr": "activé",
-  "it": "attivato",
-  "pt_BR": "ativado",
-  "ro": "activat",
-  "ru": "включено",
-  "tr": "etkin"
- },
- "disabled": {
-  "es": "desactivado",
-  "de": "deaktiviert",
-  "fr": "désactivé",
-  "it": "disattivato",
-  "pt_BR": "desativado",
-  "ro": "dezactivat",
-  "ru": "выключено",
-  "tr": "devre dışı"
- },
- "Contents": {
-  "es": "Contenido",
-  "de": "Inhalt",
-  "fr": "Sommaire",
-  "it": "Indice",
-  "pt_BR": "Conteúdo",
-  "ro": "Cuprins",
-  "ru": "Содержание",
-  "tr": "İçindekiler"
- },
- "Index": {
-  "es": "Índice alfabético",
-  "de": "Stichwortverzeichnis",
-  "fr": "Index",
-  "it": "Indice analitico",
-  "pt_BR": "Índice remissivo",
-  "ro": "Index",
-  "ru": "Указатель",
-  "tr": "Dizin"
- },
- "Search": {
-  "es": "Buscar",
-  "de": "Suchen",
-  "fr": "Rechercher",
-  "it": "Cerca",
-  "pt_BR": "Pesquisar",
-  "ro": "Căutare",
-  "ru": "Поиск",
-  "tr": "Ara"
- },
- "Back": {
-  "es": "Atrás",
-  "de": "Zurück",
-  "fr": "Précédent",
-  "it": "Indietro",
-  "pt_BR": "Voltar",
-  "ro": "Înapoi",
-  "ru": "Назад",
-  "tr": "Geri"
- },
- "Forward": {
-  "es": "Adelante",
-  "de": "Vorwärts",
-  "fr": "Suivant",
-  "it": "Avanti",
-  "pt_BR": "Avançar",
-  "ro": "Înainte",
-  "ru": "Вперёд",
-  "tr": "İleri"
- },
- "Home": {
-  "es": "Portada",
-  "de": "Startseite",
-  "fr": "Accueil",
-  "it": "Home",
-  "pt_BR": "Início",
-  "ro": "Acasă",
-  "ru": "Главная",
-  "tr": "Ana sayfa"
- },
- "Zoom in": {
-  "es": "Acercar",
-  "de": "Vergrößern",
-  "fr": "Agrandir",
-  "it": "Ingrandisci",
-  "pt_BR": "Aumentar",
-  "ro": "Mărește",
-  "ru": "Увеличить",
-  "tr": "Yakınlaştır"
- },
- "Zoom out": {
-  "es": "Alejar",
-  "de": "Verkleinern",
-  "fr": "Réduire",
-  "it": "Riduci",
-  "pt_BR": "Diminuir",
-  "ro": "Micșorează",
-  "ru": "Уменьшить",
-  "tr": "Uzaklaştır"
- },
- "Author of the C++ port, fixes and features": {
-  "es": "Autor del port a C++, correcciones y características",
-  "de": "Autor der C++-Portierung, Korrekturen und Funktionen",
-  "fr": "Auteur du portage C++, corrections et fonctionnalités",
-  "it": "Autore del port in C++, correzioni e funzionalità",
-  "pt_BR": "Autor do port para C++, correções e funcionalidades",
-  "ro": "Autorul portării în C++, corecturi și funcționalități",
-  "ru": "Автор порта на C++, исправления и функции",
-  "tr": "C++ portunun yazarı, düzeltmeler ve özellikler"
- },
- "Simulator": {
-  "es": "Simulador",
-  "de": "Simulator",
-  "fr": "Simulateur",
-  "it": "Simulatore",
-  "pt_BR": "Simulador",
-  "ro": "Simulator",
-  "ru": "Симулятор",
-  "tr": "Simülatör"
- },
- "Simulate": {
-  "es": "Simular",
-  "de": "Simulieren",
-  "fr": "Simuler",
-  "it": "Simula",
-  "pt_BR": "Simular",
-  "ro": "Simulează",
-  "ru": "Симулировать",
-  "tr": "Simüle et"
- },
- "CNC Job": {
-  "es": "Trabajo CNC",
-  "de": "CNC-Job",
-  "fr": "Job CNC",
-  "it": "Job CNC",
-  "pt_BR": "Trabalho CNC",
-  "ro": "Job CNC",
-  "ru": "Задание ЧПУ",
-  "tr": "CNC İşi"
- },
- "Go to the start": {
-  "es": "Ir al principio",
-  "de": "Zum Anfang",
-  "fr": "Aller au début",
-  "it": "Vai all'inizio",
-  "pt_BR": "Ir para o início",
-  "ro": "La început",
-  "ru": "В начало",
-  "tr": "Başa git"
- },
- "Previous G-code line": {
-  "es": "Línea anterior del G-code",
-  "de": "Vorherige G-Code-Zeile",
-  "fr": "Ligne précédente du G-code",
-  "it": "Riga G-code precedente",
-  "pt_BR": "Linha anterior do G-code",
-  "ro": "Linia anterioară de G-code",
-  "ru": "Предыдущая строка G-кода",
-  "tr": "Önceki G-kodu satırı"
- },
- "Play / Pause (Space)": {
-  "es": "Reproducir / Pausa (Espacio)",
-  "de": "Abspielen / Pause (Leertaste)",
-  "fr": "Lecture / Pause (Espace)",
-  "it": "Riproduci / Pausa (Spazio)",
-  "pt_BR": "Reproduzir / Pausar (Espaço)",
-  "ro": "Redare / Pauză (Spațiu)",
-  "ru": "Воспроизвести / Пауза (Пробел)",
-  "tr": "Oynat / Duraklat (Boşluk)"
- },
- "Next G-code line": {
-  "es": "Línea siguiente del G-code",
-  "de": "Nächste G-Code-Zeile",
-  "fr": "Ligne suivante du G-code",
-  "it": "Riga G-code successiva",
-  "pt_BR": "Próxima linha do G-code",
-  "ro": "Linia următoare de G-code",
-  "ru": "Следующая строка G-кода",
-  "tr": "Sonraki G-kodu satırı"
- },
- "Go to the end": {
-  "es": "Ir al final",
-  "de": "Zum Ende",
-  "fr": "Aller à la fin",
-  "it": "Vai alla fine",
-  "pt_BR": "Ir para o fim",
-  "ro": "La sfârșit",
-  "ru": "В конец",
-  "tr": "Sona git"
- },
- "Stop and go to the start": {
-  "es": "Detener y volver al principio",
-  "de": "Stoppen und zum Anfang",
-  "fr": "Arrêter et revenir au début",
-  "it": "Ferma e torna all'inizio",
-  "pt_BR": "Parar e voltar ao início",
-  "ro": "Oprește și revino la început",
-  "ru": "Остановить и вернуться в начало",
-  "tr": "Durdur ve başa dön"
- },
- "Estimated time (rapids at a fixed speed, no acceleration).": {
-  "es": "Tiempo estimado (rápidos a velocidad fija, sin aceleración).",
-  "de": "Geschätzte Zeit (Eilgang mit fester Geschwindigkeit, ohne Beschleunigung).",
-  "fr": "Temps estimé (déplacements rapides à vitesse fixe, sans accélération).",
-  "it": "Tempo stimato (rapidi a velocità fissa, senza accelerazione).",
-  "pt_BR": "Tempo estimado (rápidos em velocidade fixa, sem aceleração).",
-  "ro": "Timp estimat (deplasări rapide cu viteză fixă, fără accelerare).",
-  "ru": "Расчётное время (быстрые перемещения с постоянной скоростью, без ускорения).",
-  "tr": "Tahmini süre (sabit hızlı hızlı hareketler, ivmelenme yok)."
- },
- "Speed": {
-  "es": "Velocidad",
-  "de": "Geschwindigkeit",
-  "fr": "Vitesse",
-  "it": "Velocità",
-  "pt_BR": "Velocidade",
-  "ro": "Viteză",
-  "ru": "Скорость",
-  "tr": "Hız"
- },
- "settings": {
-  "es": "ajustes",
-  "de": "Einstellungen",
-  "fr": "réglages",
-  "it": "impostazioni",
-  "pt_BR": "ajustes",
-  "ro": "setări",
-  "ru": "настройки",
-  "tr": "ayarlar"
- },
- "G-code header": {
-  "es": "encabezado del G-code",
-  "de": "G-Code-Kopfzeile",
-  "fr": "en-tête du G-code",
-  "it": "intestazione del G-code",
-  "pt_BR": "cabeçalho do G-code",
-  "ro": "antetul G-code",
-  "ru": "заголовок G-кода",
-  "tr": "G-kodu başlığı"
- },
- "default": {
-  "es": "por defecto",
-  "de": "Standard",
-  "fr": "par défaut",
-  "it": "predefinito",
-  "pt_BR": "padrão",
-  "ro": "implicit",
-  "ru": "по умолчанию",
-  "tr": "varsayılan"
- },
- "Estimated time": {
-  "es": "Tiempo estimado",
-  "de": "Geschätzte Zeit",
-  "fr": "Temps estimé",
-  "it": "Tempo stimato",
-  "pt_BR": "Tempo estimado",
-  "ro": "Timp estimat",
-  "ru": "Расчётное время",
-  "tr": "Tahmini süre"
- },
- "Rapid speed": {
-  "es": "Velocidad de rápidos",
-  "de": "Eilganggeschwindigkeit",
-  "fr": "Vitesse des rapides",
-  "it": "Velocità dei rapidi",
-  "pt_BR": "Velocidade dos rápidos",
-  "ro": "Viteza deplasărilor rapide",
-  "ru": "Скорость быстрых перемещений",
-  "tr": "Hızlı hareket hızı"
- },
- "Warnings": {
-  "es": "Avisos",
-  "de": "Warnungen",
-  "fr": "Avertissements",
-  "it": "Avvisi",
-  "pt_BR": "Avisos",
-  "ro": "Avertismente",
-  "ru": "Предупреждения",
-  "tr": "Uyarılar"
- },
- "No G-code movements to simulate.": {
-  "es": "No hay movimientos de G-code para simular.",
-  "de": "Keine G-Code-Bewegungen zum Simulieren.",
-  "fr": "Aucun mouvement de G-code à simuler.",
-  "it": "Nessun movimento G-code da simulare.",
-  "pt_BR": "Não há movimentos de G-code para simular.",
-  "ro": "Nu există mișcări G-code de simulat.",
-  "ru": "Нет движений G-кода для симуляции.",
-  "tr": "Simüle edilecek G-kodu hareketi yok."
- },
- "Rapid": {
-  "es": "Rápido",
-  "de": "Eilgang",
-  "fr": "Rapide",
-  "it": "Rapido",
-  "pt_BR": "Rápido",
-  "ro": "Rapid",
-  "ru": "Быстрое",
-  "tr": "Hızlı"
- },
- "Feed": {
-  "es": "Avance",
-  "de": "Vorschub",
-  "fr": "Avance",
-  "it": "Avanzamento",
-  "pt_BR": "Avanço",
-  "ro": "Avans",
-  "ru": "Подача",
-  "tr": "İlerleme"
- },
- "Dwell": {
-  "es": "Espera",
-  "de": "Verweilen",
-  "fr": "Temporisation",
-  "it": "Pausa",
-  "pt_BR": "Espera",
-  "ro": "Pauză",
-  "ru": "Выдержка",
-  "tr": "Bekleme"
- },
- "Tool change": {
-  "es": "Cambio de herramienta",
-  "de": "Werkzeugwechsel",
-  "fr": "Changement d'outil",
-  "it": "Cambio utensile",
-  "pt_BR": "Troca de ferramenta",
-  "ro": "Schimbare unealtă",
-  "ru": "Смена инструмента",
-  "tr": "Takım değişimi"
- },
- "Spindle on": {
-  "es": "Husillo encendido",
-  "de": "Spindel an",
-  "fr": "Broche allumée",
-  "it": "Mandrino acceso",
-  "pt_BR": "Spindle ligado",
-  "ro": "Motor pornit",
-  "ru": "Шпиндель включён",
-  "tr": "Mil açık"
- },
- "Spindle off": {
-  "es": "Husillo apagado",
-  "de": "Spindel aus",
-  "fr": "Broche éteinte",
-  "it": "Mandrino spento",
-  "pt_BR": "Spindle desligado",
-  "ro": "Motor oprit",
-  "ru": "Шпиндель выключен",
-  "tr": "Mil kapalı"
- },
- "Feed rate": {
-  "es": "Avance",
-  "de": "Vorschubgeschwindigkeit",
-  "fr": "Vitesse d'avance",
-  "it": "Velocità di avanzamento",
-  "pt_BR": "Taxa de avanço",
-  "ro": "Viteză de avans",
-  "ru": "Скорость подачи",
-  "tr": "İlerleme hızı"
- },
- "Spindle / laser": {
-  "es": "Husillo / láser",
-  "de": "Spindel / Laser",
-  "fr": "Broche / laser",
-  "it": "Mandrino / laser",
-  "pt_BR": "Spindle / laser",
-  "ro": "Motor / laser",
-  "ru": "Шпиндель / лазер",
-  "tr": "Mil / lazer"
- },
- "on": {
-  "es": "encendido",
-  "de": "an",
-  "fr": "allumé",
-  "it": "acceso",
-  "pt_BR": "ligado",
-  "ro": "pornit",
-  "ru": "вкл.",
-  "tr": "açık"
- },
- "off": {
-  "es": "apagado",
-  "de": "aus",
-  "fr": "éteint",
-  "it": "spento",
-  "pt_BR": "desligado",
-  "ro": "oprit",
-  "ru": "выкл.",
-  "tr": "kapalı"
- },
- "Action": {
-  "es": "Acción",
-  "de": "Aktion",
-  "fr": "Action",
-  "it": "Azione",
-  "pt_BR": "Ação",
-  "ro": "Acțiune",
-  "ru": "Действие",
-  "tr": "İşlem"
- },
- "cutting": {
-  "es": "cortando",
-  "de": "schneidet",
-  "fr": "coupe",
-  "it": "taglio",
-  "pt_BR": "cortando",
-  "ro": "taie",
-  "ru": "резание",
-  "tr": "kesiyor"
- },
- "Done": {
-  "es": "Hecho",
-  "de": "Erledigt",
-  "fr": "Fait",
-  "it": "Fatto",
-  "pt_BR": "Feito",
-  "ro": "Efectuat",
-  "ru": "Выполнено",
-  "tr": "Tamamlandı"
- },
- "Play the G-code of this job in a simulator (estimated time).": {
-  "es": "Reproduce el G-code de este trabajo en un simulador (tiempo estimado).",
-  "de": "Spielt den G-Code dieses Jobs in einem Simulator ab (geschätzte Zeit).",
-  "fr": "Joue le G-code de ce job dans un simulateur (temps estimé).",
-  "it": "Riproduce il G-code di questo job in un simulatore (tempo stimato).",
-  "pt_BR": "Reproduz o G-code deste trabalho em um simulador (tempo estimado).",
-  "ro": "Redă G-code-ul acestui job într-un simulator (timp estimat).",
-  "ru": "Воспроизводит G-код этого задания в симуляторе (расчётное время).",
-  "tr": "Bu işin G-kodunu bir simülatörde oynatır (tahmini süre)."
- },
- "Flat view": {
-  "es": "Vista plana",
-  "de": "Flachansicht",
-  "fr": "Vue plane",
-  "it": "Vista piana",
-  "pt_BR": "Vista plana",
-  "ro": "Vedere plană",
-  "ru": "Плоский вид",
-  "tr": "Düz görünüm"
- },
- "3D view": {
-  "es": "Vista 3D",
-  "de": "3D-Ansicht",
-  "fr": "Vue 3D",
-  "it": "Vista 3D",
-  "pt_BR": "Vista 3D",
-  "ro": "Vedere 3D",
-  "ru": "3D-вид",
-  "tr": "3B görünüm"
- },
- "Reset camera": {
-  "es": "Restablecer la cámara",
-  "de": "Kamera zurücksetzen",
-  "fr": "Réinitialiser la caméra",
-  "it": "Ripristina la camera",
-  "pt_BR": "Restaurar a câmera",
-  "ro": "Resetează camera",
-  "ru": "Сбросить камеру",
-  "tr": "Kamerayı sıfırla"
- },
- "Ortho": {
-  "es": "Ortogonal",
-  "de": "Ortho",
-  "fr": "Ortho",
-  "it": "Orto",
-  "pt_BR": "Orto",
-  "ro": "Orto",
-  "ru": "Орто",
-  "tr": "Orto"
- },
- "Orthographic projection": {
-  "es": "Proyección ortográfica",
-  "de": "Orthografische Projektion",
-  "fr": "Projection orthographique",
-  "it": "Proiezione ortografica",
-  "pt_BR": "Projeção ortográfica",
-  "ro": "Proiecție ortografică",
-  "ru": "Ортографическая проекция",
-  "tr": "Ortografik izdüşüm"
- },
- "Top view": {
-  "es": "Superior",
-  "de": "Oben",
-  "fr": "Dessus",
-  "it": "Alto",
-  "pt_BR": "Superior",
-  "ro": "Sus",
-  "ru": "Сверху",
-  "tr": "Üst"
- },
- "Front view": {
-  "es": "Frontal",
-  "de": "Vorne",
-  "fr": "Face",
-  "it": "Fronte",
-  "pt_BR": "Frontal",
-  "ro": "Față",
-  "ru": "Спереди",
-  "tr": "Ön"
- },
- "Side view": {
-  "es": "Lateral",
-  "de": "Seite",
-  "fr": "Côté",
-  "it": "Lato",
-  "pt_BR": "Lateral",
-  "ro": "Lateral",
-  "ru": "Сбоку",
-  "tr": "Yan"
- },
- "Isometric view": {
-  "es": "Isométrica",
-  "de": "Isometrisch",
-  "fr": "Isométrique",
-  "it": "Isometrica",
-  "pt_BR": "Isométrica",
-  "ro": "Izometrică",
-  "ru": "Изометрия",
-  "tr": "İzometrik"
- },
- "Reset view": {
-  "es": "Restablecer",
-  "de": "Zurücksetzen",
-  "fr": "Réinitialiser",
-  "it": "Ripristina",
-  "pt_BR": "Restaurar",
-  "ro": "Resetare",
-  "ru": "Сброс",
-  "tr": "Sıfırla"
- },
- "Material": {
-  "es": "Material",
-  "de": "Material",
-  "fr": "Matière",
-  "it": "Materiale",
-  "pt_BR": "Material",
-  "ro": "Material",
-  "ru": "Материал",
-  "tr": "Malzeme"
- },
- "Show the material being cut": {
-  "es": "Mostrar el material que se corta",
-  "de": "Das abgetragene Material anzeigen",
-  "fr": "Afficher la matière enlevée",
-  "it": "Mostra il materiale che viene tagliato",
-  "pt_BR": "Mostrar o material que está sendo cortado",
-  "ro": "Afișează materialul care se taie",
-  "ru": "Показывать срезаемый материал",
-  "tr": "Kesilen malzemeyi göster"
- },
- "Thickness of the board": {
-  "es": "Espesor de la plaqueta",
-  "de": "Dicke der Platine",
-  "fr": "Épaisseur de la carte",
-  "it": "Spessore della scheda",
-  "pt_BR": "Espessura da placa",
-  "ro": "Grosimea plăcii",
-  "ru": "Толщина платы",
-  "tr": "Kart kalınlığı"
- },
- "Open in 3D view": {
-  "es": "Abrir en la vista 3D",
-  "de": "In der 3D-Ansicht öffnen",
-  "fr": "Ouvrir dans la vue 3D",
-  "it": "Apri nella vista 3D",
-  "pt_BR": "Abrir na vista 3D",
-  "ro": "Deschide în vederea 3D",
-  "ru": "Открывать в 3D-виде",
-  "tr": "3B görünümde aç"
- },
- "When checked the simulator opens in the 3D view (otherwise in the flat view).": {
-  "es": "Si está tildado, el simulador se abre en la vista 3D (si no, en la plana).",
-  "de": "Wenn aktiviert, öffnet sich der Simulator in der 3D-Ansicht (sonst in der flachen).",
-  "fr": "Si cochée, le simulateur s'ouvre dans la vue 3D (sinon dans la vue plane).",
-  "it": "Se selezionato, il simulatore si apre nella vista 3D (altrimenti in quella piana).",
-  "pt_BR": "Se marcado, o simulador abre na vista 3D (senão, na plana).",
-  "ro": "Dacă este bifat, simulatorul se deschide în vederea 3D (altfel, în cea plană).",
-  "ru": "Если отмечено, симулятор открывается в 3D-виде (иначе в плоском).",
-  "tr": "İşaretliyse simülatör 3B görünümde açılır (aksi halde düz görünümde)."
- },
- "Use the orthographic projection in the 3D view (otherwise perspective).": {
-  "es": "Usa la proyección ortográfica en la vista 3D (si no, perspectiva).",
-  "de": "Orthografische Projektion in der 3D-Ansicht verwenden (sonst perspektivisch).",
-  "fr": "Utilise la projection orthographique dans la vue 3D (sinon la perspective).",
-  "it": "Usa la proiezione ortografica nella vista 3D (altrimenti prospettica).",
-  "pt_BR": "Usa a projeção ortográfica na vista 3D (senão, perspectiva).",
-  "ro": "Folosește proiecția ortografică în vederea 3D (altfel, perspectivă).",
-  "ru": "Использовать ортографическую проекцию в 3D-виде (иначе перспективу).",
-  "tr": "3B görünümde ortografik izdüşümü kullanır (aksi halde perspektif)."
- },
- "Shows the board in the 3D view and removes material as the tool cuts.": {
-  "es": "Muestra la plaqueta en la vista 3D y le saca material a medida que la herramienta corta.",
-  "de": "Zeigt die Platine in der 3D-Ansicht und trägt Material ab, während das Werkzeug schneidet.",
-  "fr": "Affiche la carte dans la vue 3D et enlève de la matière à mesure que l'outil coupe.",
-  "it": "Mostra la scheda nella vista 3D e rimuove materiale man mano che l'utensile taglia.",
-  "pt_BR": "Mostra a placa na vista 3D e remove material conforme a ferramenta corta.",
-  "ro": "Afișează placa în vederea 3D și îndepărtează material pe măsură ce scula taie.",
-  "ru": "Показывает плату в 3D-виде и убирает материал по мере резания инструментом.",
-  "tr": "Kartı 3B görünümde gösterir ve takım kestikçe malzemeyi kaldırır."
- },
- "Board thickness": {
-  "es": "Espesor de la plaqueta",
-  "de": "Plattendicke",
-  "fr": "Épaisseur de la carte",
-  "it": "Spessore della scheda",
-  "pt_BR": "Espessura da placa",
-  "ro": "Grosimea plăcii",
-  "ru": "Толщина платы",
-  "tr": "Kart kalınlığı"
- },
- "Thickness of the simulated board, in mm. A cut deeper than this goes through it.": {
-  "es": "Espesor de la plaqueta simulada, en mm. Un corte más profundo la atraviesa.",
-  "de": "Dicke der simulierten Platine in mm. Ein tieferer Schnitt geht durch sie hindurch.",
-  "fr": "Épaisseur de la carte simulée, en mm. Une coupe plus profonde la traverse.",
-  "it": "Spessore della scheda simulata, in mm. Un taglio più profondo la attraversa.",
-  "pt_BR": "Espessura da placa simulada, em mm. Um corte mais fundo a atravessa.",
-  "ro": "Grosimea plăcii simulate, în mm. O tăietură mai adâncă o străpunge.",
-  "ru": "Толщина моделируемой платы в мм. Более глубокий рез проходит насквозь.",
-  "tr": "Simüle edilen kartın kalınlığı (mm). Daha derin bir kesim kartı deler geçer."
- },
- "Speed of the rapid moves in mm/min. 0 uses the one written in the G-code header (or the preference 'Rapid feedrate', or 1500).": {
-  "es": "Velocidad de los movimientos rápidos en mm/min. 0 usa la escrita en el encabezado del G-code (o la preferencia 'Avance de rápidos', o 1500).",
-  "de": "Geschwindigkeit der Eilgänge in mm/min. 0 verwendet die im G-Code-Kopf angegebene (oder die Einstellung 'Eilgangvorschub', oder 1500).",
-  "fr": "Vitesse des déplacements rapides en mm/min. 0 utilise celle de l'en-tête du G-code (ou la préférence « Avance rapide », ou 1500).",
-  "it": "Velocità dei movimenti rapidi in mm/min. 0 usa quella scritta nell'intestazione del G-code (o la preferenza «Avanzamento rapido», o 1500).",
-  "pt_BR": "Velocidade dos movimentos rápidos em mm/min. 0 usa a escrita no cabeçalho do G-code (ou a preferência 'Avanço rápido', ou 1500).",
-  "ro": "Viteza mișcărilor rapide în mm/min. 0 folosește viteza din antetul G-code (sau preferința „Avans rapid”, sau 1500).",
-  "ru": "Скорость холостых перемещений в мм/мин. 0 берёт скорость из заголовка G-кода (или настройку «Подача холостых», или 1500).",
-  "tr": "Hızlı hareketlerin hızı (mm/dk). 0, G-kodu başlığındaki değeri (veya 'Hızlı ilerleme' tercihini ya da 1500'ü) kullanır."
- },
- "Acceleration": {
-  "es": "Aceleración",
-  "de": "Beschleunigung",
-  "fr": "Accélération",
-  "it": "Accelerazione",
-  "pt_BR": "Aceleração",
-  "ro": "Accelerație",
-  "ru": "Ускорение",
-  "tr": "İvmelenme"
- },
- "Acceleration of the machine in mm/s2. 0 ignores it (time = length / feed rate); with a value the time includes accelerating and braking at the ends and in the corners.": {
-  "es": "Aceleración de la máquina en mm/s2. 0 la ignora (tiempo = largo / avance); con un valor, el tiempo incluye acelerar y frenar en los extremos y en las esquinas.",
-  "de": "Beschleunigung der Maschine in mm/s2. 0 ignoriert sie (Zeit = Länge / Vorschub); mit einem Wert enthält die Zeit Beschleunigen und Bremsen an den Enden und in den Ecken.",
-  "fr": "Accélération de la machine en mm/s2. 0 l'ignore (temps = longueur / avance) ; avec une valeur, le temps inclut l'accélération et le freinage aux extrémités et dans les angles.",
-  "it": "Accelerazione della macchina in mm/s2. 0 la ignora (tempo = lunghezza / avanzamento); con un valore il tempo include accelerazione e frenata alle estremità e negli angoli.",
-  "pt_BR": "Aceleração da máquina em mm/s2. 0 a ignora (tempo = comprimento / avanço); com um valor, o tempo inclui acelerar e frear nas pontas e nos cantos.",
-  "ro": "Accelerația mașinii în mm/s2. 0 o ignoră (timp = lungime / avans); cu o valoare, timpul include accelerarea și frânarea la capete și în colțuri.",
-  "ru": "Ускорение станка в мм/с2. 0 — не учитывать (время = длина / подача); при значении время включает разгон и торможение на концах и в углах.",
-  "tr": "Makinenin ivmesi (mm/s2). 0 yok sayar (süre = uzunluk / ilerleme); bir değerle süre, uçlarda ve köşelerde hızlanma ve frenlemeyi içerir."
- },
- "Tool change time": {
-  "es": "Tiempo de cambio de herramienta",
-  "de": "Werkzeugwechselzeit",
-  "fr": "Durée du changement d'outil",
-  "it": "Tempo di cambio utensile",
-  "pt_BR": "Tempo de troca de ferramenta",
-  "ro": "Timp de schimbare a sculei",
-  "ru": "Время смены инструмента",
-  "tr": "Takım değiştirme süresi"
- },
- "Seconds that a tool change (M6) takes in the simulation.": {
-  "es": "Segundos que dura un cambio de herramienta (M6) en la simulación.",
-  "de": "Sekunden, die ein Werkzeugwechsel (M6) in der Simulation dauert.",
-  "fr": "Secondes que dure un changement d'outil (M6) dans la simulation.",
-  "it": "Secondi che dura un cambio utensile (M6) nella simulazione.",
-  "pt_BR": "Segundos que dura uma troca de ferramenta (M6) na simulação.",
-  "ro": "Secunde cât durează o schimbare de sculă (M6) în simulare.",
-  "ru": "Секунды, которые занимает смена инструмента (M6) в симуляции.",
-  "tr": "Simülasyonda bir takım değişiminin (M6) süresi, saniye cinsinden."
- },
- "Camera azimuth": {
-  "es": "Acimut de la cámara",
-  "de": "Kamera-Azimut",
-  "fr": "Azimut de la caméra",
-  "it": "Azimut della camera",
-  "pt_BR": "Azimute da câmera",
-  "ro": "Azimutul camerei",
-  "ru": "Азимут камеры",
-  "tr": "Kamera azimutu"
- },
- "Angle of the 3D camera around the Z axis, in degrees.": {
-  "es": "Ángulo de la cámara 3D alrededor del eje Z, en grados.",
-  "de": "Winkel der 3D-Kamera um die Z-Achse in Grad.",
-  "fr": "Angle de la caméra 3D autour de l'axe Z, en degrés.",
-  "it": "Angolo della camera 3D attorno all'asse Z, in gradi.",
-  "pt_BR": "Ângulo da câmera 3D em torno do eixo Z, em graus.",
-  "ro": "Unghiul camerei 3D în jurul axei Z, în grade.",
-  "ru": "Угол 3D-камеры вокруг оси Z в градусах.",
-  "tr": "3B kameranın Z ekseni etrafındaki açısı (derece)."
- },
- "Camera elevation": {
-  "es": "Elevación de la cámara",
-  "de": "Kamera-Elevation",
-  "fr": "Élévation de la caméra",
-  "it": "Elevazione della camera",
-  "pt_BR": "Elevação da câmera",
-  "ro": "Elevația camerei",
-  "ru": "Высота камеры",
-  "tr": "Kamera yüksekliği"
- },
- "Angle of the 3D camera above the board, in degrees.": {
-  "es": "Ángulo de la cámara 3D sobre la plaqueta, en grados.",
-  "de": "Winkel der 3D-Kamera über der Platine in Grad.",
-  "fr": "Angle de la caméra 3D au-dessus de la carte, en degrés.",
-  "it": "Angolo della camera 3D sopra la scheda, in gradi.",
-  "pt_BR": "Ângulo da câmera 3D sobre a placa, em graus.",
-  "ro": "Unghiul camerei 3D deasupra plăcii, în grade.",
-  "ru": "Угол 3D-камеры над платой в градусах.",
-  "tr": "3B kameranın kartın üzerindeki açısı (derece)."
- },
- "Camera zoom": {
-  "es": "Zoom de la cámara",
-  "de": "Kamera-Zoom",
-  "fr": "Zoom de la caméra",
-  "it": "Zoom della camera",
-  "pt_BR": "Zoom da câmera",
-  "ro": "Zoomul camerei",
-  "ru": "Масштаб камеры",
-  "tr": "Kamera yakınlaştırması"
- },
- "Distance of the 3D camera relative to the one that frames the whole path (1 frames it).": {
-  "es": "Distancia de la cámara 3D respecto de la que encuadra todo el recorrido (1 lo encuadra).",
-  "de": "Abstand der 3D-Kamera relativ zu dem, der den ganzen Verlauf einrahmt (1 rahmt ihn ein).",
-  "fr": "Distance de la caméra 3D par rapport à celle qui cadre tout le parcours (1 le cadre).",
-  "it": "Distanza della camera 3D rispetto a quella che inquadra tutto il percorso (1 lo inquadra).",
-  "pt_BR": "Distância da câmera 3D em relação à que enquadra todo o percurso (1 o enquadra).",
-  "ro": "Distanța camerei 3D față de cea care încadrează tot traseul (1 îl încadrează).",
-  "ru": "Расстояние 3D-камеры относительно той, что охватывает весь путь (1 — охватывает).",
-  "tr": "3B kameranın, tüm yolu çerçeveleyen mesafeye göre uzaklığı (1 çerçeveler)."
- },
- "Isometric view framing the whole path (factory camera).": {
-  "es": "Vista isométrica que encuadra todo el recorrido (la cámara de fábrica).",
-  "de": "Isometrische Ansicht, die den ganzen Verlauf einrahmt (Werkskamera).",
-  "fr": "Vue isométrique cadrant tout le parcours (caméra d'usine).",
-  "it": "Vista isometrica che inquadra tutto il percorso (camera di fabbrica).",
-  "pt_BR": "Vista isométrica que enquadra todo o percurso (a câmera de fábrica).",
-  "ro": "Vedere izometrică ce încadrează tot traseul (camera din fabrică).",
-  "ru": "Изометрический вид, охватывающий весь путь (камера по умолчанию).",
-  "tr": "Tüm yolu çerçeveleyen izometrik görünüm (fabrika kamerası)."
- },
- "Custom Tools": {
-  "es": "Herramientas personalizadas",
-  "de": "Eigene Werkzeuge",
-  "fr": "Outils personnalisés",
-  "it": "Utensili personalizzati",
-  "pt_BR": "Ferramentas personalizadas",
-  "ro": "Scule personalizate",
-  "ru": "Пользовательские инструменты",
-  "tr": "Özel takımlar"
- },
- "Create tools with all their parameters: what they do (cut, burn, draw...), shape, feeds and codes.": {
-  "es": "Crea herramientas con todos sus parámetros: qué hacen (cortar, quemar, dibujar...), forma, avances y códigos.",
-  "de": "Erstellt Werkzeuge mit allen Parametern: was sie tun (schneiden, brennen, zeichnen...), Form, Vorschübe und Codes.",
-  "fr": "Crée des outils avec tous leurs paramètres : ce qu'ils font (couper, brûler, dessiner...), forme, avances et codes.",
-  "it": "Crea utensili con tutti i loro parametri: cosa fanno (tagliare, bruciare, disegnare...), forma, avanzamenti e codici.",
-  "pt_BR": "Cria ferramentas com todos os parâmetros: o que fazem (cortar, queimar, desenhar...), forma, avanços e códigos.",
-  "ro": "Creează scule cu toți parametrii: ce fac (taie, ard, desenează...), forma, avansurile și codurile.",
-  "ru": "Создаёт инструменты со всеми параметрами: что они делают (режут, жгут, рисуют...), форма, подачи и коды.",
-  "tr": "Takımları tüm parametreleriyle oluşturur: ne yaptıkları (keser, yakar, çizer...), şekil, ilerlemeler ve kodlar."
- },
- "Cuts (mill, plasma, waterjet...)": {
-  "es": "Corta (fresa, plasma, chorro de agua...)",
-  "de": "Schneidet (Fräser, Plasma, Wasserstrahl...)",
-  "fr": "Coupe (fraise, plasma, jet d'eau...)",
-  "it": "Taglia (fresa, plasma, getto d'acqua...)",
-  "pt_BR": "Corta (fresa, plasma, jato de água...)",
-  "ro": "Taie (freză, plasmă, jet de apă...)",
-  "ru": "Режет (фреза, плазма, гидроабразив...)",
-  "tr": "Keser (freze, plazma, su jeti...)"
- },
- "Burns (laser, plasma...)": {
-  "es": "Quema (láser, plasma...)",
-  "de": "Brennt (Laser, Plasma...)",
-  "fr": "Brûle (laser, plasma...)",
-  "it": "Brucia (laser, plasma...)",
-  "pt_BR": "Queima (laser, plasma...)",
-  "ro": "Arde (laser, plasmă...)",
-  "ru": "Жжёт (лазер, плазма...)",
-  "tr": "Yakar (lazer, plazma...)"
- },
- "Draws (marker, pen...)": {
-  "es": "Dibuja (marcador, lápiz...)",
-  "de": "Zeichnet (Marker, Stift...)",
-  "fr": "Dessine (marqueur, stylo...)",
-  "it": "Disegna (pennarello, penna...)",
-  "pt_BR": "Desenha (marcador, caneta...)",
-  "ro": "Desenează (marker, creion...)",
-  "ru": "Рисует (маркер, ручка...)",
-  "tr": "Çizer (işaretleyici, kalem...)"
- },
- "Engraves": {
-  "es": "Graba",
-  "de": "Graviert",
-  "fr": "Grave",
-  "it": "Incide",
-  "pt_BR": "Grava",
-  "ro": "Gravează",
-  "ru": "Гравирует",
-  "tr": "Kazır"
- },
- "Dispenses (paste, glue)": {
-  "es": "Dosifica (pasta, adhesivo)",
-  "de": "Dosiert (Paste, Kleber)",
-  "fr": "Dépose (pâte, colle)",
-  "it": "Eroga (pasta, colla)",
-  "pt_BR": "Dosa (pasta, cola)",
-  "ro": "Dozează (pastă, adeziv)",
-  "ru": "Дозирует (паста, клей)",
-  "tr": "Dozlar (pasta, yapıştırıcı)"
- },
- "Punches": {
-  "es": "Punzona",
-  "de": "Stanzt",
-  "fr": "Poinçonne",
-  "it": "Punzona",
-  "pt_BR": "Puncciona",
-  "ro": "Perforează",
-  "ru": "Пробивает",
-  "tr": "Zımbalar"
- },
- "Other operation": {
-  "es": "Otra operación",
-  "de": "Andere Operation",
-  "fr": "Autre opération",
-  "it": "Altra operazione",
-  "pt_BR": "Outra operação",
-  "ro": "Altă operație",
-  "ru": "Другая операция",
-  "tr": "Diğer işlem"
- },
- "Flat end": {
-  "es": "Punta plana",
-  "de": "Flache Spitze",
-  "fr": "Bout plat",
-  "it": "Punta piatta",
-  "pt_BR": "Ponta plana",
-  "ro": "Vârf plat",
-  "ru": "Плоский торец",
-  "tr": "Düz uç"
- },
- "Round (ball) end": {
-  "es": "Punta redonda (bola)",
-  "de": "Runde Spitze (Kugel)",
-  "fr": "Bout rond (boule)",
-  "it": "Punta tonda (sfera)",
-  "pt_BR": "Ponta redonda (esfera)",
-  "ro": "Vârf rotund (bilă)",
-  "ru": "Круглый торец (шар)",
-  "tr": "Yuvarlak uç (top)"
- },
- "V-bit": {
-  "es": "Fresa en V",
-  "de": "V-Fräser",
-  "fr": "Fraise en V",
-  "it": "Fresa a V",
-  "pt_BR": "Fresa em V",
-  "ro": "Freză în V",
-  "ru": "V-образная фреза",
-  "tr": "V freze"
- },
- "Cone": {
-  "es": "Cono",
-  "de": "Kegel",
-  "fr": "Cône",
-  "it": "Cono",
-  "pt_BR": "Cone",
-  "ro": "Con",
-  "ru": "Конус",
-  "tr": "Koni"
- },
- "Drill": {
-  "es": "Broca",
-  "de": "Bohrer",
-  "fr": "Foret",
-  "it": "Punta da trapano",
-  "pt_BR": "Broca",
-  "ro": "Burghiu",
-  "ru": "Сверло",
-  "tr": "Matkap"
- },
- "Beam (laser, plasma, water, pen)": {
-  "es": "Haz (láser, plasma, agua, lápiz)",
-  "de": "Strahl (Laser, Plasma, Wasser, Stift)",
-  "fr": "Faisceau (laser, plasma, eau, stylo)",
-  "it": "Fascio (laser, plasma, acqua, penna)",
-  "pt_BR": "Feixe (laser, plasma, água, caneta)",
-  "ro": "Fascicul (laser, plasmă, apă, creion)",
-  "ru": "Луч (лазер, плазма, вода, ручка)",
-  "tr": "Işın (lazer, plazma, su, kalem)"
- },
- "New from template": {
-  "es": "Nueva desde plantilla",
-  "de": "Neu aus Vorlage",
-  "fr": "Nouveau depuis un modèle",
-  "it": "Nuovo da modello",
-  "pt_BR": "Nova a partir de modelo",
-  "ro": "Nou dintr-un șablon",
-  "ru": "Новый из шаблона",
-  "tr": "Şablondan yeni"
- },
- "Create a new tool starting from a template.": {
-  "es": "Crea una herramienta nueva a partir de una plantilla.",
-  "de": "Erstellt ein neues Werkzeug aus einer Vorlage.",
-  "fr": "Crée un nouvel outil à partir d'un modèle.",
-  "it": "Crea un nuovo utensile partendo da un modello.",
-  "pt_BR": "Cria uma nova ferramenta a partir de um modelo.",
-  "ro": "Creează o sculă nouă pornind de la un șablon.",
-  "ru": "Создаёт новый инструмент из шаблона.",
-  "tr": "Şablondan yeni bir takım oluşturur."
- },
- "Blank tool": {
-  "es": "Herramienta en blanco",
-  "de": "Leeres Werkzeug",
-  "fr": "Outil vierge",
-  "it": "Utensile vuoto",
-  "pt_BR": "Ferramenta em branco",
-  "ro": "Sculă goală",
-  "ru": "Пустой инструмент",
-  "tr": "Boş takım"
- },
- "New tool": {
-  "es": "Herramienta nueva",
-  "de": "Neues Werkzeug",
-  "fr": "Nouvel outil",
-  "it": "Nuovo utensile",
-  "pt_BR": "Nova ferramenta",
-  "ro": "Sculă nouă",
-  "ru": "Новый инструмент",
-  "tr": "Yeni takım"
- },
- "Duplicate": {
-  "es": "Duplicar",
-  "de": "Duplizieren",
-  "fr": "Dupliquer",
-  "it": "Duplica",
-  "pt_BR": "Duplicar",
-  "ro": "Duplică",
-  "ru": "Дублировать",
-  "tr": "Çoğalt"
- },
- "Delete tool": {
-  "es": "Borrar herramienta",
-  "de": "Werkzeug löschen",
-  "fr": "Supprimer l'outil",
-  "it": "Elimina utensile",
-  "pt_BR": "Excluir ferramenta",
-  "ro": "Șterge scula",
-  "ru": "Удалить инструмент",
-  "tr": "Takımı sil"
- },
- "Delete the selected tool from the library?": {
-  "es": "¿Borrar la herramienta elegida de la biblioteca?",
-  "de": "Das ausgewählte Werkzeug aus der Bibliothek löschen?",
-  "fr": "Supprimer l'outil sélectionné de la bibliothèque ?",
-  "it": "Eliminare l'utensile selezionato dalla libreria?",
-  "pt_BR": "Excluir a ferramenta selecionada da biblioteca?",
-  "ro": "Ștergi scula selectată din bibliotecă?",
-  "ru": "Удалить выбранный инструмент из библиотеки?",
-  "tr": "Seçili takım kütüphaneden silinsin mi?"
- },
- "Import tools...": {
-  "es": "Importar herramientas...",
-  "de": "Werkzeuge importieren...",
-  "fr": "Importer des outils...",
-  "it": "Importa utensili...",
-  "pt_BR": "Importar ferramentas...",
-  "ro": "Importă scule...",
-  "ru": "Импорт инструментов...",
-  "tr": "Takımları içe aktar..."
- },
- "Export tools...": {
-  "es": "Exportar herramientas...",
-  "de": "Werkzeuge exportieren...",
-  "fr": "Exporter des outils...",
-  "it": "Esporta utensili...",
-  "pt_BR": "Exportar ferramentas...",
-  "ro": "Exportă scule...",
-  "ru": "Экспорт инструментов...",
-  "tr": "Takımları dışa aktar..."
- },
- "Process": {
-  "es": "Proceso",
-  "de": "Prozess",
-  "fr": "Procédé",
-  "it": "Processo",
-  "pt_BR": "Processo",
-  "ro": "Proces",
-  "ru": "Процесс",
-  "tr": "İşlem"
- },
- "Technology": {
-  "es": "Tecnología",
-  "de": "Technologie",
-  "fr": "Technologie",
-  "it": "Tecnologia",
-  "pt_BR": "Tecnologia",
-  "ro": "Tehnologie",
-  "ru": "Технология",
-  "tr": "Teknoloji"
- },
- "Diameter / cutting width": {
-  "es": "Diámetro / ancho de corte",
-  "de": "Durchmesser / Schnittbreite",
-  "fr": "Diamètre / largeur de coupe",
-  "it": "Diametro / larghezza di taglio",
-  "pt_BR": "Diâmetro / largura de corte",
-  "ro": "Diametru / lățime de tăiere",
-  "ru": "Диаметр / ширина реза",
-  "tr": "Çap / kesme genişliği"
- },
- "Tip diameter": {
-  "es": "Diámetro de la punta",
-  "de": "Spitzendurchmesser",
-  "fr": "Diamètre de la pointe",
-  "it": "Diametro della punta",
-  "pt_BR": "Diâmetro da ponta",
-  "ro": "Diametrul vârfului",
-  "ru": "Диаметр кончика",
-  "tr": "Uç çapı"
- },
- "Tip angle": {
-  "es": "Ángulo de la punta",
-  "de": "Spitzenwinkel",
-  "fr": "Angle de la pointe",
-  "it": "Angolo della punta",
-  "pt_BR": "Ângulo da ponta",
-  "ro": "Unghiul vârfului",
-  "ru": "Угол при вершине",
-  "tr": "Uç açısı"
- },
- "Motion": {
-  "es": "Movimiento",
-  "de": "Bewegung",
-  "fr": "Mouvement",
-  "it": "Movimento",
-  "pt_BR": "Movimento",
-  "ro": "Mișcare",
-  "ru": "Движение",
-  "tr": "Hareket"
- },
- "Cutting feed rate": {
-  "es": "Avance de corte",
-  "de": "Schnittvorschub",
-  "fr": "Avance de coupe",
-  "it": "Avanzamento di taglio",
-  "pt_BR": "Avanço de corte",
-  "ro": "Avans de tăiere",
-  "ru": "Подача резания",
-  "tr": "Kesme ilerlemesi"
- },
- "Plunge feed rate": {
-  "es": "Avance de bajada",
-  "de": "Eintauchvorschub",
-  "fr": "Avance de plongée",
-  "it": "Avanzamento di discesa",
-  "pt_BR": "Avanço de mergulho",
-  "ro": "Avans de pătrundere",
-  "ru": "Подача врезания",
-  "tr": "Dalma ilerlemesi"
- },
- "Rapid feed rate": {
-  "es": "Avance de rápidos",
-  "de": "Eilgangvorschub",
-  "fr": "Avance rapide",
-  "it": "Avanzamento rapido",
-  "pt_BR": "Avanço rápido",
-  "ro": "Avans rapid",
-  "ru": "Подача холостых",
-  "tr": "Hızlı ilerleme"
- },
- "Spindle speed / power": {
-  "es": "Velocidad del husillo / potencia",
-  "de": "Spindeldrehzahl / Leistung",
-  "fr": "Vitesse de broche / puissance",
-  "it": "Velocità mandrino / potenza",
-  "pt_BR": "Rotação do spindle / potência",
-  "ro": "Turația axului / puterea",
-  "ru": "Обороты шпинделя / мощность",
-  "tr": "Mil hızı / güç"
- },
- "Cutting Z": {
-  "es": "Z de corte",
-  "de": "Schnitt-Z",
-  "fr": "Z de coupe",
-  "it": "Z di taglio",
-  "pt_BR": "Z de corte",
-  "ro": "Z de tăiere",
-  "ru": "Z резания",
-  "tr": "Kesme Z"
- },
- "Depth per pass": {
-  "es": "Profundidad por pasada",
-  "de": "Tiefe pro Durchgang",
-  "fr": "Profondeur par passe",
-  "it": "Profondità per passata",
-  "pt_BR": "Profundidade por passada",
-  "ro": "Adâncime pe trecere",
-  "ru": "Глубина за проход",
-  "tr": "Geçiş başına derinlik"
- },
- "Pierce and leads": {
-  "es": "Perforación y entradas",
-  "de": "Einstechen und Anfahrwege",
-  "fr": "Perçage et amorces",
-  "it": "Foratura e attacchi",
-  "pt_BR": "Perfuração e entradas",
-  "ro": "Perforare și intrări",
-  "ru": "Прожиг и заходы",
-  "tr": "Delme ve giriş/çıkışlar"
- },
- "Pierce height": {
-  "es": "Altura de perforación",
-  "de": "Einstechhöhe",
-  "fr": "Hauteur de perçage",
-  "it": "Altezza di foratura",
-  "pt_BR": "Altura de perfuração",
-  "ro": "Înălțime de perforare",
-  "ru": "Высота прожига",
-  "tr": "Delme yüksekliği"
- },
- "Pierce delay": {
-  "es": "Espera de perforación",
-  "de": "Einstechverzögerung",
-  "fr": "Temporisation de perçage",
-  "it": "Attesa di foratura",
-  "pt_BR": "Espera de perfuração",
-  "ro": "Întârziere la perforare",
-  "ru": "Задержка прожига",
-  "tr": "Delme beklemesi"
- },
- "Lead in": {
-  "es": "Entrada al corte",
-  "de": "Anfahrweg",
-  "fr": "Amorce d'entrée",
-  "it": "Attacco",
-  "pt_BR": "Entrada do corte",
-  "ro": "Intrare în tăiere",
-  "ru": "Заход",
-  "tr": "Giriş"
- },
- "Lead out": {
-  "es": "Salida del corte",
-  "de": "Abfahrweg",
-  "fr": "Amorce de sortie",
-  "it": "Uscita",
-  "pt_BR": "Saída do corte",
-  "ro": "Ieșire din tăiere",
-  "ru": "Выход",
-  "tr": "Çıkış"
- },
- "Kerf offset": {
-  "es": "Compensación del ancho de corte",
-  "de": "Schnittfugenkorrektur",
-  "fr": "Compensation de la saignée",
-  "it": "Compensazione del kerf",
-  "pt_BR": "Compensação da largura de corte",
-  "ro": "Compensarea lățimii de tăiere",
-  "ru": "Компенсация ширины реза",
-  "tr": "Kesme genişliği telafisi"
- },
- "Codes": {
-  "es": "Códigos",
-  "de": "Codes",
-  "fr": "Codes",
-  "it": "Codici",
-  "pt_BR": "Códigos",
-  "ro": "Coduri",
-  "ru": "Коды",
-  "tr": "Kodlar"
- },
- "Turn-on code": {
-  "es": "Código de encendido",
-  "de": "Einschaltcode",
-  "fr": "Code d'allumage",
-  "it": "Codice di accensione",
-  "pt_BR": "Código de ligar",
-  "ro": "Cod de pornire",
-  "ru": "Код включения",
-  "tr": "Açma kodu"
- },
- "Turn-off code": {
-  "es": "Código de apagado",
-  "de": "Ausschaltcode",
-  "fr": "Code d'arrêt",
-  "it": "Codice di spegnimento",
-  "pt_BR": "Código de desligar",
-  "ro": "Cod de oprire",
-  "ru": "Код выключения",
-  "tr": "Kapatma kodu"
- },
- "Notes": {
-  "es": "Notas",
-  "de": "Notizen",
-  "fr": "Notes",
-  "it": "Note",
-  "pt_BR": "Notas",
-  "ro": "Note",
-  "ru": "Заметки",
-  "tr": "Notlar"
- },
- "Revert": {
-  "es": "Deshacer cambios",
-  "de": "Zurücksetzen",
-  "fr": "Annuler les modifications",
-  "it": "Annulla modifiche",
-  "pt_BR": "Desfazer alterações",
-  "ro": "Anulează modificările",
-  "ru": "Отменить изменения",
-  "tr": "Değişiklikleri geri al"
- },
- "Save tool": {
-  "es": "Guardar herramienta",
-  "de": "Werkzeug speichern",
-  "fr": "Enregistrer l'outil",
-  "it": "Salva utensile",
-  "pt_BR": "Salvar ferramenta",
-  "ro": "Salvează scula",
-  "ru": "Сохранить инструмент",
-  "tr": "Takımı kaydet"
- },
- "Tool saved.": {
-  "es": "Herramienta guardada.",
-  "de": "Werkzeug gespeichert.",
-  "fr": "Outil enregistré.",
-  "it": "Utensile salvato.",
-  "pt_BR": "Ferramenta salva.",
-  "ro": "Sculă salvată.",
-  "ru": "Инструмент сохранён.",
-  "tr": "Takım kaydedildi."
- },
- "Tool deleted.": {
-  "es": "Herramienta borrada.",
-  "de": "Werkzeug gelöscht.",
-  "fr": "Outil supprimé.",
-  "it": "Utensile eliminato.",
-  "pt_BR": "Ferramenta excluída.",
-  "ro": "Sculă ștearsă.",
-  "ru": "Инструмент удалён.",
-  "tr": "Takım silindi."
- },
- "Tool created. Edit its parameters and press Save tool.": {
-  "es": "Herramienta creada. Editá sus parámetros y apretá Guardar herramienta.",
-  "de": "Werkzeug erstellt. Parameter bearbeiten und Werkzeug speichern drücken.",
-  "fr": "Outil créé. Modifiez ses paramètres et appuyez sur Enregistrer l'outil.",
-  "it": "Utensile creato. Modifica i parametri e premi Salva utensile.",
-  "pt_BR": "Ferramenta criada. Edite os parâmetros e pressione Salvar ferramenta.",
-  "ro": "Sculă creată. Editează parametrii și apasă Salvează scula.",
-  "ru": "Инструмент создан. Измените параметры и нажмите «Сохранить инструмент».",
-  "tr": "Takım oluşturuldu. Parametrelerini düzenleyin ve Takımı kaydet'e basın."
- },
- "Tools exported.": {
-  "es": "Herramientas exportadas.",
-  "de": "Werkzeuge exportiert.",
-  "fr": "Outils exportés.",
-  "it": "Utensili esportati.",
-  "pt_BR": "Ferramentas exportadas.",
-  "ro": "Scule exportate.",
-  "ru": "Инструменты экспортированы.",
-  "tr": "Takımlar dışa aktarıldı."
- },
- "Imported tools: %1 added, %2 updated, %3 renamed, %4 skipped.": {
-  "es": "Herramientas importadas: %1 agregadas, %2 actualizadas, %3 renombradas, %4 salteadas.",
-  "de": "Importierte Werkzeuge: %1 hinzugefügt, %2 aktualisiert, %3 umbenannt, %4 übersprungen.",
-  "fr": "Outils importés : %1 ajoutés, %2 mis à jour, %3 renommés, %4 ignorés.",
-  "it": "Utensili importati: %1 aggiunti, %2 aggiornati, %3 rinominati, %4 saltati.",
-  "pt_BR": "Ferramentas importadas: %1 adicionadas, %2 atualizadas, %3 renomeadas, %4 ignoradas.",
-  "ro": "Scule importate: %1 adăugate, %2 actualizate, %3 redenumite, %4 omise.",
-  "ru": "Импортировано инструментов: добавлено %1, обновлено %2, переименовано %3, пропущено %4.",
-  "tr": "İçe aktarılan takımlar: %1 eklendi, %2 güncellendi, %3 yeniden adlandırıldı, %4 atlandı."
- },
- "The tool library could not be read.": {
-  "es": "No se pudo leer la biblioteca de herramientas.",
-  "de": "Die Werkzeugbibliothek konnte nicht gelesen werden.",
-  "fr": "La bibliothèque d'outils n'a pas pu être lue.",
-  "it": "Impossibile leggere la libreria di utensili.",
-  "pt_BR": "Não foi possível ler a biblioteca de ferramentas.",
-  "ro": "Biblioteca de scule nu a putut fi citită.",
-  "ru": "Не удалось прочитать библиотеку инструментов.",
-  "tr": "Takım kütüphanesi okunamadı."
- },
- "The tool library could not be saved.": {
-  "es": "No se pudo guardar la biblioteca de herramientas.",
-  "de": "Die Werkzeugbibliothek konnte nicht gespeichert werden.",
-  "fr": "La bibliothèque d'outils n'a pas pu être enregistrée.",
-  "it": "Impossibile salvare la libreria di utensili.",
-  "pt_BR": "Não foi possível salvar a biblioteca de ferramentas.",
-  "ro": "Biblioteca de scule nu a putut fi salvată.",
-  "ru": "Не удалось сохранить библиотеку инструментов.",
-  "tr": "Takım kütüphanesi kaydedilemedi."
- },
- "The tool needs a name.": {
-  "es": "La herramienta necesita un nombre.",
-  "de": "Das Werkzeug braucht einen Namen.",
-  "fr": "L'outil a besoin d'un nom.",
-  "it": "L'utensile ha bisogno di un nome.",
-  "pt_BR": "A ferramenta precisa de um nome.",
-  "ro": "Scula are nevoie de un nume.",
-  "ru": "Инструменту нужно имя.",
-  "tr": "Takımın bir adı olmalı."
- },
- "A value is not a number.": {
-  "es": "Un valor no es un número.",
-  "de": "Ein Wert ist keine Zahl.",
-  "fr": "Une valeur n'est pas un nombre.",
-  "it": "Un valore non è un numero.",
-  "pt_BR": "Um valor não é um número.",
-  "ro": "O valoare nu este un număr.",
-  "ru": "Значение не является числом.",
-  "tr": "Bir değer sayı değil."
- },
- "The diameter or cutting width must be greater than zero.": {
-  "es": "El diámetro o ancho de corte debe ser mayor que cero.",
-  "de": "Durchmesser oder Schnittbreite muss größer als null sein.",
-  "fr": "Le diamètre ou la largeur de coupe doit être supérieur à zéro.",
-  "it": "Il diametro o la larghezza di taglio deve essere maggiore di zero.",
-  "pt_BR": "O diâmetro ou a largura de corte deve ser maior que zero.",
-  "ro": "Diametrul sau lățimea de tăiere trebuie să fie mai mare decât zero.",
-  "ru": "Диаметр или ширина реза должны быть больше нуля.",
-  "tr": "Çap veya kesme genişliği sıfırdan büyük olmalı."
- },
- "The tip diameter must be between zero and the diameter.": {
-  "es": "El diámetro de la punta debe estar entre cero y el diámetro.",
-  "de": "Der Spitzendurchmesser muss zwischen null und dem Durchmesser liegen.",
-  "fr": "Le diamètre de la pointe doit être compris entre zéro et le diamètre.",
-  "it": "Il diametro della punta deve essere tra zero e il diametro.",
-  "pt_BR": "O diâmetro da ponta deve estar entre zero e o diâmetro.",
-  "ro": "Diametrul vârfului trebuie să fie între zero și diametru.",
-  "ru": "Диаметр кончика должен быть между нулём и диаметром.",
-  "tr": "Uç çapı sıfır ile çap arasında olmalı."
- },
- "The tip angle must be between 0 and 180 degrees.": {
-  "es": "El ángulo de la punta debe estar entre 0 y 180 grados.",
-  "de": "Der Spitzenwinkel muss zwischen 0 und 180 Grad liegen.",
-  "fr": "L'angle de la pointe doit être compris entre 0 et 180 degrés.",
-  "it": "L'angolo della punta deve essere tra 0 e 180 gradi.",
-  "pt_BR": "O ângulo da ponta deve estar entre 0 e 180 graus.",
-  "ro": "Unghiul vârfului trebuie să fie între 0 și 180 de grade.",
-  "ru": "Угол при вершине должен быть от 0 до 180 градусов.",
-  "tr": "Uç açısı 0 ile 180 derece arasında olmalı."
- },
- "The feed rates cannot be negative.": {
-  "es": "Los avances no pueden ser negativos.",
-  "de": "Die Vorschübe dürfen nicht negativ sein.",
-  "fr": "Les avances ne peuvent pas être négatives.",
-  "it": "Gli avanzamenti non possono essere negativi.",
-  "pt_BR": "Os avanços não podem ser negativos.",
-  "ro": "Avansurile nu pot fi negative.",
-  "ru": "Подачи не могут быть отрицательными.",
-  "tr": "İlerlemeler negatif olamaz."
- },
- "The spindle speed or power cannot be negative.": {
-  "es": "La velocidad del husillo o la potencia no puede ser negativa.",
-  "de": "Spindeldrehzahl oder Leistung darf nicht negativ sein.",
-  "fr": "La vitesse de broche ou la puissance ne peut pas être négative.",
-  "it": "La velocità del mandrino o la potenza non può essere negativa.",
-  "pt_BR": "A rotação do spindle ou a potência não pode ser negativa.",
-  "ro": "Turația axului sau puterea nu poate fi negativă.",
-  "ru": "Обороты шпинделя или мощность не могут быть отрицательными.",
-  "tr": "Mil hızı veya güç negatif olamaz."
- },
- "The depth per pass cannot be negative.": {
-  "es": "La profundidad por pasada no puede ser negativa.",
-  "de": "Die Tiefe pro Durchgang darf nicht negativ sein.",
-  "fr": "La profondeur par passe ne peut pas être négative.",
-  "it": "La profondità per passata non può essere negativa.",
-  "pt_BR": "A profundidade por passada não pode ser negativa.",
-  "ro": "Adâncimea pe trecere nu poate fi negativă.",
-  "ru": "Глубина за проход не может быть отрицательной.",
-  "tr": "Geçiş başına derinlik negatif olamaz."
- },
- "The number of passes must be between 1 and 1000.": {
-  "es": "La cantidad de pasadas debe estar entre 1 y 1000.",
-  "de": "Die Anzahl der Durchgänge muss zwischen 1 und 1000 liegen.",
-  "fr": "Le nombre de passes doit être compris entre 1 et 1000.",
-  "it": "Il numero di passate deve essere tra 1 e 1000.",
-  "pt_BR": "O número de passadas deve estar entre 1 e 1000.",
-  "ro": "Numărul de treceri trebuie să fie între 1 și 1000.",
-  "ru": "Количество проходов должно быть от 1 до 1000.",
-  "tr": "Geçiş sayısı 1 ile 1000 arasında olmalı."
- },
- "The pierce height and delay cannot be negative.": {
-  "es": "La altura y la espera de perforación no pueden ser negativas.",
-  "de": "Einstechhöhe und -verzögerung dürfen nicht negativ sein.",
-  "fr": "La hauteur et la temporisation de perçage ne peuvent pas être négatives.",
-  "it": "L'altezza e l'attesa di foratura non possono essere negative.",
-  "pt_BR": "A altura e a espera de perfuração não podem ser negativas.",
-  "ro": "Înălțimea și întârzierea la perforare nu pot fi negative.",
-  "ru": "Высота и задержка прожига не могут быть отрицательными.",
-  "tr": "Delme yüksekliği ve beklemesi negatif olamaz."
- },
- "The lead in and lead out cannot be negative.": {
-  "es": "La entrada y la salida del corte no pueden ser negativas.",
-  "de": "Anfahr- und Abfahrweg dürfen nicht negativ sein.",
-  "fr": "Les amorces d'entrée et de sortie ne peuvent pas être négatives.",
-  "it": "Attacco e uscita non possono essere negativi.",
-  "pt_BR": "A entrada e a saída do corte não podem ser negativas.",
-  "ro": "Intrarea și ieșirea din tăiere nu pot fi negative.",
-  "ru": "Заход и выход не могут быть отрицательными.",
-  "tr": "Giriş ve çıkış negatif olamaz."
- },
- "The travel Z must not be below the cutting Z.": {
-  "es": "La Z de viaje no puede estar por debajo de la Z de corte.",
-  "de": "Das Fahr-Z darf nicht unter dem Schnitt-Z liegen.",
-  "fr": "Le Z de déplacement ne doit pas être sous le Z de coupe.",
-  "it": "La Z di spostamento non deve essere sotto la Z di taglio.",
-  "pt_BR": "A Z de viagem não pode ficar abaixo da Z de corte.",
-  "ro": "Z-ul de deplasare nu trebuie să fie sub Z-ul de tăiere.",
-  "ru": "Z перемещения не должен быть ниже Z резания.",
-  "tr": "Hareket Z'si kesme Z'sinin altında olmamalı."
- },
- "Another tool already has that name.": {
-  "es": "Otra herramienta ya tiene ese nombre.",
-  "de": "Ein anderes Werkzeug hat bereits diesen Namen.",
-  "fr": "Un autre outil porte déjà ce nom.",
-  "it": "Un altro utensile ha già questo nome.",
-  "pt_BR": "Outra ferramenta já tem esse nome.",
-  "ro": "O altă sculă are deja acest nume.",
-  "ru": "Другой инструмент уже имеет это имя.",
-  "tr": "Başka bir takım zaten bu ada sahip."
- },
- "The tool is not in the library.": {
-  "es": "La herramienta no está en la biblioteca.",
-  "de": "Das Werkzeug ist nicht in der Bibliothek.",
-  "fr": "L'outil n'est pas dans la bibliothèque.",
-  "it": "L'utensile non è nella libreria.",
-  "pt_BR": "A ferramenta não está na biblioteca.",
-  "ro": "Scula nu este în bibliotecă.",
-  "ru": "Инструмента нет в библиотеке.",
-  "tr": "Takım kütüphanede değil."
- },
- "This is not a FlatCAM-cpp tool library.": {
-  "es": "Esto no es una biblioteca de herramientas de FlatCAM-cpp.",
-  "de": "Dies ist keine FlatCAM-cpp-Werkzeugbibliothek.",
-  "fr": "Ceci n'est pas une bibliothèque d'outils FlatCAM-cpp.",
-  "it": "Questa non è una libreria di utensili di FlatCAM-cpp.",
-  "pt_BR": "Esta não é uma biblioteca de ferramentas do FlatCAM-cpp.",
-  "ro": "Aceasta nu este o bibliotecă de scule FlatCAM-cpp.",
-  "ru": "Это не библиотека инструментов FlatCAM-cpp.",
-  "tr": "Bu bir FlatCAM-cpp takım kütüphanesi değil."
- },
- "This tool library was written by a newer version.": {
-  "es": "Esta biblioteca de herramientas la escribió una versión más nueva.",
-  "de": "Diese Werkzeugbibliothek wurde von einer neueren Version geschrieben.",
-  "fr": "Cette bibliothèque d'outils a été écrite par une version plus récente.",
-  "it": "Questa libreria di utensili è stata scritta da una versione più recente.",
-  "pt_BR": "Esta biblioteca de ferramentas foi escrita por uma versão mais nova.",
-  "ro": "Această bibliotecă de scule a fost scrisă de o versiune mai nouă.",
-  "ru": "Эта библиотека инструментов создана более новой версией.",
-  "tr": "Bu takım kütüphanesi daha yeni bir sürümle yazılmış."
- },
- "The tool library has no list of tools.": {
-  "es": "La biblioteca de herramientas no tiene lista de herramientas.",
-  "de": "Die Werkzeugbibliothek enthält keine Werkzeugliste.",
-  "fr": "La bibliothèque d'outils ne contient pas de liste d'outils.",
-  "it": "La libreria di utensili non contiene un elenco di utensili.",
-  "pt_BR": "A biblioteca de ferramentas não tem lista de ferramentas.",
-  "ro": "Biblioteca de scule nu are listă de scule.",
-  "ru": "В библиотеке инструментов нет списка инструментов.",
-  "tr": "Takım kütüphanesinde takım listesi yok."
- },
- "A tool must be a JSON object.": {
-  "es": "Una herramienta debe ser un objeto JSON.",
-  "de": "Ein Werkzeug muss ein JSON-Objekt sein.",
-  "fr": "Un outil doit être un objet JSON.",
-  "it": "Un utensile deve essere un oggetto JSON.",
-  "pt_BR": "Uma ferramenta deve ser um objeto JSON.",
-  "ro": "O sculă trebuie să fie un obiect JSON.",
-  "ru": "Инструмент должен быть объектом JSON.",
-  "tr": "Bir takım JSON nesnesi olmalı."
- },
- "Cannot read ": {
-  "es": "No se puede leer ",
-  "de": "Kann nicht gelesen werden: ",
-  "fr": "Lecture impossible : ",
-  "it": "Impossibile leggere ",
-  "pt_BR": "Não foi possível ler ",
-  "ro": "Nu se poate citi ",
-  "ru": "Не удалось прочитать ",
-  "tr": "Okunamıyor: "
- },
- "Cannot write ": {
-  "es": "No se puede escribir ",
-  "de": "Kann nicht geschrieben werden: ",
-  "fr": "Écriture impossible : ",
-  "it": "Impossibile scrivere ",
-  "pt_BR": "Não foi possível escrever ",
-  "ro": "Nu se poate scrie ",
-  "ru": "Не удалось записать ",
-  "tr": "Yazılamıyor: "
- },
- "The file is not valid JSON: ": {
-  "es": "El archivo no es un JSON válido: ",
-  "de": "Die Datei ist kein gültiges JSON: ",
-  "fr": "Le fichier n'est pas un JSON valide : ",
-  "it": "Il file non è un JSON valido: ",
-  "pt_BR": "O arquivo não é um JSON válido: ",
-  "ro": "Fișierul nu este un JSON valid: ",
-  "ru": "Файл не является корректным JSON: ",
-  "tr": "Dosya geçerli bir JSON değil: "
- },
- "Unknown process: ": {
-  "es": "Proceso desconocido: ",
-  "de": "Unbekannter Prozess: ",
-  "fr": "Procédé inconnu : ",
-  "it": "Processo sconosciuto: ",
-  "pt_BR": "Processo desconhecido: ",
-  "ro": "Proces necunoscut: ",
-  "ru": "Неизвестный процесс: ",
-  "tr": "Bilinmeyen işlem: "
- },
- "Unknown shape: ": {
-  "es": "Forma desconocida: ",
-  "de": "Unbekannte Form: ",
-  "fr": "Forme inconnue : ",
-  "it": "Forma sconosciuta: ",
-  "pt_BR": "Forma desconhecida: ",
-  "ro": "Formă necunoscută: ",
-  "ru": "Неизвестная форма: ",
-  "tr": "Bilinmeyen şekil: "
- },
- "Add to Tools Database...": {
-  "es": "Agregar a la base de herramientas...",
-  "de": "Zur Werkzeugdatenbank hinzufügen...",
-  "fr": "Ajouter à la base d'outils...",
-  "it": "Aggiungi al database utensili...",
-  "pt_BR": "Adicionar ao banco de ferramentas...",
-  "ro": "Adaugă în baza de date de scule...",
-  "ru": "Добавить в базу инструментов...",
-  "tr": "Takım veritabanına ekle..."
- },
- "Adds the selected tool to the Tools Database, so the Paint, NCC, Isolation, Cutout and Geometry panels can use it.": {
-  "es": "Agrega la herramienta elegida a la base de herramientas, para que la usen los paneles de Pintura, NCC, Aislamiento, Corte y Geometría.",
-  "de": "Fügt das gewählte Werkzeug der Werkzeugdatenbank hinzu, damit die Panels Malen, NCC, Isolation, Ausschnitt und Geometrie es nutzen können.",
-  "fr": "Ajoute l'outil sélectionné à la base d'outils pour que les panneaux Peinture, NCC, Isolation, Découpe et Géométrie puissent l'utiliser.",
-  "it": "Aggiunge l'utensile selezionato al database utensili, così i pannelli Pittura, NCC, Isolamento, Ritaglio e Geometria possono usarlo.",
-  "pt_BR": "Adiciona a ferramenta selecionada ao banco de ferramentas, para que os painéis Pintura, NCC, Isolamento, Recorte e Geometria possam usá-la.",
-  "ro": "Adaugă scula selectată în baza de date de scule, ca panourile Pictare, NCC, Izolare, Decupare și Geometrie să o poată folosi.",
-  "ru": "Добавляет выбранный инструмент в базу инструментов, чтобы его могли использовать панели «Закраска», NCC, «Изоляция», «Вырез» и «Геометрия».",
-  "tr": "Seçili takımı takım veritabanına ekler; böylece Boyama, NCC, Yalıtım, Kesim ve Geometri panelleri onu kullanabilir."
- }
+  "_": "Textos propios del port (no están en el original): inglés -> {idioma: traducción}; \"pattern\": true si el núcleo arma el texto con un valor en lugar de %1. Los usa build_translations.py.",
+  "The offset outline is not a single polygon: its exterior can not be taken": {
+    "es": "El contorno desplazado no es un polígono único: no se puede tomar su borde exterior",
+    "de": "Die versetzte Kontur ist kein einzelnes Polygon: ihr Außenrand kann nicht verwendet werden",
+    "fr": "Le contour décalé n'est pas un polygone unique : son bord extérieur ne peut pas être pris",
+    "it": "Il contorno spostato non è un poligono singolo: non se ne può prendere il bordo esterno",
+    "pt_BR": "O contorno deslocado não é um polígono único: não é possível obter sua borda externa",
+    "ro": "Conturul decalat nu este un singur poligon: marginea sa exterioară nu poate fi luată",
+    "ru": "Смещённый контур не является одним полигоном: его внешнюю границу взять нельзя",
+    "tr": "Kaydırılmış dış hat tek bir çokgen değil: dış kenarı alınamıyor"
+  },
+  "The offset outline is not a single polygon": {
+    "es": "El contorno desplazado no es un polígono único",
+    "de": "Die versetzte Kontur ist kein einzelnes Polygon",
+    "fr": "Le contour décalé n'est pas un polygone unique",
+    "it": "Il contorno spostato non è un poligono singolo",
+    "pt_BR": "O contorno deslocado não é um polígono único",
+    "ro": "Conturul decalat nu este un singur poligon",
+    "ru": "Смещённый контур не является одним полигоном",
+    "tr": "Kaydırılmış dış hat tek bir çokgen değil"
+  },
+  "The object has no bounds": {
+    "es": "El objeto no tiene límites",
+    "de": "Das Objekt hat keine Grenzen",
+    "fr": "L'objet n'a pas de limites",
+    "it": "L'oggetto non ha limiti",
+    "pt_BR": "O objeto não tem limites",
+    "ro": "Obiectul nu are limite",
+    "ru": "У объекта нет границ",
+    "tr": "Nesnenin sınırları yok"
+  },
+  "The mouse bites of a rectangular cutout with several shapes fail in the original (TypeError)": {
+    "es": "Los mouse bites del corte rectangular con varias figuras fallan en el original (TypeError)",
+    "de": "Die Mouse Bites eines rechteckigen Ausschnitts mit mehreren Formen schlagen im Original fehl (TypeError)",
+    "fr": "Les mouse bites d'une découpe rectangulaire avec plusieurs formes échouent dans l'original (TypeError)",
+    "it": "I mouse bites di un taglio rettangolare con più forme falliscono nell'originale (TypeError)",
+    "pt_BR": "Os mouse bites de um recorte retangular com várias formas falham no original (TypeError)",
+    "ro": "Mouse bites ale unei decupări dreptunghiulare cu mai multe forme eșuează în original (TypeError)",
+    "ru": "Mouse bites прямоугольной обрезки с несколькими фигурами не работают в оригинале (TypeError)",
+    "tr": "Birden çok şekilli dikdörtgen kesimin mouse bites'ı orijinalde başarısız olur (TypeError)"
+  },
+  "No cut line is left": {
+    "es": "No quedó ninguna línea de corte",
+    "de": "Es ist keine Schnittlinie übrig",
+    "fr": "Il ne reste aucune ligne de coupe",
+    "it": "Non è rimasta alcuna linea di taglio",
+    "pt_BR": "Não sobrou nenhuma linha de corte",
+    "ro": "Nu a rămas nicio linie de tăiere",
+    "ru": "Не осталось ни одной линии реза",
+    "tr": "Hiç kesim çizgisi kalmadı"
+  },
+  "Without gaps the rectangular cutout makes no lines (the original fails too)": {
+    "es": "Sin puentes el corte rectangular no genera líneas (el original también falla)",
+    "de": "Ohne Stege erzeugt der rechteckige Ausschnitt keine Linien (auch das Original schlägt fehl)",
+    "fr": "Sans ponts, la découpe rectangulaire ne produit aucune ligne (l'original échoue aussi)",
+    "it": "Senza ponticelli il taglio rettangolare non genera linee (anche l'originale fallisce)",
+    "pt_BR": "Sem pontes o recorte retangular não gera linhas (o original também falha)",
+    "ro": "Fără punți decuparea dreptunghiulară nu generează linii (și originalul eșuează)",
+    "ru": "Без перемычек прямоугольная обрезка не создаёт линий (оригинал тоже даёт ошибку)",
+    "tr": "Köprüler olmadan dikdörtgen kesim çizgi oluşturmaz (orijinal de başarısız olur)"
+  },
+  "The tool diameter must be positive": {
+    "es": "El diámetro de la herramienta debe ser positivo",
+    "de": "Der Werkzeugdurchmesser muss positiv sein",
+    "fr": "Le diamètre de l'outil doit être positif",
+    "it": "Il diametro dell'utensile deve essere positivo",
+    "pt_BR": "O diâmetro da ferramenta deve ser positivo",
+    "ro": "Diametrul uneltei trebuie să fie pozitiv",
+    "ru": "Диаметр инструмента должен быть положительным",
+    "tr": "Takım çapı pozitif olmalıdır"
+  },
+  "The isolation geometry is empty": {
+    "es": "La geometría de aislamiento quedó vacía",
+    "de": "Die Isolationsgeometrie ist leer",
+    "fr": "La géométrie d'isolation est vide",
+    "it": "La geometria di isolamento è vuota",
+    "pt_BR": "A geometria de isolação está vazia",
+    "ro": "Geometria de izolare este goală",
+    "ru": "Геометрия изоляции пуста",
+    "tr": "Yalıtım geometrisi boş"
+  },
+  "The Laser Lines method only works for Gerber objects": {
+    "es": "El método Líneas láser solo sirve para objetos Gerber",
+    "de": "Die Methode Laserlinien funktioniert nur mit Gerber-Objekten",
+    "fr": "La méthode Lignes laser ne fonctionne qu'avec des objets Gerber",
+    "it": "Il metodo Linee laser funziona solo con oggetti Gerber",
+    "pt_BR": "O método Linhas laser só funciona com objetos Gerber",
+    "ro": "Metoda Linii laser funcționează doar pentru obiecte Gerber",
+    "ru": "Метод «Лазерные линии» работает только с объектами Gerber",
+    "tr": "Lazer Çizgileri yöntemi yalnızca Gerber nesneleriyle çalışır"
+  },
+  "There are no polygons to paint": {
+    "es": "No hay polígonos para pintar",
+    "de": "Es gibt keine Polygone zum Malen",
+    "fr": "Il n'y a aucun polygone à peindre",
+    "it": "Non ci sono poligoni da dipingere",
+    "pt_BR": "Não há polígonos para pintar",
+    "ro": "Nu există poligoane de pictat",
+    "ru": "Нет полигонов для рисования",
+    "tr": "Boyanacak çokgen yok"
+  },
+  "A Polygon or MultiPolygon was expected (the original fails with other shapes)": {
+    "es": "Se esperaba un polígono o un multipolígono (el original falla con otras figuras)",
+    "de": "Ein Polygon oder MultiPolygon wurde erwartet (das Original schlägt bei anderen Formen fehl)",
+    "fr": "Un Polygon ou un MultiPolygon était attendu (l'original échoue avec d'autres formes)",
+    "it": "Era atteso un Polygon o un MultiPolygon (l'originale fallisce con altre forme)",
+    "pt_BR": "Era esperado um Polygon ou MultiPolygon (o original falha com outras formas)",
+    "ro": "Era așteptat un Polygon sau MultiPolygon (originalul eșuează cu alte forme)",
+    "ru": "Ожидался Polygon или MultiPolygon (оригинал не работает с другими фигурами)",
+    "tr": "Bir Polygon veya MultiPolygon bekleniyordu (orijinal diğer şekillerle başarısız olur)"
+  },
+  "The Excellon has no drills for the selected tools": {
+    "es": "El Excellon no tiene agujeros para las herramientas elegidas",
+    "de": "Das Excellon hat keine Bohrungen für die ausgewählten Werkzeuge",
+    "fr": "L'Excellon n'a aucun perçage pour les outils sélectionnés",
+    "it": "L'Excellon non ha fori per gli utensili selezionati",
+    "pt_BR": "O Excellon não tem furos para as ferramentas selecionadas",
+    "ro": "Excellon nu are găuri pentru uneltele selectate",
+    "ru": "В Excellon нет отверстий для выбранных инструментов",
+    "tr": "Excellon'da seçili takımlar için delik yok"
+  },
+  "The Cut Z of tool %1 is zero: there would be no cut": {
+    "pattern": true,
+    "es": "La Z de corte de la herramienta %1 es cero: no habría corte",
+    "de": "Die Schnitt-Z von Werkzeug %1 ist null: es gäbe keinen Schnitt",
+    "fr": "La Z de coupe de l'outil %1 est nulle : il n'y aurait pas de coupe",
+    "it": "La Z di taglio dell'utensile %1 è zero: non ci sarebbe taglio",
+    "pt_BR": "O Z de corte da ferramenta %1 é zero: não haveria corte",
+    "ro": "Z de tăiere al uneltei %1 este zero: nu ar exista tăiere",
+    "ru": "Глубина резания Z инструмента %1 равна нулю: резания не будет",
+    "tr": "%1 numaralı takımın kesim Z'si sıfır: kesim olmaz"
+  },
+  "Tool %1 has no drills": {
+    "pattern": true,
+    "es": "La herramienta %1 no tiene agujeros",
+    "de": "Werkzeug %1 hat keine Bohrungen",
+    "fr": "L'outil %1 n'a aucun perçage",
+    "it": "L'utensile %1 non ha fori",
+    "pt_BR": "A ferramenta %1 não tem furos",
+    "ro": "Unealta %1 nu are găuri",
+    "ru": "У инструмента %1 нет отверстий",
+    "tr": "%1 numaralı takımın deliği yok"
+  },
+  "There are no tools": {
+    "es": "No hay herramientas",
+    "de": "Es gibt keine Werkzeuge",
+    "fr": "Il n'y a aucun outil",
+    "it": "Non ci sono utensili",
+    "pt_BR": "Não há ferramentas",
+    "ro": "Nu există unelte",
+    "ru": "Нет инструментов",
+    "tr": "Takım yok"
+  },
+  "There are no lines to travel": {
+    "es": "No hay líneas para recorrer",
+    "de": "Es gibt keine Linien zum Abfahren",
+    "fr": "Il n'y a aucune ligne à parcourir",
+    "it": "Non ci sono linee da percorrere",
+    "pt_BR": "Não há linhas para percorrer",
+    "ro": "Nu există linii de parcurs",
+    "ru": "Нет линий для прохода",
+    "tr": "Gidilecek çizgi yok"
+  },
+  "Unknown preprocessor: %1": {
+    "pattern": true,
+    "es": "Postprocesador desconocido: %1",
+    "de": "Unbekannter Präprozessor: %1",
+    "fr": "Préprocesseur inconnu : %1",
+    "it": "Preprocessore sconosciuto: %1",
+    "pt_BR": "Pré-processador desconhecido: %1",
+    "ro": "Preprocesor necunoscut: %1",
+    "ru": "Неизвестный препроцессор: %1",
+    "tr": "Bilinmeyen önişlemci: %1"
+  },
+  "Error generating the G-code of the geometry: %1": {
+    "pattern": true,
+    "es": "Error al generar el G-code de la geometría: %1",
+    "de": "Fehler beim Erzeugen des G-Codes der Geometrie: %1",
+    "fr": "Erreur lors de la génération du G-code de la géométrie : %1",
+    "it": "Errore nella generazione del G-code della geometria: %1",
+    "pt_BR": "Erro ao gerar o G-code da geometria: %1",
+    "ro": "Eroare la generarea G-code-ului geometriei: %1",
+    "ru": "Ошибка при создании G-кода геометрии: %1",
+    "tr": "Geometrinin G kodu oluşturulurken hata: %1"
+  },
+  "the position was left as a tuple after AA": {
+    "es": "la posición quedó con una tupla después de AA",
+    "de": "die Position blieb nach AA ein Tupel",
+    "fr": "la position est restée un tuple après AA",
+    "it": "la posizione è rimasta una tupla dopo AA",
+    "pt_BR": "a posição ficou como uma tupla depois de AA",
+    "ro": "poziția a rămas un tuplu după AA",
+    "ru": "после AA позиция осталась кортежем",
+    "tr": "AA'dan sonra konum bir demet olarak kaldı"
+  },
+  "%1: the type \"%2\" can not be opened yet": {
+    "es": "%1: el tipo \"%2\" todavía no se abre",
+    "de": "%1: der Typ \"%2\" kann noch nicht geöffnet werden",
+    "fr": "%1 : le type \"%2\" ne peut pas encore être ouvert",
+    "it": "%1: il tipo \"%2\" non può ancora essere aperto",
+    "pt_BR": "%1: o tipo \"%2\" ainda não pode ser aberto",
+    "ro": "%1: tipul \"%2\" nu poate fi încă deschis",
+    "ru": "%1: тип \"%2\" пока нельзя открыть",
+    "tr": "%1: \"%2\" türü henüz açılamıyor"
+  },
+  "The Geometries of the port always have several tools (MultiGeo).": {
+    "es": "Las Geometrías del port son siempre de varias herramientas (MultiGeo).",
+    "de": "Die Geometrien dieser Version haben immer mehrere Werkzeuge (MultiGeo).",
+    "fr": "Les géométries de cette version ont toujours plusieurs outils (MultiGeo).",
+    "it": "Le geometrie di questa versione hanno sempre più utensili (MultiGeo).",
+    "pt_BR": "As geometrias desta versão sempre têm várias ferramentas (MultiGeo).",
+    "ro": "Geometriile acestei versiuni au întotdeauna mai multe unelte (MultiGeo).",
+    "ru": "Геометрии в этой версии всегда содержат несколько инструментов (MultiGeo).",
+    "tr": "Bu sürümün geometrilerinde her zaman birden çok takım vardır (MultiGeo)."
+  },
+  "The command %1 is not in the port yet.": {
+    "es": "El comando %1 todavía no está en el port.",
+    "de": "Der Befehl %1 ist in dieser Version noch nicht vorhanden.",
+    "fr": "La commande %1 n'est pas encore disponible dans cette version.",
+    "it": "Il comando %1 non è ancora disponibile in questa versione.",
+    "pt_BR": "O comando %1 ainda não está disponível nesta versão.",
+    "ro": "Comanda %1 nu este încă disponibilă în această versiune.",
+    "ru": "Команда %1 пока не поддерживается в этой версии.",
+    "tr": "%1 komutu bu sürümde henüz yok."
+  },
+  "Mouse bites diameter and spacing can't both be zero.": {
+    "es": "El diámetro y la separación de los mouse bites no pueden ser los dos cero.",
+    "de": "Durchmesser und Abstand der Mouse Bites dürfen nicht beide null sein.",
+    "fr": "Le diamètre et l'espacement des mouse bites ne peuvent pas être tous deux nuls.",
+    "it": "Diametro e spaziatura dei mouse bites non possono essere entrambi zero.",
+    "pt_BR": "O diâmetro e o espaçamento dos mouse bites não podem ser ambos zero.",
+    "ro": "Diametrul și distanța mouse bites nu pot fi ambele zero.",
+    "ru": "Диаметр и шаг mouse bites не могут быть одновременно равны нулю.",
+    "tr": "Mouse bites çapı ve aralığı ikisi birden sıfır olamaz."
+  },
+  "Exit the editor before changing the units.": {
+    "es": "Salga del editor antes de cambiar las unidades.",
+    "de": "Beenden Sie den Editor, bevor Sie die Einheiten ändern.",
+    "fr": "Quittez l'éditeur avant de changer les unités.",
+    "it": "Uscire dall'editor prima di cambiare le unità.",
+    "pt_BR": "Saia do editor antes de alterar as unidades.",
+    "ro": "Ieșiți din editor înainte de a schimba unitățile.",
+    "ru": "Закройте редактор перед изменением единиц измерения.",
+    "tr": "Birimleri değiştirmeden önce düzenleyiciden çıkın."
+  },
+  "The depth per pass is too small: more than 10000 passes": {
+    "es": "La profundidad por pasada es demasiado chica: más de 10000 pasadas",
+    "de": "Die Tiefe pro Durchgang ist zu klein: mehr als 10000 Durchgänge",
+    "fr": "La profondeur par passe est trop petite : plus de 10000 passes",
+    "it": "La profondità per passata è troppo piccola: più di 10000 passate",
+    "pt_BR": "A profundidade por passe é muito pequena: mais de 10000 passes",
+    "ro": "Adâncimea pe trecere este prea mică: peste 10000 de treceri",
+    "ru": "Слишком малая глубина за проход: больше 10000 проходов",
+    "tr": "Geçiş başına derinlik çok küçük: 10000'den fazla geçiş"
+  },
+  "The fill size and spacing can't both be zero.": {
+    "es": "El tamaño y la separación del relleno no pueden ser los dos cero.",
+    "de": "Größe und Abstand der Füllung dürfen nicht beide null sein.",
+    "fr": "La taille et l'espacement du remplissage ne peuvent pas être tous deux nuls.",
+    "it": "Dimensione e spaziatura del riempimento non possono essere entrambe zero.",
+    "pt_BR": "O tamanho e o espaçamento do preenchimento não podem ser ambos zero.",
+    "ro": "Dimensiunea și distanța umplerii nu pot fi ambele zero.",
+    "ru": "Размер и шаг заполнения не могут быть одновременно равны нулю.",
+    "tr": "Dolgu boyutu ve aralığı ikisi birden sıfır olamaz."
+  },
+  "The fill is too fine: it would have more than a million cells.": {
+    "es": "El relleno es demasiado fino: tendría más de un millón de celdas.",
+    "de": "Die Füllung ist zu fein: Sie hätte mehr als eine Million Zellen.",
+    "fr": "Le remplissage est trop fin : il aurait plus d'un million de cellules.",
+    "it": "Il riempimento è troppo fine: avrebbe più di un milione di celle.",
+    "pt_BR": "O preenchimento é fino demais: teria mais de um milhão de células.",
+    "ro": "Umplerea este prea fină: ar avea peste un milion de celule.",
+    "ru": "Заполнение слишком мелкое: в нём было бы больше миллиона ячеек.",
+    "tr": "Dolgu çok ince: bir milyondan fazla hücresi olurdu."
+  },
+  "Save project compatible with the original FlatCAM": {
+    "es": "Guardar proyecto compatible con el FlatCAM original",
+    "de": "Projekt kompatibel mit dem originalen FlatCAM speichern",
+    "fr": "Enregistrer le projet compatible avec le FlatCAM d'origine",
+    "it": "Salva il progetto compatibile con il FlatCAM originale",
+    "pt_BR": "Salvar projeto compatível com o FlatCAM original",
+    "ro": "Salvează proiectul compatibil cu FlatCAM original",
+    "ru": "Сохранять проект, совместимый с оригинальным FlatCAM",
+    "tr": "Projeyi orijinal FlatCAM ile uyumlu kaydet"
+  },
+  "When unchecked (the default) the project is saved in a compact format: repeated geometry is stored only once, so the file is much smaller, but the original FlatCAM cannot open it.\nCheck it to write the same format as the original FlatCAM.": {
+    "es": "Con la casilla destildada (de fábrica) el proyecto se guarda en un formato compacto: la geometría repetida se guarda una sola vez, así que el archivo es mucho más chico, pero el FlatCAM original no lo abre.\nTildala para escribir el mismo formato que el FlatCAM original.",
+    "de": "Ohne Haken (Standard) wird das Projekt in einem kompakten Format gespeichert: wiederholte Geometrie wird nur einmal abgelegt, die Datei ist also viel kleiner, aber das originale FlatCAM kann sie nicht öffnen.\nMit Haken wird dasselbe Format wie im originalen FlatCAM geschrieben.",
+    "fr": "Décochée (par défaut), le projet est enregistré dans un format compact : la géométrie répétée n'est stockée qu'une fois, le fichier est donc bien plus petit, mais le FlatCAM d'origine ne peut pas l'ouvrir.\nCochez-la pour écrire le même format que le FlatCAM d'origine.",
+    "it": "Se non selezionata (predefinito) il progetto viene salvato in un formato compatto: la geometria ripetuta è memorizzata una sola volta, quindi il file è molto più piccolo, ma il FlatCAM originale non può aprirlo.\nSelezionala per scrivere lo stesso formato del FlatCAM originale.",
+    "pt_BR": "Desmarcada (padrão), o projeto é salvo em um formato compacto: a geometria repetida é armazenada apenas uma vez, então o arquivo fica muito menor, mas o FlatCAM original não consegue abri-lo.\nMarque para gravar o mesmo formato do FlatCAM original.",
+    "ro": "Când este debifată (implicit), proiectul este salvat într-un format compact: geometria repetată este stocată o singură dată, deci fișierul este mult mai mic, dar FlatCAM original nu îl poate deschide.\nBifează pentru a scrie același format ca FlatCAM original.",
+    "ru": "Если флажок снят (по умолчанию), проект сохраняется в компактном формате: повторяющаяся геометрия хранится один раз, поэтому файл намного меньше, но оригинальный FlatCAM его не откроет.\nУстановите флажок, чтобы записывать тот же формат, что и оригинальный FlatCAM.",
+    "tr": "İşaretli değilken (varsayılan) proje kompakt bir biçimde kaydedilir: tekrarlanan geometri yalnızca bir kez saklanır, bu yüzden dosya çok daha küçüktür ancak orijinal FlatCAM onu açamaz.\nOrijinal FlatCAM ile aynı biçimi yazmak için işaretleyin."
+  },
+  "There is no CNCJob object.": {
+    "es": "No hay ningún objeto CNCJob.",
+    "de": "Es gibt kein CNCJob-Objekt.",
+    "fr": "Il n'y a aucun objet CNCJob.",
+    "it": "Non c'è nessun oggetto CNCJob.",
+    "pt_BR": "Não há nenhum objeto CNCJob.",
+    "ro": "Nu există niciun obiect CNCJob.",
+    "ru": "Нет объекта CNCJob.",
+    "tr": "CNCJob nesnesi yok."
+  },
+  "Paint Done.": {
+    "es": "Pintado terminado.",
+    "de": "Malen abgeschlossen.",
+    "fr": "Peinture terminée.",
+    "it": "Pittura completata.",
+    "pt_BR": "Pintura concluída.",
+    "ro": "Pictarea s-a terminat.",
+    "ru": "Закраска завершена.",
+    "tr": "Boyama tamamlandı."
+  },
+  "Incomplete command": {
+    "es": "Comando incompleto",
+    "de": "Unvollständiger Befehl",
+    "fr": "Commande incomplète",
+    "it": "Comando incompleto",
+    "pt_BR": "Comando incompleto",
+    "ro": "Comandă incompletă",
+    "ru": "Неполная команда",
+    "tr": "Eksik komut"
+  },
+  "User Manual": {
+    "es": "Manual del usuario",
+    "de": "Benutzerhandbuch",
+    "fr": "Manuel de l'utilisateur",
+    "it": "Manuale utente",
+    "pt_BR": "Manual do usuário",
+    "ro": "Manualul utilizatorului",
+    "ru": "Руководство пользователя",
+    "tr": "Kullanıcı kılavuzu"
+  },
+  "Bookmark without destination": {
+    "es": "Marcador sin destino",
+    "de": "Lesezeichen ohne Ziel",
+    "fr": "Signet sans destination",
+    "it": "Segnalibro senza destinazione",
+    "pt_BR": "Favorito sem destino",
+    "ro": "Marcaj fără destinație",
+    "ru": "Закладка без адреса",
+    "tr": "Hedefi olmayan yer imi"
+  },
+  "This bookmark has no destination.\n\nEdit its destination in Help -> Bookmarks -> Bookmarks Manager.": {
+    "es": "Este marcador no tiene destino.\n\nEditá su destino en Ayuda -> Marcadores -> Administrador de marcadores.",
+    "de": "Dieses Lesezeichen hat kein Ziel.\n\nBearbeiten Sie das Ziel unter Hilfe -> Lesezeichen -> Lesezeichen-Manager.",
+    "fr": "Ce signet n'a pas de destination.\n\nModifiez sa destination dans Aide -> Signets -> Gestionnaire de signets.",
+    "it": "Questo segnalibro non ha una destinazione.\n\nModifica la destinazione in Aiuto -> Segnalibri -> Gestione segnalibri.",
+    "pt_BR": "Este favorito não tem destino.\n\nEdite o destino em Ajuda -> Favoritos -> Gerenciador de favoritos.",
+    "ro": "Acest marcaj nu are destinație.\n\nEditați destinația în Ajutor -> Marcaje -> Manager de marcaje.",
+    "ru": "У этой закладки нет адреса.\n\nИзмените адрес в меню Справка -> Закладки -> Менеджер закладок.",
+    "tr": "Bu yer imi bir hedefe sahip değil.\n\nHedefi Yardım -> Yer imleri -> Yer imi yöneticisi bölümünden düzenleyin."
+  },
+  "port of FlatCAM 2024.4 β": {
+    "es": "port de FlatCAM 2024.4 β",
+    "de": "Portierung von FlatCAM 2024.4 β",
+    "fr": "portage de FlatCAM 2024.4 β",
+    "it": "porting di FlatCAM 2024.4 β",
+    "pt_BR": "port do FlatCAM 2024.4 β",
+    "ro": "port al FlatCAM 2024.4 β",
+    "ru": "порт FlatCAM 2024.4 β",
+    "tr": "FlatCAM 2024.4 β portu"
+  },
+  "Native C++ port of FlatCAM 2024.4 β: 2D computer-aided printed circuit board manufacturing": {
+    "es": "Port nativo en C++ de FlatCAM 2024.4 β: fabricación de placas de circuito impreso asistida por computadora 2D",
+    "de": "Native C++-Portierung von FlatCAM 2024.4 β: 2D-computergestützte Leiterplattenfertigung",
+    "fr": "Portage natif en C++ de FlatCAM 2024.4 β : fabrication de circuits imprimés assistée par ordinateur 2D",
+    "it": "Porting nativo in C++ di FlatCAM 2024.4 β: produzione di circuiti stampati assistita da computer 2D",
+    "pt_BR": "Port nativo em C++ do FlatCAM 2024.4 β: fabricação de placas de circuito impresso assistida por computador 2D",
+    "ro": "Port nativ în C++ al FlatCAM 2024.4 β: fabricarea plăcilor de circuite imprimate asistată de calculator 2D",
+    "ru": "Нативный порт FlatCAM 2024.4 β на C++: 2D-САПР для изготовления печатных плат",
+    "tr": "FlatCAM 2024.4 β'nın yerel C++ portu: 2B bilgisayar destekli baskılı devre kartı üretimi"
+  },
+  "Source code": {
+    "es": "Código fuente",
+    "de": "Quellcode",
+    "fr": "Code source",
+    "it": "Codice sorgente",
+    "pt_BR": "Código-fonte",
+    "ro": "Cod sursă",
+    "ru": "Исходный код",
+    "tr": "Kaynak kodu"
+  },
+  "Download": {
+    "es": "Descargar",
+    "de": "Herunterladen",
+    "fr": "Télécharger",
+    "it": "Scarica",
+    "pt_BR": "Baixar",
+    "ro": "Descărcare",
+    "ru": "Скачать",
+    "tr": "İndir"
+  },
+  "Report an issue": {
+    "es": "Informar de un problema",
+    "de": "Problem melden",
+    "fr": "Signaler un problème",
+    "it": "Segnala un problema",
+    "pt_BR": "Relatar um problema",
+    "ro": "Raportează o problemă",
+    "ru": "Сообщить о проблеме",
+    "tr": "Sorun bildir"
+  },
+  "Author of the C++ port": {
+    "es": "Autor del port a C++",
+    "de": "Autor der C++-Portierung",
+    "fr": "Auteur du portage C++",
+    "it": "Autore del porting in C++",
+    "pt_BR": "Autor do port para C++",
+    "ro": "Autorul portului C++",
+    "ru": "Автор порта на C++",
+    "tr": "C++ portunun yazarı"
+  },
+  "Copyright of the C++ port": {
+    "es": "Copyright del port a C++",
+    "de": "Urheberrecht der C++-Portierung",
+    "fr": "Copyright du portage C++",
+    "it": "Copyright del porting in C++",
+    "pt_BR": "Copyright do port para C++",
+    "ro": "Drepturi de autor ale portului C++",
+    "ru": "Авторские права на порт C++",
+    "tr": "C++ portunun telif hakkı"
+  },
+  "Copyright of the original FlatCAM": {
+    "es": "Copyright del FlatCAM original",
+    "de": "Urheberrecht des ursprünglichen FlatCAM",
+    "fr": "Copyright du FlatCAM original",
+    "it": "Copyright del FlatCAM originale",
+    "pt_BR": "Copyright do FlatCAM original",
+    "ro": "Drepturi de autor ale FlatCAM original",
+    "ru": "Авторские права на оригинальный FlatCAM",
+    "tr": "Orijinal FlatCAM'in telif hakkı"
+  },
+  "and contributors": {
+    "es": "y colaboradores",
+    "de": "und Mitwirkende",
+    "fr": "et contributeurs",
+    "it": "e collaboratori",
+    "pt_BR": "e colaboradores",
+    "ro": "și colaboratori",
+    "ru": "и участники",
+    "tr": "ve katkıda bulunanlar"
+  },
+  "enabled": {
+    "es": "activado",
+    "de": "aktiviert",
+    "fr": "activé",
+    "it": "attivato",
+    "pt_BR": "ativado",
+    "ro": "activat",
+    "ru": "включено",
+    "tr": "etkin"
+  },
+  "disabled": {
+    "es": "desactivado",
+    "de": "deaktiviert",
+    "fr": "désactivé",
+    "it": "disattivato",
+    "pt_BR": "desativado",
+    "ro": "dezactivat",
+    "ru": "выключено",
+    "tr": "devre dışı"
+  },
+  "Contents": {
+    "es": "Contenido",
+    "de": "Inhalt",
+    "fr": "Sommaire",
+    "it": "Indice",
+    "pt_BR": "Conteúdo",
+    "ro": "Cuprins",
+    "ru": "Содержание",
+    "tr": "İçindekiler"
+  },
+  "Index": {
+    "es": "Índice alfabético",
+    "de": "Stichwortverzeichnis",
+    "fr": "Index",
+    "it": "Indice analitico",
+    "pt_BR": "Índice remissivo",
+    "ro": "Index",
+    "ru": "Указатель",
+    "tr": "Dizin"
+  },
+  "Search": {
+    "es": "Buscar",
+    "de": "Suchen",
+    "fr": "Rechercher",
+    "it": "Cerca",
+    "pt_BR": "Pesquisar",
+    "ro": "Căutare",
+    "ru": "Поиск",
+    "tr": "Ara"
+  },
+  "Back": {
+    "es": "Atrás",
+    "de": "Zurück",
+    "fr": "Précédent",
+    "it": "Indietro",
+    "pt_BR": "Voltar",
+    "ro": "Înapoi",
+    "ru": "Назад",
+    "tr": "Geri"
+  },
+  "Forward": {
+    "es": "Adelante",
+    "de": "Vorwärts",
+    "fr": "Suivant",
+    "it": "Avanti",
+    "pt_BR": "Avançar",
+    "ro": "Înainte",
+    "ru": "Вперёд",
+    "tr": "İleri"
+  },
+  "Home": {
+    "es": "Portada",
+    "de": "Startseite",
+    "fr": "Accueil",
+    "it": "Home",
+    "pt_BR": "Início",
+    "ro": "Acasă",
+    "ru": "Главная",
+    "tr": "Ana sayfa"
+  },
+  "Zoom in": {
+    "es": "Acercar",
+    "de": "Vergrößern",
+    "fr": "Agrandir",
+    "it": "Ingrandisci",
+    "pt_BR": "Aumentar",
+    "ro": "Mărește",
+    "ru": "Увеличить",
+    "tr": "Yakınlaştır"
+  },
+  "Zoom out": {
+    "es": "Alejar",
+    "de": "Verkleinern",
+    "fr": "Réduire",
+    "it": "Riduci",
+    "pt_BR": "Diminuir",
+    "ro": "Micșorează",
+    "ru": "Уменьшить",
+    "tr": "Uzaklaştır"
+  },
+  "Author of the C++ port, fixes and features": {
+    "es": "Autor del port a C++, correcciones y características",
+    "de": "Autor der C++-Portierung, Korrekturen und Funktionen",
+    "fr": "Auteur du portage C++, corrections et fonctionnalités",
+    "it": "Autore del port in C++, correzioni e funzionalità",
+    "pt_BR": "Autor do port para C++, correções e funcionalidades",
+    "ro": "Autorul portării în C++, corecturi și funcționalități",
+    "ru": "Автор порта на C++, исправления и функции",
+    "tr": "C++ portunun yazarı, düzeltmeler ve özellikler"
+  },
+  "Simulator": {
+    "es": "Simulador",
+    "de": "Simulator",
+    "fr": "Simulateur",
+    "it": "Simulatore",
+    "pt_BR": "Simulador",
+    "ro": "Simulator",
+    "ru": "Симулятор",
+    "tr": "Simülatör"
+  },
+  "Simulate": {
+    "es": "Simular",
+    "de": "Simulieren",
+    "fr": "Simuler",
+    "it": "Simula",
+    "pt_BR": "Simular",
+    "ro": "Simulează",
+    "ru": "Симулировать",
+    "tr": "Simüle et"
+  },
+  "CNC Job": {
+    "es": "Trabajo CNC",
+    "de": "CNC-Job",
+    "fr": "Job CNC",
+    "it": "Job CNC",
+    "pt_BR": "Trabalho CNC",
+    "ro": "Job CNC",
+    "ru": "Задание ЧПУ",
+    "tr": "CNC İşi"
+  },
+  "Go to the start": {
+    "es": "Ir al principio",
+    "de": "Zum Anfang",
+    "fr": "Aller au début",
+    "it": "Vai all'inizio",
+    "pt_BR": "Ir para o início",
+    "ro": "La început",
+    "ru": "В начало",
+    "tr": "Başa git"
+  },
+  "Previous G-code line": {
+    "es": "Línea anterior del G-code",
+    "de": "Vorherige G-Code-Zeile",
+    "fr": "Ligne précédente du G-code",
+    "it": "Riga G-code precedente",
+    "pt_BR": "Linha anterior do G-code",
+    "ro": "Linia anterioară de G-code",
+    "ru": "Предыдущая строка G-кода",
+    "tr": "Önceki G-kodu satırı"
+  },
+  "Play / Pause (Space)": {
+    "es": "Reproducir / Pausa (Espacio)",
+    "de": "Abspielen / Pause (Leertaste)",
+    "fr": "Lecture / Pause (Espace)",
+    "it": "Riproduci / Pausa (Spazio)",
+    "pt_BR": "Reproduzir / Pausar (Espaço)",
+    "ro": "Redare / Pauză (Spațiu)",
+    "ru": "Воспроизвести / Пауза (Пробел)",
+    "tr": "Oynat / Duraklat (Boşluk)"
+  },
+  "Next G-code line": {
+    "es": "Línea siguiente del G-code",
+    "de": "Nächste G-Code-Zeile",
+    "fr": "Ligne suivante du G-code",
+    "it": "Riga G-code successiva",
+    "pt_BR": "Próxima linha do G-code",
+    "ro": "Linia următoare de G-code",
+    "ru": "Следующая строка G-кода",
+    "tr": "Sonraki G-kodu satırı"
+  },
+  "Go to the end": {
+    "es": "Ir al final",
+    "de": "Zum Ende",
+    "fr": "Aller à la fin",
+    "it": "Vai alla fine",
+    "pt_BR": "Ir para o fim",
+    "ro": "La sfârșit",
+    "ru": "В конец",
+    "tr": "Sona git"
+  },
+  "Stop and go to the start": {
+    "es": "Detener y volver al principio",
+    "de": "Stoppen und zum Anfang",
+    "fr": "Arrêter et revenir au début",
+    "it": "Ferma e torna all'inizio",
+    "pt_BR": "Parar e voltar ao início",
+    "ro": "Oprește și revino la început",
+    "ru": "Остановить и вернуться в начало",
+    "tr": "Durdur ve başa dön"
+  },
+  "Estimated time (rapids at a fixed speed, no acceleration).": {
+    "es": "Tiempo estimado (rápidos a velocidad fija, sin aceleración).",
+    "de": "Geschätzte Zeit (Eilgang mit fester Geschwindigkeit, ohne Beschleunigung).",
+    "fr": "Temps estimé (déplacements rapides à vitesse fixe, sans accélération).",
+    "it": "Tempo stimato (rapidi a velocità fissa, senza accelerazione).",
+    "pt_BR": "Tempo estimado (rápidos em velocidade fixa, sem aceleração).",
+    "ro": "Timp estimat (deplasări rapide cu viteză fixă, fără accelerare).",
+    "ru": "Расчётное время (быстрые перемещения с постоянной скоростью, без ускорения).",
+    "tr": "Tahmini süre (sabit hızlı hızlı hareketler, ivmelenme yok)."
+  },
+  "Speed": {
+    "es": "Velocidad",
+    "de": "Geschwindigkeit",
+    "fr": "Vitesse",
+    "it": "Velocità",
+    "pt_BR": "Velocidade",
+    "ro": "Viteză",
+    "ru": "Скорость",
+    "tr": "Hız"
+  },
+  "settings": {
+    "es": "ajustes",
+    "de": "Einstellungen",
+    "fr": "réglages",
+    "it": "impostazioni",
+    "pt_BR": "ajustes",
+    "ro": "setări",
+    "ru": "настройки",
+    "tr": "ayarlar"
+  },
+  "G-code header": {
+    "es": "encabezado del G-code",
+    "de": "G-Code-Kopfzeile",
+    "fr": "en-tête du G-code",
+    "it": "intestazione del G-code",
+    "pt_BR": "cabeçalho do G-code",
+    "ro": "antetul G-code",
+    "ru": "заголовок G-кода",
+    "tr": "G-kodu başlığı"
+  },
+  "default": {
+    "es": "por defecto",
+    "de": "Standard",
+    "fr": "par défaut",
+    "it": "predefinito",
+    "pt_BR": "padrão",
+    "ro": "implicit",
+    "ru": "по умолчанию",
+    "tr": "varsayılan"
+  },
+  "Estimated time": {
+    "es": "Tiempo estimado",
+    "de": "Geschätzte Zeit",
+    "fr": "Temps estimé",
+    "it": "Tempo stimato",
+    "pt_BR": "Tempo estimado",
+    "ro": "Timp estimat",
+    "ru": "Расчётное время",
+    "tr": "Tahmini süre"
+  },
+  "Rapid speed": {
+    "es": "Velocidad de rápidos",
+    "de": "Eilganggeschwindigkeit",
+    "fr": "Vitesse des rapides",
+    "it": "Velocità dei rapidi",
+    "pt_BR": "Velocidade dos rápidos",
+    "ro": "Viteza deplasărilor rapide",
+    "ru": "Скорость быстрых перемещений",
+    "tr": "Hızlı hareket hızı"
+  },
+  "Warnings": {
+    "es": "Avisos",
+    "de": "Warnungen",
+    "fr": "Avertissements",
+    "it": "Avvisi",
+    "pt_BR": "Avisos",
+    "ro": "Avertismente",
+    "ru": "Предупреждения",
+    "tr": "Uyarılar"
+  },
+  "No G-code movements to simulate.": {
+    "es": "No hay movimientos de G-code para simular.",
+    "de": "Keine G-Code-Bewegungen zum Simulieren.",
+    "fr": "Aucun mouvement de G-code à simuler.",
+    "it": "Nessun movimento G-code da simulare.",
+    "pt_BR": "Não há movimentos de G-code para simular.",
+    "ro": "Nu există mișcări G-code de simulat.",
+    "ru": "Нет движений G-кода для симуляции.",
+    "tr": "Simüle edilecek G-kodu hareketi yok."
+  },
+  "Rapid": {
+    "es": "Rápido",
+    "de": "Eilgang",
+    "fr": "Rapide",
+    "it": "Rapido",
+    "pt_BR": "Rápido",
+    "ro": "Rapid",
+    "ru": "Быстрое",
+    "tr": "Hızlı"
+  },
+  "Feed": {
+    "es": "Avance",
+    "de": "Vorschub",
+    "fr": "Avance",
+    "it": "Avanzamento",
+    "pt_BR": "Avanço",
+    "ro": "Avans",
+    "ru": "Подача",
+    "tr": "İlerleme"
+  },
+  "Dwell": {
+    "es": "Espera",
+    "de": "Verweilen",
+    "fr": "Temporisation",
+    "it": "Pausa",
+    "pt_BR": "Espera",
+    "ro": "Pauză",
+    "ru": "Выдержка",
+    "tr": "Bekleme"
+  },
+  "Tool change": {
+    "es": "Cambio de herramienta",
+    "de": "Werkzeugwechsel",
+    "fr": "Changement d'outil",
+    "it": "Cambio utensile",
+    "pt_BR": "Troca de ferramenta",
+    "ro": "Schimbare unealtă",
+    "ru": "Смена инструмента",
+    "tr": "Takım değişimi"
+  },
+  "Spindle on": {
+    "es": "Husillo encendido",
+    "de": "Spindel an",
+    "fr": "Broche allumée",
+    "it": "Mandrino acceso",
+    "pt_BR": "Spindle ligado",
+    "ro": "Motor pornit",
+    "ru": "Шпиндель включён",
+    "tr": "Mil açık"
+  },
+  "Spindle off": {
+    "es": "Husillo apagado",
+    "de": "Spindel aus",
+    "fr": "Broche éteinte",
+    "it": "Mandrino spento",
+    "pt_BR": "Spindle desligado",
+    "ro": "Motor oprit",
+    "ru": "Шпиндель выключен",
+    "tr": "Mil kapalı"
+  },
+  "Feed rate": {
+    "es": "Avance",
+    "de": "Vorschubgeschwindigkeit",
+    "fr": "Vitesse d'avance",
+    "it": "Velocità di avanzamento",
+    "pt_BR": "Taxa de avanço",
+    "ro": "Viteză de avans",
+    "ru": "Скорость подачи",
+    "tr": "İlerleme hızı"
+  },
+  "Spindle / laser": {
+    "es": "Husillo / láser",
+    "de": "Spindel / Laser",
+    "fr": "Broche / laser",
+    "it": "Mandrino / laser",
+    "pt_BR": "Spindle / laser",
+    "ro": "Motor / laser",
+    "ru": "Шпиндель / лазер",
+    "tr": "Mil / lazer"
+  },
+  "on": {
+    "es": "encendido",
+    "de": "an",
+    "fr": "allumé",
+    "it": "acceso",
+    "pt_BR": "ligado",
+    "ro": "pornit",
+    "ru": "вкл.",
+    "tr": "açık"
+  },
+  "off": {
+    "es": "apagado",
+    "de": "aus",
+    "fr": "éteint",
+    "it": "spento",
+    "pt_BR": "desligado",
+    "ro": "oprit",
+    "ru": "выкл.",
+    "tr": "kapalı"
+  },
+  "Action": {
+    "es": "Acción",
+    "de": "Aktion",
+    "fr": "Action",
+    "it": "Azione",
+    "pt_BR": "Ação",
+    "ro": "Acțiune",
+    "ru": "Действие",
+    "tr": "İşlem"
+  },
+  "cutting": {
+    "es": "cortando",
+    "de": "schneidet",
+    "fr": "coupe",
+    "it": "taglio",
+    "pt_BR": "cortando",
+    "ro": "taie",
+    "ru": "резание",
+    "tr": "kesiyor"
+  },
+  "Done": {
+    "es": "Hecho",
+    "de": "Erledigt",
+    "fr": "Fait",
+    "it": "Fatto",
+    "pt_BR": "Feito",
+    "ro": "Efectuat",
+    "ru": "Выполнено",
+    "tr": "Tamamlandı"
+  },
+  "Play the G-code of this job in a simulator (estimated time).": {
+    "es": "Reproduce el G-code de este trabajo en un simulador (tiempo estimado).",
+    "de": "Spielt den G-Code dieses Jobs in einem Simulator ab (geschätzte Zeit).",
+    "fr": "Joue le G-code de ce job dans un simulateur (temps estimé).",
+    "it": "Riproduce il G-code di questo job in un simulatore (tempo stimato).",
+    "pt_BR": "Reproduz o G-code deste trabalho em um simulador (tempo estimado).",
+    "ro": "Redă G-code-ul acestui job într-un simulator (timp estimat).",
+    "ru": "Воспроизводит G-код этого задания в симуляторе (расчётное время).",
+    "tr": "Bu işin G-kodunu bir simülatörde oynatır (tahmini süre)."
+  },
+  "Flat view": {
+    "es": "Vista plana",
+    "de": "Flachansicht",
+    "fr": "Vue plane",
+    "it": "Vista piana",
+    "pt_BR": "Vista plana",
+    "ro": "Vedere plană",
+    "ru": "Плоский вид",
+    "tr": "Düz görünüm"
+  },
+  "3D view": {
+    "es": "Vista 3D",
+    "de": "3D-Ansicht",
+    "fr": "Vue 3D",
+    "it": "Vista 3D",
+    "pt_BR": "Vista 3D",
+    "ro": "Vedere 3D",
+    "ru": "3D-вид",
+    "tr": "3B görünüm"
+  },
+  "Reset camera": {
+    "es": "Restablecer la cámara",
+    "de": "Kamera zurücksetzen",
+    "fr": "Réinitialiser la caméra",
+    "it": "Ripristina la camera",
+    "pt_BR": "Restaurar a câmera",
+    "ro": "Resetează camera",
+    "ru": "Сбросить камеру",
+    "tr": "Kamerayı sıfırla"
+  },
+  "Ortho": {
+    "es": "Ortogonal",
+    "de": "Ortho",
+    "fr": "Ortho",
+    "it": "Orto",
+    "pt_BR": "Orto",
+    "ro": "Orto",
+    "ru": "Орто",
+    "tr": "Orto"
+  },
+  "Orthographic projection": {
+    "es": "Proyección ortográfica",
+    "de": "Orthografische Projektion",
+    "fr": "Projection orthographique",
+    "it": "Proiezione ortografica",
+    "pt_BR": "Projeção ortográfica",
+    "ro": "Proiecție ortografică",
+    "ru": "Ортографическая проекция",
+    "tr": "Ortografik izdüşüm"
+  },
+  "Top view": {
+    "es": "Superior",
+    "de": "Oben",
+    "fr": "Dessus",
+    "it": "Alto",
+    "pt_BR": "Superior",
+    "ro": "Sus",
+    "ru": "Сверху",
+    "tr": "Üst"
+  },
+  "Front view": {
+    "es": "Frontal",
+    "de": "Vorne",
+    "fr": "Face",
+    "it": "Fronte",
+    "pt_BR": "Frontal",
+    "ro": "Față",
+    "ru": "Спереди",
+    "tr": "Ön"
+  },
+  "Side view": {
+    "es": "Lateral",
+    "de": "Seite",
+    "fr": "Côté",
+    "it": "Lato",
+    "pt_BR": "Lateral",
+    "ro": "Lateral",
+    "ru": "Сбоку",
+    "tr": "Yan"
+  },
+  "Isometric view": {
+    "es": "Isométrica",
+    "de": "Isometrisch",
+    "fr": "Isométrique",
+    "it": "Isometrica",
+    "pt_BR": "Isométrica",
+    "ro": "Izometrică",
+    "ru": "Изометрия",
+    "tr": "İzometrik"
+  },
+  "Reset view": {
+    "es": "Restablecer",
+    "de": "Zurücksetzen",
+    "fr": "Réinitialiser",
+    "it": "Ripristina",
+    "pt_BR": "Restaurar",
+    "ro": "Resetare",
+    "ru": "Сброс",
+    "tr": "Sıfırla"
+  },
+  "Material": {
+    "es": "Material",
+    "de": "Material",
+    "fr": "Matière",
+    "it": "Materiale",
+    "pt_BR": "Material",
+    "ro": "Material",
+    "ru": "Материал",
+    "tr": "Malzeme"
+  },
+  "Show the material being cut": {
+    "es": "Mostrar el material que se corta",
+    "de": "Das abgetragene Material anzeigen",
+    "fr": "Afficher la matière enlevée",
+    "it": "Mostra il materiale che viene tagliato",
+    "pt_BR": "Mostrar o material que está sendo cortado",
+    "ro": "Afișează materialul care se taie",
+    "ru": "Показывать срезаемый материал",
+    "tr": "Kesilen malzemeyi göster"
+  },
+  "Thickness of the board": {
+    "es": "Espesor de la plaqueta",
+    "de": "Dicke der Platine",
+    "fr": "Épaisseur de la carte",
+    "it": "Spessore della scheda",
+    "pt_BR": "Espessura da placa",
+    "ro": "Grosimea plăcii",
+    "ru": "Толщина платы",
+    "tr": "Kart kalınlığı"
+  },
+  "Open in 3D view": {
+    "es": "Abrir en la vista 3D",
+    "de": "In der 3D-Ansicht öffnen",
+    "fr": "Ouvrir dans la vue 3D",
+    "it": "Apri nella vista 3D",
+    "pt_BR": "Abrir na vista 3D",
+    "ro": "Deschide în vederea 3D",
+    "ru": "Открывать в 3D-виде",
+    "tr": "3B görünümde aç"
+  },
+  "When checked the simulator opens in the 3D view (otherwise in the flat view).": {
+    "es": "Si está tildado, el simulador se abre en la vista 3D (si no, en la plana).",
+    "de": "Wenn aktiviert, öffnet sich der Simulator in der 3D-Ansicht (sonst in der flachen).",
+    "fr": "Si cochée, le simulateur s'ouvre dans la vue 3D (sinon dans la vue plane).",
+    "it": "Se selezionato, il simulatore si apre nella vista 3D (altrimenti in quella piana).",
+    "pt_BR": "Se marcado, o simulador abre na vista 3D (senão, na plana).",
+    "ro": "Dacă este bifat, simulatorul se deschide în vederea 3D (altfel, în cea plană).",
+    "ru": "Если отмечено, симулятор открывается в 3D-виде (иначе в плоском).",
+    "tr": "İşaretliyse simülatör 3B görünümde açılır (aksi halde düz görünümde)."
+  },
+  "Use the orthographic projection in the 3D view (otherwise perspective).": {
+    "es": "Usa la proyección ortográfica en la vista 3D (si no, perspectiva).",
+    "de": "Orthografische Projektion in der 3D-Ansicht verwenden (sonst perspektivisch).",
+    "fr": "Utilise la projection orthographique dans la vue 3D (sinon la perspective).",
+    "it": "Usa la proiezione ortografica nella vista 3D (altrimenti prospettica).",
+    "pt_BR": "Usa a projeção ortográfica na vista 3D (senão, perspectiva).",
+    "ro": "Folosește proiecția ortografică în vederea 3D (altfel, perspectivă).",
+    "ru": "Использовать ортографическую проекцию в 3D-виде (иначе перспективу).",
+    "tr": "3B görünümde ortografik izdüşümü kullanır (aksi halde perspektif)."
+  },
+  "Shows the board in the 3D view and removes material as the tool cuts.": {
+    "es": "Muestra la plaqueta en la vista 3D y le saca material a medida que la herramienta corta.",
+    "de": "Zeigt die Platine in der 3D-Ansicht und trägt Material ab, während das Werkzeug schneidet.",
+    "fr": "Affiche la carte dans la vue 3D et enlève de la matière à mesure que l'outil coupe.",
+    "it": "Mostra la scheda nella vista 3D e rimuove materiale man mano che l'utensile taglia.",
+    "pt_BR": "Mostra a placa na vista 3D e remove material conforme a ferramenta corta.",
+    "ro": "Afișează placa în vederea 3D și îndepărtează material pe măsură ce scula taie.",
+    "ru": "Показывает плату в 3D-виде и убирает материал по мере резания инструментом.",
+    "tr": "Kartı 3B görünümde gösterir ve takım kestikçe malzemeyi kaldırır."
+  },
+  "Board thickness": {
+    "es": "Espesor de la plaqueta",
+    "de": "Plattendicke",
+    "fr": "Épaisseur de la carte",
+    "it": "Spessore della scheda",
+    "pt_BR": "Espessura da placa",
+    "ro": "Grosimea plăcii",
+    "ru": "Толщина платы",
+    "tr": "Kart kalınlığı"
+  },
+  "Thickness of the simulated board, in mm. A cut deeper than this goes through it.": {
+    "es": "Espesor de la plaqueta simulada, en mm. Un corte más profundo la atraviesa.",
+    "de": "Dicke der simulierten Platine in mm. Ein tieferer Schnitt geht durch sie hindurch.",
+    "fr": "Épaisseur de la carte simulée, en mm. Une coupe plus profonde la traverse.",
+    "it": "Spessore della scheda simulata, in mm. Un taglio più profondo la attraversa.",
+    "pt_BR": "Espessura da placa simulada, em mm. Um corte mais fundo a atravessa.",
+    "ro": "Grosimea plăcii simulate, în mm. O tăietură mai adâncă o străpunge.",
+    "ru": "Толщина моделируемой платы в мм. Более глубокий рез проходит насквозь.",
+    "tr": "Simüle edilen kartın kalınlığı (mm). Daha derin bir kesim kartı deler geçer."
+  },
+  "Speed of the rapid moves in mm/min. 0 uses the one written in the G-code header (or the preference 'Rapid feedrate', or 1500).": {
+    "es": "Velocidad de los movimientos rápidos en mm/min. 0 usa la escrita en el encabezado del G-code (o la preferencia 'Avance de rápidos', o 1500).",
+    "de": "Geschwindigkeit der Eilgänge in mm/min. 0 verwendet die im G-Code-Kopf angegebene (oder die Einstellung 'Eilgangvorschub', oder 1500).",
+    "fr": "Vitesse des déplacements rapides en mm/min. 0 utilise celle de l'en-tête du G-code (ou la préférence « Avance rapide », ou 1500).",
+    "it": "Velocità dei movimenti rapidi in mm/min. 0 usa quella scritta nell'intestazione del G-code (o la preferenza «Avanzamento rapido», o 1500).",
+    "pt_BR": "Velocidade dos movimentos rápidos em mm/min. 0 usa a escrita no cabeçalho do G-code (ou a preferência 'Avanço rápido', ou 1500).",
+    "ro": "Viteza mișcărilor rapide în mm/min. 0 folosește viteza din antetul G-code (sau preferința „Avans rapid”, sau 1500).",
+    "ru": "Скорость холостых перемещений в мм/мин. 0 берёт скорость из заголовка G-кода (или настройку «Подача холостых», или 1500).",
+    "tr": "Hızlı hareketlerin hızı (mm/dk). 0, G-kodu başlığındaki değeri (veya 'Hızlı ilerleme' tercihini ya da 1500'ü) kullanır."
+  },
+  "Acceleration": {
+    "es": "Aceleración",
+    "de": "Beschleunigung",
+    "fr": "Accélération",
+    "it": "Accelerazione",
+    "pt_BR": "Aceleração",
+    "ro": "Accelerație",
+    "ru": "Ускорение",
+    "tr": "İvmelenme"
+  },
+  "Acceleration of the machine in mm/s2. 0 ignores it (time = length / feed rate); with a value the time includes accelerating and braking at the ends and in the corners.": {
+    "es": "Aceleración de la máquina en mm/s2. 0 la ignora (tiempo = largo / avance); con un valor, el tiempo incluye acelerar y frenar en los extremos y en las esquinas.",
+    "de": "Beschleunigung der Maschine in mm/s2. 0 ignoriert sie (Zeit = Länge / Vorschub); mit einem Wert enthält die Zeit Beschleunigen und Bremsen an den Enden und in den Ecken.",
+    "fr": "Accélération de la machine en mm/s2. 0 l'ignore (temps = longueur / avance) ; avec une valeur, le temps inclut l'accélération et le freinage aux extrémités et dans les angles.",
+    "it": "Accelerazione della macchina in mm/s2. 0 la ignora (tempo = lunghezza / avanzamento); con un valore il tempo include accelerazione e frenata alle estremità e negli angoli.",
+    "pt_BR": "Aceleração da máquina em mm/s2. 0 a ignora (tempo = comprimento / avanço); com um valor, o tempo inclui acelerar e frear nas pontas e nos cantos.",
+    "ro": "Accelerația mașinii în mm/s2. 0 o ignoră (timp = lungime / avans); cu o valoare, timpul include accelerarea și frânarea la capete și în colțuri.",
+    "ru": "Ускорение станка в мм/с2. 0 — не учитывать (время = длина / подача); при значении время включает разгон и торможение на концах и в углах.",
+    "tr": "Makinenin ivmesi (mm/s2). 0 yok sayar (süre = uzunluk / ilerleme); bir değerle süre, uçlarda ve köşelerde hızlanma ve frenlemeyi içerir."
+  },
+  "Tool change time": {
+    "es": "Tiempo de cambio de herramienta",
+    "de": "Werkzeugwechselzeit",
+    "fr": "Durée du changement d'outil",
+    "it": "Tempo di cambio utensile",
+    "pt_BR": "Tempo de troca de ferramenta",
+    "ro": "Timp de schimbare a sculei",
+    "ru": "Время смены инструмента",
+    "tr": "Takım değiştirme süresi"
+  },
+  "Seconds that a tool change (M6) takes in the simulation.": {
+    "es": "Segundos que dura un cambio de herramienta (M6) en la simulación.",
+    "de": "Sekunden, die ein Werkzeugwechsel (M6) in der Simulation dauert.",
+    "fr": "Secondes que dure un changement d'outil (M6) dans la simulation.",
+    "it": "Secondi che dura un cambio utensile (M6) nella simulazione.",
+    "pt_BR": "Segundos que dura uma troca de ferramenta (M6) na simulação.",
+    "ro": "Secunde cât durează o schimbare de sculă (M6) în simulare.",
+    "ru": "Секунды, которые занимает смена инструмента (M6) в симуляции.",
+    "tr": "Simülasyonda bir takım değişiminin (M6) süresi, saniye cinsinden."
+  },
+  "Camera azimuth": {
+    "es": "Acimut de la cámara",
+    "de": "Kamera-Azimut",
+    "fr": "Azimut de la caméra",
+    "it": "Azimut della camera",
+    "pt_BR": "Azimute da câmera",
+    "ro": "Azimutul camerei",
+    "ru": "Азимут камеры",
+    "tr": "Kamera azimutu"
+  },
+  "Angle of the 3D camera around the Z axis, in degrees.": {
+    "es": "Ángulo de la cámara 3D alrededor del eje Z, en grados.",
+    "de": "Winkel der 3D-Kamera um die Z-Achse in Grad.",
+    "fr": "Angle de la caméra 3D autour de l'axe Z, en degrés.",
+    "it": "Angolo della camera 3D attorno all'asse Z, in gradi.",
+    "pt_BR": "Ângulo da câmera 3D em torno do eixo Z, em graus.",
+    "ro": "Unghiul camerei 3D în jurul axei Z, în grade.",
+    "ru": "Угол 3D-камеры вокруг оси Z в градусах.",
+    "tr": "3B kameranın Z ekseni etrafındaki açısı (derece)."
+  },
+  "Camera elevation": {
+    "es": "Elevación de la cámara",
+    "de": "Kamera-Elevation",
+    "fr": "Élévation de la caméra",
+    "it": "Elevazione della camera",
+    "pt_BR": "Elevação da câmera",
+    "ro": "Elevația camerei",
+    "ru": "Высота камеры",
+    "tr": "Kamera yüksekliği"
+  },
+  "Angle of the 3D camera above the board, in degrees.": {
+    "es": "Ángulo de la cámara 3D sobre la plaqueta, en grados.",
+    "de": "Winkel der 3D-Kamera über der Platine in Grad.",
+    "fr": "Angle de la caméra 3D au-dessus de la carte, en degrés.",
+    "it": "Angolo della camera 3D sopra la scheda, in gradi.",
+    "pt_BR": "Ângulo da câmera 3D sobre a placa, em graus.",
+    "ro": "Unghiul camerei 3D deasupra plăcii, în grade.",
+    "ru": "Угол 3D-камеры над платой в градусах.",
+    "tr": "3B kameranın kartın üzerindeki açısı (derece)."
+  },
+  "Camera zoom": {
+    "es": "Zoom de la cámara",
+    "de": "Kamera-Zoom",
+    "fr": "Zoom de la caméra",
+    "it": "Zoom della camera",
+    "pt_BR": "Zoom da câmera",
+    "ro": "Zoomul camerei",
+    "ru": "Масштаб камеры",
+    "tr": "Kamera yakınlaştırması"
+  },
+  "Distance of the 3D camera relative to the one that frames the whole path (1 frames it).": {
+    "es": "Distancia de la cámara 3D respecto de la que encuadra todo el recorrido (1 lo encuadra).",
+    "de": "Abstand der 3D-Kamera relativ zu dem, der den ganzen Verlauf einrahmt (1 rahmt ihn ein).",
+    "fr": "Distance de la caméra 3D par rapport à celle qui cadre tout le parcours (1 le cadre).",
+    "it": "Distanza della camera 3D rispetto a quella che inquadra tutto il percorso (1 lo inquadra).",
+    "pt_BR": "Distância da câmera 3D em relação à que enquadra todo o percurso (1 o enquadra).",
+    "ro": "Distanța camerei 3D față de cea care încadrează tot traseul (1 îl încadrează).",
+    "ru": "Расстояние 3D-камеры относительно той, что охватывает весь путь (1 — охватывает).",
+    "tr": "3B kameranın, tüm yolu çerçeveleyen mesafeye göre uzaklığı (1 çerçeveler)."
+  },
+  "Isometric view framing the whole path (factory camera).": {
+    "es": "Vista isométrica que encuadra todo el recorrido (la cámara de fábrica).",
+    "de": "Isometrische Ansicht, die den ganzen Verlauf einrahmt (Werkskamera).",
+    "fr": "Vue isométrique cadrant tout le parcours (caméra d'usine).",
+    "it": "Vista isometrica che inquadra tutto il percorso (camera di fabbrica).",
+    "pt_BR": "Vista isométrica que enquadra todo o percurso (a câmera de fábrica).",
+    "ro": "Vedere izometrică ce încadrează tot traseul (camera din fabrică).",
+    "ru": "Изометрический вид, охватывающий весь путь (камера по умолчанию).",
+    "tr": "Tüm yolu çerçeveleyen izometrik görünüm (fabrika kamerası)."
+  },
+  "Custom Tools": {
+    "es": "Herramientas personalizadas",
+    "de": "Eigene Werkzeuge",
+    "fr": "Outils personnalisés",
+    "it": "Utensili personalizzati",
+    "pt_BR": "Ferramentas personalizadas",
+    "ro": "Scule personalizate",
+    "ru": "Пользовательские инструменты",
+    "tr": "Özel takımlar"
+  },
+  "Create tools with all their parameters: what they do (cut, burn, draw...), shape, feeds and codes.": {
+    "es": "Crea herramientas con todos sus parámetros: qué hacen (cortar, quemar, dibujar...), forma, avances y códigos.",
+    "de": "Erstellt Werkzeuge mit allen Parametern: was sie tun (schneiden, brennen, zeichnen...), Form, Vorschübe und Codes.",
+    "fr": "Crée des outils avec tous leurs paramètres : ce qu'ils font (couper, brûler, dessiner...), forme, avances et codes.",
+    "it": "Crea utensili con tutti i loro parametri: cosa fanno (tagliare, bruciare, disegnare...), forma, avanzamenti e codici.",
+    "pt_BR": "Cria ferramentas com todos os parâmetros: o que fazem (cortar, queimar, desenhar...), forma, avanços e códigos.",
+    "ro": "Creează scule cu toți parametrii: ce fac (taie, ard, desenează...), forma, avansurile și codurile.",
+    "ru": "Создаёт инструменты со всеми параметрами: что они делают (режут, жгут, рисуют...), форма, подачи и коды.",
+    "tr": "Takımları tüm parametreleriyle oluşturur: ne yaptıkları (keser, yakar, çizer...), şekil, ilerlemeler ve kodlar."
+  },
+  "Cuts (mill, plasma, waterjet...)": {
+    "es": "Corta (fresa, plasma, chorro de agua...)",
+    "de": "Schneidet (Fräser, Plasma, Wasserstrahl...)",
+    "fr": "Coupe (fraise, plasma, jet d'eau...)",
+    "it": "Taglia (fresa, plasma, getto d'acqua...)",
+    "pt_BR": "Corta (fresa, plasma, jato de água...)",
+    "ro": "Taie (freză, plasmă, jet de apă...)",
+    "ru": "Режет (фреза, плазма, гидроабразив...)",
+    "tr": "Keser (freze, plazma, su jeti...)"
+  },
+  "Burns (laser, plasma...)": {
+    "es": "Quema (láser, plasma...)",
+    "de": "Brennt (Laser, Plasma...)",
+    "fr": "Brûle (laser, plasma...)",
+    "it": "Brucia (laser, plasma...)",
+    "pt_BR": "Queima (laser, plasma...)",
+    "ro": "Arde (laser, plasmă...)",
+    "ru": "Жжёт (лазер, плазма...)",
+    "tr": "Yakar (lazer, plazma...)"
+  },
+  "Draws (marker, pen...)": {
+    "es": "Dibuja (marcador, lápiz...)",
+    "de": "Zeichnet (Marker, Stift...)",
+    "fr": "Dessine (marqueur, stylo...)",
+    "it": "Disegna (pennarello, penna...)",
+    "pt_BR": "Desenha (marcador, caneta...)",
+    "ro": "Desenează (marker, creion...)",
+    "ru": "Рисует (маркер, ручка...)",
+    "tr": "Çizer (işaretleyici, kalem...)"
+  },
+  "Engraves": {
+    "es": "Graba",
+    "de": "Graviert",
+    "fr": "Grave",
+    "it": "Incide",
+    "pt_BR": "Grava",
+    "ro": "Gravează",
+    "ru": "Гравирует",
+    "tr": "Kazır"
+  },
+  "Dispenses (paste, glue)": {
+    "es": "Dosifica (pasta, adhesivo)",
+    "de": "Dosiert (Paste, Kleber)",
+    "fr": "Dépose (pâte, colle)",
+    "it": "Eroga (pasta, colla)",
+    "pt_BR": "Dosa (pasta, cola)",
+    "ro": "Dozează (pastă, adeziv)",
+    "ru": "Дозирует (паста, клей)",
+    "tr": "Dozlar (pasta, yapıştırıcı)"
+  },
+  "Punches": {
+    "es": "Punzona",
+    "de": "Stanzt",
+    "fr": "Poinçonne",
+    "it": "Punzona",
+    "pt_BR": "Puncciona",
+    "ro": "Perforează",
+    "ru": "Пробивает",
+    "tr": "Zımbalar"
+  },
+  "Other operation": {
+    "es": "Otra operación",
+    "de": "Andere Operation",
+    "fr": "Autre opération",
+    "it": "Altra operazione",
+    "pt_BR": "Outra operação",
+    "ro": "Altă operație",
+    "ru": "Другая операция",
+    "tr": "Diğer işlem"
+  },
+  "Flat end": {
+    "es": "Punta plana",
+    "de": "Flache Spitze",
+    "fr": "Bout plat",
+    "it": "Punta piatta",
+    "pt_BR": "Ponta plana",
+    "ro": "Vârf plat",
+    "ru": "Плоский торец",
+    "tr": "Düz uç"
+  },
+  "Round (ball) end": {
+    "es": "Punta redonda (bola)",
+    "de": "Runde Spitze (Kugel)",
+    "fr": "Bout rond (boule)",
+    "it": "Punta tonda (sfera)",
+    "pt_BR": "Ponta redonda (esfera)",
+    "ro": "Vârf rotund (bilă)",
+    "ru": "Круглый торец (шар)",
+    "tr": "Yuvarlak uç (top)"
+  },
+  "V-bit": {
+    "es": "Fresa en V",
+    "de": "V-Fräser",
+    "fr": "Fraise en V",
+    "it": "Fresa a V",
+    "pt_BR": "Fresa em V",
+    "ro": "Freză în V",
+    "ru": "V-образная фреза",
+    "tr": "V freze"
+  },
+  "Cone": {
+    "es": "Cono",
+    "de": "Kegel",
+    "fr": "Cône",
+    "it": "Cono",
+    "pt_BR": "Cone",
+    "ro": "Con",
+    "ru": "Конус",
+    "tr": "Koni"
+  },
+  "Drill": {
+    "es": "Broca",
+    "de": "Bohrer",
+    "fr": "Foret",
+    "it": "Punta da trapano",
+    "pt_BR": "Broca",
+    "ro": "Burghiu",
+    "ru": "Сверло",
+    "tr": "Matkap"
+  },
+  "Beam (laser, plasma, water, pen)": {
+    "es": "Haz (láser, plasma, agua, lápiz)",
+    "de": "Strahl (Laser, Plasma, Wasser, Stift)",
+    "fr": "Faisceau (laser, plasma, eau, stylo)",
+    "it": "Fascio (laser, plasma, acqua, penna)",
+    "pt_BR": "Feixe (laser, plasma, água, caneta)",
+    "ro": "Fascicul (laser, plasmă, apă, creion)",
+    "ru": "Луч (лазер, плазма, вода, ручка)",
+    "tr": "Işın (lazer, plazma, su, kalem)"
+  },
+  "New from template": {
+    "es": "Nueva desde plantilla",
+    "de": "Neu aus Vorlage",
+    "fr": "Nouveau depuis un modèle",
+    "it": "Nuovo da modello",
+    "pt_BR": "Nova a partir de modelo",
+    "ro": "Nou dintr-un șablon",
+    "ru": "Новый из шаблона",
+    "tr": "Şablondan yeni"
+  },
+  "Create a new tool starting from a template.": {
+    "es": "Crea una herramienta nueva a partir de una plantilla.",
+    "de": "Erstellt ein neues Werkzeug aus einer Vorlage.",
+    "fr": "Crée un nouvel outil à partir d'un modèle.",
+    "it": "Crea un nuovo utensile partendo da un modello.",
+    "pt_BR": "Cria uma nova ferramenta a partir de um modelo.",
+    "ro": "Creează o sculă nouă pornind de la un șablon.",
+    "ru": "Создаёт новый инструмент из шаблона.",
+    "tr": "Şablondan yeni bir takım oluşturur."
+  },
+  "Blank tool": {
+    "es": "Herramienta en blanco",
+    "de": "Leeres Werkzeug",
+    "fr": "Outil vierge",
+    "it": "Utensile vuoto",
+    "pt_BR": "Ferramenta em branco",
+    "ro": "Sculă goală",
+    "ru": "Пустой инструмент",
+    "tr": "Boş takım"
+  },
+  "New tool": {
+    "es": "Herramienta nueva",
+    "de": "Neues Werkzeug",
+    "fr": "Nouvel outil",
+    "it": "Nuovo utensile",
+    "pt_BR": "Nova ferramenta",
+    "ro": "Sculă nouă",
+    "ru": "Новый инструмент",
+    "tr": "Yeni takım"
+  },
+  "Duplicate": {
+    "es": "Duplicar",
+    "de": "Duplizieren",
+    "fr": "Dupliquer",
+    "it": "Duplica",
+    "pt_BR": "Duplicar",
+    "ro": "Duplică",
+    "ru": "Дублировать",
+    "tr": "Çoğalt"
+  },
+  "Delete tool": {
+    "es": "Borrar herramienta",
+    "de": "Werkzeug löschen",
+    "fr": "Supprimer l'outil",
+    "it": "Elimina utensile",
+    "pt_BR": "Excluir ferramenta",
+    "ro": "Șterge scula",
+    "ru": "Удалить инструмент",
+    "tr": "Takımı sil"
+  },
+  "Delete the selected tool from the library?": {
+    "es": "¿Borrar la herramienta elegida de la biblioteca?",
+    "de": "Das ausgewählte Werkzeug aus der Bibliothek löschen?",
+    "fr": "Supprimer l'outil sélectionné de la bibliothèque ?",
+    "it": "Eliminare l'utensile selezionato dalla libreria?",
+    "pt_BR": "Excluir a ferramenta selecionada da biblioteca?",
+    "ro": "Ștergi scula selectată din bibliotecă?",
+    "ru": "Удалить выбранный инструмент из библиотеки?",
+    "tr": "Seçili takım kütüphaneden silinsin mi?"
+  },
+  "Import tools...": {
+    "es": "Importar herramientas...",
+    "de": "Werkzeuge importieren...",
+    "fr": "Importer des outils...",
+    "it": "Importa utensili...",
+    "pt_BR": "Importar ferramentas...",
+    "ro": "Importă scule...",
+    "ru": "Импорт инструментов...",
+    "tr": "Takımları içe aktar..."
+  },
+  "Export tools...": {
+    "es": "Exportar herramientas...",
+    "de": "Werkzeuge exportieren...",
+    "fr": "Exporter des outils...",
+    "it": "Esporta utensili...",
+    "pt_BR": "Exportar ferramentas...",
+    "ro": "Exportă scule...",
+    "ru": "Экспорт инструментов...",
+    "tr": "Takımları dışa aktar..."
+  },
+  "Process": {
+    "es": "Proceso",
+    "de": "Prozess",
+    "fr": "Procédé",
+    "it": "Processo",
+    "pt_BR": "Processo",
+    "ro": "Proces",
+    "ru": "Процесс",
+    "tr": "İşlem"
+  },
+  "Technology": {
+    "es": "Tecnología",
+    "de": "Technologie",
+    "fr": "Technologie",
+    "it": "Tecnologia",
+    "pt_BR": "Tecnologia",
+    "ro": "Tehnologie",
+    "ru": "Технология",
+    "tr": "Teknoloji"
+  },
+  "Diameter / cutting width": {
+    "es": "Diámetro / ancho de corte",
+    "de": "Durchmesser / Schnittbreite",
+    "fr": "Diamètre / largeur de coupe",
+    "it": "Diametro / larghezza di taglio",
+    "pt_BR": "Diâmetro / largura de corte",
+    "ro": "Diametru / lățime de tăiere",
+    "ru": "Диаметр / ширина реза",
+    "tr": "Çap / kesme genişliği"
+  },
+  "Tip diameter": {
+    "es": "Diámetro de la punta",
+    "de": "Spitzendurchmesser",
+    "fr": "Diamètre de la pointe",
+    "it": "Diametro della punta",
+    "pt_BR": "Diâmetro da ponta",
+    "ro": "Diametrul vârfului",
+    "ru": "Диаметр кончика",
+    "tr": "Uç çapı"
+  },
+  "Tip angle": {
+    "es": "Ángulo de la punta",
+    "de": "Spitzenwinkel",
+    "fr": "Angle de la pointe",
+    "it": "Angolo della punta",
+    "pt_BR": "Ângulo da ponta",
+    "ro": "Unghiul vârfului",
+    "ru": "Угол при вершине",
+    "tr": "Uç açısı"
+  },
+  "Motion": {
+    "es": "Movimiento",
+    "de": "Bewegung",
+    "fr": "Mouvement",
+    "it": "Movimento",
+    "pt_BR": "Movimento",
+    "ro": "Mișcare",
+    "ru": "Движение",
+    "tr": "Hareket"
+  },
+  "Cutting feed rate": {
+    "es": "Avance de corte",
+    "de": "Schnittvorschub",
+    "fr": "Avance de coupe",
+    "it": "Avanzamento di taglio",
+    "pt_BR": "Avanço de corte",
+    "ro": "Avans de tăiere",
+    "ru": "Подача резания",
+    "tr": "Kesme ilerlemesi"
+  },
+  "Plunge feed rate": {
+    "es": "Avance de bajada",
+    "de": "Eintauchvorschub",
+    "fr": "Avance de plongée",
+    "it": "Avanzamento di discesa",
+    "pt_BR": "Avanço de mergulho",
+    "ro": "Avans de pătrundere",
+    "ru": "Подача врезания",
+    "tr": "Dalma ilerlemesi"
+  },
+  "Rapid feed rate": {
+    "es": "Avance de rápidos",
+    "de": "Eilgangvorschub",
+    "fr": "Avance rapide",
+    "it": "Avanzamento rapido",
+    "pt_BR": "Avanço rápido",
+    "ro": "Avans rapid",
+    "ru": "Подача холостых",
+    "tr": "Hızlı ilerleme"
+  },
+  "Spindle speed / power": {
+    "es": "Velocidad del husillo / potencia",
+    "de": "Spindeldrehzahl / Leistung",
+    "fr": "Vitesse de broche / puissance",
+    "it": "Velocità mandrino / potenza",
+    "pt_BR": "Rotação do spindle / potência",
+    "ro": "Turația axului / puterea",
+    "ru": "Обороты шпинделя / мощность",
+    "tr": "Mil hızı / güç"
+  },
+  "Cutting Z": {
+    "es": "Z de corte",
+    "de": "Schnitt-Z",
+    "fr": "Z de coupe",
+    "it": "Z di taglio",
+    "pt_BR": "Z de corte",
+    "ro": "Z de tăiere",
+    "ru": "Z резания",
+    "tr": "Kesme Z"
+  },
+  "Depth per pass": {
+    "es": "Profundidad por pasada",
+    "de": "Tiefe pro Durchgang",
+    "fr": "Profondeur par passe",
+    "it": "Profondità per passata",
+    "pt_BR": "Profundidade por passada",
+    "ro": "Adâncime pe trecere",
+    "ru": "Глубина за проход",
+    "tr": "Geçiş başına derinlik"
+  },
+  "Pierce and leads": {
+    "es": "Perforación y entradas",
+    "de": "Einstechen und Anfahrwege",
+    "fr": "Perçage et amorces",
+    "it": "Foratura e attacchi",
+    "pt_BR": "Perfuração e entradas",
+    "ro": "Perforare și intrări",
+    "ru": "Прожиг и заходы",
+    "tr": "Delme ve giriş/çıkışlar"
+  },
+  "Pierce height": {
+    "es": "Altura de perforación",
+    "de": "Einstechhöhe",
+    "fr": "Hauteur de perçage",
+    "it": "Altezza di foratura",
+    "pt_BR": "Altura de perfuração",
+    "ro": "Înălțime de perforare",
+    "ru": "Высота прожига",
+    "tr": "Delme yüksekliği"
+  },
+  "Pierce delay": {
+    "es": "Espera de perforación",
+    "de": "Einstechverzögerung",
+    "fr": "Temporisation de perçage",
+    "it": "Attesa di foratura",
+    "pt_BR": "Espera de perfuração",
+    "ro": "Întârziere la perforare",
+    "ru": "Задержка прожига",
+    "tr": "Delme beklemesi"
+  },
+  "Lead in": {
+    "es": "Entrada al corte",
+    "de": "Anfahrweg",
+    "fr": "Amorce d'entrée",
+    "it": "Attacco",
+    "pt_BR": "Entrada do corte",
+    "ro": "Intrare în tăiere",
+    "ru": "Заход",
+    "tr": "Giriş"
+  },
+  "Lead out": {
+    "es": "Salida del corte",
+    "de": "Abfahrweg",
+    "fr": "Amorce de sortie",
+    "it": "Uscita",
+    "pt_BR": "Saída do corte",
+    "ro": "Ieșire din tăiere",
+    "ru": "Выход",
+    "tr": "Çıkış"
+  },
+  "Kerf offset": {
+    "es": "Compensación del ancho de corte",
+    "de": "Schnittfugenkorrektur",
+    "fr": "Compensation de la saignée",
+    "it": "Compensazione del kerf",
+    "pt_BR": "Compensação da largura de corte",
+    "ro": "Compensarea lățimii de tăiere",
+    "ru": "Компенсация ширины реза",
+    "tr": "Kesme genişliği telafisi"
+  },
+  "Codes": {
+    "es": "Códigos",
+    "de": "Codes",
+    "fr": "Codes",
+    "it": "Codici",
+    "pt_BR": "Códigos",
+    "ro": "Coduri",
+    "ru": "Коды",
+    "tr": "Kodlar"
+  },
+  "Turn-on code": {
+    "es": "Código de encendido",
+    "de": "Einschaltcode",
+    "fr": "Code d'allumage",
+    "it": "Codice di accensione",
+    "pt_BR": "Código de ligar",
+    "ro": "Cod de pornire",
+    "ru": "Код включения",
+    "tr": "Açma kodu"
+  },
+  "Turn-off code": {
+    "es": "Código de apagado",
+    "de": "Ausschaltcode",
+    "fr": "Code d'arrêt",
+    "it": "Codice di spegnimento",
+    "pt_BR": "Código de desligar",
+    "ro": "Cod de oprire",
+    "ru": "Код выключения",
+    "tr": "Kapatma kodu"
+  },
+  "Notes": {
+    "es": "Notas",
+    "de": "Notizen",
+    "fr": "Notes",
+    "it": "Note",
+    "pt_BR": "Notas",
+    "ro": "Note",
+    "ru": "Заметки",
+    "tr": "Notlar"
+  },
+  "Revert": {
+    "es": "Deshacer cambios",
+    "de": "Zurücksetzen",
+    "fr": "Annuler les modifications",
+    "it": "Annulla modifiche",
+    "pt_BR": "Desfazer alterações",
+    "ro": "Anulează modificările",
+    "ru": "Отменить изменения",
+    "tr": "Değişiklikleri geri al"
+  },
+  "Save tool": {
+    "es": "Guardar herramienta",
+    "de": "Werkzeug speichern",
+    "fr": "Enregistrer l'outil",
+    "it": "Salva utensile",
+    "pt_BR": "Salvar ferramenta",
+    "ro": "Salvează scula",
+    "ru": "Сохранить инструмент",
+    "tr": "Takımı kaydet"
+  },
+  "Tool saved.": {
+    "es": "Herramienta guardada.",
+    "de": "Werkzeug gespeichert.",
+    "fr": "Outil enregistré.",
+    "it": "Utensile salvato.",
+    "pt_BR": "Ferramenta salva.",
+    "ro": "Sculă salvată.",
+    "ru": "Инструмент сохранён.",
+    "tr": "Takım kaydedildi."
+  },
+  "Tool deleted.": {
+    "es": "Herramienta borrada.",
+    "de": "Werkzeug gelöscht.",
+    "fr": "Outil supprimé.",
+    "it": "Utensile eliminato.",
+    "pt_BR": "Ferramenta excluída.",
+    "ro": "Sculă ștearsă.",
+    "ru": "Инструмент удалён.",
+    "tr": "Takım silindi."
+  },
+  "Tool created. Edit its parameters and press Save tool.": {
+    "es": "Herramienta creada. Editá sus parámetros y apretá Guardar herramienta.",
+    "de": "Werkzeug erstellt. Parameter bearbeiten und Werkzeug speichern drücken.",
+    "fr": "Outil créé. Modifiez ses paramètres et appuyez sur Enregistrer l'outil.",
+    "it": "Utensile creato. Modifica i parametri e premi Salva utensile.",
+    "pt_BR": "Ferramenta criada. Edite os parâmetros e pressione Salvar ferramenta.",
+    "ro": "Sculă creată. Editează parametrii și apasă Salvează scula.",
+    "ru": "Инструмент создан. Измените параметры и нажмите «Сохранить инструмент».",
+    "tr": "Takım oluşturuldu. Parametrelerini düzenleyin ve Takımı kaydet'e basın."
+  },
+  "Tools exported.": {
+    "es": "Herramientas exportadas.",
+    "de": "Werkzeuge exportiert.",
+    "fr": "Outils exportés.",
+    "it": "Utensili esportati.",
+    "pt_BR": "Ferramentas exportadas.",
+    "ro": "Scule exportate.",
+    "ru": "Инструменты экспортированы.",
+    "tr": "Takımlar dışa aktarıldı."
+  },
+  "Imported tools: %1 added, %2 updated, %3 renamed, %4 skipped.": {
+    "es": "Herramientas importadas: %1 agregadas, %2 actualizadas, %3 renombradas, %4 salteadas.",
+    "de": "Importierte Werkzeuge: %1 hinzugefügt, %2 aktualisiert, %3 umbenannt, %4 übersprungen.",
+    "fr": "Outils importés : %1 ajoutés, %2 mis à jour, %3 renommés, %4 ignorés.",
+    "it": "Utensili importati: %1 aggiunti, %2 aggiornati, %3 rinominati, %4 saltati.",
+    "pt_BR": "Ferramentas importadas: %1 adicionadas, %2 atualizadas, %3 renomeadas, %4 ignoradas.",
+    "ro": "Scule importate: %1 adăugate, %2 actualizate, %3 redenumite, %4 omise.",
+    "ru": "Импортировано инструментов: добавлено %1, обновлено %2, переименовано %3, пропущено %4.",
+    "tr": "İçe aktarılan takımlar: %1 eklendi, %2 güncellendi, %3 yeniden adlandırıldı, %4 atlandı."
+  },
+  "The tool library could not be read.": {
+    "es": "No se pudo leer la biblioteca de herramientas.",
+    "de": "Die Werkzeugbibliothek konnte nicht gelesen werden.",
+    "fr": "La bibliothèque d'outils n'a pas pu être lue.",
+    "it": "Impossibile leggere la libreria di utensili.",
+    "pt_BR": "Não foi possível ler a biblioteca de ferramentas.",
+    "ro": "Biblioteca de scule nu a putut fi citită.",
+    "ru": "Не удалось прочитать библиотеку инструментов.",
+    "tr": "Takım kütüphanesi okunamadı."
+  },
+  "The tool library could not be saved.": {
+    "es": "No se pudo guardar la biblioteca de herramientas.",
+    "de": "Die Werkzeugbibliothek konnte nicht gespeichert werden.",
+    "fr": "La bibliothèque d'outils n'a pas pu être enregistrée.",
+    "it": "Impossibile salvare la libreria di utensili.",
+    "pt_BR": "Não foi possível salvar a biblioteca de ferramentas.",
+    "ro": "Biblioteca de scule nu a putut fi salvată.",
+    "ru": "Не удалось сохранить библиотеку инструментов.",
+    "tr": "Takım kütüphanesi kaydedilemedi."
+  },
+  "The tool needs a name.": {
+    "es": "La herramienta necesita un nombre.",
+    "de": "Das Werkzeug braucht einen Namen.",
+    "fr": "L'outil a besoin d'un nom.",
+    "it": "L'utensile ha bisogno di un nome.",
+    "pt_BR": "A ferramenta precisa de um nome.",
+    "ro": "Scula are nevoie de un nume.",
+    "ru": "Инструменту нужно имя.",
+    "tr": "Takımın bir adı olmalı."
+  },
+  "A value is not a number.": {
+    "es": "Un valor no es un número.",
+    "de": "Ein Wert ist keine Zahl.",
+    "fr": "Une valeur n'est pas un nombre.",
+    "it": "Un valore non è un numero.",
+    "pt_BR": "Um valor não é um número.",
+    "ro": "O valoare nu este un număr.",
+    "ru": "Значение не является числом.",
+    "tr": "Bir değer sayı değil."
+  },
+  "The diameter or cutting width must be greater than zero.": {
+    "es": "El diámetro o ancho de corte debe ser mayor que cero.",
+    "de": "Durchmesser oder Schnittbreite muss größer als null sein.",
+    "fr": "Le diamètre ou la largeur de coupe doit être supérieur à zéro.",
+    "it": "Il diametro o la larghezza di taglio deve essere maggiore di zero.",
+    "pt_BR": "O diâmetro ou a largura de corte deve ser maior que zero.",
+    "ro": "Diametrul sau lățimea de tăiere trebuie să fie mai mare decât zero.",
+    "ru": "Диаметр или ширина реза должны быть больше нуля.",
+    "tr": "Çap veya kesme genişliği sıfırdan büyük olmalı."
+  },
+  "The tip diameter must be between zero and the diameter.": {
+    "es": "El diámetro de la punta debe estar entre cero y el diámetro.",
+    "de": "Der Spitzendurchmesser muss zwischen null und dem Durchmesser liegen.",
+    "fr": "Le diamètre de la pointe doit être compris entre zéro et le diamètre.",
+    "it": "Il diametro della punta deve essere tra zero e il diametro.",
+    "pt_BR": "O diâmetro da ponta deve estar entre zero e o diâmetro.",
+    "ro": "Diametrul vârfului trebuie să fie între zero și diametru.",
+    "ru": "Диаметр кончика должен быть между нулём и диаметром.",
+    "tr": "Uç çapı sıfır ile çap arasında olmalı."
+  },
+  "The tip angle must be between 0 and 180 degrees.": {
+    "es": "El ángulo de la punta debe estar entre 0 y 180 grados.",
+    "de": "Der Spitzenwinkel muss zwischen 0 und 180 Grad liegen.",
+    "fr": "L'angle de la pointe doit être compris entre 0 et 180 degrés.",
+    "it": "L'angolo della punta deve essere tra 0 e 180 gradi.",
+    "pt_BR": "O ângulo da ponta deve estar entre 0 e 180 graus.",
+    "ro": "Unghiul vârfului trebuie să fie între 0 și 180 de grade.",
+    "ru": "Угол при вершине должен быть от 0 до 180 градусов.",
+    "tr": "Uç açısı 0 ile 180 derece arasında olmalı."
+  },
+  "The feed rates cannot be negative.": {
+    "es": "Los avances no pueden ser negativos.",
+    "de": "Die Vorschübe dürfen nicht negativ sein.",
+    "fr": "Les avances ne peuvent pas être négatives.",
+    "it": "Gli avanzamenti non possono essere negativi.",
+    "pt_BR": "Os avanços não podem ser negativos.",
+    "ro": "Avansurile nu pot fi negative.",
+    "ru": "Подачи не могут быть отрицательными.",
+    "tr": "İlerlemeler negatif olamaz."
+  },
+  "The spindle speed or power cannot be negative.": {
+    "es": "La velocidad del husillo o la potencia no puede ser negativa.",
+    "de": "Spindeldrehzahl oder Leistung darf nicht negativ sein.",
+    "fr": "La vitesse de broche ou la puissance ne peut pas être négative.",
+    "it": "La velocità del mandrino o la potenza non può essere negativa.",
+    "pt_BR": "A rotação do spindle ou a potência não pode ser negativa.",
+    "ro": "Turația axului sau puterea nu poate fi negativă.",
+    "ru": "Обороты шпинделя или мощность не могут быть отрицательными.",
+    "tr": "Mil hızı veya güç negatif olamaz."
+  },
+  "The depth per pass cannot be negative.": {
+    "es": "La profundidad por pasada no puede ser negativa.",
+    "de": "Die Tiefe pro Durchgang darf nicht negativ sein.",
+    "fr": "La profondeur par passe ne peut pas être négative.",
+    "it": "La profondità per passata non può essere negativa.",
+    "pt_BR": "A profundidade por passada não pode ser negativa.",
+    "ro": "Adâncimea pe trecere nu poate fi negativă.",
+    "ru": "Глубина за проход не может быть отрицательной.",
+    "tr": "Geçiş başına derinlik negatif olamaz."
+  },
+  "The number of passes must be between 1 and 1000.": {
+    "es": "La cantidad de pasadas debe estar entre 1 y 1000.",
+    "de": "Die Anzahl der Durchgänge muss zwischen 1 und 1000 liegen.",
+    "fr": "Le nombre de passes doit être compris entre 1 et 1000.",
+    "it": "Il numero di passate deve essere tra 1 e 1000.",
+    "pt_BR": "O número de passadas deve estar entre 1 e 1000.",
+    "ro": "Numărul de treceri trebuie să fie între 1 și 1000.",
+    "ru": "Количество проходов должно быть от 1 до 1000.",
+    "tr": "Geçiş sayısı 1 ile 1000 arasında olmalı."
+  },
+  "The pierce height and delay cannot be negative.": {
+    "es": "La altura y la espera de perforación no pueden ser negativas.",
+    "de": "Einstechhöhe und -verzögerung dürfen nicht negativ sein.",
+    "fr": "La hauteur et la temporisation de perçage ne peuvent pas être négatives.",
+    "it": "L'altezza e l'attesa di foratura non possono essere negative.",
+    "pt_BR": "A altura e a espera de perfuração não podem ser negativas.",
+    "ro": "Înălțimea și întârzierea la perforare nu pot fi negative.",
+    "ru": "Высота и задержка прожига не могут быть отрицательными.",
+    "tr": "Delme yüksekliği ve beklemesi negatif olamaz."
+  },
+  "The lead in and lead out cannot be negative.": {
+    "es": "La entrada y la salida del corte no pueden ser negativas.",
+    "de": "Anfahr- und Abfahrweg dürfen nicht negativ sein.",
+    "fr": "Les amorces d'entrée et de sortie ne peuvent pas être négatives.",
+    "it": "Attacco e uscita non possono essere negativi.",
+    "pt_BR": "A entrada e a saída do corte não podem ser negativas.",
+    "ro": "Intrarea și ieșirea din tăiere nu pot fi negative.",
+    "ru": "Заход и выход не могут быть отрицательными.",
+    "tr": "Giriş ve çıkış negatif olamaz."
+  },
+  "The travel Z must not be below the cutting Z.": {
+    "es": "La Z de viaje no puede estar por debajo de la Z de corte.",
+    "de": "Das Fahr-Z darf nicht unter dem Schnitt-Z liegen.",
+    "fr": "Le Z de déplacement ne doit pas être sous le Z de coupe.",
+    "it": "La Z di spostamento non deve essere sotto la Z di taglio.",
+    "pt_BR": "A Z de viagem não pode ficar abaixo da Z de corte.",
+    "ro": "Z-ul de deplasare nu trebuie să fie sub Z-ul de tăiere.",
+    "ru": "Z перемещения не должен быть ниже Z резания.",
+    "tr": "Hareket Z'si kesme Z'sinin altında olmamalı."
+  },
+  "Another tool already has that name.": {
+    "es": "Otra herramienta ya tiene ese nombre.",
+    "de": "Ein anderes Werkzeug hat bereits diesen Namen.",
+    "fr": "Un autre outil porte déjà ce nom.",
+    "it": "Un altro utensile ha già questo nome.",
+    "pt_BR": "Outra ferramenta já tem esse nome.",
+    "ro": "O altă sculă are deja acest nume.",
+    "ru": "Другой инструмент уже имеет это имя.",
+    "tr": "Başka bir takım zaten bu ada sahip."
+  },
+  "The tool is not in the library.": {
+    "es": "La herramienta no está en la biblioteca.",
+    "de": "Das Werkzeug ist nicht in der Bibliothek.",
+    "fr": "L'outil n'est pas dans la bibliothèque.",
+    "it": "L'utensile non è nella libreria.",
+    "pt_BR": "A ferramenta não está na biblioteca.",
+    "ro": "Scula nu este în bibliotecă.",
+    "ru": "Инструмента нет в библиотеке.",
+    "tr": "Takım kütüphanede değil."
+  },
+  "This is not a FlatCAM-cpp tool library.": {
+    "es": "Esto no es una biblioteca de herramientas de FlatCAM-cpp.",
+    "de": "Dies ist keine FlatCAM-cpp-Werkzeugbibliothek.",
+    "fr": "Ceci n'est pas une bibliothèque d'outils FlatCAM-cpp.",
+    "it": "Questa non è una libreria di utensili di FlatCAM-cpp.",
+    "pt_BR": "Esta não é uma biblioteca de ferramentas do FlatCAM-cpp.",
+    "ro": "Aceasta nu este o bibliotecă de scule FlatCAM-cpp.",
+    "ru": "Это не библиотека инструментов FlatCAM-cpp.",
+    "tr": "Bu bir FlatCAM-cpp takım kütüphanesi değil."
+  },
+  "This tool library was written by a newer version.": {
+    "es": "Esta biblioteca de herramientas la escribió una versión más nueva.",
+    "de": "Diese Werkzeugbibliothek wurde von einer neueren Version geschrieben.",
+    "fr": "Cette bibliothèque d'outils a été écrite par une version plus récente.",
+    "it": "Questa libreria di utensili è stata scritta da una versione più recente.",
+    "pt_BR": "Esta biblioteca de ferramentas foi escrita por uma versão mais nova.",
+    "ro": "Această bibliotecă de scule a fost scrisă de o versiune mai nouă.",
+    "ru": "Эта библиотека инструментов создана более новой версией.",
+    "tr": "Bu takım kütüphanesi daha yeni bir sürümle yazılmış."
+  },
+  "The tool library has no list of tools.": {
+    "es": "La biblioteca de herramientas no tiene lista de herramientas.",
+    "de": "Die Werkzeugbibliothek enthält keine Werkzeugliste.",
+    "fr": "La bibliothèque d'outils ne contient pas de liste d'outils.",
+    "it": "La libreria di utensili non contiene un elenco di utensili.",
+    "pt_BR": "A biblioteca de ferramentas não tem lista de ferramentas.",
+    "ro": "Biblioteca de scule nu are listă de scule.",
+    "ru": "В библиотеке инструментов нет списка инструментов.",
+    "tr": "Takım kütüphanesinde takım listesi yok."
+  },
+  "A tool must be a JSON object.": {
+    "es": "Una herramienta debe ser un objeto JSON.",
+    "de": "Ein Werkzeug muss ein JSON-Objekt sein.",
+    "fr": "Un outil doit être un objet JSON.",
+    "it": "Un utensile deve essere un oggetto JSON.",
+    "pt_BR": "Uma ferramenta deve ser um objeto JSON.",
+    "ro": "O sculă trebuie să fie un obiect JSON.",
+    "ru": "Инструмент должен быть объектом JSON.",
+    "tr": "Bir takım JSON nesnesi olmalı."
+  },
+  "Cannot read ": {
+    "es": "No se puede leer ",
+    "de": "Kann nicht gelesen werden: ",
+    "fr": "Lecture impossible : ",
+    "it": "Impossibile leggere ",
+    "pt_BR": "Não foi possível ler ",
+    "ro": "Nu se poate citi ",
+    "ru": "Не удалось прочитать ",
+    "tr": "Okunamıyor: "
+  },
+  "Cannot write ": {
+    "es": "No se puede escribir ",
+    "de": "Kann nicht geschrieben werden: ",
+    "fr": "Écriture impossible : ",
+    "it": "Impossibile scrivere ",
+    "pt_BR": "Não foi possível escrever ",
+    "ro": "Nu se poate scrie ",
+    "ru": "Не удалось записать ",
+    "tr": "Yazılamıyor: "
+  },
+  "The file is not valid JSON: ": {
+    "es": "El archivo no es un JSON válido: ",
+    "de": "Die Datei ist kein gültiges JSON: ",
+    "fr": "Le fichier n'est pas un JSON valide : ",
+    "it": "Il file non è un JSON valido: ",
+    "pt_BR": "O arquivo não é um JSON válido: ",
+    "ro": "Fișierul nu este un JSON valid: ",
+    "ru": "Файл не является корректным JSON: ",
+    "tr": "Dosya geçerli bir JSON değil: "
+  },
+  "Unknown process: ": {
+    "es": "Proceso desconocido: ",
+    "de": "Unbekannter Prozess: ",
+    "fr": "Procédé inconnu : ",
+    "it": "Processo sconosciuto: ",
+    "pt_BR": "Processo desconhecido: ",
+    "ro": "Proces necunoscut: ",
+    "ru": "Неизвестный процесс: ",
+    "tr": "Bilinmeyen işlem: "
+  },
+  "Unknown shape: ": {
+    "es": "Forma desconocida: ",
+    "de": "Unbekannte Form: ",
+    "fr": "Forme inconnue : ",
+    "it": "Forma sconosciuta: ",
+    "pt_BR": "Forma desconhecida: ",
+    "ro": "Formă necunoscută: ",
+    "ru": "Неизвестная форма: ",
+    "tr": "Bilinmeyen şekil: "
+  },
+  "Add to Tools Database...": {
+    "es": "Agregar a la base de herramientas...",
+    "de": "Zur Werkzeugdatenbank hinzufügen...",
+    "fr": "Ajouter à la base d'outils...",
+    "it": "Aggiungi al database utensili...",
+    "pt_BR": "Adicionar ao banco de ferramentas...",
+    "ro": "Adaugă în baza de date de scule...",
+    "ru": "Добавить в базу инструментов...",
+    "tr": "Takım veritabanına ekle..."
+  },
+  "Adds the selected tool to the Tools Database, so the Paint, NCC, Isolation, Cutout and Geometry panels can use it.": {
+    "es": "Agrega la herramienta elegida a la base de herramientas, para que la usen los paneles de Pintura, NCC, Aislamiento, Corte y Geometría.",
+    "de": "Fügt das gewählte Werkzeug der Werkzeugdatenbank hinzu, damit die Panels Malen, NCC, Isolation, Ausschnitt und Geometrie es nutzen können.",
+    "fr": "Ajoute l'outil sélectionné à la base d'outils pour que les panneaux Peinture, NCC, Isolation, Découpe et Géométrie puissent l'utiliser.",
+    "it": "Aggiunge l'utensile selezionato al database utensili, così i pannelli Pittura, NCC, Isolamento, Ritaglio e Geometria possono usarlo.",
+    "pt_BR": "Adiciona a ferramenta selecionada ao banco de ferramentas, para que os painéis Pintura, NCC, Isolamento, Recorte e Geometria possam usá-la.",
+    "ro": "Adaugă scula selectată în baza de date de scule, ca panourile Pictare, NCC, Izolare, Decupare și Geometrie să o poată folosi.",
+    "ru": "Добавляет выбранный инструмент в базу инструментов, чтобы его могли использовать панели «Закраска», NCC, «Изоляция», «Вырез» и «Геометрия».",
+    "tr": "Seçili takımı takım veritabanına ekler; böylece Boyama, NCC, Yalıtım, Kesim ve Geometri panelleri onu kullanabilir."
+  },
+  "The file is not valid JSON.": {
+    "es": "El archivo no es un JSON válido.",
+    "de": "Die Datei ist kein gültiges JSON.",
+    "fr": "Le fichier n'est pas un JSON valide.",
+    "it": "Il file non è un JSON valido.",
+    "pt_BR": "O arquivo não é um JSON válido.",
+    "ro": "Fișierul nu este un JSON valid.",
+    "ru": "Файл не является корректным JSON.",
+    "tr": "Dosya geçerli bir JSON değil."
+  },
+  "Unsaved changes": {
+    "es": "Cambios sin guardar",
+    "de": "Ungespeicherte Änderungen",
+    "fr": "Modifications non enregistrées",
+    "it": "Modifiche non salvate",
+    "pt_BR": "Alterações não salvas",
+    "ro": "Modificări nesalvate",
+    "ru": "Несохранённые изменения",
+    "tr": "Kaydedilmemiş değişiklikler"
+  },
+  "The tool has unsaved changes. Save them?": {
+    "es": "La herramienta tiene cambios sin guardar. ¿Guardarlos?",
+    "de": "Das Werkzeug hat ungespeicherte Änderungen. Speichern?",
+    "fr": "L'outil a des modifications non enregistrées. Les enregistrer ?",
+    "it": "L'utensile ha modifiche non salvate. Salvarle?",
+    "pt_BR": "A ferramenta tem alterações não salvas. Salvá-las?",
+    "ro": "Scula are modificări nesalvate. Le salvezi?",
+    "ru": "В инструменте есть несохранённые изменения. Сохранить их?",
+    "tr": "Takımda kaydedilmemiş değişiklikler var. Kaydedilsin mi?"
+  },
+  "End mill 1 mm": {
+    "es": "Fresa 1 mm",
+    "de": "Fräser 1 mm",
+    "fr": "Fraise 1 mm",
+    "it": "Fresa 1 mm",
+    "pt_BR": "Fresa 1 mm",
+    "ro": "Freză 1 mm",
+    "ru": "Фреза 1 мм",
+    "tr": "Freze 1 mm"
+  },
+  "V-bit 30 deg": {
+    "es": "Fresa en V 30 grados",
+    "de": "V-Fräser 30 Grad",
+    "fr": "Fraise en V 30 degrés",
+    "it": "Fresa a V 30 gradi",
+    "pt_BR": "Fresa em V 30 graus",
+    "ro": "Freză în V 30 grade",
+    "ru": "V-образная фреза 30 град.",
+    "tr": "V frezesi 30 derece"
+  },
+  "Drill 0.8 mm": {
+    "es": "Broca 0,8 mm",
+    "de": "Bohrer 0,8 mm",
+    "fr": "Foret 0,8 mm",
+    "it": "Punta 0,8 mm",
+    "pt_BR": "Broca 0,8 mm",
+    "ro": "Burghiu 0,8 mm",
+    "ru": "Сверло 0,8 мм",
+    "tr": "Matkap 0,8 mm"
+  },
+  "Laser 0.1 mm": {
+    "es": "Láser 0,1 mm",
+    "de": "Laser 0,1 mm",
+    "fr": "Laser 0,1 mm",
+    "it": "Laser 0,1 mm",
+    "pt_BR": "Laser 0,1 mm",
+    "ro": "Laser 0,1 mm",
+    "ru": "Лазер 0,1 мм",
+    "tr": "Lazer 0,1 mm"
+  },
+  "Plasma 1.5 mm": {
+    "es": "Plasma 1,5 mm",
+    "de": "Plasma 1,5 mm",
+    "fr": "Plasma 1,5 mm",
+    "it": "Plasma 1,5 mm",
+    "pt_BR": "Plasma 1,5 mm",
+    "ro": "Plasmă 1,5 mm",
+    "ru": "Плазма 1,5 мм",
+    "tr": "Plazma 1,5 mm"
+  },
+  "Waterjet 1 mm": {
+    "es": "Chorro de agua 1 mm",
+    "de": "Wasserstrahl 1 mm",
+    "fr": "Jet d'eau 1 mm",
+    "it": "Getto d'acqua 1 mm",
+    "pt_BR": "Jato de água 1 mm",
+    "ro": "Jet de apă 1 mm",
+    "ru": "Гидроабразив 1 мм",
+    "tr": "Su jeti 1 mm"
+  },
+  "Marker 0.5 mm": {
+    "es": "Marcador 0,5 mm",
+    "de": "Marker 0,5 mm",
+    "fr": "Marqueur 0,5 mm",
+    "it": "Pennarello 0,5 mm",
+    "pt_BR": "Marcador 0,5 mm",
+    "ro": "Marker 0,5 mm",
+    "ru": "Маркер 0,5 мм",
+    "tr": "İşaretleyici 0,5 mm"
+  }
 }

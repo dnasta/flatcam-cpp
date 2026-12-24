@@ -657,9 +657,11 @@ bool App::saveProject(const QString& filename) {
         // Las herramientas personalizadas viajan en el proyecto (clave propia del port) salvo con "Guardar compatible
         // con el original" (AGENTS.md 15.5): el original no las conoce.
         const bool compat = defaults()["global_project_compat"].toBool(false);
-        setProjectWritesCustomTools(!compat);
-        JsonValue root = ProjectIO::projectDict(collection_->objects(), options);
-        setProjectWritesCustomTools(true);
+        JsonValue root;
+        {
+            CustomToolsWriteScope scope(!compat);
+            root = ProjectIO::projectDict(collection_->objects(), options);
+        }
         if (!compat) {
             std::vector<std::string> used;
             std::function<void(const JsonValue&)> scan = [&](const JsonValue& v) {

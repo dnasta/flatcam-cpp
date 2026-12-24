@@ -469,3 +469,130 @@ TEST(GenericCustomPlasma, WholeBoardFollowsTheTorchSafetyRulesAndCutsThroughOnly
     EXPECT_NEAR(map.heightAt(30, 12), 0.0, 1e-9);    // entre medio no se toca
     EXPECT_NEAR(map.heightAt(20, 30), 0.0, 1e-9);
 }
+
+// ---- Correcciones de la auditoría (ronda 50, núcleo)
+
+#include <chrono>
+#include <cmath>
+#include <limits>
+#include <set>
+
+TEST(CustomToolAudit, ValidationRejectsDangerousTools) {
+    CustomTool t = ToolLibrary::templates()[4];
+    EXPECT_TRUE(t.validate().empty());
+    CustomTool a = t;
+    a.offCode.clear();  // enciende y nunca apaga
+    EXPECT_FALSE(a.validate().empty());
+    a = t;
+    a.pierceHeight = a.travelZ + 10.0;  // perfora más arriba que el viaje
+    EXPECT_FALSE(a.validate().empty());
+    a = t;
+    a.feedCut = 0.0;
+    EXPECT_FALSE(a.validate().empty());
+    a = t;
+    a.feedPlunge = 0.0;
+    EXPECT_FALSE(a.validate().empty());
+    a = t;
+    a.onCode = std::string("M3\0M4", 5);  // NUL
+    EXPECT_FALSE(a.validate().empty());
+    a = t;
+    a.name = "Bad \xff\xfe";  // no es UTF-8
+    EXPECT_FALSE(a.validate().empty());
+    a = t;
+    a.name = "Ñandú ñ";  // UTF-8 válido
+    EXPECT_TRUE(a.validate().empty());
+    for (const CustomTool& tpl : ToolLibrary::templates()) EXPECT_TRUE(tpl.validate().empty()) << tpl.name;
+}
+
+TEST(CustomToolAudit, NamesAreComparedWithoutCaseAlsoForAccentedLetters) {
+    ToolLibrary lib;
+    CustomTool a = ToolLibrary::templates()[0];
+    std::string err;
+    a.name = "Fresa É";
+    ASSERT_FALSE(lib.add(a, err).empty());
+    a.name = "fresa é";
+    const std::string id = lib.add(a, err);
+    ASSERT_FALSE(id.empty());
+    EXPECT_EQ(lib.findById(id)->name, "fresa é (2)");
+}
+
+TEST(CustomToolAudit, ImportingThousandsOfRepeatedNamesIsFast) {
+    JsonValue tools = JsonValue::array();
+    CustomTool base = ToolLibrary::templates()[0];
+    for (int i = 0; i < 6000; ++i) {
+        CustomTool t = base;
+        t.id = "id" + std::to_string(i);
+        t.name = "Tool " + std::to_string(i % 20);
+        tools.push(t.toJson());
+    }
+    JsonValue doc = JsonValue::object();
+    doc.set("format", JsonValue::string("flatcam-cpp-tools"));
+    doc.set("version", JsonValue::integer(1));
+    doc.set("tools", tools);
+    ToolLibrary lib;
+    std::string err;
+    const auto t0 = std::chrono::steady_clock::now();
+    const auto rep = lib.importJson(doc, err);
+    const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    ASSERT_TRUE(rep);
+    EXPECT_EQ(rep->added, 6000);
+    EXPECT_LT(secs, 2.0);
+    // Todos los nombres quedaron distintos.
+    std::set<std::string> names;
+    for (const CustomTool& t : lib.tools()) names.insert(t.name);
+    EXPECT_EQ(names.size(), 6000u);
+}
+
+TEST(CustomToolAudit, LibraryVersionMustBeAPositiveNumber) {
+    ToolLibrary lib;
+    std::string err;
+    for (const char* bad : {R"({"format":"flatcam-cpp-tools","version":"x","tools":[]})",
+                            R"({"format":"flatcam-cpp-tools","version":-3,"tools":[]})"})
+        EXPECT_FALSE(lib.importText(bad, err)) << bad;
+    EXPECT_TRUE(lib.importText(R"({"format":"flatcam-cpp-tools","version":1,"tools":[]})", err));
+}
+
+TEST(GenericCustomAudit, MultiDepthAndExtraCutAreIgnoredSoTheTorchPiercesOncePerPath) {
+    CustomTool plasma = ToolLibrary::templates()[4];
+    GeometryJobSettings s = customJob(plasma);
+    s.toolSettings.multidepth = true;
+    s.toolSettings.depthPerPass = 1.0;
+    s.toolSettings.cutZ = -3.0;
+    s.toolSettings.extracut = true;
+    CncJob job;
+    ASSERT_TRUE(job.generateFromGeometry({Shape::linearRing({{0, 0}, {10, 0}, {10, 10}, {0, 10}})}, s)) << job.lastError();
+    const std::string g = job.exportGcode({});
+    int ons = 0;
+    for (std::size_t p = g.find("(Tool on)"); p != std::string::npos; p = g.find("(Tool on)", p + 1)) ++ons;
+    EXPECT_EQ(ons, 1) << g;
+    int pierces = 0;
+    for (std::size_t p = g.find("G04 P"); p != std::string::npos; p = g.find("G04 P", p + 1)) ++pierces;
+    EXPECT_EQ(pierces, 1);
+}
+
+TEST(GenericCustomAudit, SimulatorKeepsAMotionThatEndsWithTheToolOnComment) {
+    GcodeSimulation sim;
+    SimSettings st;
+    st.dialect = "Generic_Custom";
+    sim.load("G21\nG90\nG01 X1 F100 (Tool on)\n; (Tool on)\nG01 X2 F100\n", st);
+    int feeds = 0;
+    for (const SimSegment& s : sim.segments())
+        if (s.kind == SimKind::Feed) ++feeds;
+    EXPECT_EQ(feeds, 2);
+}
+
+TEST(MaterialAudit, HugeOrNonFiniteBoxesAndPointsDoNotAllocateOrOverflow) {
+    MaterialMap map;
+    map.init(0, 0, 1.0e12, 1.0, MaterialSettings{});
+    EXPECT_LE(static_cast<long long>(map.nx()) * map.ny(), 4500000LL);
+    EXPECT_GT(map.nx(), 0);
+    MaterialMap m2;
+    m2.init(std::nan(""), 0, 1, std::numeric_limits<double>::infinity(), MaterialSettings{});
+    EXPECT_TRUE(m2.valid());
+    SimToolShape sh;
+    sh.diameter = 1.0;
+    map.applyCut({std::nan(""), 0, 0}, {1, 1, 0}, sh, 0.05);
+    map.applyCut({-1e300, 0, -1}, {1e300, 1, -1}, sh, 0.05);
+    EXPECT_EQ(map.heightAt(std::nan(""), 0), 0.0);
+    EXPECT_EQ(map.heightAt(1e300, 0), 0.0);
+}

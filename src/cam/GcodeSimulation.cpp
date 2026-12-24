@@ -281,9 +281,13 @@ void GcodeSimulation::load(const std::string& text, const SimSettings& settings)
         const std::string code = stripComments(lines[static_cast<std::size_t>(idx)], nullptr);
         if (lower(dialect_) == "generic_custom") {
             // Los comentarios que escribe `Generic_Custom` marcan cuándo se enciende y se apaga la herramienta.
-            const std::string l = lower(lines[static_cast<std::size_t>(idx)]);
-            const bool on = l.find("(tool on)") != std::string::npos;
-            const bool off = l.find("(tool off)") != std::string::npos;
+            // Solo la línea que es exactamente el comentario (así no se pierde un movimiento que lo lleve al final).
+            std::string l = lower(lines[static_cast<std::size_t>(idx)]);
+            const std::size_t b = l.find_first_not_of(" \t");
+            const std::size_t e = l.find_last_not_of(" \t\r");
+            l = b == std::string::npos ? std::string() : l.substr(b, e - b + 1);
+            const bool on = l == "(tool on)";
+            const bool off = l == "(tool off)";
             if (on || off) {
                 m.spindleOn = on;
                 push(ln, on ? SimKind::SpindleOn : SimKind::SpindleOff, m.pos, m.pos, 0.0, 0.0);

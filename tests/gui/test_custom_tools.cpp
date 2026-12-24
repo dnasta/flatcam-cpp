@@ -61,6 +61,9 @@ TEST(GuiCustomTools, EditSavesValidatesAndRevert) {
     setNum(tab, "diameter", 3.175);
     setNum(tab, "feed_cut", 250);
     qobject_cast<QPlainTextEdit*>(tab->field("on_code"))->setPlainText("M3 S9000");
+    // Con código de encendido hace falta el de apagado: si no, no se guarda.
+    EXPECT_FALSE(tab->saveCurrent());
+    qobject_cast<QPlainTextEdit*>(tab->field("off_code"))->setPlainText("M5");
     EXPECT_TRUE(tab->saveCurrent());
     const CustomTool* t = app.customTools().findById(id);
     EXPECT_DOUBLE_EQ(t->diameter, 3.175);
@@ -83,6 +86,7 @@ TEST(GuiCustomTools, DuplicateDeleteSelectionAndNameCollision) {
     App app;
     app.customTools().clear();
     CustomToolsTab* tab = app.openCustomTools();
+    tab->askUnsaved = [] { return 1; };  // descartar lo sin guardar (no abrir el diálogo en la prueba)
     const std::string a = tab->newTool(0);
     const std::string b = tab->duplicateCurrent();
     ASSERT_FALSE(b.empty());
@@ -256,4 +260,107 @@ TEST(GuiCustomTools, SimulatorUsesTheProcessOfTheCustomToolOfTheJob) {
     const SimToolShape v = toolShapeFor(&row, false, false, &vbit);
     EXPECT_EQ(v.kind, SimToolKind::VBit);
     EXPECT_DOUBLE_EQ(v.tipAngle, 45.0);  // lo del trabajo manda sobre la plantilla
+}
+
+// ---- Correcciones de la auditoría (ronda 50)
+
+#include "gui/widgets/FCComboBox.h"
+
+namespace {
+GeometryObject* plasmaGeometryWithCncJob(App& app) {
+    CustomTool plasma = ToolLibrary::templates()[4];
+    std::string err;
+    const std::string id = app.customTools().add(plasma, err);
+    const CustomTool* t = app.customTools().findById(id);
+    JsonValue entry = ToolsDatabase::fromCustomTool(JsonValue::object(), app.defaults(), *t, 5, 1.0);
+    ClearingTool ct;
+    ct.geo = defaultGeometryTool();
+    ToolsDatabase::applyTo(entry, ct);
+    auto geo = std::make_unique<GeometryObject>("g");
+    geo->tools()[1] = ct.geo;
+    geo->tools()[1].solidGeometry = {Shape::lineString({{0, 0}, {10, 0}, {10, 10}})};
+    auto* g = static_cast<GeometryObject*>(app.addObject(std::move(geo), false));
+    QString e;
+    auto job = g->makeCncJob({1}, e);
+    EXPECT_TRUE(job) << e.toStdString();
+    if (job) app.addObject(std::move(job), false);
+    return g;
+}
+std::string savedProjectText(App& app, bool compat) {
+    QTemporaryDir dir;
+    app.preferences()->set("global_project_compat", JsonValue::boolean(compat));
+    EXPECT_TRUE(app.saveProject(dir.filePath("p.FlatPrj")));
+    JsonValue root;
+    std::string pe;
+    EXPECT_TRUE(ProjectFile::read(dir.filePath("p.FlatPrj").toStdString(), root, pe));
+    return ProjectFile::dump(root, false);
+}
+}  // namespace
+
+TEST(GuiCustomToolsAudit, CompatModeWritesNoNewKeysEvenInTheCncJobs) {
+    App app;
+    app.customTools().clear();
+    plasmaGeometryWithCncJob(app);
+    const std::string compat = savedProjectText(app, true);
+    for (const char* k : {"custom_tool_id", "tool_on_code", "tool_off_code", "pierce_height", "pierce_delay", "custom_tools"})
+        EXPECT_EQ(compat.find(k), std::string::npos) << "clave nueva en modo compatible: " << k;
+    // Sin la casilla sí viajan, y el estado global vuelve a como estaba.
+    const std::string full = savedProjectText(app, false);
+    EXPECT_NE(full.find("custom_tool_id"), std::string::npos);
+    EXPECT_NE(full.find("custom_tools"), std::string::npos);
+    EXPECT_TRUE(projectWritesCustomTools());
+}
+
+TEST(GuiCustomToolsAudit, ReopenedNonCompatProjectSavedAsCompatDropsTheKeysToo) {
+    App app;
+    app.customTools().clear();
+    plasmaGeometryWithCncJob(app);
+    QTemporaryDir dir;
+    app.preferences()->set("global_project_compat", JsonValue::boolean(false));
+    ASSERT_TRUE(app.saveProject(dir.filePath("a.FlatPrj")));
+    ASSERT_TRUE(app.openProject(dir.filePath("a.FlatPrj")));
+    const std::string compat = savedProjectText(app, true);
+    EXPECT_EQ(compat.find("tool_on_code"), std::string::npos);
+    EXPECT_EQ(compat.find("custom_tool_id"), std::string::npos);
+}
+
+TEST(GuiCustomToolsAudit, DrillingPreferencesComboHasNoGenericCustom) {
+    App app;
+    auto* cb = app.preferences()->tab()->tools_drill_group_pp_excellon_name_cb;
+    EXPECT_EQ(cb->findText("Generic_Custom"), -1);
+    EXPECT_EQ(cb->findText("hpgl"), -1);
+    EXPECT_GE(app.preferences()->tab()->geometry_opt_group_pp_geometry_name_cb->findText("Generic_Custom"), 0);
+}
+
+TEST(GuiCustomToolsAudit, LeavingAToolWithUnsavedChangesAsksAndKeepsOrDiscards) {
+    App app;
+    app.customTools().clear();
+    CustomToolsTab* tab = app.openCustomTools();
+    const std::string a = tab->newTool(0);
+    const std::string b = tab->newTool(2);
+    ASSERT_TRUE(tab->selectTool(a));
+    auto* list = tab->findChild<QListWidget*>();
+    ASSERT_NE(list, nullptr);
+    auto spin = [&] { return qobject_cast<QDoubleSpinBox*>(tab->field("diameter")); };
+    // Hay cambios: quedarse en la herramienta.
+    int asked = 0;
+    tab->askUnsaved = [&] { ++asked; return 2; };
+    const double before = spin()->value();
+    spin()->setValue(before + 3.0);
+    int rowB = 0;
+    for (int i = 0; i < list->count(); ++i)
+        if (app.customTools().tools()[static_cast<std::size_t>(i)].id == b) rowB = i;
+    list->setCurrentRow(rowB);
+    EXPECT_EQ(asked, 1);
+    EXPECT_EQ(tab->currentId(), a);
+    EXPECT_NEAR(spin()->value(), before + 3.0, 1e-9);
+    // Guardar y pasar.
+    tab->askUnsaved = [&] { ++asked; return 0; };
+    list->setCurrentRow(rowB);
+    EXPECT_EQ(tab->currentId(), b);
+    EXPECT_NEAR(app.customTools().findById(a)->diameter, before + 3.0, 1e-9);
+    // Sin cambios no pregunta.
+    const int n = asked;
+    tab->selectTool(a);
+    EXPECT_EQ(asked, n);
 }

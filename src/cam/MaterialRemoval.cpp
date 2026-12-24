@@ -32,11 +32,24 @@ double toolProfileHeight(const SimToolShape& shape, double d) {
 
 void MaterialMap::init(double minX, double minY, double maxX, double maxY, const MaterialSettings& st) {
     thickness_ = std::max(st.thickness, 0.01);
+    // Una caja con límites no finitos o absurdos (un typo de 1e12 en el G-code) no puede pedir una grilla enorme.
+    constexpr double kMaxSpan = 1.0e6;
+    if (!std::isfinite(minX) || !std::isfinite(minY) || !std::isfinite(maxX) || !std::isfinite(maxY)) {
+        minX = minY = 0.0;
+        maxX = maxY = 1.0;
+    }
+    minX = std::clamp(minX, -kMaxSpan, kMaxSpan);
+    minY = std::clamp(minY, -kMaxSpan, kMaxSpan);
+    maxX = std::clamp(maxX, minX, minX + kMaxSpan);
+    maxY = std::clamp(maxY, minY, minY + kMaxSpan);
     minX_ = minX;
     minY_ = minY;
     const double w = std::max(maxX - minX, 0.1);
     const double h = std::max(maxY - minY, 0.1);
-    cell_ = std::max(st.minCell, std::sqrt(w * h / std::max(st.maxCells, 1000)));
+    const double cap = static_cast<double>(std::max(st.maxCells, 1000));
+    cell_ = std::max(st.minCell, std::sqrt(w * h / cap));
+    // Con una dimensión muy delgada el tope por área no alcanza: cada lado también se acota.
+    cell_ = std::max(cell_, std::max(w, h) / cap);
     nx_ = std::max(1, static_cast<int>(std::ceil(w / cell_)));
     ny_ = std::max(1, static_cast<int>(std::ceil(h / cell_)));
     reset();
@@ -52,8 +65,10 @@ void MaterialMap::reset() {
 
 double MaterialMap::heightAt(double x, double y) const {
     if (!valid()) return 0.0;
-    const int i = static_cast<int>(std::floor((x - minX_) / cell_));
-    const int j = static_cast<int>(std::floor((y - minY_) / cell_));
+    const double fi = std::floor((x - minX_) / cell_), fj = std::floor((y - minY_) / cell_);
+    if (!(fi >= 0.0 && fi < nx_ && fj >= 0.0 && fj < ny_)) return 0.0;
+    const int i = static_cast<int>(fi);
+    const int j = static_cast<int>(fj);
     if (i < 0 || j < 0 || i >= nx_ || j >= ny_) return 0.0;
     return z(i, j);
 }
@@ -71,13 +86,20 @@ void MaterialMap::markDirty(int i0, int j0, int i1, int j1) {
 
 void MaterialMap::applyCut(const SimPoint3& a, const SimPoint3& b, const SimToolShape& tool, double laserDepth) {
     if (!valid()) return;
+    if (!std::isfinite(a.x) || !std::isfinite(a.y) || !std::isfinite(a.z) || !std::isfinite(b.x) || !std::isfinite(b.y) ||
+        !std::isfinite(b.z))
+        return;
     // Al menos una celda y media de ancho, para que un corte más fino que la celda no deje huecos.
     const double R = std::max(toolCutRadius(tool), cell_ * 0.72);
     const bool laser = tool.kind == SimToolKind::Laser;
-    const int i0 = std::max(0, static_cast<int>(std::floor((std::min(a.x, b.x) - R - minX_) / cell_)));
-    const int i1 = std::min(nx_ - 1, static_cast<int>(std::floor((std::max(a.x, b.x) + R - minX_) / cell_)));
-    const int j0 = std::max(0, static_cast<int>(std::floor((std::min(a.y, b.y) - R - minY_) / cell_)));
-    const int j1 = std::min(ny_ - 1, static_cast<int>(std::floor((std::max(a.y, b.y) + R - minY_) / cell_)));
+    // Se acota en double antes de pasar a int (una coordenada enorme desbordaría el entero).
+    auto cellIndex = [&](double v, double origin, int n) {
+        return static_cast<int>(std::clamp(std::floor((v - origin) / cell_), -1.0, static_cast<double>(n)));
+    };
+    const int i0 = std::max(0, cellIndex(std::min(a.x, b.x) - R, minX_, nx_));
+    const int i1 = std::min(nx_ - 1, cellIndex(std::max(a.x, b.x) + R, minX_, nx_));
+    const int j0 = std::max(0, cellIndex(std::min(a.y, b.y) - R, minY_, ny_));
+    const int j1 = std::min(ny_ - 1, cellIndex(std::max(a.y, b.y) + R, minY_, ny_));
     if (i0 > i1 || j0 > j1) return;
     const double dx = b.x - a.x;
     const double dy = b.y - a.y;

@@ -11,6 +11,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMessageBox>
+#include "io/ProjectFile.h"
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollArea>
@@ -73,7 +74,7 @@ void CustomToolsTab::build() {
     templates_->setObjectName("custom_tools_templates");
     templates_->setToolTip(tr_("Create a new tool starting from a template."));
     templates_->addItem(tr_("New from template"));
-    for (const CustomTool& t : ToolLibrary::templates()) templates_->addItem(QString::fromStdString(t.name));
+    for (const CustomTool& t : ToolLibrary::templates()) templates_->addItem(tr_(t.name.c_str()));
     templates_->addItem(tr_("Blank tool"));
     ll->addWidget(templates_);
     auto* row1 = new QHBoxLayout();
@@ -287,6 +288,33 @@ void CustomToolsTab::refresh() {
 void CustomToolsTab::onSelection() {
     const int row = list_->currentRow();
     const auto& tools = app_->customTools().tools();
+    // Cambios sin guardar en la herramienta que se deja: se pregunta antes de descartarlos.
+    if (!currentId_.empty() && !loading_) {
+        for (const CustomTool& old : tools) {
+            if (old.id != currentId_) continue;
+            const bool changed = ProjectFile::dump(formTool().toJson(), false) != ProjectFile::dump(old.toJson(), false);
+            const bool leaving = row < 0 || row >= static_cast<int>(tools.size()) || tools[static_cast<std::size_t>(row)].id != currentId_;
+            if (changed && leaving) {
+                int answer = 1;
+                if (askUnsaved) answer = askUnsaved();
+                else {
+                    const auto b = QMessageBox::question(this, tr_("Unsaved changes"),
+                                                         tr_("The tool has unsaved changes. Save them?"),
+                                                         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+                    answer = b == QMessageBox::Save ? 0 : (b == QMessageBox::Discard ? 1 : 2);
+                }
+                if (answer == 0 && !saveCurrent()) answer = 2;
+                if (answer == 2) {
+                    const std::string keep = currentId_;
+                    QSignalBlocker block(list_);
+                    for (int i = 0; i < static_cast<int>(tools.size()); ++i)
+                        if (tools[static_cast<std::size_t>(i)].id == keep) list_->setCurrentRow(i);
+                    return;
+                }
+            }
+            break;
+        }
+    }
     if (row < 0 || row >= static_cast<int>(tools.size())) {
         currentId_.clear();
         loadForm(nullptr);
@@ -372,7 +400,10 @@ QString CustomToolsTab::statusText() const { return status_->text(); }
 std::string CustomToolsTab::newTool(int templateIndex) {
     CustomTool t;
     const auto tpl = ToolLibrary::templates();
-    if (templateIndex >= 0 && templateIndex < static_cast<int>(tpl.size())) t = tpl[static_cast<std::size_t>(templateIndex)];
+    if (templateIndex >= 0 && templateIndex < static_cast<int>(tpl.size())) {
+        t = tpl[static_cast<std::size_t>(templateIndex)];
+        t.name = tr_(t.name.c_str()).toStdString();
+    }
     else t.name = tr_("New tool").toStdString();
     std::string err;
     const std::string id = app_->customTools().add(t, err);
@@ -459,7 +490,7 @@ bool CustomToolsTab::importFile(const QString& path) {
     std::string err;
     const auto rep = app_->customTools().loadFile(path.toStdString(), err);
     if (!rep) {
-        setStatus(translated(err), true);
+        setStatus(err.rfind("The file is not valid JSON", 0) == 0 ? tr_("The file is not valid JSON.") : translated(err), true);
         return false;
     }
     app_->saveCustomTools();

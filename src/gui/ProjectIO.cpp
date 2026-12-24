@@ -724,7 +724,7 @@ JsonValue cncDict(const CNCJobObject& obj, const JsonValue& app) {
         if (drilling) {
             const std::string key = JsonValue::real(r.dia).text();
             JsonValue tv = d["exc_cnc_tools"][key].isObject() ? d["exc_cnc_tools"][key] : JsonValue::object();
-            tv.set("data", r.data.isObject() ? r.data : JsonValue::object());
+            tv.set("data", r.data.isObject() ? withoutCustomToolKeysIfCompat(r.data) : JsonValue::object());
             tv.set("gcode", JsonValue::string(g));
             tv.set("gcode_parsed", merged && i > 0 ? JsonValue::array() : parsed);
             tv.set("nr_drills", JsonValue::integer(r.drills));
@@ -738,7 +738,7 @@ JsonValue cncDict(const CNCJobObject& obj, const JsonValue& app) {
         } else {
             const std::string key = std::to_string(r.tool);
             JsonValue tv = d["cnc_tools"][key].isObject() ? d["cnc_tools"][key] : JsonValue::object();
-            tv.set("data", r.data.isObject() ? r.data : JsonValue::object());
+            tv.set("data", r.data.isObject() ? withoutCustomToolKeysIfCompat(r.data) : JsonValue::object());
             tv.set("gcode", JsonValue::string(g));
             tv.set("gcode_parsed", parsed);
             tv.set("offset", JsonValue::string(r.offset.toStdString()));
