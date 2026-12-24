@@ -46,6 +46,7 @@ add_executable(core_tests
     test_autolevel.cpp
     test_gcode_simulation.cpp
     test_material_removal.cpp
+    test_custom_tool.cpp
     test_image_import.cpp
     test_pdf_import.cpp
     test_fonts.cpp
