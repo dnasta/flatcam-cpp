@@ -41,9 +41,9 @@ public:
     std::function<int()> askUnsaved;
     /** @brief Elige una herramienta de la lista. @param id Identificador. @return `true` si estaba. */
     bool selectTool(const std::string& id);
-    /** @brief Vuelve a armar la lista desde la biblioteca (conserva la elección si puede). */
     /// @brief Vuelve a leer la biblioteca salvo que el formulario tenga cambios sin guardar (así no se pierden).
     void refreshIfClean();
+    /** @brief Vuelve a armar la lista desde la biblioteca (conserva la elección si puede). */
     void refresh();
     /**
      * @brief Agrega una herramienta nueva a partir de una plantilla (o una en blanco).
