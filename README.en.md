@@ -129,7 +129,7 @@ FlatCAM-cpp is a **complete** port of FlatCAM 2024.4 (Python + PyQt5) to **C++17
 
 - Create your own tools with **all their parameters** and **what they do**: cut (mill, plasma, waterjet), burn (laser, plasma), draw (marker, pen), engrave, dispense, punch or any other operation.
 - Shape (flat, round, V-bit, cone, drill, beam), feed rates, spindle or power, cutting and travel Z, passes, pierce, lead in and out, and the turn-on and turn-off codes.
-- A library kept in the data folder, with templates, and **JSON export and import** between computers (Options → Custom Tools). First step: the cutting panels and the postprocessor do not use them yet.
+- A library kept in the data folder, with templates, and **JSON export and import** between computers (Options → Custom Tools). The panels and the project keep them, the simulator draws them according to their process (plasma and water cut through, the laser burns, the marker draws) and the `Generic_Custom` postprocessor writes their turn-on and turn-off codes.
 - With **Add to Tools Database** they go into the database and the Paint, NCC, Isolation, Cutout and Geometry panels can use them.
 
 ### Editors

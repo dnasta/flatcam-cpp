@@ -25,7 +25,7 @@ using HelpResolver = std::function<std::optional<HelpValue>(const QString& pageI
  * @brief El manual del usuario: una ventana con el índice, el índice alfabético, la búsqueda y la página (Qt Help).
  *
  * El manual es un `.qch` por idioma embebido en el programa (se arma con `tools/manual/build_manual.py`). Las páginas
- * llevan marcas (@ref renderManualTemplate) que se resuelven al mostrarlas y cada medio segundo mientras la ventana está
+ * llevan marcas (`renderManualTemplate`) que se resuelven al mostrarlas y cada medio segundo mientras la ventana está
  * a la vista, así lo que dice la página sigue lo que el usuario cambia en los paneles y en Preferencias.
  */
 class ManualWindow : public QWidget {

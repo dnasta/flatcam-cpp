@@ -72,6 +72,10 @@ struct CustomTool {
     /// @brief Código de forma de la base de herramientas (`tool_type`): `"V"` para la V y el cono, `"C1"` para el resto.
     /// @return El código.
     std::string dbToolType() const;
+    /// @brief Si el G-code de la herramienta lo escribe el postprocesador `Generic_Custom` (haz que corta, dibuja, dosifica u
+    /// otra operación; el láser que quema sigue con el postprocesador elegido).
+    /// @return `true` si sí.
+    bool usesGenericPostprocessor() const;
     /// @brief Si saca material al cortar (corta, graba o punzona con una forma sólida).
     /// @return `true` si sí.
     bool removesMaterial() const;

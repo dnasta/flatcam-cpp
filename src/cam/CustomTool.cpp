@@ -87,6 +87,11 @@ std::optional<ToolGeometry> toolGeometryFromName(const std::string& s) {
     return std::nullopt;
 }
 
+bool CustomTool::usesGenericPostprocessor() const {
+    if (process == ToolProcess::Draw || process == ToolProcess::Paste || process == ToolProcess::Other) return true;
+    return geometry == ToolGeometry::Beam && process != ToolProcess::Burn;
+}
+
 std::string CustomTool::dbToolType() const {
     return geometry == ToolGeometry::VBit || geometry == ToolGeometry::Conical ? "V" : "C1";
 }

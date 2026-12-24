@@ -177,6 +177,11 @@ struct PreprocessorParams {
     PyNumber frXY;                          ///< Pasta de soldar: avance X-Y (`frxy`).
     PyNumber frZ;                           ///< Pasta de soldar: avance Z (`frz`).
     PyNumber frZDispense;                   ///< Pasta de soldar: avance Z al dispensar (`frz_dispense`).
+    // ---- Herramienta personalizada (agregado del port, AGENTS.md 15.5): las usa `Generic_Custom`.
+    std::string toolOnCode;                 ///< Código que enciende la herramienta (`tool_on_code`).
+    std::string toolOffCode;                ///< Código que la apaga (`tool_off_code`).
+    PyNumber pierceHeight;                  ///< Altura de perforación (`pierce_height`); 0 no perfora.
+    PyNumber pierceDelay;                   ///< Espera tras encender, en segundos (`pierce_delay`).
     std::string ppSolderpasteName{"Paste_1"};  ///< Nombre del postprocesador de pasta (`pp_solderpaste_name`).
 };
 

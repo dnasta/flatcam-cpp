@@ -292,3 +292,108 @@ TEST(ToolLibrary, TemplatesAreValidAndCoverEveryKindOfProcess) {
     }
     EXPECT_TRUE(cut && burn && draw && beam);
 }
+
+// ---- Postprocesador genérico (Generic_Custom) y el simulador
+
+#include "cam/CncJob.h"
+#include "cam/GcodeSimulation.h"
+#include "cam/Preprocessor.h"
+#include "core/Shape.h"
+
+namespace {
+GeometryJobSettings customJob(const CustomTool& t) {
+    GeometryJobSettings s;
+    s.preprocessor = "Generic_Custom";
+    s.toolchange = false;
+    GeometryToolSettings& d = s.toolSettings;
+    d.toolDia = t.diameter;
+    d.cutZ = t.cutZ;
+    d.travelZ = t.travelZ;
+    d.feedrate = t.feedCut;
+    d.feedrateZ = t.feedPlunge;
+    d.feedrateRapid = t.feedRapid > 0 ? t.feedRapid : 3000.0;
+    d.spindleSpeed = t.spindle;
+    d.customToolId = "x";
+    d.toolOnCode = t.onCode;
+    d.toolOffCode = t.offCode;
+    d.pierceHeight = t.pierceHeight;
+    d.pierceDelay = t.pierceDelay;
+    return s;
+}
+std::string generate(const CustomTool& t, const ShapeList& paths) {
+    CncJob job;
+    EXPECT_TRUE(job.generateFromGeometry(paths, customJob(t))) << job.lastError();
+    return job.exportGcode({});
+}
+}  // namespace
+
+TEST(GenericCustom, ThePostprocessorIsRegisteredAndUsedByBeamsThatCutDrawOrDispense) {
+    ASSERT_NE(makePreprocessor("Generic_Custom"), nullptr);
+    EXPECT_EQ(makePreprocessor("Generic_Custom")->name(), "Generic_Custom");
+    const auto t = ToolLibrary::templates();
+    EXPECT_FALSE(t[0].usesGenericPostprocessor());  // fresa
+    EXPECT_FALSE(t[2].usesGenericPostprocessor());  // broca
+    EXPECT_FALSE(t[3].usesGenericPostprocessor());  // láser: sigue con el postprocesador elegido
+    EXPECT_TRUE(t[4].usesGenericPostprocessor());   // plasma
+    EXPECT_TRUE(t[5].usesGenericPostprocessor());   // chorro de agua
+    EXPECT_TRUE(t[6].usesGenericPostprocessor());   // marcador
+}
+
+TEST(GenericCustom, PlasmaPiercesAtItsHeightWaitsAndCutsAtTheCuttingHeight) {
+    const CustomTool plasma = ToolLibrary::templates()[4];
+    const std::string g = generate(plasma, {Shape::lineString({{0, 0}, {10, 0}, {10, 10}})});
+    EXPECT_NE(g.find("(Preprocessor Geometry: Generic_Custom)"), std::string::npos);
+    const std::size_t pierce = g.find("G00 Z3.8000");
+    const std::size_t on = g.find("(Tool on)\nM3\n");
+    const std::size_t wait = g.find("G04 P0.5000");
+    const std::size_t cut = g.find("G01 Z1.5000");
+    const std::size_t off = g.find("(Tool off)\nM5", cut == std::string::npos ? 0 : cut);
+    const std::size_t lift = g.find("G00 Z10.0000", off);
+    ASSERT_NE(pierce, std::string::npos) << g;
+    ASSERT_NE(on, std::string::npos);
+    ASSERT_NE(wait, std::string::npos);
+    ASSERT_NE(cut, std::string::npos);
+    ASSERT_NE(off, std::string::npos);
+    ASSERT_NE(lift, std::string::npos);
+    EXPECT_LT(pierce, on);
+    EXPECT_LT(on, wait);
+    EXPECT_LT(wait, cut);
+    EXPECT_LT(cut, off);
+    EXPECT_LT(off, lift);
+}
+
+TEST(GenericCustom, APlotterWithTheSameCuttingAndTravelZHasNoZMoves) {
+    const CustomTool pen = [] {
+        CustomTool t = ToolLibrary::templates()[6];
+        t.cutZ = 0.0;
+        t.travelZ = 0.0;
+        return t;
+    }();
+    const std::string g = generate(pen, {Shape::lineString({{0, 0}, {5, 5}})});
+    const std::size_t body = g.find("(Tool on)");
+    ASSERT_NE(body, std::string::npos) << g;
+    // Entre el primer encendido y el último apagado no hay movimientos en Z (solo la Z final del cierre, después).
+    const std::string after = g.substr(body, g.rfind("(Tool off)") - body);
+    EXPECT_EQ(after.find("G01 Z"), std::string::npos) << after;
+    EXPECT_EQ(after.find("G00 Z"), std::string::npos) << after;
+    EXPECT_NE(after.find("M3 S1000"), std::string::npos);
+    EXPECT_NE(after.find("(Tool off)\nM5"), std::string::npos);
+}
+
+TEST(GenericCustom, TheSimulatorCutsOnlyWhileTheToolIsOnAndUnderstandsAnyOnCode) {
+    CustomTool wj = ToolLibrary::templates()[5];  // chorro de agua: M8 / M9, no son M3 / M5
+    const std::string g = generate(wj, {Shape::lineString({{0, 0}, {10, 0}})});
+    GcodeSimulation sim;
+    sim.load(g, SimSettings{});
+    ASSERT_FALSE(sim.empty());
+    EXPECT_TRUE(sim.isLaser());  // el dialecto marca cuándo corta con el comentario
+    int cutting = 0, travel = 0;
+    for (const SimSegment& s : sim.segments()) {
+        if (s.kind != SimKind::Feed && s.kind != SimKind::Arc) continue;
+        (s.cutting ? cutting : travel)++;
+    }
+    EXPECT_GT(cutting, 0);
+    // La entrada a la Z de corte con el agua encendida corta; los viajes con el agua apagada no.
+    for (const SimSegment& s : sim.segments())
+        if (s.kind == SimKind::Rapid) EXPECT_FALSE(s.cutting);
+}

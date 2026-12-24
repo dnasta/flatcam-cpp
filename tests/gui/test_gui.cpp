@@ -1766,7 +1766,7 @@ TEST(GuiPreprocessors, CombosAndHpglLikeTheOriginal) {
     app.ui()->collection_view->setCurrentIndex(app.collection()->indexOf(geo));
     auto* ui = qobject_cast<GeometryObjectUI*>(app.ui()->properties_scroll_area->widget());
     ASSERT_NE(ui, nullptr);
-    EXPECT_EQ(ui->pp_geometry_name_cb->count(), 20);
+    EXPECT_EQ(ui->pp_geometry_name_cb->count(), 21);  // los 20 del original y Generic_Custom (agregado del port)
     const bool multidepth = ui->mpass_cb->isChecked();
     ui->pp_geometry_name_cb->setValue("hpgl");
     EXPECT_FALSE(ui->mpass_cb->isChecked());

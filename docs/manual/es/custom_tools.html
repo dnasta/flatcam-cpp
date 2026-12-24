@@ -49,5 +49,23 @@ unidades de la aplicación) con su diámetro, forma, avances, valores de Z, velo
 <li>Desde ahí, el botón <b>Agregar desde la base</b> de los paneles de Pintura, NCC, Aislamiento, Corte y Geometría la encuentra
 como a cualquier otra herramienta de la base.</li>
 </ul>
-<p>Este es el primer paso: las herramientas todavía no las usan las herramientas de corte y pintado, el postprocesador ni el
-archivo de proyecto; esas conexiones llegan en las próximas versiones.</p>
+<h2>Qué viaja con la herramienta</h2>
+<ul>
+<li>Cuando una herramienta de la base viene de una herramienta personalizada, los paneles que la agregan (Pintura, NCC, Aislamiento,
+Corte y Geometría) también guardan su identificador, sus códigos de encendido y apagado y la altura y la espera de perforación. Todo
+se guarda en el archivo de proyecto, junto con la definición de las herramientas personalizadas que usa (la clave
+<code>custom_tools</code>); al abrir un proyecto se suman a tu biblioteca las que no tenés, sin tocar las que ya tenés.</li>
+<li>Con <b>Guardar compatible con el FlatCAM original</b> (Preferencias -&gt; General) nada de esto se escribe, porque el original no
+lo conoce.</li>
+<li>El <b>[[Simulator]]</b> usa el proceso de la herramienta: una que <i>corta</i> con un haz (plasma, chorro de agua) atraviesa todo
+el espesor de la plaqueta, un láser <i>quema</i> una capa fina, un marcador <i>dibuja</i> una línea casi invisible y una que dosifica
+o hace otra operación no saca nada. La herramienta muestra su nombre en los datos en vivo.</li>
+</ul>
+<h2>El postprocesador Generic_Custom</h2>
+<p>A las herramientas que cortan con un haz, dibujan, dosifican o hacen otra operación (el láser que quema conserva el
+postprocesador que elegiste) se les asigna el postprocesador <b>Generic_Custom</b>, que también podés elegir a mano. Escribe como
+<code>default</code>, pero al comienzo de cada trazado sube a la altura de perforación (si hay), escribe el <b>código de encendido</b>,
+espera el tiempo de perforación y baja a la Z de corte; al final escribe el <b>código de apagado</b> y sube a la Z de viaje. Si la Z de
+corte y la de viaje son iguales (un plotter, un láser) no hay movimientos en Z. Las líneas de los códigos van precedidas de los
+comentarios <code>(Tool on)</code> y <code>(Tool off)</code>, que lee el simulador, así que sirve con cualquier código
+(<code>M3</code>, <code>M8</code>, una antorcha...).</p>

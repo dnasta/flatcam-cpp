@@ -111,7 +111,7 @@ double numberAfter(const std::string& text, const std::string& key) {
 
 bool isLaserDialect(const std::string& d) {
     const std::string l = lower(d);
-    return l == "grbl_laser" || l == "z_laser" || l.rfind("marlin_laser", 0) == 0;
+    return l == "grbl_laser" || l == "z_laser" || l == "generic_custom" || l.rfind("marlin_laser", 0) == 0;
 }
 
 bool dwellInMilliseconds(const std::string& d) {
@@ -279,6 +279,17 @@ void GcodeSimulation::load(const std::string& text, const SimSettings& settings)
     for (int idx = 0; idx < lineCount_; ++idx) {
         const int ln = idx + 1;
         const std::string code = stripComments(lines[static_cast<std::size_t>(idx)], nullptr);
+        if (lower(dialect_) == "generic_custom") {
+            // Los comentarios que escribe `Generic_Custom` marcan cuándo se enciende y se apaga la herramienta.
+            const std::string l = lower(lines[static_cast<std::size_t>(idx)]);
+            const bool on = l.find("(tool on)") != std::string::npos;
+            const bool off = l.find("(tool off)") != std::string::npos;
+            if (on || off) {
+                m.spindleOn = on;
+                push(ln, on ? SimKind::SpindleOn : SimKind::SpindleOff, m.pos, m.pos, 0.0, 0.0);
+                continue;
+            }
+        }
         if (code.find_first_not_of(" \t%") == std::string::npos) continue;
         if (capped) break;
         // hpgl y Roland no son G-code: se avisa una vez y se saltea.

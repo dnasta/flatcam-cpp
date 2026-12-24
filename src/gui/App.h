@@ -661,11 +661,11 @@ public:
      * @param pageId Página (`tool_ncc`, `index`...); vacía: la que corresponde a lo que está a la vista (@ref currentHelpPage).
      */
     void openUserManual(const QString& pageId = QString());
-    /** @brief La página del manual de lo que el usuario tiene a la vista (editor, herramienta, objeto, Preferencias). */
+    /** @brief La página del manual de lo que el usuario tiene a la vista (editor, herramienta, objeto, Preferencias). @return El identificador de la página. */
     QString currentHelpPage() const;
-    /** @brief Arma la función que da, para el manual, el estado de los controles de los paneles y de Preferencias. */
+    /** @brief Arma la función que da, para el manual, el estado de los controles de los paneles y de Preferencias. @return La función. */
     std::function<std::optional<HelpValue>(const QString&, QChar, const QString&)> helpResolver();
-    /** @brief El panel de una página del manual (`tool_ncc`...: la herramienta; `obj_*`: el objeto activo de ese tipo). */
+    /** @brief El panel de una página del manual (`tool_ncc`...: la herramienta; `obj_*`: el objeto activo de ese tipo). @param id La página. @return El panel o nulo. */
     QWidget* helpPanel(const QString& id);
     /** @brief La ventana del manual, si se abrió (para probar). @return Puntero nulo si no está abierta. */
     class ManualWindow* manualWindow() const;

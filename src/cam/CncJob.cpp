@@ -214,6 +214,10 @@ PreprocessorParams CncJob::geometryParams(const GeometryJobSettings& js, const S
     p.spindleSpeed = PyNumber(ts.spindleSpeed);
     p.spindleDir = ts.spindleDir;
     p.dwellTime = PyNumber(ts.dwellTime);
+    p.toolOnCode = ts.toolOnCode;
+    p.toolOffCode = ts.toolOffCode;
+    p.pierceHeight = PyNumber(ts.pierceHeight);
+    p.pierceDelay = PyNumber(ts.pierceDelay);
     p.tool = js.tool;
     p.toolC = PyNumber(ts.toolDia);
     p.options.type = "Geometry";

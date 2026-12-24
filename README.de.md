@@ -129,7 +129,7 @@ FlatCAM-cpp ist ein **vollständiger** Port von FlatCAM 2024.4 (Python + PyQt5) 
 
 - Eigene Werkzeuge mit **allen Parametern** und **ihrer Funktion** anlegen: schneiden (Fräser, Plasma, Wasserstrahl), brennen (Laser, Plasma), zeichnen (Marker, Stift), gravieren, dosieren, stanzen oder jede andere Operation.
 - Form (flach, rund, V-Fräser, Kegel, Bohrer, Strahl), Vorschübe, Spindel oder Leistung, Schnitt- und Fahr-Z, Durchgänge, Einstechen, An- und Abfahrwege sowie Ein- und Ausschaltcodes.
-- Eine Bibliothek im Datenordner, mit Vorlagen, und **JSON-Export und -Import** zwischen Rechnern (Optionen → Eigene Werkzeuge). Erster Schritt: Die Schneidepanels und der Postprozessor nutzen sie noch nicht.
+- Eine Bibliothek im Datenordner, mit Vorlagen, und **JSON-Export und -Import** zwischen Rechnern (Optionen → Eigene Werkzeuge). Die Panels und das Projekt behalten sie, der Simulator zeichnet sie nach ihrem Prozess (Plasma und Wasser schneiden durch, der Laser brennt, der Marker zeichnet) und der Postprozessor `Generic_Custom` schreibt ihre Ein- und Ausschaltcodes.
 - Mit **Zur Werkzeugdatenbank hinzufügen** gelangen sie in die Datenbank und die Panels Malen, NCC, Isolation, Ausschnitt und Geometrie können sie nutzen.
 
 ### Editoren

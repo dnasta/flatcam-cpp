@@ -47,5 +47,22 @@ diameter, shape, feed rates, Z values, spindle speed and V-bit tip.</li>
 <li>From then on the <b>Add from DB</b> button of the Paint, NCC, Isolation, Cutout and Geometry panels finds it like any other tool of
 the database.</li>
 </ul>
-<p>This is the first step: the tools are not yet used by the cutting and painting tools, the postprocessor or the project file;
-those connections come in the next versions.</p>
+<h2>What travels with the tool</h2>
+<ul>
+<li>When a tool of the database comes from a custom tool, the panels that add it (Paint, NCC, Isolation, Cutout and Geometry) also
+keep its identifier, its turn-on and turn-off codes and its pierce height and delay. They are saved in the project file, together
+with the definition of the custom tools it uses (the key <code>custom_tools</code>); opening a project adds to your library the
+tools it does not have, without touching the ones you already have.</li>
+<li>With <b>Save compatible with the original FlatCAM</b> (Preferences -&gt; General) none of this is written, because the
+original does not know it.</li>
+<li>The <b>[[Simulator]]</b> uses the process of the tool: a tool that <i>cuts</i> with a beam (plasma, waterjet) goes through the
+whole thickness of the board, a laser <i>burns</i> a thin layer, a marker <i>draws</i> an almost invisible line, and one that
+dispenses or does another operation does not remove anything. The tool shows its name in the live data.</li>
+</ul>
+<h2>The Generic_Custom postprocessor</h2>
+<p>Tools that cut with a beam, draw, dispense or do another operation (the laser that burns keeps the postprocessor you chose) are
+assigned the <b>Generic_Custom</b> postprocessor, which you can also choose by hand. It writes like <code>default</code>, but at the
+start of each path it goes up to the pierce height (if there is one), writes the <b>turn-on code</b>, waits the pierce delay and goes down
+to the cutting Z; at the end it writes the <b>turn-off code</b> and goes up to the travel Z. If the cutting Z and the travel Z are equal
+(a plotter, a laser) there are no Z moves. The lines of the codes are preceded by the comments <code>(Tool on)</code> and
+<code>(Tool off)</code>, which the simulator reads, so it works with any code (<code>M3</code>, <code>M8</code>, a torch...).</p>

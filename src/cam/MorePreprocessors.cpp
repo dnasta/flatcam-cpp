@@ -506,6 +506,67 @@ private:
 };
 
 /// Z_laser: GRBL con láser en el husillo; en el cambio de herramienta sube a la Z de enfoque.
+/**
+ * `Generic_Custom` (agregado del port, AGENTS.md 15.5): el postprocesador de las herramientas personalizadas (plasma,
+ * chorro de agua, plotter, láser...). Escribe como `default` salvo el encendido y apagado de la herramienta: al bajar (o en
+ * cada trazado) sube a la altura de perforación si la hay, escribe el código de encendido de la herramienta, espera el
+ * tiempo de perforación y baja a la Z de corte; al subir escribe el código de apagado y sube a la Z de viaje. Si la Z de
+ * corte es igual a la de viaje (un plotter o un láser) no hay movimientos en Z. Las líneas de encendido y apagado van
+ * precedidas de un comentario `(Tool on)` / `(Tool off)` que lee el simulador.
+ */
+class GenericCustom : public Preprocessor {
+public:
+    std::string name() const override { return "Generic_Custom"; }
+    std::string startCode(const PreprocessorParams& p) const override { return base_.startCode(p); }
+    std::string startzCode(const PreprocessorParams& p) const override { return base_.startzCode(p); }
+    std::string liftCode(const PreprocessorParams& p) const override {
+        std::string g = offLines(p);
+        if (!noZ(p)) g += "G00 Z" + fmt(p.coordsDecimals, p.zMove.value());
+        else if (!g.empty()) g.pop_back();  // sin el salto de línea final
+        return g;
+    }
+    std::string downCode(const PreprocessorParams& p) const override {
+        std::string g;
+        if (p.pierceHeight.value() > 0.0 && !noZ(p)) g += "G00 Z" + fmt(p.coordsDecimals, p.pierceHeight.value()) + "\n";
+        g += onLines(p);
+        if (p.pierceDelay.value() > 0.0) g += "G04 P" + fmt(p.decimals, p.pierceDelay.value()) + "\n";
+        if (!noZ(p)) g += "G01 Z" + fmt(p.coordsDecimals, p.zCut.value());
+        else if (!g.empty()) g.pop_back();
+        return g;
+    }
+    std::string toolchangeCode(const PreprocessorParams& p) const override { return base_.toolchangeCode(p); }
+    std::string upToZeroCode(const PreprocessorParams&) const override { return ""; }
+    std::string positionCode(const PreprocessorParams& p) const override { return positionCodeCommon(p); }
+    std::string rapidCode(const PreprocessorParams& p) const override { return base_.rapidCode(p); }
+    std::string linearCode(const PreprocessorParams& p) const override { return base_.linearCode(p); }
+    std::string endCode(const PreprocessorParams& p) const override { return endCodeCommon(p); }
+    std::string feedrateCode(const PreprocessorParams& p) const override { return base_.feedrateCode(p); }
+    std::string zFeedrateCode(const PreprocessorParams& p) const override { return base_.zFeedrateCode(p); }
+    std::string spindleCode(const PreprocessorParams&) const override { return ""; }  // la herramienta se enciende al bajar
+    std::string dwellCode(const PreprocessorParams& p) const override { return base_.dwellCode(p); }
+    std::string spindleStopCode(const PreprocessorParams& p) const override {
+        std::string g = offLines(p);
+        if (!g.empty()) g.pop_back();
+        return g;
+    }
+
+private:
+    static bool noZ(const PreprocessorParams& p) { return p.zCut.value() == p.zMove.value(); }
+    static std::string onLines(const PreprocessorParams& p) {
+        if (p.toolOnCode.empty()) return "";
+        std::string t = p.toolOnCode;
+        while (!t.empty() && (t.back() == '\n' || t.back() == '\r')) t.pop_back();
+        return "(Tool on)\n" + t + "\n";
+    }
+    static std::string offLines(const PreprocessorParams& p) {
+        if (p.toolOffCode.empty()) return "";
+        std::string t = p.toolOffCode;
+        while (!t.empty() && (t.back() == '\n' || t.back() == '\r')) t.pop_back();
+        return "(Tool off)\n" + t + "\n";
+    }
+    DefaultPreprocessor base_;
+};
+
 class ZLaser : public Preprocessor {
 public:
     std::string name() const override { return "Z_laser"; }
@@ -656,6 +717,7 @@ std::unique_ptr<Preprocessor> makeOtherPreprocessor(const std::string& name, Gco
     if (name == "Marlin_laser_FAN_pin") return std::make_unique<MarlinLaser>(true);
     if (name == "Marlin_laser_Spindle_pin") return std::make_unique<MarlinLaser>(false);
     if (name == "Z_laser") return std::make_unique<ZLaser>();
+    if (name == "Generic_Custom") return std::make_unique<GenericCustom>();
     if (name == "Roland_MDX_20") return std::make_unique<RolandMdx20>();
     if (name == "hpgl") return std::make_unique<Hpgl>();
     if (name == "Paste_1") return std::make_unique<SolderPastePreprocessor>();

@@ -175,6 +175,7 @@ JsonValue ToolsDatabase::fromCustomTool(const JsonValue& db, const JsonValue& de
     data.set("spindlespeed", JsonValue::integer(static_cast<long long>(std::llround(tool.spindle))));
     data.set("vtipdia", real(tool.tipDiameter));
     data.set("vtipangle", JsonValue::real(tool.tipAngle));
+    if (tool.usesGenericPostprocessor()) data.set("ppname_g", JsonValue::string("Generic_Custom"));
     data.set("custom_tool_id", JsonValue::string(tool.id));
     data.set("tool_on_code", JsonValue::string(tool.onCode));
     data.set("tool_off_code", JsonValue::string(tool.offCode));
