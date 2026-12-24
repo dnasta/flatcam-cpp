@@ -26,6 +26,9 @@ PANELS = os.path.join(ROOT, "tools", "gui_dump", "panels")
 I18N = os.path.join(ROOT, "src", "gui", "resources", "i18n")
 DOCS = os.path.join(ROOT, "docs", "manual")
 LANGS = ["en", "es", "de", "fr", "it", "pt_BR", "ro", "ru", "tr"]
+# Modo web (tools/manual/build_site.py): las tablas de referencia no llevan la columna "Estado actual", que solo tiene sentido
+# dentro de la aplicación (lee el estado de los paneles).
+WEB = False
 
 # Páginas de referencia generadas: panel -> (id de la página, grupo)
 REFERENCE = [
@@ -241,10 +244,10 @@ def reference_html(panel, loc, pref_map=None, with_state=True):
     rows = []
     for kind, item in fields_of(panel):
         if kind == "h":
-            rows.append('<tr><td colspan="4" bgcolor="#e8eef6"><b>%s</b></td></tr>' % rich(loc(item[0])))
+            rows.append('<tr><td colspan="%d" bgcolor="#e8eef6"><b>%s</b></td></tr>' % (3 if WEB else 4, rich(loc(item[0]))))
         elif kind == "p":
             tip = " " + rich(loc(item[1])) if item[1] else ""
-            rows.append('<tr><td colspan="4">%s%s</td></tr>' % (rich(loc(item[0])), tip))
+            rows.append('<tr><td colspan="%d">%s%s</td></tr>' % (3 if WEB else 4, rich(loc(item[0])), tip))
         else:
             f = item
             label = re.sub(r"<[^>]+>", "", loc(f["label"])).strip() or "?"
@@ -260,10 +263,17 @@ def reference_html(panel, loc, pref_map=None, with_state=True):
                         state = "{{p:%s}}" % key
                 elif f["member"]:
                     state = "{{w:%s}}" % f["member"]
-            rows.append('<tr><td><a%s></a><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
-                anchor, esc(label), loc.g("kinds", f["kind"]), tip, state))
-    head = '<tr bgcolor="#d0dcec"><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr>' % (
-        loc.g("field"), loc.g("kind"), loc.g("what"), loc.g("now"))
+            if WEB:
+                rows.append('<tr><td><a%s></a><b>%s</b></td><td>%s</td><td>%s</td></tr>' % (
+                    anchor, esc(label), loc.g("kinds", f["kind"]), tip))
+            else:
+                rows.append('<tr><td><a%s></a><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+                    anchor, esc(label), loc.g("kinds", f["kind"]), tip, state))
+    if WEB:
+        head = '<tr bgcolor="#d0dcec"><th>%s</th><th>%s</th><th>%s</th></tr>' % (loc.g("field"), loc.g("kind"), loc.g("what"))
+    else:
+        head = '<tr bgcolor="#d0dcec"><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr>' % (
+            loc.g("field"), loc.g("kind"), loc.g("what"), loc.g("now"))
     return '<table border="1" cellspacing="0" cellpadding="4" width="100%%">%s%s</table>' % (head, "".join(rows))
 
 
@@ -390,6 +400,8 @@ def build_lang(lang, out_root, qhelpgen):
                 body = ""
             ref = reference_html(panel, loc, pref_map if pid == "prefs" else None)
             note = loc.g("prefs_note") if pid == "prefs" else loc.g("reference_note")
+            if WEB:  # sin la frase de la columna de estado: la web no tiene paneles vivos
+                note = "" if pid == "prefs" else re.split(r"(?<=[.。])\s", note)[0]
             body += "<h2>%s</h2><p>%s</p>%s" % (loc.g("reference"), note, ref)
             for k, it in fields_of(panel):
                 if k == "f" and it["member"]:
@@ -408,6 +420,9 @@ def build_lang(lang, out_root, qhelpgen):
 
     for sec in toc:
         section(sec)
+
+    if qhelpgen is None:  # modo web: solo las páginas
+        return stage, toc, titles
 
     def toc_xml(sec, ind):
         s = '%s<section title="%s" ref="%s.html">\n' % (ind, html.escape(titles[sec["id"]], quote=True), sec["id"])
