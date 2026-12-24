@@ -435,3 +435,24 @@ TEST(GuiHelpOnline, MenuItemOpensTheWebManualInTheInterfaceLanguage) {
     EXPECT_EQ(opened[0], "https://dnasta.github.io/flatcam-cpp/" + flatcam::gui::language() + "/index.html");
     EXPECT_EQ(opened[0], "https://dnasta.github.io/flatcam-cpp/es/index.html");  // los tests corren en español
 }
+
+// Archivo -> Nuevo proyecto cierra la pestaña de herramientas: con ediciones sin guardar pregunta antes.
+TEST(GuiCustomToolsAudit, NewProjectAsksBeforeClosingTheTabWithUnsavedEdits) {
+    App app;
+    app.customTools().clear();
+    CustomToolsTab* tab = app.openCustomTools();
+    const std::string a = tab->newTool(0);
+    ASSERT_TRUE(tab->selectTool(a));
+    auto* d = qobject_cast<QDoubleSpinBox*>(tab->field("diameter"));
+    ASSERT_NE(d, nullptr);
+    d->setValue(d->value() + 1.0);
+    int asked = 0;
+    tab->askUnsaved = [&] { ++asked; return 2; };  // cancelar
+    app.onFileNewClick();
+    EXPECT_EQ(asked, 1);
+    EXPECT_EQ(app.customToolsTab(), tab);  // la pestaña sigue abierta
+    tab->askUnsaved = [&] { ++asked; return 1; };  // descartar
+    app.onFileNewClick();
+    EXPECT_EQ(asked, 2);
+    EXPECT_EQ(app.customToolsTab(), nullptr);
+}

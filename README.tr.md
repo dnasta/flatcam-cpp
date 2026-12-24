@@ -124,6 +124,7 @@ FlatCAM-cpp, FlatCAM 2024.4'ün (Python + PyQt5) **C++17**'ye **tam** bir portud
 
 - Bir CNC işinin G-kodunu **hiçbir makineyi hareket ettirmeden** oynatır: oynat, duraklat, ilerleme çubuğu ve 0,25x ile 100x arası hız; geçerli satır vurgulanır ve canlı veriler gösterilir (X, Y, Z, ilerleme, takım, mil).
 - **Düz görünüm** ve yörüngeli kameralı **3B görünüm** (döndür, kaydır, yakınlaştır; Üst, Ön, Yan ve İzometrik görünümler; perspektif veya ortografik); takım CNC işine göre çizilir (V freze, düz uçlu freze, matkap veya lazer).
+- **Çizicilerin (`hpgl`) ve Roland’ın (`Roland_MDX_20`)** G-code’unu da simüle eder: kalem yukarı ve aşağı ile `Z x,y,z` hareketleri.
 - **Kesilen malzeme**: takımın ilerledikçe kestiği 3B kart (oluklar, delikler ve kalınlığı delip geçen kontur).
 - İsteğe bağlı ivmelenmeli **tahmini** süre; görünüm, kamera ve malzeme tercihlere kaydedilir.
 

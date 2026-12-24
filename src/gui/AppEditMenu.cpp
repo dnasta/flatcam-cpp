@@ -22,6 +22,7 @@
 #include "gui/widgets/FCCheckBox.h"
 #include "gui/Preferences.h"
 #include "gui/App.h"
+#include "gui/CustomToolsTab.h"
 #include "gui/editors/GeoEditor.h"
 #include "gui/ExclusionAreasManager.h"
 #include "gui/MainGUI.h"
@@ -65,6 +66,9 @@ QString pyTuple(const QString& text, const std::vector<double>& v) {
 // --------------------------------------------------------------------------------------------- Archivo
 
 void App::onFileNewClick() {
+    // Nuevo proyecto cierra todas las pestañas: con ediciones sin guardar en Herramientas personalizadas se pregunta antes.
+    if (CustomToolsTab* ct = customToolsTab())
+        if (!ct->confirmLeave()) return;
     if (!collection_->objects().empty() && shouldWeSave_) {
         QMessageBox box(ui_.get());
         box.setText(tr_("There are files/objects opened in FlatCAM.\nCreating a New project will delete them.\n"

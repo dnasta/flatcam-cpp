@@ -655,3 +655,37 @@ TEST(MaterialAudit, LongDiagonalCutsOnlyTouchTheCellsNearTheLine) {
     EXPECT_LT(map.heightAt(50, 51), 0.0);   // dentro del radio
     EXPECT_NEAR(map.heightAt(50, 55), 0.0, 1e-9);  // fuera
 }
+
+// El simulador con el código real de los plotters hpgl y de Roland_MDX_20.
+namespace {
+std::string plotterGcode(const std::string& pp) {
+    CustomTool t = ToolLibrary::templates()[0];
+    GeometryJobSettings s = customJob(t);
+    s.preprocessor = pp;
+    s.toolchange = pp == "hpgl";
+    s.toolSettings.customToolId.clear();
+    s.toolSettings.toolOnCode.clear();
+    s.toolSettings.toolOffCode.clear();
+    s.toolSettings.cutZ = -0.1;
+    s.toolSettings.travelZ = 2.0;
+    s.toolSettings.feedrate = 120;
+    s.toolSettings.feedrateRapid = 1500;
+    CncJob job;
+    EXPECT_TRUE(job.generateFromGeometry({Shape::lineString({{0, 0}, {10, 0}, {10, 10}})}, s)) << job.lastError();
+    return job.exportGcode({});
+}
+}  // namespace
+
+TEST(SimulatorPlotters, HpglAndRolandCodeIsSimulatedNotSkipped) {
+    for (const char* pp : {"hpgl", "Roland_MDX_20"}) {
+        const std::string g = plotterGcode(pp);
+        GcodeSimulation sim;
+        sim.load(g);
+        ASSERT_FALSE(sim.empty()) << pp << "\n" << g;
+        for (const auto& w : sim.warnings()) EXPECT_EQ(w.find("Not G-code"), std::string::npos) << pp << ": " << w;
+        EXPECT_NEAR(sim.boundsMax().x, 10.0, 0.05) << pp;
+        EXPECT_NEAR(sim.boundsMax().y, 10.0, 0.05) << pp;
+        EXPECT_GT(sim.cuttingDistance(), 19.0) << pp;   // los dos tramos de 10 mm
+        EXPECT_GT(sim.totalTime(), 0.0) << pp;
+    }
+}

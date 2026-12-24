@@ -71,6 +71,8 @@ if(UNIX AND NOT APPLE)
     set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
     set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
     set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    # El manual (Qt Help) abre su base con el complemento SQLite de Qt, que no es una biblioteca enlazada y CPack no lo detecta.
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt6sql6-sqlite")
     set(CPACK_DEBIAN_PACKAGE_SECTION "electronics")
     set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
     set(CPACK_RPM_PACKAGE_LICENSE "MIT")

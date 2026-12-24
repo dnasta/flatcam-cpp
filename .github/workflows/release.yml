@@ -103,6 +103,9 @@ jobs:
           xvfb-run -a flatcam --screenshot /tmp/deb.png && test -s /tmp/deb.png
           xvfb-run -a env APPIMAGE_EXTRACT_AND_RUN=1 build/dist/*.AppImage --screenshot /tmp/appimage.png
           test -s /tmp/appimage.png
+          # El manual (Qt Help) necesita el complemento SQLite de Qt: tiene que venir dentro del AppImage.
+          (cd /tmp && APPIMAGE_EXTRACT_AND_RUN=1 "$OLDPWD"/build/dist/*.AppImage --appimage-extract >/dev/null)
+          find /tmp/squashfs-root -name 'libqsqlite.so' | grep -q .
       - uses: actions/upload-artifact@v4
         with:
           name: linux-deb

@@ -296,14 +296,81 @@ void GcodeSimulation::load(const std::string& text, const SimSettings& settings)
         }
         if (code.find_first_not_of(" \t%") == std::string::npos) continue;
         if (capped) break;
-        // hpgl y Roland no son G-code: se avisa una vez y se saltea.
+        // Plotter hpgl (PU / PD / PA / SP) y Roland RML-1 (V, Z x,y,z, !MC): unidades de 0,025 mm (40 por mm).
         {
             const std::size_t f = code.find_first_not_of(" \t");
-            const char c0 = static_cast<char>(std::toupper(static_cast<unsigned char>(code[f])));
-            const char c1 = f + 1 < code.size() ? static_cast<char>(std::toupper(static_cast<unsigned char>(code[f + 1]))) : ' ';
-            if ((c0 == 'P' && (c1 == 'U' || c1 == 'D' || c1 == 'A')) || (c0 == 'I' && c1 == 'N') || (c0 == 'S' && c1 == 'P') ||
-                (c0 == '!' )) {
-                warn(ln, "Not G-code (hpgl or Roland): skipped.");
+            std::string cmd = code.substr(f);
+            while (!cmd.empty() && (cmd.back() == ' ' || cmd.back() == '\t' || cmd.back() == '\r')) cmd.pop_back();
+            auto up = [](char c) { return static_cast<char>(std::toupper(static_cast<unsigned char>(c))); };
+            const char c0 = up(cmd[0]);
+            const char c1 = cmd.size() > 1 ? up(cmd[1]) : ' ';
+            const bool hpgl = c0 == 'P' && (c1 == 'U' || c1 == 'D' || c1 == 'A');
+            const bool hpglOther = (c0 == 'I' && c1 == 'N') || (c0 == 'S' && c1 == 'P');
+            const bool rolandCtl = c0 == '^' || c0 == '!';
+            const bool rolandV = c0 == 'V' && cmd.size() > 1 && (std::isdigit(static_cast<unsigned char>(c1)) || c1 == '.');
+            const bool rolandZ = c0 == 'Z' && cmd.find(',') != std::string::npos;
+            if (hpgl || hpglOther || rolandCtl || rolandV || rolandZ) {
+                auto numbers = [](const std::string& t) {
+                    std::vector<double> v;
+                    std::size_t i = 0;
+                    while (i < t.size()) {
+                        if (std::isdigit(static_cast<unsigned char>(t[i])) || t[i] == '-' || t[i] == '+' || t[i] == '.') {
+                            char* end = nullptr;
+                            const double d = std::strtod(t.c_str() + i, &end);
+                            if (end == t.c_str() + i) break;
+                            v.push_back(d);
+                            i = static_cast<std::size_t>(end - t.c_str());
+                        } else {
+                            ++i;
+                        }
+                    }
+                    return v;
+                };
+                auto moveTo = [&](double x, double y, double z, bool penDownMove) {
+                    const SimPoint3 from = m.pos;
+                    const SimPoint3 dest{x, y, z};
+                    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) {
+                        warn(ln, "Coordinate is not a finite number: skipped.");
+                        return;
+                    }
+                    const double len = std::sqrt((x - from.x) * (x - from.x) + (y - from.y) * (y - from.y) +
+                                                 (z - from.z) * (z - from.z));
+                    if (!penDownMove) {
+                        push(ln, SimKind::Rapid, from, dest, rapid_, len / rapid_ * 60.0);
+                    } else {
+                        const double fr = m.feed > 0 ? m.feed : rapid_;  // hpgl no trae avance: el de los rápidos
+                        push(ln, SimKind::Feed, from, dest, fr, len / fr * 60.0);
+                    }
+                    m.pos = dest;
+                };
+                const std::size_t skip = (hpgl || hpglOther) ? 2 : 1;
+                const std::vector<double> v = numbers(cmd.size() > skip ? cmd.substr(skip) : std::string());
+                if (hpgl || hpglOther) {
+                    laser_ = true;  // el corte es "pluma abajo" (como el láser encendido)
+                    if (c0 == 'S') {
+                        if (!v.empty()) m.tool = static_cast<int>(v[0]);
+                    } else if (c0 == 'P' && (c1 == 'U' || c1 == 'D')) {
+                        const bool down = c1 == 'D';
+                        if (m.spindleOn != down) {  // la pluma cambia antes de moverse (PD x,y dibuja hasta x,y)
+                            m.spindleOn = down;
+                            push(ln, down ? SimKind::SpindleOn : SimKind::SpindleOff, m.pos, m.pos, 0.0, 0.0);
+                        }
+                        for (std::size_t k = 0; k + 1 < v.size(); k += 2) moveTo(v[k] / 40.0, v[k + 1] / 40.0, m.pos.z, down);
+                    } else if (c0 == 'P' && c1 == 'A') {
+                        for (std::size_t k = 0; k + 1 < v.size(); k += 2) moveTo(v[k] / 40.0, v[k + 1] / 40.0, m.pos.z, m.spindleOn);
+                    }
+                } else if (rolandV) {
+                    if (!v.empty() && v[0] > 0) m.feed = v[0] * 60.0;  // mm/s a mm/min
+                } else if (rolandZ) {
+                    if (v.size() >= 3) moveTo(v[0] / 40.0, v[1] / 40.0, v[2] / 40.0, true);
+                    else warn(ln, "Roland Z command without three values: skipped.");
+                } else if (cmd.size() >= 3 && cmd[0] == '!' && up(cmd[1]) == 'M' && up(cmd[2]) == 'C') {
+                    const bool on = !v.empty() && v[0] != 0;
+                    if (m.spindleOn != on) {
+                        m.spindleOn = on;
+                        push(ln, on ? SimKind::SpindleOn : SimKind::SpindleOff, m.pos, m.pos, 0.0, 0.0);
+                    }
+                }  // los demás comandos de control (^IN, ^PA...) no mueven nada
                 continue;
             }
         }

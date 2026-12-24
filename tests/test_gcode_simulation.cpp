@@ -204,8 +204,8 @@ TEST(GcodeSimulation, StateAtIsClampedAndLinesMapToTimes) {
 }
 
 TEST(GcodeSimulation, LineEndingsAndUnsupportedCommands) {
-    const auto g = sim("G21\r\nG1 X10 F600\rG1 X20\r\nG28\nM999\nPU 10,10;\n");
-    EXPECT_EQ(g.lineCount(), 6);
+    const auto g = sim("G21\r\nG1 X10 F600\rG1 X20\r\nG28\nM999\n");
+    EXPECT_EQ(g.lineCount(), 5);
     EXPECT_NEAR(g.totalTime(), 2.0, 1e-9);
     EXPECT_GE(g.warnings().size(), 2u);
     EXPECT_TRUE(sim("").empty());
@@ -320,4 +320,22 @@ TEST(GcodeSimulationAccel, RealFileOnlyGetsSlower) {
     const double acc = sim(text, a).totalTime();
     EXPECT_GT(acc, flat);
     EXPECT_LT(acc, flat * 3.0);
+}
+
+TEST(GcodeSimulation, HpglPlotterPenUpAndDownAndRolandMoves) {
+    // 40 unidades por mm: un cuadrado de 10 mm; PU viaja, PD dibuja.
+    const auto g = sim("IN;\nPU;\nPA0,0;\nPD;\nPA400,0;\nPA400,400;\nPA0,400;\nPA0,0;\nPU;\nPA800,800;\n");
+    ASSERT_FALSE(g.empty());
+    EXPECT_NEAR(g.cuttingDistance(), 40.0, 1e-9);        // el cuadrado de 10 mm
+    EXPECT_NEAR(g.boundsMax().x, 20.0, 1e-9);            // PA800,800 = 20 mm
+    int skipped = 0;
+    for (const auto& w : g.warnings())
+        if (w.find("Not G-code") != std::string::npos) ++skipped;
+    EXPECT_EQ(skipped, 0);
+    // Roland: V en mm/s, Z x,y,z en 0,025 mm; baja a z < 0 y corta.
+    const auto r = sim(";;^IN;\n^PA;\nV5.0;\nZ0.0,0.0,80.0;\nZ0.0,0.0,-40.0;\nZ400.0,0.0,-40.0;\nZ400.0,0.0,80.0;\n");
+    ASSERT_FALSE(r.empty());
+    EXPECT_NEAR(r.cuttingDistance(), 16.0, 1e-9);  // la bajada de 3 mm, 10 mm de corte y la subida de 3 mm
+    EXPECT_NEAR(r.boundsMin().z, -1.0, 1e-9);
+    EXPECT_NEAR(r.boundsMax().z, 2.0, 1e-9);
 }

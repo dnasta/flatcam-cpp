@@ -124,6 +124,7 @@ FlatCAM-cpp est un portage **complet** de FlatCAM 2024.4 (Python + PyQt5) en **C
 
 - Rejoue le G-code d'un job CNC **sans déplacer aucune machine** : lecture, pause, barre de progression et vitesse de 0,25x à 100x, avec la ligne en cours surlignée et les données en direct (X, Y, Z, avance, outil, broche).
 - **Vue plane** et **vue 3D** avec caméra orbitale (tourner, déplacer, zoomer, vues Dessus, Face, Côté et Isométrique, perspective ou orthogonale) ; l'outil est dessiné selon le job CNC (fraise en V, à bout plat, foret ou laser).
+- Simule aussi le G-code des **traceurs (`hpgl`) et de Roland (`Roland_MDX_20`)** : stylo levé et baissé, et les déplacements `Z x,y,z`.
 - **Matière enlevée** : la carte en 3D que l'outil coupe au fur et à mesure (rainures, perçages et contour traversant l'épaisseur).
 - Temps **estimé** avec accélération optionnelle ; la vue, la caméra et la matière sont enregistrées dans les préférences.
 

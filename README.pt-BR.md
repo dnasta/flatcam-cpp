@@ -124,6 +124,7 @@ O FlatCAM-cpp é um port **completo** do FlatCAM 2024.4 (Python + PyQt5) para **
 
 - Reproduz o G-code de um trabalho CNC **sem mover nenhuma máquina**: reproduzir, pausa, barra de progresso e velocidade de 0,25x a 100x, com a linha em curso destacada e os dados ao vivo (X, Y, Z, avanço, ferramenta, spindle).
 - **Vista plana** e **vista 3D** com câmera orbital (girar, deslocar, aproximar, vistas Superior, Frontal, Lateral e Isométrica, perspectiva ou ortogonal); a ferramenta é desenhada conforme o trabalho CNC (fresa em V, de ponta plana, broca ou laser).
+- Também simula o G-code de **plotters (`hpgl`) e Roland (`Roland_MDX_20`)**: caneta levantada e abaixada, e os movimentos `Z x,y,z`.
 - **Material cortado**: a placa em 3D que a ferramenta vai cortando (ranhuras, furos e o contorno atravessando a espessura).
 - Tempo **estimado** com aceleração opcional; vista, câmera e material são salvos nas preferências.
 

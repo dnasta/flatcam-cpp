@@ -207,10 +207,11 @@ void SimulatorTab::build() {
     thick->setToolTip(tr_("Thickness of the board"));
     thick->setFocusPolicy(Qt::ClickFocus);
     presetLay->addWidget(thick);
-    viewBar->addWidget(view3dBar_);
     viewBar->addStretch(1);
     view3dBar_->hide();
     leftBox->addLayout(viewBar);
+    // Las vistas rápidas en su propia fila: junto a "Vista plana / Vista 3D" los botones quedaban cortados ("uperic", "Fronta").
+    leftBox->addWidget(view3dBar_);
     auto* viewRow = new QHBoxLayout();
     stack_ = new QStackedWidget();
     canvas_ = new PlotCanvas();

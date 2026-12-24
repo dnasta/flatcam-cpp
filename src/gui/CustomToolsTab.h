@@ -82,6 +82,9 @@ public:
     QComboBox* processCombo() const { return process_; }
     /** @brief Combo de forma. @return El combo. */
     QComboBox* shapeCombo() const { return shape_; }
+    /// @brief Si hay cambios sin guardar, pregunta qué hacer con ellos.
+    /// @return Falso si el usuario cancela o no se pudo guardar (hay que quedarse donde se estaba).
+    bool confirmLeave();
 
 private:
     void build();
@@ -91,9 +94,6 @@ private:
     /// @brief Si el formulario cambió desde que se cargó la herramienta.
     /// @return Verdadero si hay cambios sin guardar.
     bool dirty() const;
-    /// @brief Si hay cambios sin guardar, pregunta qué hacer con ellos.
-    /// @return Falso si el usuario cancela o no se pudo guardar (hay que quedarse donde se estaba).
-    bool confirmLeave();
     QString translated(const std::string& problem) const;
 
     App* app_;

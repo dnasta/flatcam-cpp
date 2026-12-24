@@ -124,6 +124,7 @@ FlatCAM-cpp is a **complete** port of FlatCAM 2024.4 (Python + PyQt5) to **C++17
 
 - Plays the G-code of a CNC Job **without moving any machine**: play, pause, progress bar and speed from 0.25x to 100x, with the current line highlighted and live data (X, Y, Z, feed rate, tool, spindle).
 - **Flat view** and **3D view** with an orbital camera (rotate, pan, zoom, Top, Front, Side and Isometric views, perspective or orthographic); the tool is drawn according to the CNC Job (V-bit, flat end mill, drill or laser).
+- It also simulates the G-code of **plotters (`hpgl`) and Roland (`Roland_MDX_20`)**: pen up and down, and the `Z x,y,z` moves.
 - **Material being cut**: the board in 3D that the tool cuts as it goes (grooves, drills and the outline going through the thickness).
 - **Estimated** time with optional acceleration; view, camera and material are saved in Preferences.
 

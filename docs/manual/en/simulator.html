@@ -2,6 +2,7 @@
 <p>The <b>Simulator</b> plays the G-code of a CNC Job <b>without moving any machine</b>: you see how the job is travelled, which
 line of the code you are at and, in the 3D view, how the tool cuts the board. Use it to check a file before sending it to the
 machine.</p>
+<p><img src="images/simulador.png" width="760" alt="Simulator in the 3D view with the material"></p>
 <h2>How to open it</h2>
 <ul>
 <li>Select a CNC Job and press <b>[[Simulator]]</b> in its properties panel, or use <b>[[Simulate]]</b> in the Project menu (right
@@ -53,6 +54,8 @@ material underneath.</li>
 <li>The material is computed only with the 3D view visible and the box checked; if you uncheck [[Material]] only the path is
 drawn.</li>
 </ul>
+<h2>Plotters and Roland</h2>
+<p>Besides G-code, the simulator understands plotter code (<code>hpgl</code>: <code>PU</code>, <code>PD</code>, <code>PA</code>, <code>SP</code>) and Roland code (<code>Roland_MDX_20</code>: <code>V</code>, <code>Z x,y,z</code>, <code>!MC</code>), in units of 0.025 mm. In hpgl the line is drawn while the pen is down and there is no feed rate: the rapid speed is used. In Roland the speed is that of the last <code>V</code> command (mm/s).</p>
 <h2>Settings in Preferences</h2>
 <p>In <b>[[Edit]] -&gt; [[Preferences]] -&gt; General</b> there is a <b>Simulator</b> column with these fields:</p>
 <ul>
