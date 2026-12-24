@@ -1,5 +1,7 @@
 // La pestaña "Herramientas personalizadas" (AGENTS.md 15.5, paso 2): crear, editar, duplicar, borrar, importar y exportar.
 #include <gtest/gtest.h>
+#include <memory>
+#include <string>
 
 #include <QComboBox>
 #include <QDoubleSpinBox>

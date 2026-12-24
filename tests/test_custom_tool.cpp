@@ -1,8 +1,14 @@
 // Herramientas personalizadas (sección 15.5 de AGENTS.md): modelo, validación, biblioteca e importación/exportación JSON.
 #include <gtest/gtest.h>
 
+#include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <limits>
+#include <set>
+#include <sstream>
+#include <string>
 
 #include "cam/CustomTool.h"
 #include "io/ProjectFile.h"
@@ -400,8 +406,6 @@ TEST(GenericCustom, TheSimulatorCutsOnlyWhileTheToolIsOnAndUnderstandsAnyOnCode)
 
 // ---- Plasma de punta a punta: placa con contorno y agujeros, revisada línea por línea y simulada sobre el material
 
-#include <cmath>
-#include <sstream>
 #include "cam/MaterialRemoval.h"
 
 TEST(GenericCustomPlasma, WholeBoardFollowsTheTorchSafetyRulesAndCutsThroughOnlyAlongThePaths) {
@@ -472,10 +476,6 @@ TEST(GenericCustomPlasma, WholeBoardFollowsTheTorchSafetyRulesAndCutsThroughOnly
 
 // ---- Correcciones de la auditoría (ronda 50, núcleo)
 
-#include <chrono>
-#include <cmath>
-#include <limits>
-#include <set>
 
 TEST(CustomToolAudit, ValidationRejectsDangerousTools) {
     CustomTool t = ToolLibrary::templates()[4];
