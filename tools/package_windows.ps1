@@ -37,7 +37,7 @@ if (Test-Path $sw) { Copy-Item $sw $app }
 $vbin = Join-Path $Vcpkg "installed/$Triplet/bin"
 Get-ChildItem $vbin -Filter *.dll | Where-Object { $_.Name -notmatch '^(gtest|gmock)' } | Copy-Item -Destination $app
 
-# La biblioteca de scripts de Tcl (init.tcl) y sus módulos (tcl<mayor>, con msgcat).
+# La biblioteca de scripts de Tcl (init.tcl) y sus módulos (tcl<mayor>, con msgcat), si la Tcl no la trae embebida (Tcl 8.6).
 $init = Get-ChildItem (Join-Path $Vcpkg "installed/$Triplet") -Recurse -Filter init.tcl |
         Where-Object { $_.Directory.Name -match '^tcl\d+\.\d+$' } | Select-Object -First 1
 if ($init) {
@@ -47,7 +47,7 @@ if ($init) {
     $mods = Join-Path $tcldir.Parent.FullName $major
     if (Test-Path $mods) { Copy-Item -Recurse $mods (Join-Path $app $major) }
 } else {
-    Write-Warning "No encontré la biblioteca de scripts de Tcl: la consola Tcl no va a poder iniciar."
+    Write-Host "La biblioteca de scripts de Tcl va embebida en tcl90.dll (Tcl 9): no hace falta copiarla (lo comprueba FlatCAM.exe --tcl-check)."
 }
 Copy-Item (Join-Path $Root "LICENSE"), (Join-Path $Root "NOTICE") $app
 
