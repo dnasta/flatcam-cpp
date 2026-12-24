@@ -86,12 +86,11 @@ void CustomToolsTab::build() {
     toDb_->setObjectName("custom_tools_to_db");
     toDb_->setToolTip(tr_("Adds the selected tool to the Tools Database, so the Paint, NCC, Isolation, Cutout and Geometry panels can use it."));
     ll->addWidget(toDb_);
-    auto* row2 = new QHBoxLayout();
+    // Uno debajo del otro: en la columna angosta el texto de los dos juntos se corta (sobre todo en alemán y ruso).
     auto* imp = new QPushButton(tr_("Import tools..."));
     export_ = new QPushButton(tr_("Export tools..."));
-    row2->addWidget(imp);
-    row2->addWidget(export_);
-    ll->addLayout(row2);
+    ll->addWidget(imp);
+    ll->addWidget(export_);
     split->addWidget(left);
 
     // Derecha: el formulario con todos los parámetros.
@@ -197,7 +196,24 @@ void CustomToolsTab::build() {
     status_->setWordWrap(true);
     rl->addWidget(status_);
     split->addWidget(rightBox);
+    // La lista es angosta y el formulario ocupa el resto; las etiquetas van a la izquierda, pegadas a sus campos.
+    left->setMinimumWidth(220);
+    left->setMaximumWidth(340);
+    split->setStretchFactor(0, 0);
     split->setStretchFactor(1, 1);
+    split->setSizes({280, 900});
+    for (QGroupBox* g : form->findChildren<QGroupBox*>()) {
+        g->setMaximumWidth(760);
+        if (auto* f = qobject_cast<QFormLayout*>(g->layout())) {
+            f->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+            f->setFormAlignment(Qt::AlignLeft | Qt::AlignTop);
+            f->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+        }
+    }
+    for (auto& [key, sp] : num_) sp->setMaximumWidth(190);
+    passes_->setMaximumWidth(190);
+    process_->setMinimumWidth(260);
+    shape_->setMinimumWidth(260);
 
     connect(list_, &QListWidget::currentRowChanged, this, [this](int) { onSelection(); });
     connect(templates_, QOverload<int>::of(&QComboBox::activated), this, [this](int i) {
