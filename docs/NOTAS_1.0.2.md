@@ -18,7 +18,7 @@
 
 **Instalar:** Descargá el archivo de tu sistema en *Assets* (abajo): `.dmg` (macOS), `-setup.exe` o `.zip` (Windows), `.AppImage`, `.deb` o `.rpm` (Linux; hay versión x86_64 y ARM).
 
-Más información: [README en español](https://github.com/dnasta/flatcam-cpp/blob/main/README.md) · [Informar un problema](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Descargas](https://github.com/dnasta/flatcam-cpp/releases/tag/v1.0.2#:~:text=Assets)
+Más información: [README en español](https://github.com/dnasta/flatcam-cpp/blob/main/README.md) · [Informar un problema](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Descargas](#descargas)
 
 ---
 
@@ -38,7 +38,7 @@ Más información: [README en español](https://github.com/dnasta/flatcam-cpp/bl
 
 **Install:** Download the file for your system from *Assets* (below): `.dmg` (macOS), `-setup.exe` or `.zip` (Windows), `.AppImage`, `.deb` or `.rpm` (Linux; x86_64 and ARM versions).
 
-More: [README in English](https://github.com/dnasta/flatcam-cpp/blob/main/README.en.md) · [Report a problem](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Downloads](https://github.com/dnasta/flatcam-cpp/releases/tag/v1.0.2#:~:text=Assets)
+More: [README in English](https://github.com/dnasta/flatcam-cpp/blob/main/README.en.md) · [Report a problem](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Downloads](#descargas)
 
 ---
 
@@ -58,7 +58,7 @@ More: [README in English](https://github.com/dnasta/flatcam-cpp/blob/main/README
 
 **Installation:** Laden Sie unter *Assets* (unten) die Datei für Ihr System herunter: `.dmg` (macOS), `-setup.exe` oder `.zip` (Windows), `.AppImage`, `.deb` oder `.rpm` (Linux; x86_64 und ARM).
 
-Mehr: [README (Deutsch)](https://github.com/dnasta/flatcam-cpp/blob/main/README.de.md) · [Problem melden](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Downloads](https://github.com/dnasta/flatcam-cpp/releases/tag/v1.0.2#:~:text=Assets)
+Mehr: [README (Deutsch)](https://github.com/dnasta/flatcam-cpp/blob/main/README.de.md) · [Problem melden](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Downloads](#descargas)
 
 ---
 
@@ -78,7 +78,7 @@ Mehr: [README (Deutsch)](https://github.com/dnasta/flatcam-cpp/blob/main/README.
 
 **Installation:** Téléchargez le fichier de votre système dans *Assets* (ci-dessous) : `.dmg` (macOS), `-setup.exe` ou `.zip` (Windows), `.AppImage`, `.deb` ou `.rpm` (Linux ; versions x86_64 et ARM).
 
-Plus d’informations: [README (français)](https://github.com/dnasta/flatcam-cpp/blob/main/README.fr.md) · [Signaler un problème](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Téléchargements](https://github.com/dnasta/flatcam-cpp/releases/tag/v1.0.2#:~:text=Assets)
+Plus d’informations: [README (français)](https://github.com/dnasta/flatcam-cpp/blob/main/README.fr.md) · [Signaler un problème](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Téléchargements](#descargas)
 
 ---
 
@@ -98,7 +98,7 @@ Plus d’informations: [README (français)](https://github.com/dnasta/flatcam-cp
 
 **Installazione:** Scarica da *Assets* (qui sotto) il file per il tuo sistema: `.dmg` (macOS), `-setup.exe` o `.zip` (Windows), `.AppImage`, `.deb` o `.rpm` (Linux; versioni x86_64 e ARM).
 
-Maggiori informazioni: [README (italiano)](https://github.com/dnasta/flatcam-cpp/blob/main/README.it.md) · [Segnala un problema](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Download](https://github.com/dnasta/flatcam-cpp/releases/tag/v1.0.2#:~:text=Assets)
+Maggiori informazioni: [README (italiano)](https://github.com/dnasta/flatcam-cpp/blob/main/README.it.md) · [Segnala un problema](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Download](#descargas)
 
 ---
 
@@ -118,7 +118,7 @@ Maggiori informazioni: [README (italiano)](https://github.com/dnasta/flatcam-cpp
 
 **Instalação:** Baixe em *Assets* (abaixo) o arquivo do seu sistema: `.dmg` (macOS), `-setup.exe` ou `.zip` (Windows), `.AppImage`, `.deb` ou `.rpm` (Linux; versões x86_64 e ARM).
 
-Mais informações: [README em português](https://github.com/dnasta/flatcam-cpp/blob/main/README.pt-BR.md) · [Informar um problema](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Downloads](https://github.com/dnasta/flatcam-cpp/releases/tag/v1.0.2#:~:text=Assets)
+Mais informações: [README em português](https://github.com/dnasta/flatcam-cpp/blob/main/README.pt-BR.md) · [Informar um problema](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Downloads](#descargas)
 
 ---
 
@@ -138,7 +138,7 @@ Mais informações: [README em português](https://github.com/dnasta/flatcam-cpp
 
 **Instalare:** Descărcați din *Assets* (mai jos) fișierul pentru sistemul dvs.: `.dmg` (macOS), `-setup.exe` sau `.zip` (Windows), `.AppImage`, `.deb` sau `.rpm` (Linux; versiuni x86_64 și ARM).
 
-Mai multe informații: [README (română)](https://github.com/dnasta/flatcam-cpp/blob/main/README.ro.md) · [Raportează o problemă](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Descărcări](https://github.com/dnasta/flatcam-cpp/releases/tag/v1.0.2#:~:text=Assets)
+Mai multe informații: [README (română)](https://github.com/dnasta/flatcam-cpp/blob/main/README.ro.md) · [Raportează o problemă](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Descărcări](#descargas)
 
 ---
 
@@ -158,7 +158,7 @@ Mai multe informații: [README (română)](https://github.com/dnasta/flatcam-cpp
 
 **Установка:** Скачайте файл для вашей системы в разделе *Assets* (ниже): `.dmg` (macOS), `-setup.exe` или `.zip` (Windows), `.AppImage`, `.deb` или `.rpm` (Linux; версии x86_64 и ARM).
 
-Подробнее: [README (русский)](https://github.com/dnasta/flatcam-cpp/blob/main/README.ru.md) · [Сообщить о проблеме](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Загрузки](https://github.com/dnasta/flatcam-cpp/releases/tag/v1.0.2#:~:text=Assets)
+Подробнее: [README (русский)](https://github.com/dnasta/flatcam-cpp/blob/main/README.ru.md) · [Сообщить о проблеме](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ Загрузки](#descargas)
 
 ---
 
@@ -178,6 +178,9 @@ Mai multe informații: [README (română)](https://github.com/dnasta/flatcam-cpp
 
 **Kurulum:** Sisteminize uygun dosyayı *Assets* bölümünden (aşağıda) indirin: `.dmg` (macOS), `-setup.exe` veya `.zip` (Windows), `.AppImage`, `.deb` veya `.rpm` (Linux; x86_64 ve ARM sürümleri).
 
-Daha fazla bilgi: [README (Türkçe)](https://github.com/dnasta/flatcam-cpp/blob/main/README.tr.md) · [Sorun bildir](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ İndirmeler](https://github.com/dnasta/flatcam-cpp/releases/tag/v1.0.2#:~:text=Assets)
+Daha fazla bilgi: [README (Türkçe)](https://github.com/dnasta/flatcam-cpp/blob/main/README.tr.md) · [Sorun bildir](https://github.com/dnasta/flatcam-cpp/issues/new/choose) · [⬇ İndirmeler](#descargas)
 
 ---
+
+<a name="descargas"></a>
+# Descargas de instaladores
