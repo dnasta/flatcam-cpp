@@ -49,6 +49,7 @@
  */
 #pragma once
 
+#include "cam/CustomTool.h"
 #include "gui/PlotCanvas.h"
 
 #include <vector>
@@ -416,6 +417,19 @@ public:
     void closeSimulator();
     /** @brief La pestaña "Simulador" si está abierta. @return La pestaña o nula. */
     class SimulatorTab* simulatorTab() const;
+
+    /**
+     * @brief La biblioteca de herramientas personalizadas (`AGENTS.md` 15.5). Se lee de `custom_tools.json` en la carpeta de
+     * datos la primera vez que se pide.
+     * @return La biblioteca.
+     */
+    ToolLibrary& customTools();
+    /** @brief Escribe la biblioteca en `custom_tools.json` de la carpeta de datos. @return `true` si se escribió. */
+    bool saveCustomTools();
+    /** @brief Abre (o muestra) la pestaña "Herramientas personalizadas". @return La pestaña. */
+    class CustomToolsTab* openCustomTools();
+    /** @brief La pestaña "Herramientas personalizadas" si está abierta. @return La pestaña o nula. */
+    class CustomToolsTab* customToolsTab() const;
 
     /**
      * @brief Abre la pestaña "Base de datos de herramientas" (`on_tools_database`); si ya está abierta no hace nada.
@@ -863,6 +877,8 @@ private:
     /** @brief Crea las preferencias y conecta la pestaña, el menú y el rótulo de la barra de estado. */
     void setupPreferences();
     class Preferences* prefs_{nullptr};  ///< Preferencias.
+    ToolLibrary customTools_;            ///< Herramientas personalizadas.
+    bool customToolsLoaded_{false};      ///< Si ya se leyó `custom_tools.json`.
     QPointer<class ManualWindow> manual_;  ///< La ventana del manual del usuario.
     std::optional<bool> unitsAutoAnswer_;   ///< Respuesta automática al aviso de unidades (tests).
     class ExclusionAreasManager* excAreas_{nullptr};  ///< Áreas de exclusión.  ///< Carpeta de datos elegida (vacía: la de la aplicación).

@@ -1,0 +1,43 @@
+<!--title: Custom Tools-->
+<p><b>Custom Tools</b> lets you create your own tools and define <b>all their parameters</b>, including <b>what they do</b>: cut
+(mill, plasma, waterjet...), burn (laser, plasma...), draw (marker, pen...), engrave, dispense paste or glue, punch, or any other
+operation. The tools are kept in a <b>library</b> that you can export and import between computers.</p>
+<h2>How to open it</h2>
+<ul>
+<li>Use <b>[[Options]]</b> -&gt; <b>[[Custom Tools]]</b>. A tab with the same name opens; there is only one.</li>
+<li>On the left is the list of tools; on the right, the form with the parameters of the selected one.</li>
+</ul>
+<h2>Creating and editing tools</h2>
+<ul>
+<li>The <b>[[New from template]]</b> combo creates a tool from one of the templates (end mill, V-bit, drill, laser, plasma,
+waterjet and marker) or a blank one. Then edit its parameters and press <b>[[Save tool]]</b>.</li>
+<li><b>[[Revert]]</b> discards what you changed and loads the saved values. <b>[[Duplicate]]</b> and <b>[[Delete tool]]</b> work on
+the selected tool. Names are unique (without distinguishing upper and lower case): if you repeat one, it is not saved.</li>
+<li>All lengths are in <b>millimeters</b> and all feed rates in <b>mm/min</b>, whatever the units of the application.</li>
+<li>If a value is not valid (for example a diameter of zero or a travel Z below the cutting Z) the tool is not saved and the
+message below the form says why.</li>
+</ul>
+<h2>The parameters</h2>
+<ul>
+<li><b>[[Process]]</b>: what the tool does. A tool that <i>cuts</i>, <i>engraves</i> or <i>punches</i> removes material in the
+simulator; one that <i>burns</i> or <i>draws</i> only marks the surface with the width of its beam.</li>
+<li><b>[[Shape]]</b>: flat, round, V-bit, cone, drill or beam. The <b>[[Tip diameter]]</b> and <b>[[Tip angle]]</b> are only used by
+the V-bit and the cone. The simulator draws the tool with this shape.</li>
+<li><b>[[Diameter / cutting width]]</b> (the <i>kerf</i> for a beam), the feed rates (<b>[[Cutting feed rate]]</b>,
+<b>[[Plunge feed rate]]</b>, <b>[[Rapid feed rate]]</b>), <b>[[Spindle speed / power]]</b>, <b>[[Cutting Z]]</b>, <b>[[Travel Z]]</b>,
+<b>[[Depth per pass]]</b> and <b>[[Passes]]</b>.</li>
+<li><b>[[Pierce height]]</b> and <b>[[Pierce delay]]</b> (plasma and waterjet), <b>[[Lead in]]</b>, <b>[[Lead out]]</b> and
+<b>[[Kerf offset]]</b>.</li>
+<li><b>[[Turn-on code]]</b> and <b>[[Turn-off code]]</b>: the G-code lines that switch the tool on and off (for example
+<code>M3 S1000</code> and <code>M5</code>, a torch or a pump). Also <b>[[Notes]]</b>.</li>
+</ul>
+<h2>The library</h2>
+<ul>
+<li>The tools are saved automatically in <code>custom_tools.json</code>, in the data folder of the application, every time you
+create, save, duplicate, delete or import.</li>
+<li><b>[[Export tools...]]</b> writes all the tools to a JSON file and <b>[[Import tools...]]</b> reads one. When importing, a tool with
+the same identifier replaces the existing one, a tool whose name is already used by another is renamed and the invalid ones are
+skipped; the result is shown below the form.</li>
+</ul>
+<p>This is the first step: the tools are not yet used by the cutting and painting tools, the postprocessor or the project file;
+those connections come in the next versions.</p>

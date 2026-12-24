@@ -88,6 +88,8 @@ add_library(flatcam_gui STATIC
     sim/SimToolMesh.cpp
     sim/SimView3D.cpp
     sim/SimulatorTab.cpp
+    CustomToolsTab.cpp
+    AppCustomTools.cpp
     AppSimulator.cpp
     generated/GeoEditorUIBase.cpp
     generated/GeoPaintToolUIBase.cpp

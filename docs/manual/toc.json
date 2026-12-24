@@ -6,7 +6,7 @@
     {"id": "tut_cnc"}, {"id": "tut_laser"}, {"id": "tut_twosided"}
   ]},
   {"id": "objects", "children": [
-    {"id": "obj_gerber"}, {"id": "obj_excellon"}, {"id": "obj_geometry"}, {"id": "obj_cncjob"}, {"id": "simulator"},
+    {"id": "obj_gerber"}, {"id": "obj_excellon"}, {"id": "obj_geometry"}, {"id": "obj_cncjob"}, {"id": "simulator"}, {"id": "custom_tools"},
     {"id": "obj_script"}, {"id": "obj_document"}
   ]},
   {"id": "tools", "children": [

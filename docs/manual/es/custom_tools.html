@@ -1,0 +1,45 @@
+<!--title: Herramientas personalizadas-->
+<p>Las <b>Herramientas personalizadas</b> te dejan crear tus propias herramientas y definir <b>todos sus parámetros</b>, incluso
+<b>qué hacen</b>: cortar (fresa, plasma, chorro de agua...), quemar (láser, plasma...), dibujar (marcador, lápiz...), grabar,
+dosificar pasta o adhesivo, punzonar, o cualquier otra operación. Las herramientas quedan en una <b>biblioteca</b> que podés
+exportar e importar entre computadoras.</p>
+<h2>Cómo se abre</h2>
+<ul>
+<li>Usá <b>[[Options]]</b> -&gt; <b>[[Custom Tools]]</b>. Se abre una pestaña con el mismo nombre; solo hay una.</li>
+<li>A la izquierda está la lista de herramientas; a la derecha, el formulario con los parámetros de la elegida.</li>
+</ul>
+<h2>Crear y editar herramientas</h2>
+<ul>
+<li>El combo <b>[[New from template]]</b> crea una herramienta a partir de una plantilla (fresa, fresa en V, broca, láser, plasma,
+chorro de agua y marcador) o en blanco. Después editá sus parámetros y apretá <b>[[Save tool]]</b>.</li>
+<li><b>[[Revert]]</b> descarta lo que cambiaste y carga los valores guardados. <b>[[Duplicate]]</b> y <b>[[Delete tool]]</b> actúan sobre
+la herramienta elegida. Los nombres son únicos (sin distinguir mayúsculas): si repetís uno, no se guarda.</li>
+<li>Todas las longitudes van en <b>milímetros</b> y todos los avances en <b>mm/min</b>, sean cuales sean las unidades de la
+aplicación.</li>
+<li>Si un valor no es válido (por ejemplo un diámetro de cero o una Z de viaje por debajo de la Z de corte) la herramienta no se
+guarda y el mensaje debajo del formulario dice por qué.</li>
+</ul>
+<h2>Los parámetros</h2>
+<ul>
+<li><b>[[Process]]</b>: qué hace la herramienta. Una que <i>corta</i>, <i>graba</i> o <i>punzona</i> saca material en el simulador;
+una que <i>quema</i> o <i>dibuja</i> solo marca la superficie con el ancho de su haz.</li>
+<li><b>[[Shape]]</b>: plana, redonda, en V, cono, broca o haz. El <b>[[Tip diameter]]</b> y el <b>[[Tip angle]]</b> solo los usan la
+fresa en V y el cono. El simulador dibuja la herramienta con esta forma.</li>
+<li><b>[[Diameter / cutting width]]</b> (el <i>kerf</i> en un haz), los avances (<b>[[Cutting feed rate]]</b>,
+<b>[[Plunge feed rate]]</b>, <b>[[Rapid feed rate]]</b>), <b>[[Spindle speed / power]]</b>, <b>[[Cutting Z]]</b>, <b>[[Travel Z]]</b>,
+<b>[[Depth per pass]]</b> y <b>[[Passes]]</b>.</li>
+<li><b>[[Pierce height]]</b> y <b>[[Pierce delay]]</b> (plasma y chorro de agua), <b>[[Lead in]]</b>, <b>[[Lead out]]</b> y
+<b>[[Kerf offset]]</b>.</li>
+<li><b>[[Turn-on code]]</b> y <b>[[Turn-off code]]</b>: las líneas de código G que encienden y apagan la herramienta (por ejemplo
+<code>M3 S1000</code> y <code>M5</code>, una antorcha o una bomba). También <b>[[Notes]]</b>.</li>
+</ul>
+<h2>La biblioteca</h2>
+<ul>
+<li>Las herramientas se guardan solas en <code>custom_tools.json</code>, en la carpeta de datos de la aplicación, cada vez que
+creás, guardás, duplicás, borrás o importás.</li>
+<li><b>[[Export tools...]]</b> escribe todas las herramientas en un archivo JSON y <b>[[Import tools...]]</b> lee uno. Al importar, una
+herramienta con el mismo identificador reemplaza a la existente, una cuyo nombre ya usa otra se renombra y las inválidas se
+saltean; el resultado se muestra debajo del formulario.</li>
+</ul>
+<p>Este es el primer paso: las herramientas todavía no las usan las herramientas de corte y pintado, el postprocesador ni el
+archivo de proyecto; esas conexiones llegan en las próximas versiones.</p>

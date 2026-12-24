@@ -125,6 +125,12 @@ FlatCAM-cpp, FlatCAM 2024.4'ün (Python + PyQt5) **C++17**'ye **tam** bir portud
 - **Kesilen malzeme**: takımın ilerledikçe kestiği 3B kart (oluklar, delikler ve kalınlığı delip geçen kontur).
 - İsteğe bağlı ivmelenmeli **tahmini** süre; görünüm, kamera ve malzeme tercihlere kaydedilir.
 
+### Özel takımlar
+
+- Kendi takımlarınızı **tüm parametreleriyle** ve **ne yaptıklarıyla** oluşturun: kesme (freze, plazma, su jeti), yakma (lazer, plazma), çizme (işaretleyici, kalem), kazıma, dozajlama, zımbalama veya başka bir işlem.
+- Şekil (düz, yuvarlak, V, koni, matkap, ışın), ilerlemeler, mil veya güç, kesme ve hareket Z'si, geçişler, delme, giriş ve çıkışlar ile açma ve kapatma kodları.
+- Veri klasöründe şablonlu bir kütüphane ve bilgisayarlar arasında **JSON dışa ve içe aktarma** (Seçenekler → Özel takımlar). İlk adım: kesme panelleri ve son işlemci bunları henüz kullanmıyor.
+
 ### Düzenleyiciler
 
 - **Geometri** (sistem yazı tipleriyle yazılmış metinlerle), **Excellon**, **Gerber** ve **G-code**.

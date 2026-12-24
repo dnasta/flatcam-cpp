@@ -125,6 +125,12 @@ FlatCAM-cpp este un port **complet** al FlatCAM 2024.4 (Python + PyQt5) în **C+
 - **Materialul tăiat**: placa în 3D pe care scula o taie pe măsură ce avansează (canale, găuri și conturul care străpunge grosimea).
 - Timp **estimat** cu accelerare opțională; vederea, camera și materialul se salvează în preferințe.
 
+### Scule personalizate
+
+- Creează-ți propriile scule cu **toți parametrii** și **ce fac**: taie (freză, plasmă, jet de apă), ard (laser, plasmă), desenează (marker, creion), gravează, dozează, perforează sau orice altă operație.
+- Forma (plată, rotundă, în V, con, burghiu, fascicul), avansuri, ax sau putere, Z de tăiere și de deplasare, treceri, perforare, intrări și ieșiri, și codurile de pornire și oprire.
+- O bibliotecă în folderul de date, cu șabloane, și **export și import JSON** între calculatoare (Opțiuni → Scule personalizate). Primul pas: panourile de tăiere și postprocesorul nu le folosesc încă.
+
 ### Editoare
 
 - **Geometrie** (cu texte scrise cu fonturile sistemului), **Excellon**, **Gerber** și **G-code**.

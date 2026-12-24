@@ -1183,5 +1183,785 @@
   "ro": "Vedere izometrică ce încadrează tot traseul (camera din fabrică).",
   "ru": "Изометрический вид, охватывающий весь путь (камера по умолчанию).",
   "tr": "Tüm yolu çerçeveleyen izometrik görünüm (fabrika kamerası)."
+ },
+ "Custom Tools": {
+  "es": "Herramientas personalizadas",
+  "de": "Eigene Werkzeuge",
+  "fr": "Outils personnalisés",
+  "it": "Utensili personalizzati",
+  "pt_BR": "Ferramentas personalizadas",
+  "ro": "Scule personalizate",
+  "ru": "Пользовательские инструменты",
+  "tr": "Özel takımlar"
+ },
+ "Create tools with all their parameters: what they do (cut, burn, draw...), shape, feeds and codes.": {
+  "es": "Crea herramientas con todos sus parámetros: qué hacen (cortar, quemar, dibujar...), forma, avances y códigos.",
+  "de": "Erstellt Werkzeuge mit allen Parametern: was sie tun (schneiden, brennen, zeichnen...), Form, Vorschübe und Codes.",
+  "fr": "Crée des outils avec tous leurs paramètres : ce qu'ils font (couper, brûler, dessiner...), forme, avances et codes.",
+  "it": "Crea utensili con tutti i loro parametri: cosa fanno (tagliare, bruciare, disegnare...), forma, avanzamenti e codici.",
+  "pt_BR": "Cria ferramentas com todos os parâmetros: o que fazem (cortar, queimar, desenhar...), forma, avanços e códigos.",
+  "ro": "Creează scule cu toți parametrii: ce fac (taie, ard, desenează...), forma, avansurile și codurile.",
+  "ru": "Создаёт инструменты со всеми параметрами: что они делают (режут, жгут, рисуют...), форма, подачи и коды.",
+  "tr": "Takımları tüm parametreleriyle oluşturur: ne yaptıkları (keser, yakar, çizer...), şekil, ilerlemeler ve kodlar."
+ },
+ "Cuts (mill, plasma, waterjet...)": {
+  "es": "Corta (fresa, plasma, chorro de agua...)",
+  "de": "Schneidet (Fräser, Plasma, Wasserstrahl...)",
+  "fr": "Coupe (fraise, plasma, jet d'eau...)",
+  "it": "Taglia (fresa, plasma, getto d'acqua...)",
+  "pt_BR": "Corta (fresa, plasma, jato de água...)",
+  "ro": "Taie (freză, plasmă, jet de apă...)",
+  "ru": "Режет (фреза, плазма, гидроабразив...)",
+  "tr": "Keser (freze, plazma, su jeti...)"
+ },
+ "Burns (laser, plasma...)": {
+  "es": "Quema (láser, plasma...)",
+  "de": "Brennt (Laser, Plasma...)",
+  "fr": "Brûle (laser, plasma...)",
+  "it": "Brucia (laser, plasma...)",
+  "pt_BR": "Queima (laser, plasma...)",
+  "ro": "Arde (laser, plasmă...)",
+  "ru": "Жжёт (лазер, плазма...)",
+  "tr": "Yakar (lazer, plazma...)"
+ },
+ "Draws (marker, pen...)": {
+  "es": "Dibuja (marcador, lápiz...)",
+  "de": "Zeichnet (Marker, Stift...)",
+  "fr": "Dessine (marqueur, stylo...)",
+  "it": "Disegna (pennarello, penna...)",
+  "pt_BR": "Desenha (marcador, caneta...)",
+  "ro": "Desenează (marker, creion...)",
+  "ru": "Рисует (маркер, ручка...)",
+  "tr": "Çizer (işaretleyici, kalem...)"
+ },
+ "Engraves": {
+  "es": "Graba",
+  "de": "Graviert",
+  "fr": "Grave",
+  "it": "Incide",
+  "pt_BR": "Grava",
+  "ro": "Gravează",
+  "ru": "Гравирует",
+  "tr": "Kazır"
+ },
+ "Dispenses (paste, glue)": {
+  "es": "Dosifica (pasta, adhesivo)",
+  "de": "Dosiert (Paste, Kleber)",
+  "fr": "Dépose (pâte, colle)",
+  "it": "Eroga (pasta, colla)",
+  "pt_BR": "Dosa (pasta, cola)",
+  "ro": "Dozează (pastă, adeziv)",
+  "ru": "Дозирует (паста, клей)",
+  "tr": "Dozlar (pasta, yapıştırıcı)"
+ },
+ "Punches": {
+  "es": "Punzona",
+  "de": "Stanzt",
+  "fr": "Poinçonne",
+  "it": "Punzona",
+  "pt_BR": "Puncciona",
+  "ro": "Perforează",
+  "ru": "Пробивает",
+  "tr": "Zımbalar"
+ },
+ "Other operation": {
+  "es": "Otra operación",
+  "de": "Andere Operation",
+  "fr": "Autre opération",
+  "it": "Altra operazione",
+  "pt_BR": "Outra operação",
+  "ro": "Altă operație",
+  "ru": "Другая операция",
+  "tr": "Diğer işlem"
+ },
+ "Flat end": {
+  "es": "Punta plana",
+  "de": "Flache Spitze",
+  "fr": "Bout plat",
+  "it": "Punta piatta",
+  "pt_BR": "Ponta plana",
+  "ro": "Vârf plat",
+  "ru": "Плоский торец",
+  "tr": "Düz uç"
+ },
+ "Round (ball) end": {
+  "es": "Punta redonda (bola)",
+  "de": "Runde Spitze (Kugel)",
+  "fr": "Bout rond (boule)",
+  "it": "Punta tonda (sfera)",
+  "pt_BR": "Ponta redonda (esfera)",
+  "ro": "Vârf rotund (bilă)",
+  "ru": "Круглый торец (шар)",
+  "tr": "Yuvarlak uç (top)"
+ },
+ "V-bit": {
+  "es": "Fresa en V",
+  "de": "V-Fräser",
+  "fr": "Fraise en V",
+  "it": "Fresa a V",
+  "pt_BR": "Fresa em V",
+  "ro": "Freză în V",
+  "ru": "V-образная фреза",
+  "tr": "V freze"
+ },
+ "Cone": {
+  "es": "Cono",
+  "de": "Kegel",
+  "fr": "Cône",
+  "it": "Cono",
+  "pt_BR": "Cone",
+  "ro": "Con",
+  "ru": "Конус",
+  "tr": "Koni"
+ },
+ "Drill": {
+  "es": "Broca",
+  "de": "Bohrer",
+  "fr": "Foret",
+  "it": "Punta da trapano",
+  "pt_BR": "Broca",
+  "ro": "Burghiu",
+  "ru": "Сверло",
+  "tr": "Matkap"
+ },
+ "Beam (laser, plasma, water, pen)": {
+  "es": "Haz (láser, plasma, agua, lápiz)",
+  "de": "Strahl (Laser, Plasma, Wasser, Stift)",
+  "fr": "Faisceau (laser, plasma, eau, stylo)",
+  "it": "Fascio (laser, plasma, acqua, penna)",
+  "pt_BR": "Feixe (laser, plasma, água, caneta)",
+  "ro": "Fascicul (laser, plasmă, apă, creion)",
+  "ru": "Луч (лазер, плазма, вода, ручка)",
+  "tr": "Işın (lazer, plazma, su, kalem)"
+ },
+ "New from template": {
+  "es": "Nueva desde plantilla",
+  "de": "Neu aus Vorlage",
+  "fr": "Nouveau depuis un modèle",
+  "it": "Nuovo da modello",
+  "pt_BR": "Nova a partir de modelo",
+  "ro": "Nou dintr-un șablon",
+  "ru": "Новый из шаблона",
+  "tr": "Şablondan yeni"
+ },
+ "Create a new tool starting from a template.": {
+  "es": "Crea una herramienta nueva a partir de una plantilla.",
+  "de": "Erstellt ein neues Werkzeug aus einer Vorlage.",
+  "fr": "Crée un nouvel outil à partir d'un modèle.",
+  "it": "Crea un nuovo utensile partendo da un modello.",
+  "pt_BR": "Cria uma nova ferramenta a partir de um modelo.",
+  "ro": "Creează o sculă nouă pornind de la un șablon.",
+  "ru": "Создаёт новый инструмент из шаблона.",
+  "tr": "Şablondan yeni bir takım oluşturur."
+ },
+ "Blank tool": {
+  "es": "Herramienta en blanco",
+  "de": "Leeres Werkzeug",
+  "fr": "Outil vierge",
+  "it": "Utensile vuoto",
+  "pt_BR": "Ferramenta em branco",
+  "ro": "Sculă goală",
+  "ru": "Пустой инструмент",
+  "tr": "Boş takım"
+ },
+ "New tool": {
+  "es": "Herramienta nueva",
+  "de": "Neues Werkzeug",
+  "fr": "Nouvel outil",
+  "it": "Nuovo utensile",
+  "pt_BR": "Nova ferramenta",
+  "ro": "Sculă nouă",
+  "ru": "Новый инструмент",
+  "tr": "Yeni takım"
+ },
+ "Duplicate": {
+  "es": "Duplicar",
+  "de": "Duplizieren",
+  "fr": "Dupliquer",
+  "it": "Duplica",
+  "pt_BR": "Duplicar",
+  "ro": "Duplică",
+  "ru": "Дублировать",
+  "tr": "Çoğalt"
+ },
+ "Delete tool": {
+  "es": "Borrar herramienta",
+  "de": "Werkzeug löschen",
+  "fr": "Supprimer l'outil",
+  "it": "Elimina utensile",
+  "pt_BR": "Excluir ferramenta",
+  "ro": "Șterge scula",
+  "ru": "Удалить инструмент",
+  "tr": "Takımı sil"
+ },
+ "Delete the selected tool from the library?": {
+  "es": "¿Borrar la herramienta elegida de la biblioteca?",
+  "de": "Das ausgewählte Werkzeug aus der Bibliothek löschen?",
+  "fr": "Supprimer l'outil sélectionné de la bibliothèque ?",
+  "it": "Eliminare l'utensile selezionato dalla libreria?",
+  "pt_BR": "Excluir a ferramenta selecionada da biblioteca?",
+  "ro": "Ștergi scula selectată din bibliotecă?",
+  "ru": "Удалить выбранный инструмент из библиотеки?",
+  "tr": "Seçili takım kütüphaneden silinsin mi?"
+ },
+ "Import tools...": {
+  "es": "Importar herramientas...",
+  "de": "Werkzeuge importieren...",
+  "fr": "Importer des outils...",
+  "it": "Importa utensili...",
+  "pt_BR": "Importar ferramentas...",
+  "ro": "Importă scule...",
+  "ru": "Импорт инструментов...",
+  "tr": "Takımları içe aktar..."
+ },
+ "Export tools...": {
+  "es": "Exportar herramientas...",
+  "de": "Werkzeuge exportieren...",
+  "fr": "Exporter des outils...",
+  "it": "Esporta utensili...",
+  "pt_BR": "Exportar ferramentas...",
+  "ro": "Exportă scule...",
+  "ru": "Экспорт инструментов...",
+  "tr": "Takımları dışa aktar..."
+ },
+ "Process": {
+  "es": "Proceso",
+  "de": "Prozess",
+  "fr": "Procédé",
+  "it": "Processo",
+  "pt_BR": "Processo",
+  "ro": "Proces",
+  "ru": "Процесс",
+  "tr": "İşlem"
+ },
+ "Technology": {
+  "es": "Tecnología",
+  "de": "Technologie",
+  "fr": "Technologie",
+  "it": "Tecnologia",
+  "pt_BR": "Tecnologia",
+  "ro": "Tehnologie",
+  "ru": "Технология",
+  "tr": "Teknoloji"
+ },
+ "Diameter / cutting width": {
+  "es": "Diámetro / ancho de corte",
+  "de": "Durchmesser / Schnittbreite",
+  "fr": "Diamètre / largeur de coupe",
+  "it": "Diametro / larghezza di taglio",
+  "pt_BR": "Diâmetro / largura de corte",
+  "ro": "Diametru / lățime de tăiere",
+  "ru": "Диаметр / ширина реза",
+  "tr": "Çap / kesme genişliği"
+ },
+ "Tip diameter": {
+  "es": "Diámetro de la punta",
+  "de": "Spitzendurchmesser",
+  "fr": "Diamètre de la pointe",
+  "it": "Diametro della punta",
+  "pt_BR": "Diâmetro da ponta",
+  "ro": "Diametrul vârfului",
+  "ru": "Диаметр кончика",
+  "tr": "Uç çapı"
+ },
+ "Tip angle": {
+  "es": "Ángulo de la punta",
+  "de": "Spitzenwinkel",
+  "fr": "Angle de la pointe",
+  "it": "Angolo della punta",
+  "pt_BR": "Ângulo da ponta",
+  "ro": "Unghiul vârfului",
+  "ru": "Угол при вершине",
+  "tr": "Uç açısı"
+ },
+ "Motion": {
+  "es": "Movimiento",
+  "de": "Bewegung",
+  "fr": "Mouvement",
+  "it": "Movimento",
+  "pt_BR": "Movimento",
+  "ro": "Mișcare",
+  "ru": "Движение",
+  "tr": "Hareket"
+ },
+ "Cutting feed rate": {
+  "es": "Avance de corte",
+  "de": "Schnittvorschub",
+  "fr": "Avance de coupe",
+  "it": "Avanzamento di taglio",
+  "pt_BR": "Avanço de corte",
+  "ro": "Avans de tăiere",
+  "ru": "Подача резания",
+  "tr": "Kesme ilerlemesi"
+ },
+ "Plunge feed rate": {
+  "es": "Avance de bajada",
+  "de": "Eintauchvorschub",
+  "fr": "Avance de plongée",
+  "it": "Avanzamento di discesa",
+  "pt_BR": "Avanço de mergulho",
+  "ro": "Avans de pătrundere",
+  "ru": "Подача врезания",
+  "tr": "Dalma ilerlemesi"
+ },
+ "Rapid feed rate": {
+  "es": "Avance de rápidos",
+  "de": "Eilgangvorschub",
+  "fr": "Avance rapide",
+  "it": "Avanzamento rapido",
+  "pt_BR": "Avanço rápido",
+  "ro": "Avans rapid",
+  "ru": "Подача холостых",
+  "tr": "Hızlı ilerleme"
+ },
+ "Spindle speed / power": {
+  "es": "Velocidad del husillo / potencia",
+  "de": "Spindeldrehzahl / Leistung",
+  "fr": "Vitesse de broche / puissance",
+  "it": "Velocità mandrino / potenza",
+  "pt_BR": "Rotação do spindle / potência",
+  "ro": "Turația axului / puterea",
+  "ru": "Обороты шпинделя / мощность",
+  "tr": "Mil hızı / güç"
+ },
+ "Cutting Z": {
+  "es": "Z de corte",
+  "de": "Schnitt-Z",
+  "fr": "Z de coupe",
+  "it": "Z di taglio",
+  "pt_BR": "Z de corte",
+  "ro": "Z de tăiere",
+  "ru": "Z резания",
+  "tr": "Kesme Z"
+ },
+ "Depth per pass": {
+  "es": "Profundidad por pasada",
+  "de": "Tiefe pro Durchgang",
+  "fr": "Profondeur par passe",
+  "it": "Profondità per passata",
+  "pt_BR": "Profundidade por passada",
+  "ro": "Adâncime pe trecere",
+  "ru": "Глубина за проход",
+  "tr": "Geçiş başına derinlik"
+ },
+ "Pierce and leads": {
+  "es": "Perforación y entradas",
+  "de": "Einstechen und Anfahrwege",
+  "fr": "Perçage et amorces",
+  "it": "Foratura e attacchi",
+  "pt_BR": "Perfuração e entradas",
+  "ro": "Perforare și intrări",
+  "ru": "Прожиг и заходы",
+  "tr": "Delme ve giriş/çıkışlar"
+ },
+ "Pierce height": {
+  "es": "Altura de perforación",
+  "de": "Einstechhöhe",
+  "fr": "Hauteur de perçage",
+  "it": "Altezza di foratura",
+  "pt_BR": "Altura de perfuração",
+  "ro": "Înălțime de perforare",
+  "ru": "Высота прожига",
+  "tr": "Delme yüksekliği"
+ },
+ "Pierce delay": {
+  "es": "Espera de perforación",
+  "de": "Einstechverzögerung",
+  "fr": "Temporisation de perçage",
+  "it": "Attesa di foratura",
+  "pt_BR": "Espera de perfuração",
+  "ro": "Întârziere la perforare",
+  "ru": "Задержка прожига",
+  "tr": "Delme beklemesi"
+ },
+ "Lead in": {
+  "es": "Entrada al corte",
+  "de": "Anfahrweg",
+  "fr": "Amorce d'entrée",
+  "it": "Attacco",
+  "pt_BR": "Entrada do corte",
+  "ro": "Intrare în tăiere",
+  "ru": "Заход",
+  "tr": "Giriş"
+ },
+ "Lead out": {
+  "es": "Salida del corte",
+  "de": "Abfahrweg",
+  "fr": "Amorce de sortie",
+  "it": "Uscita",
+  "pt_BR": "Saída do corte",
+  "ro": "Ieșire din tăiere",
+  "ru": "Выход",
+  "tr": "Çıkış"
+ },
+ "Kerf offset": {
+  "es": "Compensación del ancho de corte",
+  "de": "Schnittfugenkorrektur",
+  "fr": "Compensation de la saignée",
+  "it": "Compensazione del kerf",
+  "pt_BR": "Compensação da largura de corte",
+  "ro": "Compensarea lățimii de tăiere",
+  "ru": "Компенсация ширины реза",
+  "tr": "Kesme genişliği telafisi"
+ },
+ "Codes": {
+  "es": "Códigos",
+  "de": "Codes",
+  "fr": "Codes",
+  "it": "Codici",
+  "pt_BR": "Códigos",
+  "ro": "Coduri",
+  "ru": "Коды",
+  "tr": "Kodlar"
+ },
+ "Turn-on code": {
+  "es": "Código de encendido",
+  "de": "Einschaltcode",
+  "fr": "Code d'allumage",
+  "it": "Codice di accensione",
+  "pt_BR": "Código de ligar",
+  "ro": "Cod de pornire",
+  "ru": "Код включения",
+  "tr": "Açma kodu"
+ },
+ "Turn-off code": {
+  "es": "Código de apagado",
+  "de": "Ausschaltcode",
+  "fr": "Code d'arrêt",
+  "it": "Codice di spegnimento",
+  "pt_BR": "Código de desligar",
+  "ro": "Cod de oprire",
+  "ru": "Код выключения",
+  "tr": "Kapatma kodu"
+ },
+ "Notes": {
+  "es": "Notas",
+  "de": "Notizen",
+  "fr": "Notes",
+  "it": "Note",
+  "pt_BR": "Notas",
+  "ro": "Note",
+  "ru": "Заметки",
+  "tr": "Notlar"
+ },
+ "Revert": {
+  "es": "Deshacer cambios",
+  "de": "Zurücksetzen",
+  "fr": "Annuler les modifications",
+  "it": "Annulla modifiche",
+  "pt_BR": "Desfazer alterações",
+  "ro": "Anulează modificările",
+  "ru": "Отменить изменения",
+  "tr": "Değişiklikleri geri al"
+ },
+ "Save tool": {
+  "es": "Guardar herramienta",
+  "de": "Werkzeug speichern",
+  "fr": "Enregistrer l'outil",
+  "it": "Salva utensile",
+  "pt_BR": "Salvar ferramenta",
+  "ro": "Salvează scula",
+  "ru": "Сохранить инструмент",
+  "tr": "Takımı kaydet"
+ },
+ "Tool saved.": {
+  "es": "Herramienta guardada.",
+  "de": "Werkzeug gespeichert.",
+  "fr": "Outil enregistré.",
+  "it": "Utensile salvato.",
+  "pt_BR": "Ferramenta salva.",
+  "ro": "Sculă salvată.",
+  "ru": "Инструмент сохранён.",
+  "tr": "Takım kaydedildi."
+ },
+ "Tool deleted.": {
+  "es": "Herramienta borrada.",
+  "de": "Werkzeug gelöscht.",
+  "fr": "Outil supprimé.",
+  "it": "Utensile eliminato.",
+  "pt_BR": "Ferramenta excluída.",
+  "ro": "Sculă ștearsă.",
+  "ru": "Инструмент удалён.",
+  "tr": "Takım silindi."
+ },
+ "Tool created. Edit its parameters and press Save tool.": {
+  "es": "Herramienta creada. Editá sus parámetros y apretá Guardar herramienta.",
+  "de": "Werkzeug erstellt. Parameter bearbeiten und Werkzeug speichern drücken.",
+  "fr": "Outil créé. Modifiez ses paramètres et appuyez sur Enregistrer l'outil.",
+  "it": "Utensile creato. Modifica i parametri e premi Salva utensile.",
+  "pt_BR": "Ferramenta criada. Edite os parâmetros e pressione Salvar ferramenta.",
+  "ro": "Sculă creată. Editează parametrii și apasă Salvează scula.",
+  "ru": "Инструмент создан. Измените параметры и нажмите «Сохранить инструмент».",
+  "tr": "Takım oluşturuldu. Parametrelerini düzenleyin ve Takımı kaydet'e basın."
+ },
+ "Tools exported.": {
+  "es": "Herramientas exportadas.",
+  "de": "Werkzeuge exportiert.",
+  "fr": "Outils exportés.",
+  "it": "Utensili esportati.",
+  "pt_BR": "Ferramentas exportadas.",
+  "ro": "Scule exportate.",
+  "ru": "Инструменты экспортированы.",
+  "tr": "Takımlar dışa aktarıldı."
+ },
+ "Imported tools: %1 added, %2 updated, %3 renamed, %4 skipped.": {
+  "es": "Herramientas importadas: %1 agregadas, %2 actualizadas, %3 renombradas, %4 salteadas.",
+  "de": "Importierte Werkzeuge: %1 hinzugefügt, %2 aktualisiert, %3 umbenannt, %4 übersprungen.",
+  "fr": "Outils importés : %1 ajoutés, %2 mis à jour, %3 renommés, %4 ignorés.",
+  "it": "Utensili importati: %1 aggiunti, %2 aggiornati, %3 rinominati, %4 saltati.",
+  "pt_BR": "Ferramentas importadas: %1 adicionadas, %2 atualizadas, %3 renomeadas, %4 ignoradas.",
+  "ro": "Scule importate: %1 adăugate, %2 actualizate, %3 redenumite, %4 omise.",
+  "ru": "Импортировано инструментов: добавлено %1, обновлено %2, переименовано %3, пропущено %4.",
+  "tr": "İçe aktarılan takımlar: %1 eklendi, %2 güncellendi, %3 yeniden adlandırıldı, %4 atlandı."
+ },
+ "The tool library could not be read.": {
+  "es": "No se pudo leer la biblioteca de herramientas.",
+  "de": "Die Werkzeugbibliothek konnte nicht gelesen werden.",
+  "fr": "La bibliothèque d'outils n'a pas pu être lue.",
+  "it": "Impossibile leggere la libreria di utensili.",
+  "pt_BR": "Não foi possível ler a biblioteca de ferramentas.",
+  "ro": "Biblioteca de scule nu a putut fi citită.",
+  "ru": "Не удалось прочитать библиотеку инструментов.",
+  "tr": "Takım kütüphanesi okunamadı."
+ },
+ "The tool library could not be saved.": {
+  "es": "No se pudo guardar la biblioteca de herramientas.",
+  "de": "Die Werkzeugbibliothek konnte nicht gespeichert werden.",
+  "fr": "La bibliothèque d'outils n'a pas pu être enregistrée.",
+  "it": "Impossibile salvare la libreria di utensili.",
+  "pt_BR": "Não foi possível salvar a biblioteca de ferramentas.",
+  "ro": "Biblioteca de scule nu a putut fi salvată.",
+  "ru": "Не удалось сохранить библиотеку инструментов.",
+  "tr": "Takım kütüphanesi kaydedilemedi."
+ },
+ "The tool needs a name.": {
+  "es": "La herramienta necesita un nombre.",
+  "de": "Das Werkzeug braucht einen Namen.",
+  "fr": "L'outil a besoin d'un nom.",
+  "it": "L'utensile ha bisogno di un nome.",
+  "pt_BR": "A ferramenta precisa de um nome.",
+  "ro": "Scula are nevoie de un nume.",
+  "ru": "Инструменту нужно имя.",
+  "tr": "Takımın bir adı olmalı."
+ },
+ "A value is not a number.": {
+  "es": "Un valor no es un número.",
+  "de": "Ein Wert ist keine Zahl.",
+  "fr": "Une valeur n'est pas un nombre.",
+  "it": "Un valore non è un numero.",
+  "pt_BR": "Um valor não é um número.",
+  "ro": "O valoare nu este un număr.",
+  "ru": "Значение не является числом.",
+  "tr": "Bir değer sayı değil."
+ },
+ "The diameter or cutting width must be greater than zero.": {
+  "es": "El diámetro o ancho de corte debe ser mayor que cero.",
+  "de": "Durchmesser oder Schnittbreite muss größer als null sein.",
+  "fr": "Le diamètre ou la largeur de coupe doit être supérieur à zéro.",
+  "it": "Il diametro o la larghezza di taglio deve essere maggiore di zero.",
+  "pt_BR": "O diâmetro ou a largura de corte deve ser maior que zero.",
+  "ro": "Diametrul sau lățimea de tăiere trebuie să fie mai mare decât zero.",
+  "ru": "Диаметр или ширина реза должны быть больше нуля.",
+  "tr": "Çap veya kesme genişliği sıfırdan büyük olmalı."
+ },
+ "The tip diameter must be between zero and the diameter.": {
+  "es": "El diámetro de la punta debe estar entre cero y el diámetro.",
+  "de": "Der Spitzendurchmesser muss zwischen null und dem Durchmesser liegen.",
+  "fr": "Le diamètre de la pointe doit être compris entre zéro et le diamètre.",
+  "it": "Il diametro della punta deve essere tra zero e il diametro.",
+  "pt_BR": "O diâmetro da ponta deve estar entre zero e o diâmetro.",
+  "ro": "Diametrul vârfului trebuie să fie între zero și diametru.",
+  "ru": "Диаметр кончика должен быть между нулём и диаметром.",
+  "tr": "Uç çapı sıfır ile çap arasında olmalı."
+ },
+ "The tip angle must be between 0 and 180 degrees.": {
+  "es": "El ángulo de la punta debe estar entre 0 y 180 grados.",
+  "de": "Der Spitzenwinkel muss zwischen 0 und 180 Grad liegen.",
+  "fr": "L'angle de la pointe doit être compris entre 0 et 180 degrés.",
+  "it": "L'angolo della punta deve essere tra 0 e 180 gradi.",
+  "pt_BR": "O ângulo da ponta deve estar entre 0 e 180 graus.",
+  "ro": "Unghiul vârfului trebuie să fie între 0 și 180 de grade.",
+  "ru": "Угол при вершине должен быть от 0 до 180 градусов.",
+  "tr": "Uç açısı 0 ile 180 derece arasında olmalı."
+ },
+ "The feed rates cannot be negative.": {
+  "es": "Los avances no pueden ser negativos.",
+  "de": "Die Vorschübe dürfen nicht negativ sein.",
+  "fr": "Les avances ne peuvent pas être négatives.",
+  "it": "Gli avanzamenti non possono essere negativi.",
+  "pt_BR": "Os avanços não podem ser negativos.",
+  "ro": "Avansurile nu pot fi negative.",
+  "ru": "Подачи не могут быть отрицательными.",
+  "tr": "İlerlemeler negatif olamaz."
+ },
+ "The spindle speed or power cannot be negative.": {
+  "es": "La velocidad del husillo o la potencia no puede ser negativa.",
+  "de": "Spindeldrehzahl oder Leistung darf nicht negativ sein.",
+  "fr": "La vitesse de broche ou la puissance ne peut pas être négative.",
+  "it": "La velocità del mandrino o la potenza non può essere negativa.",
+  "pt_BR": "A rotação do spindle ou a potência não pode ser negativa.",
+  "ro": "Turația axului sau puterea nu poate fi negativă.",
+  "ru": "Обороты шпинделя или мощность не могут быть отрицательными.",
+  "tr": "Mil hızı veya güç negatif olamaz."
+ },
+ "The depth per pass cannot be negative.": {
+  "es": "La profundidad por pasada no puede ser negativa.",
+  "de": "Die Tiefe pro Durchgang darf nicht negativ sein.",
+  "fr": "La profondeur par passe ne peut pas être négative.",
+  "it": "La profondità per passata non può essere negativa.",
+  "pt_BR": "A profundidade por passada não pode ser negativa.",
+  "ro": "Adâncimea pe trecere nu poate fi negativă.",
+  "ru": "Глубина за проход не может быть отрицательной.",
+  "tr": "Geçiş başına derinlik negatif olamaz."
+ },
+ "The number of passes must be between 1 and 1000.": {
+  "es": "La cantidad de pasadas debe estar entre 1 y 1000.",
+  "de": "Die Anzahl der Durchgänge muss zwischen 1 und 1000 liegen.",
+  "fr": "Le nombre de passes doit être compris entre 1 et 1000.",
+  "it": "Il numero di passate deve essere tra 1 e 1000.",
+  "pt_BR": "O número de passadas deve estar entre 1 e 1000.",
+  "ro": "Numărul de treceri trebuie să fie între 1 și 1000.",
+  "ru": "Количество проходов должно быть от 1 до 1000.",
+  "tr": "Geçiş sayısı 1 ile 1000 arasında olmalı."
+ },
+ "The pierce height and delay cannot be negative.": {
+  "es": "La altura y la espera de perforación no pueden ser negativas.",
+  "de": "Einstechhöhe und -verzögerung dürfen nicht negativ sein.",
+  "fr": "La hauteur et la temporisation de perçage ne peuvent pas être négatives.",
+  "it": "L'altezza e l'attesa di foratura non possono essere negative.",
+  "pt_BR": "A altura e a espera de perfuração não podem ser negativas.",
+  "ro": "Înălțimea și întârzierea la perforare nu pot fi negative.",
+  "ru": "Высота и задержка прожига не могут быть отрицательными.",
+  "tr": "Delme yüksekliği ve beklemesi negatif olamaz."
+ },
+ "The lead in and lead out cannot be negative.": {
+  "es": "La entrada y la salida del corte no pueden ser negativas.",
+  "de": "Anfahr- und Abfahrweg dürfen nicht negativ sein.",
+  "fr": "Les amorces d'entrée et de sortie ne peuvent pas être négatives.",
+  "it": "Attacco e uscita non possono essere negativi.",
+  "pt_BR": "A entrada e a saída do corte não podem ser negativas.",
+  "ro": "Intrarea și ieșirea din tăiere nu pot fi negative.",
+  "ru": "Заход и выход не могут быть отрицательными.",
+  "tr": "Giriş ve çıkış negatif olamaz."
+ },
+ "The travel Z must not be below the cutting Z.": {
+  "es": "La Z de viaje no puede estar por debajo de la Z de corte.",
+  "de": "Das Fahr-Z darf nicht unter dem Schnitt-Z liegen.",
+  "fr": "Le Z de déplacement ne doit pas être sous le Z de coupe.",
+  "it": "La Z di spostamento non deve essere sotto la Z di taglio.",
+  "pt_BR": "A Z de viagem não pode ficar abaixo da Z de corte.",
+  "ro": "Z-ul de deplasare nu trebuie să fie sub Z-ul de tăiere.",
+  "ru": "Z перемещения не должен быть ниже Z резания.",
+  "tr": "Hareket Z'si kesme Z'sinin altında olmamalı."
+ },
+ "Another tool already has that name.": {
+  "es": "Otra herramienta ya tiene ese nombre.",
+  "de": "Ein anderes Werkzeug hat bereits diesen Namen.",
+  "fr": "Un autre outil porte déjà ce nom.",
+  "it": "Un altro utensile ha già questo nome.",
+  "pt_BR": "Outra ferramenta já tem esse nome.",
+  "ro": "O altă sculă are deja acest nume.",
+  "ru": "Другой инструмент уже имеет это имя.",
+  "tr": "Başka bir takım zaten bu ada sahip."
+ },
+ "The tool is not in the library.": {
+  "es": "La herramienta no está en la biblioteca.",
+  "de": "Das Werkzeug ist nicht in der Bibliothek.",
+  "fr": "L'outil n'est pas dans la bibliothèque.",
+  "it": "L'utensile non è nella libreria.",
+  "pt_BR": "A ferramenta não está na biblioteca.",
+  "ro": "Scula nu este în bibliotecă.",
+  "ru": "Инструмента нет в библиотеке.",
+  "tr": "Takım kütüphanede değil."
+ },
+ "This is not a FlatCAM-cpp tool library.": {
+  "es": "Esto no es una biblioteca de herramientas de FlatCAM-cpp.",
+  "de": "Dies ist keine FlatCAM-cpp-Werkzeugbibliothek.",
+  "fr": "Ceci n'est pas une bibliothèque d'outils FlatCAM-cpp.",
+  "it": "Questa non è una libreria di utensili di FlatCAM-cpp.",
+  "pt_BR": "Esta não é uma biblioteca de ferramentas do FlatCAM-cpp.",
+  "ro": "Aceasta nu este o bibliotecă de scule FlatCAM-cpp.",
+  "ru": "Это не библиотека инструментов FlatCAM-cpp.",
+  "tr": "Bu bir FlatCAM-cpp takım kütüphanesi değil."
+ },
+ "This tool library was written by a newer version.": {
+  "es": "Esta biblioteca de herramientas la escribió una versión más nueva.",
+  "de": "Diese Werkzeugbibliothek wurde von einer neueren Version geschrieben.",
+  "fr": "Cette bibliothèque d'outils a été écrite par une version plus récente.",
+  "it": "Questa libreria di utensili è stata scritta da una versione più recente.",
+  "pt_BR": "Esta biblioteca de ferramentas foi escrita por uma versão mais nova.",
+  "ro": "Această bibliotecă de scule a fost scrisă de o versiune mai nouă.",
+  "ru": "Эта библиотека инструментов создана более новой версией.",
+  "tr": "Bu takım kütüphanesi daha yeni bir sürümle yazılmış."
+ },
+ "The tool library has no list of tools.": {
+  "es": "La biblioteca de herramientas no tiene lista de herramientas.",
+  "de": "Die Werkzeugbibliothek enthält keine Werkzeugliste.",
+  "fr": "La bibliothèque d'outils ne contient pas de liste d'outils.",
+  "it": "La libreria di utensili non contiene un elenco di utensili.",
+  "pt_BR": "A biblioteca de ferramentas não tem lista de ferramentas.",
+  "ro": "Biblioteca de scule nu are listă de scule.",
+  "ru": "В библиотеке инструментов нет списка инструментов.",
+  "tr": "Takım kütüphanesinde takım listesi yok."
+ },
+ "A tool must be a JSON object.": {
+  "es": "Una herramienta debe ser un objeto JSON.",
+  "de": "Ein Werkzeug muss ein JSON-Objekt sein.",
+  "fr": "Un outil doit être un objet JSON.",
+  "it": "Un utensile deve essere un oggetto JSON.",
+  "pt_BR": "Uma ferramenta deve ser um objeto JSON.",
+  "ro": "O sculă trebuie să fie un obiect JSON.",
+  "ru": "Инструмент должен быть объектом JSON.",
+  "tr": "Bir takım JSON nesnesi olmalı."
+ },
+ "Cannot read ": {
+  "es": "No se puede leer ",
+  "de": "Kann nicht gelesen werden: ",
+  "fr": "Lecture impossible : ",
+  "it": "Impossibile leggere ",
+  "pt_BR": "Não foi possível ler ",
+  "ro": "Nu se poate citi ",
+  "ru": "Не удалось прочитать ",
+  "tr": "Okunamıyor: "
+ },
+ "Cannot write ": {
+  "es": "No se puede escribir ",
+  "de": "Kann nicht geschrieben werden: ",
+  "fr": "Écriture impossible : ",
+  "it": "Impossibile scrivere ",
+  "pt_BR": "Não foi possível escrever ",
+  "ro": "Nu se poate scrie ",
+  "ru": "Не удалось записать ",
+  "tr": "Yazılamıyor: "
+ },
+ "The file is not valid JSON: ": {
+  "es": "El archivo no es un JSON válido: ",
+  "de": "Die Datei ist kein gültiges JSON: ",
+  "fr": "Le fichier n'est pas un JSON valide : ",
+  "it": "Il file non è un JSON valido: ",
+  "pt_BR": "O arquivo não é um JSON válido: ",
+  "ro": "Fișierul nu este un JSON valid: ",
+  "ru": "Файл не является корректным JSON: ",
+  "tr": "Dosya geçerli bir JSON değil: "
+ },
+ "Unknown process: ": {
+  "es": "Proceso desconocido: ",
+  "de": "Unbekannter Prozess: ",
+  "fr": "Procédé inconnu : ",
+  "it": "Processo sconosciuto: ",
+  "pt_BR": "Processo desconhecido: ",
+  "ro": "Proces necunoscut: ",
+  "ru": "Неизвестный процесс: ",
+  "tr": "Bilinmeyen işlem: "
+ },
+ "Unknown shape: ": {
+  "es": "Forma desconocida: ",
+  "de": "Unbekannte Form: ",
+  "fr": "Forme inconnue : ",
+  "it": "Forma sconosciuta: ",
+  "pt_BR": "Forma desconhecida: ",
+  "ro": "Formă necunoscută: ",
+  "ru": "Неизвестная форма: ",
+  "tr": "Bilinmeyen şekil: "
  }
 }

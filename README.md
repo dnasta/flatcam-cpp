@@ -125,6 +125,12 @@ FlatCAM-cpp es un port **completo** de FlatCAM 2024.4 (Python + PyQt5) a **C++17
 - **Material que se corta**: la plaqueta en 3D que la herramienta va cortando (ranuras, taladros y el contorno atravesando el espesor).
 - Tiempo **estimado** con aceleración opcional; vista, cámara y material se guardan en Preferencias.
 
+### Herramientas personalizadas
+
+- Creá tus propias herramientas con **todos sus parámetros** y **qué hacen**: cortar (fresa, plasma, chorro de agua), quemar (láser, plasma), dibujar (marcador, lápiz), grabar, dosificar, punzonar u otra operación.
+- Forma (plana, redonda, en V, cono, broca, haz), avances, husillo o potencia, Z de corte y de viaje, pasadas, perforación, entradas y salidas, y los códigos de encendido y apagado.
+- Biblioteca guardada en la carpeta de datos, con plantillas, y **exportación e importación en JSON** entre computadoras (Opciones → Herramientas personalizadas). Primer paso: todavía no las usan los paneles de corte ni el postprocesador.
+
 ### Editores
 
 - **Geometría** (con textos escritos con las fuentes del sistema), **Excellon**, **Gerber** y **G-code**.

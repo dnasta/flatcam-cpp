@@ -294,6 +294,16 @@ void App::closeToolsDatabase() {
 
 void App::connectSignals() {
     connect(ui_->menuoptions_tools_db, &QAction::triggered, this, [this] { openToolsDatabase(); });
+    {  // Opciones -> Herramientas personalizadas (agregado del port, justo debajo de la base de herramientas).
+        auto* a = new QAction(QIcon(QString::fromUtf8(":/images/database32.png")), tr_("Custom Tools"), this);
+        a->setObjectName("menuoptions_custom_tools");
+        a->setToolTip(tr_("Create tools with all their parameters: what they do (cut, burn, draw...), shape, feeds and codes."));
+        const QList<QAction*> acts = ui_->menuoptions->actions();
+        const int at = acts.indexOf(ui_->menuoptions_tools_db);
+        if (at >= 0 && at + 1 < acts.size()) ui_->menuoptions->insertAction(acts[at + 1], a);
+        else ui_->menuoptions->addAction(a);
+        connect(a, &QAction::triggered, this, [this] { openCustomTools(); });
+    }
     for (QAction* a : {ui_->menufileopenproject, ui_->file_open_btn})
         connect(a, &QAction::triggered, this, [this] { onFileOpenProject(); });
     for (QAction* a : {ui_->menufilesaveproject, ui_->file_save_btn})
