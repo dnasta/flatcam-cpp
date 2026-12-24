@@ -285,6 +285,10 @@ void CustomToolsTab::refresh() {
     loadForm(cur);
 }
 
+void CustomToolsTab::refreshIfClean() {
+    if (!dirty()) refresh();
+}
+
 bool CustomToolsTab::dirty() const {
     return !currentId_.empty() && ProjectFile::dump(formTool().toJson(), false) != loadedDump_;
 }

@@ -52,7 +52,7 @@ CustomToolsTab* App::customToolsTab() const {
 CustomToolsTab* App::openCustomTools() {
     FCDetachableTab2* area = ui_->plot_tab_area;
     if (CustomToolsTab* t = customToolsTab()) {
-        t->refresh();
+        t->refreshIfClean();  // con ediciones sin guardar solo se trae al frente
         area->setCurrentWidget(t);
         return t;
     }

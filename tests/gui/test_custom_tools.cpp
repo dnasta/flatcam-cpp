@@ -406,3 +406,14 @@ TEST(GuiCustomToolsAudit, UnsavedPromptCoversNewDuplicateImportAndKeepsTheListIn
     ASSERT_TRUE(tab->selectTool(b));
     EXPECT_EQ(asked, before);
 }
+
+TEST(GuiCustomToolsAudit, ReopeningTheTabKeepsUnsavedEdits) {
+    App app;
+    app.customTools().clear();
+    CustomToolsTab* tab = app.openCustomTools();
+    tab->newTool(0);
+    auto* d = qobject_cast<QDoubleSpinBox*>(tab->field("diameter"));
+    d->setValue(5.5);
+    EXPECT_EQ(app.openCustomTools(), tab);
+    EXPECT_NEAR(qobject_cast<QDoubleSpinBox*>(tab->field("diameter"))->value(), 5.5, 1e-9);
+}
