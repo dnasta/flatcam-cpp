@@ -52,9 +52,18 @@ TEST(CustomTool, ProcessDecidesWhatTheSimulatorDrawsAndWhetherItRemovesMaterial)
     t.geometry = ToolGeometry::Beam;
     EXPECT_EQ(t.simShape().kind, SimToolKind::Laser);
     EXPECT_TRUE(t.removesMaterial());
+    EXPECT_TRUE(t.simShape().through);  // plasma o agua: atraviesa el espesor
+    EXPECT_LT(t.simShape().markDepth, 0.0);
+    t.process = ToolProcess::Burn;
+    t.geometry = ToolGeometry::Beam;
+    EXPECT_FALSE(t.simShape().through);  // el láser solo marca
+    t.process = ToolProcess::Draw;
+    EXPECT_DOUBLE_EQ(t.simShape().markDepth, 0.01);  // un marcador deja apenas una traza
     t.process = ToolProcess::Paste;
     t.geometry = ToolGeometry::Round;
     EXPECT_FALSE(t.removesMaterial());
+    EXPECT_EQ(t.simShape().kind, SimToolKind::Laser);  // no corta aunque sea redonda
+    EXPECT_DOUBLE_EQ(t.simShape().markDepth, 0.0);
 }
 
 TEST(CustomTool, ValidationCatchesBadValues) {

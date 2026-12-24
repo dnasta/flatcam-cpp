@@ -97,6 +97,36 @@ TEST(MaterialRemoval, LaserBurnsOnlyAThinLayer) {
     EXPECT_EQ(m.throughCells(), 0u);
 }
 
+TEST(MaterialRemoval, BeamEffectDependsOnTheProcessOfTheTool) {
+    // Plasma o chorro de agua (corta con un haz): atraviesa todo el espesor.
+    MaterialMap a;
+    a.init(-1, -1, 11, 1);
+    SimToolShape beam;
+    beam.kind = SimToolKind::Laser;
+    beam.diameter = 0.5;
+    beam.through = true;
+    a.applyCut({0, 0, 0}, {10, 0, 0}, beam, 0.07);
+    EXPECT_LT(a.heightAt(5, 0), -1.0);
+    EXPECT_GT(a.throughCells(), 0u);
+    // Marcador: una traza apenas visible, mucho menos que la quemadura del láser.
+    MaterialMap b;
+    b.init(-1, -1, 11, 1);
+    SimToolShape pen = beam;
+    pen.through = false;
+    pen.markDepth = 0.01;
+    b.applyCut({0, 0, 0}, {10, 0, 0}, pen, 0.07);
+    EXPECT_NEAR(b.heightAt(5, 0), -0.01, 1e-6);
+    EXPECT_EQ(b.throughCells(), 0u);
+    // Dosificar u otra operación que no saca material: no cambia nada.
+    MaterialMap c;
+    c.init(-1, -1, 11, 1);
+    SimToolShape paste = pen;
+    paste.markDepth = 0.0;
+    c.applyCut({0, 0, 0}, {10, 0, 0}, paste, 0.07);
+    EXPECT_EQ(c.heightAt(5, 0), 0.0);
+    EXPECT_EQ(c.touchedCells(), 0u);
+}
+
 TEST(MaterialRemoval, DirtyRectangleCoversWhatChanged) {
     MaterialMap m;
     m.init(0, 0, 20, 20);

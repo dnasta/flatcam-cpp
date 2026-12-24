@@ -19,6 +19,8 @@ struct SimToolShape {
     SimToolKind kind{SimToolKind::Flat};  ///< Clase.
     double diameter{1.0};                 ///< Diámetro mayor (en el láser, el ancho del haz), en mm.
     double tipDiameter{0.1};              ///< Diámetro de la punta de una fresa en V, en mm.
+    double markDepth{-1.0};               ///< Láser: profundidad de la marca en mm; negativa usa la de los ajustes del material; 0 no marca.
+    bool through{false};                  ///< Láser o haz que corta todo el espesor (plasma, chorro de agua).
     double tipAngle{30.0};                ///< Ángulo de la punta de una fresa en V, en grados.
 };
 

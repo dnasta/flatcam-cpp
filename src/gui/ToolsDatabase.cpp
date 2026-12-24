@@ -176,6 +176,10 @@ JsonValue ToolsDatabase::fromCustomTool(const JsonValue& db, const JsonValue& de
     data.set("vtipdia", real(tool.tipDiameter));
     data.set("vtipangle", JsonValue::real(tool.tipAngle));
     data.set("custom_tool_id", JsonValue::string(tool.id));
+    data.set("tool_on_code", JsonValue::string(tool.onCode));
+    data.set("tool_off_code", JsonValue::string(tool.offCode));
+    data.set("pierce_height", real(tool.pierceHeight));
+    data.set("pierce_delay", JsonValue::real(tool.pierceDelay));
     t.set("data", data);
     return t;
 }
@@ -235,6 +239,11 @@ void ToolsDatabase::applyTo(const JsonValue& tool, ClearingTool& t, const std::s
         else if (key == "toolchangez") d.toolchangeZ = num(v);
         else if (key == "extracut") d.extracut = v.toBool();
         else if (key == "extracut_length") d.extracutLength = num(v);
+        else if (key == "custom_tool_id" && v.isString()) d.customToolId = v.text();
+        else if (key == "tool_on_code" && v.isString()) d.toolOnCode = v.text();
+        else if (key == "tool_off_code" && v.isString()) d.toolOffCode = v.text();
+        else if (key == "pierce_height") d.pierceHeight = num(v);
+        else if (key == "pierce_delay") d.pierceDelay = num(v);
         else if (key == "vtipdia") t.geo.vtipDia = num(v);
         else if (key == "vtipangle") t.geo.vtipAngle = num(v);
         else if (key == "ppname_g" && v.isString()) t.geo.ppname = str();

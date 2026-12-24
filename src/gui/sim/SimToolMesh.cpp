@@ -29,8 +29,17 @@ Tip tipOf(const SimToolShape& s) {
 
 }  // namespace
 
-SimToolShape toolShapeFor(const CncToolRow* row, bool drilling, bool laser) {
+SimToolShape toolShapeFor(const CncToolRow* row, bool drilling, bool laser, const CustomTool* custom) {
     SimToolShape s;
+    if (custom) {
+        s = custom->simShape();
+        if (row && row->dia > 0.0) s.diameter = row->dia;
+        if (s.kind == SimToolKind::VBit) {
+            if (row && row->data.find("vtipdia")) s.tipDiameter = row->data["vtipdia"].toDouble(s.tipDiameter);
+            if (row && row->data.find("vtipangle")) s.tipAngle = row->data["vtipangle"].toDouble(s.tipAngle);
+        }
+        return s;
+    }
     if (row && row->dia > 0.0) s.diameter = row->dia;
     if (laser) {
         s.kind = SimToolKind::Laser;

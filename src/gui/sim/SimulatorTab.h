@@ -72,6 +72,8 @@ public:
     void setView3D(bool on);
     /** @brief La forma de la herramienta `T` del CNC Job que se simula. @param tool Número. @return La forma. */
     SimToolShape toolShape(int tool) const;
+    /** @brief La herramienta personalizada de la herramienta @p tool del trabajo (por su `custom_tool_id`). @param tool Número. @return La herramienta o nula. */
+    const CustomTool* customToolFor(int tool) const;
     /** @brief Si se muestra el material que se corta en la vista 3D. @return `true` si sí. */
     bool materialShown() const { return showMaterial_; }
     /** @brief Muestra u oculta el material (casilla "Material"). @param on `true`: se ve. */

@@ -174,6 +174,12 @@ struct GeometryToolSettings {
     double tolerance{0.0};                 ///< Si es mayor que 0 se simplifica cada línea con esa tolerancia.
     double segX{0.0};                      ///< Largo máximo de los tramos en X al segmentar (`segx`); 0 no segmenta.
     double segY{0.0};                      ///< Largo máximo de los tramos en Y al segmentar (`segy`); 0 no segmenta.
+    // ---- Herramienta personalizada (agregado del port, AGENTS.md 15.5; las usa el postprocesador `Generic_Custom`).
+    std::string customToolId;              ///< Identificador de la herramienta personalizada de la que viene (`custom_tool_id`); vacío si no.
+    std::string toolOnCode;                ///< Código que enciende la herramienta (`tool_on_code`).
+    std::string toolOffCode;               ///< Código que la apaga (`tool_off_code`).
+    double pierceHeight{0.0};              ///< Altura de perforación (`pierce_height`); 0 no perfora.
+    double pierceDelay{0.0};               ///< Espera tras encender, en segundos (`pierce_delay`).
 };
 
 /**

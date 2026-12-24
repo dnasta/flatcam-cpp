@@ -94,7 +94,7 @@ void MaterialMap::applyCut(const SimPoint3& a, const SimPoint3& b, const SimTool
             if (d > R) continue;
             double zc;
             if (laser) {
-                zc = -laserDepth;
+                zc = tool.through ? -thickness_ : -(tool.markDepth >= 0.0 ? tool.markDepth : laserDepth);
             } else {
                 const double h = toolProfileHeight(tool, std::min(d, toolCutRadius(tool)));
                 // Una bajada o subida vertical corta con el punto más bajo; en un tramo inclinado, con el de su posición.

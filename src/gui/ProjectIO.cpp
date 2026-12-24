@@ -161,6 +161,11 @@ GeometryTool geometryToolFrom(const JsonValue& t) {
     if (data.find("toolchangexy")) s.toolchangeXY = pairOf(data["toolchangexy"]);
     s.extracut = data["extracut"].toBool(s.extracut);
     s.extracutLength = data["extracut_length"].toDouble(s.extracutLength);
+    if (data["custom_tool_id"].isString()) s.customToolId = data["custom_tool_id"].text();
+    if (data["tool_on_code"].isString()) s.toolOnCode = data["tool_on_code"].text();
+    if (data["tool_off_code"].isString()) s.toolOffCode = data["tool_off_code"].text();
+    s.pierceHeight = data["pierce_height"].toDouble(s.pierceHeight);
+    s.pierceDelay = data["pierce_delay"].toDouble(s.pierceDelay);
     g.vtipDia = data["vtipdia"].toDouble(g.vtipDia);
     g.vtipAngle = data["vtipangle"].toDouble(g.vtipAngle);
     g.ppname = str(data["ppname_g"], "default");

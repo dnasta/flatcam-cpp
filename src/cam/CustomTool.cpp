@@ -97,8 +97,16 @@ SimToolShape CustomTool::simShape() const {
     s.tipDiameter = tipDiameter;
     s.tipAngle = tipAngle;
     // Un haz o una marca no tienen cuerpo: se dibujan como el láser (marcan la superficie con su ancho).
-    if (process == ToolProcess::Burn || process == ToolProcess::Draw || geometry == ToolGeometry::Beam) {
+    //  - corta con un haz (plasma, chorro de agua): atraviesa todo el espesor;
+    //  - quema (láser): la marca de siempre;
+    //  - dibuja (marcador, lápiz): una traza apenas visible;
+    //  - dosifica u otra operación sin sacar material: solo se ve pasar la herramienta (no marca).
+    if (process == ToolProcess::Burn || process == ToolProcess::Draw || process == ToolProcess::Paste ||
+        process == ToolProcess::Other || geometry == ToolGeometry::Beam) {
         s.kind = SimToolKind::Laser;
+        if (process == ToolProcess::Cut && geometry == ToolGeometry::Beam) s.through = true;
+        else if (process == ToolProcess::Draw) s.markDepth = 0.01;
+        else if (process == ToolProcess::Paste || process == ToolProcess::Other) s.markDepth = 0.0;
         return s;
     }
     switch (geometry) {
@@ -308,7 +316,7 @@ JsonValue ToolLibrary::toJson(const std::vector<std::string>& ids) const {
 
 std::string ToolLibrary::toText(const std::vector<std::string>& ids) const { return ProjectFile::dump(toJson(ids)); }
 
-std::optional<ToolImportReport> ToolLibrary::importJson(const JsonValue& doc, std::string& error) {
+std::optional<ToolImportReport> ToolLibrary::importJson(const JsonValue& doc, std::string& error, bool onlyMissing) {
     if (!doc.isObject() || str(doc, "format") != "flatcam-cpp-tools") {
         error = "This is not a FlatCAM-cpp tool library.";
         return std::nullopt;
@@ -343,6 +351,11 @@ std::optional<ToolImportReport> ToolLibrary::importJson(const JsonValue& doc, st
         bool replaced = false;
         for (CustomTool& cur : tools_) {
             if (cur.id != t->id) continue;
+            if (onlyMissing) {  // un proyecto no pisa la herramienta que el usuario ya tiene
+                ++rep.skipped;
+                replaced = true;
+                break;
+            }
             // Mismo identificador: se reemplaza (si el nombre nuevo choca con otra, se renombra).
             const std::string n = uniqueName(t->name, t->id);
             if (n != trim(t->name)) ++rep.renamed;

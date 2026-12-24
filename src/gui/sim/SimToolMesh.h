@@ -9,6 +9,7 @@
 
 #include <vector>
 
+#include "cam/CustomTool.h"
 #include "cam/SimTool.h"
 #include "gui/objects/CNCJobObject.h"
 
@@ -22,9 +23,11 @@ using flatcam::SimToolShape;
  * @param row La herramienta del trabajo (`tooltype`, diámetro, `vtipdia` y `vtipangle` de su `data`); nula: una por defecto.
  * @param drilling Si el trabajo es de taladrado.
  * @param laser Si el postprocesador es de láser.
+ * @param custom La herramienta personalizada de la que viene (`custom_tool_id`); si está, el proceso y la forma salen de ella
+ *        (con el diámetro del trabajo).
  * @return La forma.
  */
-SimToolShape toolShapeFor(const CncToolRow* row, bool drilling, bool laser);
+SimToolShape toolShapeFor(const CncToolRow* row, bool drilling, bool laser, const CustomTool* custom = nullptr);
 
 /**
  * @brief Largo de la parte que se dibuja de la herramienta (la punta y su vástago).

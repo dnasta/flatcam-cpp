@@ -48,9 +48,27 @@ GeometryTool defaultGeometryTool() {
     return t;
 }
 
+namespace {
+bool g_projectWritesCustomTools = true;
+const char* const kCustomToolKeys[] = {"custom_tool_id", "tool_on_code", "tool_off_code", "pierce_height", "pierce_delay"};
+}  // namespace
+
+void setProjectWritesCustomTools(bool on) { g_projectWritesCustomTools = on; }
+bool projectWritesCustomTools() { return g_projectWritesCustomTools; }
+
 JsonValue geometryToolDataJson(const GeometryTool& t, JsonValue base) {
     if (!base.isObject()) base = JsonValue::object();
     const GeometryToolSettings& d = t.data;
+    // Las claves de las herramientas personalizadas son del port: con "Guardar compatible con el original" no se escriben.
+    if (!g_projectWritesCustomTools) {
+        JsonValue clean = JsonValue::object();
+        for (const auto& [k, v] : base.members()) {
+            bool own = false;
+            for (const char* ck : kCustomToolKeys) own = own || k == ck;
+            if (!own) clean.set(k, v);
+        }
+        base = clean;
+    }
     auto pair = [](const std::optional<std::array<double, 2>>& p) {
         if (!p) return JsonValue();
         JsonValue a = JsonValue::array();
@@ -58,6 +76,13 @@ JsonValue geometryToolDataJson(const GeometryTool& t, JsonValue base) {
         a.push(JsonValue::real((*p)[1]));
         return a;
     };
+    if (g_projectWritesCustomTools && !d.customToolId.empty()) {
+        base.set("custom_tool_id", JsonValue::string(d.customToolId));
+        base.set("tool_on_code", JsonValue::string(d.toolOnCode));
+        base.set("tool_off_code", JsonValue::string(d.toolOffCode));
+        base.set("pierce_height", JsonValue::real(d.pierceHeight));
+        base.set("pierce_delay", JsonValue::real(d.pierceDelay));
+    }
     base.set("cutz", JsonValue::real(d.cutZ));
     base.set("multidepth", JsonValue::boolean(d.multidepth));
     base.set("depthperpass", JsonValue::real(d.depthPerPass));
@@ -391,7 +416,7 @@ void scaleGeometryToolUnits(GeometryTool& t, double factor, int decimals) {
     t.offsetValue *= factor;
     GeometryToolSettings& d = t.data;
     for (double* v : {&d.cutZ, &d.depthPerPass, &d.travelZ, &d.feedrate, &d.feedrateZ, &d.feedrateRapid, &d.endZ,
-                      &d.toolchangeZ})
+                      &d.toolchangeZ, &d.pierceHeight})
         *v *= factor;
     if (reproduceOriginalBugs()) return;  // el original deja estas en las unidades anteriores
     if (d.startZ) *d.startZ *= factor;

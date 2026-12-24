@@ -13,6 +13,12 @@
 #include "gui/MainGUI.h"
 #include "gui/ToolsDBTab.h"
 #include "gui/ToolsDatabase.h"
+#include "gui/Preferences.h"
+#include "gui/sim/SimToolMesh.h"
+#include "gui/objects/GeometryObject.h"
+#include "gui/objects/ObjectCollection.h"
+#include "gui/tools/ClearingTools.h"
+#include "io/ProjectFile.h"
 
 using namespace flatcam;
 using namespace flatcam::gui;
@@ -164,4 +170,90 @@ TEST(GuiCustomTools, AddToTheToolsDatabaseConvertsTheParameters) {
     QString e;
     ASSERT_TRUE(ToolsDatabase::load(ToolsDatabase::fileName(app.dataPath()), onDisk, e));
     EXPECT_NE(onDisk.find(std::to_string(all.members().size())), nullptr);
+}
+
+namespace {
+GeometryObject* addGeometryWithCustomTool(App& app, const std::string& id, const char* name) {
+    const CustomTool* t = app.customTools().findById(id);
+    JsonValue entry = ToolsDatabase::fromCustomTool(JsonValue::object(), app.defaults(), *t, 5, 1.0);
+    ClearingTool ct;
+    ct.geo = defaultGeometryTool();
+    ToolsDatabase::applyTo(entry, ct);
+    auto geo = std::make_unique<GeometryObject>(name);
+    geo->tools()[1] = ct.geo;
+    return static_cast<GeometryObject*>(app.addObject(std::move(geo), false));
+}
+}  // namespace
+
+TEST(GuiCustomTools, PanelsCarryTheCustomToolDataAndTheProjectKeepsIt) {
+    App app;
+    app.customTools().clear();
+    CustomTool plasma = ToolLibrary::templates()[4];
+    std::string err;
+    const std::string id = app.customTools().add(plasma, err);
+    ASSERT_FALSE(id.empty());
+    GeometryObject* g = addGeometryWithCustomTool(app, id, "plasma_geo");
+    const GeometryToolSettings& d = g->tools().at(1).data;
+    EXPECT_EQ(d.customToolId, id);
+    EXPECT_EQ(d.toolOnCode, plasma.onCode);
+    EXPECT_EQ(d.toolOffCode, plasma.offCode);
+    EXPECT_DOUBLE_EQ(d.pierceHeight, plasma.pierceHeight);
+    EXPECT_DOUBLE_EQ(d.pierceDelay, plasma.pierceDelay);
+    EXPECT_DOUBLE_EQ(d.feedrate, plasma.feedCut);
+
+    QTemporaryDir dir;
+    const QString path = dir.filePath("p.FlatPrj");
+    app.preferences()->set("global_project_compat", JsonValue::boolean(false));
+    ASSERT_TRUE(app.saveProject(path));
+    // Se abre en una aplicación con la biblioteca vacía: la herramienta del proyecto vuelve a la biblioteca.
+    app.customTools().clear();
+    ASSERT_TRUE(app.openProject(path));
+    ASSERT_NE(app.customTools().findById(id), nullptr);
+    EXPECT_EQ(app.customTools().findById(id)->name, plasma.name);
+    auto* back = dynamic_cast<GeometryObject*>(app.collection()->byName("plasma_geo"));
+    ASSERT_NE(back, nullptr);
+    EXPECT_EQ(back->tools().at(1).data.customToolId, id);
+    EXPECT_DOUBLE_EQ(back->tools().at(1).data.pierceHeight, plasma.pierceHeight);
+    // Una herramienta que el usuario ya tiene no se pisa con la del proyecto.
+    CustomTool mine = *app.customTools().findById(id);
+    mine.diameter = 7.5;
+    ASSERT_TRUE(app.customTools().update(mine, err));
+    ASSERT_TRUE(app.openProject(path));
+    EXPECT_DOUBLE_EQ(app.customTools().findById(id)->diameter, 7.5);
+
+    // Con "Guardar compatible con el original" no se escribe nada de esto.
+    app.preferences()->set("global_project_compat", JsonValue::boolean(true));
+    const QString path2 = dir.filePath("compat.FlatPrj");
+    ASSERT_TRUE(app.saveProject(path2));
+    QFile f(path2);
+    ASSERT_TRUE(f.open(QIODevice::ReadOnly));
+    JsonValue root;
+    std::string perr;
+    ASSERT_TRUE(ProjectFile::read(path2.toStdString(), root, perr)) << perr;
+    EXPECT_EQ(root.find("custom_tools"), nullptr);
+    const std::string text = ProjectFile::dump(root, false);
+    EXPECT_EQ(text.find("custom_tool_id"), std::string::npos);
+    EXPECT_EQ(text.find("pierce_height"), std::string::npos);
+    EXPECT_NE(text.find("plasma_geo"), std::string::npos);
+}
+
+TEST(GuiCustomTools, SimulatorUsesTheProcessOfTheCustomToolOfTheJob) {
+    // La forma sale de la herramienta personalizada (por su custom_tool_id), con el diámetro del trabajo.
+    CustomTool plasma = ToolLibrary::templates()[4];
+    CncToolRow row;
+    row.tool = 1;
+    row.dia = 2.0;
+    row.toolType = "C1";
+    const SimToolShape s = toolShapeFor(&row, false, false, &plasma);
+    EXPECT_EQ(s.kind, SimToolKind::Laser);
+    EXPECT_TRUE(s.through);
+    EXPECT_DOUBLE_EQ(s.diameter, 2.0);
+    const SimToolShape plain = toolShapeFor(&row, false, false, nullptr);
+    EXPECT_EQ(plain.kind, SimToolKind::Flat);
+    CustomTool vbit = ToolLibrary::templates()[1];
+    row.data = JsonValue::object();
+    row.data.set("vtipangle", JsonValue::real(45.0));
+    const SimToolShape v = toolShapeFor(&row, false, false, &vbit);
+    EXPECT_EQ(v.kind, SimToolKind::VBit);
+    EXPECT_DOUBLE_EQ(v.tipAngle, 45.0);  // lo del trabajo manda sobre la plantilla
 }

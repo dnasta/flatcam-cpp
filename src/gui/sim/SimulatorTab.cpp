@@ -457,7 +457,8 @@ void SimulatorTab::onTime(double t) {
                             .arg(n(st.position.x), u, n(st.position.y), n(st.position.z))
                             .arg(tr_("Feed rate"), n(st.feed))
                             .arg(tr_("Tool"))
-                            .arg(st.tool)
+                            .arg(customToolFor(st.tool) ? QString("%1 (%2)").arg(st.tool).arg(QString::fromStdString(customToolFor(st.tool)->name))
+                                                        : QString::number(st.tool))
                             .arg(tr_("Spindle / laser"), st.spindleOn ? tr_("on") : tr_("off"))
                             .arg(tr_("Action"), kind + (st.cutting ? " (" + tr_("cutting") + ")" : QString()))
                             .arg(tr_("Done"), pct));
@@ -492,7 +493,17 @@ SimToolShape SimulatorTab::toolShape(int tool) const {
             if (r.tool == tool) row = &r;
         if (!row && !job_->tools().empty()) row = &job_->tools().front();
     }
-    return toolShapeFor(row, job_ && job_->isDrilling(), sim_.isLaser());
+    return toolShapeFor(row, job_ && job_->isDrilling(), sim_.isLaser(), customToolFor(tool));
+}
+
+const CustomTool* SimulatorTab::customToolFor(int tool) const {
+    if (!job_ || !app_) return nullptr;
+    for (const CncToolRow& r : job_->tools()) {
+        if (r.tool != tool) continue;
+        const JsonValue* id = r.data.find("custom_tool_id");
+        if (id && id->isString() && !id->text().empty()) return app_->customTools().findById(id->text());
+    }
+    return nullptr;
 }
 
 void SimulatorTab::highlightLine(int line) {

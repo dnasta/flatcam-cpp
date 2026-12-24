@@ -147,9 +147,10 @@ public:
      * @brief Suma las herramientas de un documento JSON: el mismo `id` reemplaza; si no, se agrega (renombrando si el nombre
      * ya lo usa otra). Las inválidas se saltean con su aviso.
      * @param doc El documento. @param error Recibe el motivo si el documento no es una biblioteca.
+     * @param onlyMissing Si es `true`, una herramienta cuyo `id` ya está no se toca (la usan los proyectos).
      * @return El informe, o nada si el documento no sirve.
      */
-    std::optional<ToolImportReport> importJson(const JsonValue& doc, std::string& error);
+    std::optional<ToolImportReport> importJson(const JsonValue& doc, std::string& error, bool onlyMissing = false);
     /// @brief Igual que `importJson` desde un texto. @param text Texto JSON. @param error Motivo. @return El informe.
     std::optional<ToolImportReport> importText(const std::string& text, std::string& error);
     /// @brief Escribe la biblioteca en un archivo. @param path Ruta. @param error Motivo. @return `true` si se escribió.

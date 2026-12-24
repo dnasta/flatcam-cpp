@@ -22,6 +22,7 @@
 
 #include <QApplication>
 #include <algorithm>
+#include <functional>
 #include <clocale>
 #include <QDateTime>
 #include <QDragEnterEvent>
@@ -606,6 +607,13 @@ bool App::openProject(const QString& filename, bool cli) {
     if (cli) deleteSelectionShape();
     else onFileNew();
     projectOptions_ = root["options"];
+    // Las herramientas personalizadas del proyecto que no están en la biblioteca se importan solas (AGENTS.md 15.5).
+    if (root.find("custom_tools")) {
+        std::string err;
+        if (const auto rep = customTools().importJson(root["custom_tools"], err, /*onlyMissing=*/true)) {
+            if (rep->added > 0) saveCustomTools();
+        }
+    }
     QStringList failed;
     {
         BusyScope busy(ui_.get());
@@ -646,7 +654,29 @@ bool App::saveProject(const QString& filename) {
     bool ok = false;
     {
         BusyScope busy(ui_.get());
-        const JsonValue root = ProjectIO::projectDict(collection_->objects(), options);
+        // Las herramientas personalizadas viajan en el proyecto (clave propia del port) salvo con "Guardar compatible
+        // con el original" (AGENTS.md 15.5): el original no las conoce.
+        const bool compat = defaults()["global_project_compat"].toBool(false);
+        setProjectWritesCustomTools(!compat);
+        JsonValue root = ProjectIO::projectDict(collection_->objects(), options);
+        setProjectWritesCustomTools(true);
+        if (!compat) {
+            std::vector<std::string> used;
+            std::function<void(const JsonValue&)> scan = [&](const JsonValue& v) {
+                if (v.isObject()) {
+                    for (const auto& [k, c] : v.members()) {
+                        if (k == "custom_tool_id" && c.isString() && !c.text().empty() &&
+                            std::find(used.begin(), used.end(), c.text()) == used.end())
+                            used.push_back(c.text());
+                        else scan(c);
+                    }
+                } else if (v.isArray()) {
+                    for (const JsonValue& c : v.items()) scan(c);
+                }
+            };
+            scan(root["objs"]);
+            if (!used.empty()) root.set("custom_tools", customTools().toJson(used));
+        }
         // Como el original (self.defaults): las preferencias, no las opciones guardadas en el proyecto abierto.
         ok = ProjectFile::write(filename.toStdString(), root, defaults()["global_save_compressed"].toBool(true),
                                 static_cast<int>(defaults()["global_compression_level"].toDouble(3)), error,

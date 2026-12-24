@@ -75,6 +75,15 @@ struct GeometryTool {
 JsonValue geometryToolDataJson(const GeometryTool& t, JsonValue base = JsonValue::object());
 
 /**
+ * @brief Si las herramientas escriben las claves de las herramientas personalizadas (`custom_tool_id`, `tool_on_code`...),
+ * que son del port: se apaga al guardar con "Guardar compatible con el original" (`AGENTS.md` 15.5).
+ * @param on `true` para escribirlas (de fábrica).
+ */
+void setProjectWritesCustomTools(bool on);
+/** @brief Si se escriben las claves de las herramientas personalizadas. @return El valor. */
+bool projectWritesCustomTools();
+
+/**
  * @brief Cambia de unidades una herramienta (como `convert_units` de la Geometría): el diámetro redondeado a
  * @p decimals, el desplazamiento propio y las Z y avances de sus parámetros.
  * @param t Herramienta. @param factor 25,4 o 1 / 25,4. @param decimals Decimales de la aplicación.
