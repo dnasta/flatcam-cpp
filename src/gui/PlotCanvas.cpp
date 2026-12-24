@@ -389,6 +389,7 @@ void PlotCanvas::mousePressEvent(QMouseEvent* event) {
         panning_ = true;
         lastPan_ = event->position();
     } else if (event->button() == Qt::LeftButton) {
+        leftDown_ = true;
         lastClick_ = eventWorld(event->position());
         update();
     }
@@ -409,6 +410,7 @@ void PlotCanvas::mouseMoveEvent(QMouseEvent* event) {
 
 void PlotCanvas::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() == Qt::RightButton) panning_ = false;
+    if (event->button() == Qt::LeftButton) leftDown_ = false;
     const QPointF d = event->position() - pressPos_;
     Q_EMIT mouseReleased(eventWorld(event->position()), event->button(), std::hypot(d.x(), d.y()) > 3.0);
 }

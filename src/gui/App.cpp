@@ -494,7 +494,7 @@ void App::connectSignals() {
     PlotCanvas* canvas = ui_->plotCanvas();
     connect(canvas, &PlotCanvas::mouseClicked, this, [this](QPointF w, Qt::MouseButton b) { onCanvasPress(w, b); });
     connect(canvas, &PlotCanvas::mouseMoved, this,
-            [this](QPointF w) { onCanvasMove(w, QApplication::mouseButtons() & Qt::LeftButton); });
+            [this, canvas](QPointF w) { onCanvasMove(w, canvas->leftPressed()); });
     connect(canvas, &PlotCanvas::mouseReleased, this, [this](QPointF w, Qt::MouseButton b, bool dragged) {
         onCanvasRelease(w, b, QApplication::keyboardModifiers(), dragged);
     });
@@ -505,10 +505,10 @@ void App::connectSignals() {
         if (excEditor->active()) excEditor->onPress(w, b);
         if (grbEditor->active()) grbEditor->onPress(w, b);
     });
-    connect(canvas, &PlotCanvas::mouseMoved, this, [this](QPointF w) {
-        if (geoEditor->active()) geoEditor->onMove(w, QApplication::mouseButtons() & Qt::LeftButton);
-        if (excEditor->active()) excEditor->onMove(w, QApplication::mouseButtons() & Qt::LeftButton);
-        if (grbEditor->active()) grbEditor->onMove(w, QApplication::mouseButtons() & Qt::LeftButton);
+    connect(canvas, &PlotCanvas::mouseMoved, this, [this, canvas](QPointF w) {
+        if (geoEditor->active()) geoEditor->onMove(w, canvas->leftPressed());
+        if (excEditor->active()) excEditor->onMove(w, canvas->leftPressed());
+        if (grbEditor->active()) grbEditor->onMove(w, canvas->leftPressed());
     });
     connect(canvas, &PlotCanvas::mouseReleased, this, [this](QPointF w, Qt::MouseButton b, bool dragged) {
         if (geoEditor->active()) geoEditor->onRelease(w, b, dragged);

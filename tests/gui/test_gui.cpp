@@ -4419,3 +4419,28 @@ TEST(GuiHelpManual, ManualFollowsTheToolPanelAndOpensContextually) {
     EXPECT_EQ(app.currentHelpPage(), "index");
 }
 #endif
+
+// Escape en una ventana maximizada (no en la pantalla completa propia) no debe achicarla a una geometría vacía.
+TEST(GuiMainWindow, EscapeOutsideOwnFullscreenKeepsTheWindowGeometry) {
+    MainGUI w;
+    w.resize(900, 600);
+    w.show();
+    const QSize before = w.size();
+    w.onFullscreen(true);
+    EXPECT_EQ(w.size(), before);
+    EXPECT_GT(w.size().width(), 200);
+}
+
+// El arrastre se decide por un botón apretado sobre el canvas, no por el estado global del mouse de Qt (que queda
+// pegado al cerrar la ventana de ayuda que estaba encima).
+TEST(GuiMainWindow, CanvasDragNeedsAPressOnTheCanvas) {
+    MainGUI w;
+    PlotCanvas* c = w.plotCanvas();
+    EXPECT_FALSE(c->leftPressed());
+    QMouseEvent press(QEvent::MouseButtonPress, QPointF(10, 10), QPointF(10, 10), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(c, &press);
+    EXPECT_TRUE(c->leftPressed());
+    QMouseEvent rel(QEvent::MouseButtonRelease, QPointF(10, 10), QPointF(10, 10), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+    QApplication::sendEvent(c, &rel);
+    EXPECT_FALSE(c->leftPressed());
+}

@@ -1,5 +1,5 @@
 # Arma los instaladores: macOS (.dmg, Apple Silicon), Windows (instalador y .zip), Linux (.deb, .rpm y AppImage).
-# Con una etiqueta v* (git tag v1.0.2 && git push origin v1.0.2) los publica en un Release de GitHub; a mano
+# Con una etiqueta v* (git tag v1.0.3 && git push origin v1.0.3) los publica en un Release de GitHub; a mano
 # (Actions -> Paquetes -> Run workflow) solo los deja como artefactos de la corrida.
 name: Paquetes
 

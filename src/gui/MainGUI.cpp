@@ -132,7 +132,7 @@ void MainGUI::onFullscreen(bool disable) {
         }
         splitter->setSizes({0, 1});
         fullscreen_ = true;
-    } else if (fullscreen_ || disable) {
+    } else if (fullscreen_) {  // solo sale de la pantalla completa propia (Escape en una ventana maximizada no hace nada)
         setWindowFlags(windowFlags() & ~Qt::FramelessWindowHint);
         setGeometry(normalGeometry_);
         showNormal();

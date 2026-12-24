@@ -218,6 +218,9 @@ public:
      */
     void fitView();
 
+/** @brief Si el botón izquierdo se apretó sobre este canvas y sigue apretado (no depende del estado global de Qt, que en macOS queda pegado al cerrar una ventana encima). @return Verdadero si se está arrastrando. */
+    bool leftPressed() const { return leftDown_; }
+
 Q_SIGNALS:
     /** @brief El cursor se movió sobre la vista. @param world Posición en mm. */
     void mouseMoved(QPointF world);
@@ -288,6 +291,7 @@ private:
     bool panning_{false};
     QPointF lastPan_;
     QPointF pressPos_;
+    bool leftDown_ = false;  ///< El botón izquierdo se apretó sobre el canvas (QApplication::mouseButtons puede quedar pegado).
     bool cursorInside_{false};
     QPointF cursorWorld_{0, 0};
     QPointF lastClick_{0, 0};
