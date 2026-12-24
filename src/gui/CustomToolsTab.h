@@ -86,10 +86,17 @@ private:
     void loadForm(const CustomTool* t);
     void setStatus(const QString& text, bool error = false);
     void onSelection();
+    /// @brief Si el formulario cambió desde que se cargó la herramienta.
+    /// @return Verdadero si hay cambios sin guardar.
+    bool dirty() const;
+    /// @brief Si hay cambios sin guardar, pregunta qué hacer con ellos.
+    /// @return Falso si el usuario cancela o no se pudo guardar (hay que quedarse donde se estaba).
+    bool confirmLeave();
     QString translated(const std::string& problem) const;
 
     App* app_;
     std::string currentId_;
+    std::string loadedDump_;  ///< La herramienta tal como la dejó el formulario al cargarla (para saber si cambió).
     QListWidget* list_{nullptr};
     QComboBox* process_{nullptr};
     QComboBox* shape_{nullptr};

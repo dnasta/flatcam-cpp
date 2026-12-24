@@ -364,3 +364,45 @@ TEST(GuiCustomToolsAudit, LeavingAToolWithUnsavedChangesAsksAndKeepsOrDiscards) 
     tab->selectTool(a);
     EXPECT_EQ(asked, n);
 }
+
+TEST(GuiCustomToolsAudit, UnsavedPromptCoversNewDuplicateImportAndKeepsTheListInSyncAfterSaving) {
+    App app;
+    app.customTools().clear();
+    CustomToolsTab* tab = app.openCustomTools();
+    const std::string a = tab->newTool(0);
+    const std::string b = tab->newTool(2);
+    ASSERT_TRUE(tab->selectTool(a));
+    auto diam = [&] { return qobject_cast<QDoubleSpinBox*>(tab->field("diameter")); };
+    int asked = 0, answer = 2;
+    tab->askUnsaved = [&] { ++asked; return answer; };
+    // Nueva y Duplicar con cambios: preguntan y, si se cancela, no hacen nada.
+    diam()->setValue(7.0);
+    EXPECT_TRUE(tab->newTool(1).empty());
+    EXPECT_TRUE(tab->duplicateCurrent().empty());
+    EXPECT_EQ(asked, 2);
+    EXPECT_EQ(tab->list()->count(), 2);
+    EXPECT_NEAR(diam()->value(), 7.0, 1e-9);
+    // Importar también pregunta.
+    QTemporaryDir dir;
+    ASSERT_TRUE(tab->exportFile(dir.filePath("x.json"), false));
+    EXPECT_FALSE(tab->importFile(dir.filePath("x.json")));
+    EXPECT_EQ(asked, 3);
+    // Guardar y pasar a otra: la lista resalta la elegida (antes quedaba en la vieja).
+    answer = 0;
+    int rowB = 0;
+    for (int i = 0; i < tab->list()->count(); ++i)
+        if (app.customTools().tools()[static_cast<std::size_t>(i)].id == b) rowB = i;
+    tab->list()->setCurrentRow(rowB);
+    EXPECT_EQ(tab->currentId(), b);
+    EXPECT_EQ(tab->list()->currentRow(), rowB);
+    EXPECT_NEAR(app.customTools().findById(a)->diameter, 7.0, 1e-9);
+    // Un diámetro con más decimales que el campo no cuenta como cambio (no hay pregunta sin haber editado).
+    CustomTool odd = *app.customTools().findById(a);
+    odd.diameter = 0.12345;
+    std::string err;
+    ASSERT_TRUE(app.customTools().update(odd, err));
+    ASSERT_TRUE(tab->selectTool(a));
+    const int before = asked;
+    ASSERT_TRUE(tab->selectTool(b));
+    EXPECT_EQ(asked, before);
+}

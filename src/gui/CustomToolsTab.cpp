@@ -285,43 +285,50 @@ void CustomToolsTab::refresh() {
     loadForm(cur);
 }
 
+bool CustomToolsTab::dirty() const {
+    return !currentId_.empty() && ProjectFile::dump(formTool().toJson(), false) != loadedDump_;
+}
+
+bool CustomToolsTab::confirmLeave() {
+    if (loading_ || !dirty()) return true;
+    int answer = 1;
+    if (askUnsaved) answer = askUnsaved();
+    else {
+        const auto b = QMessageBox::question(this, tr_("Unsaved changes"), tr_("The tool has unsaved changes. Save them?"),
+                                             QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+        answer = b == QMessageBox::Save ? 0 : (b == QMessageBox::Discard ? 1 : 2);
+    }
+    if (answer == 0) return saveCurrent();
+    return answer == 1;
+}
+
 void CustomToolsTab::onSelection() {
     const int row = list_->currentRow();
     const auto& tools = app_->customTools().tools();
+    const std::string target = row >= 0 && row < static_cast<int>(tools.size()) ? tools[static_cast<std::size_t>(row)].id : std::string();
     // Cambios sin guardar en la herramienta que se deja: se pregunta antes de descartarlos.
-    if (!currentId_.empty() && !loading_) {
-        for (const CustomTool& old : tools) {
-            if (old.id != currentId_) continue;
-            const bool changed = ProjectFile::dump(formTool().toJson(), false) != ProjectFile::dump(old.toJson(), false);
-            const bool leaving = row < 0 || row >= static_cast<int>(tools.size()) || tools[static_cast<std::size_t>(row)].id != currentId_;
-            if (changed && leaving) {
-                int answer = 1;
-                if (askUnsaved) answer = askUnsaved();
-                else {
-                    const auto b = QMessageBox::question(this, tr_("Unsaved changes"),
-                                                         tr_("The tool has unsaved changes. Save them?"),
-                                                         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
-                    answer = b == QMessageBox::Save ? 0 : (b == QMessageBox::Discard ? 1 : 2);
-                }
-                if (answer == 0 && !saveCurrent()) answer = 2;
-                if (answer == 2) {
-                    const std::string keep = currentId_;
-                    QSignalBlocker block(list_);
-                    for (int i = 0; i < static_cast<int>(tools.size()); ++i)
-                        if (tools[static_cast<std::size_t>(i)].id == keep) list_->setCurrentRow(i);
-                    return;
-                }
-            }
-            break;
-        }
+    if (target != currentId_ && !confirmLeave()) {
+        const std::string keep = currentId_;
+        QSignalBlocker block(list_);
+        for (int i = 0; i < static_cast<int>(tools.size()); ++i)
+            if (tools[static_cast<std::size_t>(i)].id == keep) list_->setCurrentRow(i);
+        return;
     }
-    if (row < 0 || row >= static_cast<int>(tools.size())) {
+    // Al guardar, la lista se vuelve a armar sobre la herramienta vieja: se resalta la elegida.
+    int now = -1;
+    for (int i = 0; i < static_cast<int>(tools.size()); ++i)
+        if (!target.empty() && tools[static_cast<std::size_t>(i)].id == target) now = i;
+    {
+        QSignalBlocker block(list_);
+        list_->setCurrentRow(now);
+    }
+    if (now < 0) {
         currentId_.clear();
         loadForm(nullptr);
         return;
     }
-    currentId_ = tools[static_cast<std::size_t>(row)].id;
-    loadForm(&tools[static_cast<std::size_t>(row)]);
+    currentId_ = target;
+    loadForm(&tools[static_cast<std::size_t>(now)]);
     setStatus(QString());
 }
 
@@ -354,6 +361,7 @@ void CustomToolsTab::loadForm(const CustomTool* t) {
     offCode_->setPlainText(QString::fromStdString(d.offCode));
     notes_->setPlainText(QString::fromStdString(d.notes));
     loading_ = false;
+    loadedDump_ = currentId_.empty() ? std::string() : ProjectFile::dump(formTool().toJson(), false);
     updateEnabled();
 }
 
@@ -398,6 +406,7 @@ void CustomToolsTab::setStatus(const QString& text, bool error) {
 QString CustomToolsTab::statusText() const { return status_->text(); }
 
 std::string CustomToolsTab::newTool(int templateIndex) {
+    if (!confirmLeave()) return {};
     CustomTool t;
     const auto tpl = ToolLibrary::templates();
     if (templateIndex >= 0 && templateIndex < static_cast<int>(tpl.size())) {
@@ -442,7 +451,7 @@ bool CustomToolsTab::saveCurrent() {
 }
 
 std::string CustomToolsTab::duplicateCurrent() {
-    if (currentId_.empty()) return {};
+    if (currentId_.empty() || !confirmLeave()) return {};
     const std::string id = app_->customTools().duplicate(currentId_);
     if (id.empty()) return {};
     app_->saveCustomTools();
@@ -487,6 +496,7 @@ bool CustomToolsTab::addToDatabase(int target) {
 }
 
 bool CustomToolsTab::importFile(const QString& path) {
+    if (!confirmLeave()) return false;
     std::string err;
     const auto rep = app_->customTools().loadFile(path.toStdString(), err);
     if (!rep) {
