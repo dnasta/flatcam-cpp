@@ -229,6 +229,20 @@ public:
      */
     static std::string newApertureId(const std::map<std::string, Aperture>& apertures);
 
+    /**
+     * @brief Si se avisa de cada línea de atributos X2 (`%TF`, `%TA`, `%TO`, `%TD`) que el lector ignora.
+     *
+     * Los atributos X2 (KiCad los escribe en cada pad: red, función, fecha) no sirven para generar el G-code. El
+     * original avisa "Line ignored" por cada uno (un Gerber real trae cientos); el port los calla de fábrica y los avisa
+     * con la opción `--log-x2-attributes` de la línea de comandos. Con los errores del original encendidos
+     * (`reproduceOriginalBugs()`, `--original-bugs`) se avisan siempre, como el original. Las demás líneas ignoradas se
+     * avisan siempre.
+     * @param on `true` para avisar de los atributos X2 ignorados.
+     */
+    static void setLogX2Attributes(bool on);
+    /** @brief Ver @ref setLogX2Attributes. @return `true` si se avisa de los atributos X2 ignorados. */
+    static bool logX2Attributes();
+
     /** @brief Macros de apertura definidas en el archivo (`aperture_macros`), por nombre. @return El mapa de macros. */
     const std::map<std::string, std::shared_ptr<ApertureMacro>>& apertureMacros() const { return macros_; }
 

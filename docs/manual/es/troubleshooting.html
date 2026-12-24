@@ -8,5 +8,6 @@
 <li><b>El taladro hace más pasadas que lo esperado.</b> Revisá "Profundidad múltiple" y la profundidad por pasada.</li>
 <li><b>No abre un proyecto.</b> Si lo guardaste con el FlatCAM original debería abrir; si lo guardaste en formato compacto, solo abre en este programa.</li>
 <li><b>El manual no se abre.</b> Si esta versión se compiló sin Qt Help, F1 abre la página del proyecto en el navegador.</li>
+<li><b>Abrir un Gerber de KiCad llena la terminal de avisos "Line ignored".</b> Son los atributos X2 (<code>%TF</code>, <code>%TA</code>, <code>%TO</code>, <code>%TD</code>), que no se usan para el código G; de fábrica el programa no los avisa. Para verlos, arrancá con <code>FlatCAM --log-x2-attributes</code> (con <code>--original-bugs</code> también salen, como en el FlatCAM original).</li>
 <li><b>Informar un error:</b> <a href="https://github.com/dnasta/flatcam-cpp/issues">https://github.com/dnasta/flatcam-cpp/issues</a>.</li>
 </ul>

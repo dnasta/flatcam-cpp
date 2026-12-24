@@ -232,6 +232,7 @@ FlatCAM kart-B_Cu.gbr kart-Edge_Cuts.gbr kart.drl   # dosyaları açar (uzantıy
 FlatCAM proje.FlatPrj                                # bir proje açar
 FlatCAM betik.tcl                                    # bir Tcl betiği açar ve çalıştırır
 FlatCAM --original-bugs                              # tam olarak orijinal FlatCAM gibi davranır
+FlatCAM --log-x2-attributes                          # Gerber okuyucusunun yok saydığı her X2 özniteliğini bildirir (varsayılan olarak sessiz)
 ```
 
 Çalıştırılabilir dosya `FlatCAM`'dir (macOS'ta `/Applications/FlatCAM.app/Contents/MacOS/FlatCAM`), Windows'ta `FlatCAM.exe`, Linux'ta `flatcam`.

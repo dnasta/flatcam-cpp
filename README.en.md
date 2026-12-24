@@ -232,6 +232,7 @@ FlatCAM board-B_Cu.gbr board-Edge_Cuts.gbr board.drl   # opens the files (by ext
 FlatCAM project.FlatPrj                                 # opens a project
 FlatCAM script.tcl                                      # opens and runs a Tcl script
 FlatCAM --original-bugs                                 # behaves exactly like the original FlatCAM
+FlatCAM --log-x2-attributes                             # warns about every X2 attribute the Gerber reader ignores (silent by default)
 ```
 
 The executable is `FlatCAM` (on macOS, `/Applications/FlatCAM.app/Contents/MacOS/FlatCAM`), `FlatCAM.exe` on Windows and `flatcam` on Linux.

@@ -2,6 +2,7 @@
 #include "parsers/Gerber.h"
 
 #include <algorithm>
+#include <atomic>
 #include <climits>
 #include <cctype>
 #include <cmath>
@@ -1007,7 +1008,11 @@ bool Gerber::parseLines(const std::vector<std::string>& glines) {
 
             if (std::regex_search(gline, m, kEof)) continue;
 
-            Logger::warning("Line ignored (" + std::to_string(lineNum) + "): " + gline);
+            // Atributos X2 (%TF, %TA, %TO, %TD): el original avisa de cada uno; el port los calla salvo que se pida.
+            const bool x2Attribute = gline.size() > 2 && gline[0] == '%' && gline[1] == 'T' &&
+                                     (gline[2] == 'F' || gline[2] == 'A' || gline[2] == 'O' || gline[2] == 'D');
+            if (!x2Attribute || logX2Attributes() || reproduceOriginalBugs())
+                Logger::warning("Line ignored (" + std::to_string(lineNum) + "): " + gline);
         }
 
         // ---- fin del archivo: un bloque de paso y repetición sin cerrar se cierra acá
@@ -1429,6 +1434,14 @@ void Gerber::replaceGeometry(ShapeList solid, std::map<std::string, Aperture> ap
     apertureOrder_ = order;
     stampAddedElements();
 }
+
+namespace {
+std::atomic<bool> g_logX2Attributes{false};
+}  // namespace
+
+void Gerber::setLogX2Attributes(bool on) { g_logX2Attributes.store(on, std::memory_order_relaxed); }
+
+bool Gerber::logX2Attributes() { return g_logX2Attributes.load(std::memory_order_relaxed); }
 
 std::string Gerber::newApertureId(const std::map<std::string, Aperture>& apertures) {
     if (apertures.empty()) return "10";

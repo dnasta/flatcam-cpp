@@ -232,6 +232,7 @@ FlatCAM plata-B_Cu.gbr plata-Edge_Cuts.gbr plata.drl   # открывает фа
 FlatCAM proekt.FlatPrj                                  # открывает проект
 FlatCAM script.tcl                                      # открывает и выполняет скрипт Tcl
 FlatCAM --original-bugs                                 # ведёт себя точно как оригинальный FlatCAM
+FlatCAM --log-x2-attributes                             # сообщает о каждом атрибуте X2, который читалка Gerber пропускает (по умолчанию молчит)
 ```
 
 Исполняемый файл — `FlatCAM` (в macOS `/Applications/FlatCAM.app/Contents/MacOS/FlatCAM`), `FlatCAM.exe` в Windows и `flatcam` в Linux.

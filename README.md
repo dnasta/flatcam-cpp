@@ -238,6 +238,7 @@ FlatCAM placa-B_Cu.gbr placa-Edge_Cuts.gbr placa.drl   # abre los archivos (seg√
 FlatCAM proyecto.FlatPrj                                # abre un proyecto
 FlatCAM script.tcl                                      # abre y ejecuta un script Tcl
 FlatCAM --original-bugs                                 # se comporta exactamente como el FlatCAM original
+FlatCAM --log-x2-attributes                             # avisa de cada atributo X2 que el lector de Gerber ignora (de f√°brica los calla)
 ```
 
 El ejecutable es `FlatCAM` (en macOS, `/Applications/FlatCAM.app/Contents/MacOS/FlatCAM`), `FlatCAM.exe` en Windows y `flatcam` en Linux.

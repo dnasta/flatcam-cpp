@@ -5,6 +5,8 @@
 #include <cctype>
 
 #include "golden_gerber.h"
+#include "core/Logger.h"
+#include "core/OriginalBugs.h"
 #include "parsers/Gerber.h"
 #include "test_helpers.h"
 
@@ -207,3 +209,26 @@ INSTANTIATE_TEST_SUITE_P(TestData, GerberRealFile, ::testing::Range<std::size_t>
                              for (char& c : name) if (!std::isalnum(static_cast<unsigned char>(c))) c = '_';
                              return name;
                          });
+
+// Los atributos X2 que el lector ignora se avisan solo con la opción (o con los errores del original encendidos).
+TEST(GerberX2Attributes, IgnoredAttributeLinesAreQuietUnlessAsked) {
+    const std::vector<std::string> lines = {"%TF.FileFunction,Copper,L2,Bot*%", "%FSLAX46Y46*%", "%MOMM*%",
+                                            "%TA.AperFunction,ComponentPad*%", "%TO.N,GND*%", "%TD*%",
+                                            "%ADD10C,0.5*%", "G04 comentario*", "X1000000Y1000000D03*", "M02*"};
+    auto warnings = [&lines](bool opt, bool originalBugs) {
+        int count = 0;
+        Logger::setSink([&count](LogLevel level, const std::string& msg) {
+            if (level == LogLevel::Warning && msg.rfind("Line ignored", 0) == 0) ++count;
+        });
+        Gerber::setLogX2Attributes(opt);
+        OriginalBugsScope scope(originalBugs);
+        Gerber g;
+        g.parseLines(lines);
+        Logger::setSink({});
+        Gerber::setLogX2Attributes(false);
+        return count;
+    };
+    EXPECT_EQ(warnings(false, false), 0);  // de fábrica: callados
+    EXPECT_EQ(warnings(true, false), 4);   // --log-x2-attributes: TF, TA, TO, TD
+    EXPECT_EQ(warnings(false, true), 4);   // --original-bugs: como el original
+}

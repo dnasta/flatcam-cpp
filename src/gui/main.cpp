@@ -5,6 +5,8 @@
 //                                                  abre la ventana (y los archivos), guarda una captura y sale
 //      --select <nombre>   elige ese objeto en el árbol (muestra sus Propiedades)
 //      --tool <ncc|paint|drill|cutout>   abre esa herramienta
+//      --original-bugs     se comporta como el FlatCAM original (también FLATCAM_ORIGINAL_BUGS=1)
+//      --log-x2-attributes avisa de cada atributo X2 (%TF, %TA, %TO, %TD) que el lector de Gerber ignora
 #include <cstdio>
 #include <QApplication>
 #include <QFile>
@@ -16,6 +18,7 @@
 #include "gui/App.h"
 #include "gui/shell/FCShell.h"
 #include "gui/Translation.h"
+#include "parsers/Gerber.h"
 
 int main(int argc, char* argv[]) {
     // Qt saca "-style" de los argumentos al construir QApplication: hay que mirarlo antes.
@@ -49,6 +52,8 @@ int main(int argc, char* argv[]) {
     // Antes de crear la aplicación: los paneles leen el interruptor al armarse.
     if (args.removeAll("--original-bugs") > 0 || qEnvironmentVariableIntValue("FLATCAM_ORIGINAL_BUGS") == 1)
         flatcam::setReproduceOriginalBugs(true);
+    // --log-x2-attributes: el lector de Gerber avisa de cada atributo X2 que ignora (de fábrica los calla).
+    if (args.removeAll("--log-x2-attributes") > 0) flatcam::Gerber::setLogX2Attributes(true);
     flatcam::gui::App app;
     QString shotPath;
     const int shot = args.indexOf("--screenshot");

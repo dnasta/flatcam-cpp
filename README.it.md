@@ -232,6 +232,7 @@ FlatCAM scheda-B_Cu.gbr scheda-Edge_Cuts.gbr scheda.drl   # apre i file (secondo
 FlatCAM progetto.FlatPrj                                   # apre un progetto
 FlatCAM script.tcl                                         # apre ed esegue uno script Tcl
 FlatCAM --original-bugs                                    # si comporta esattamente come il FlatCAM originale
+FlatCAM --log-x2-attributes                                # segnala ogni attributo X2 ignorato dal lettore Gerber (di default è silenzioso)
 ```
 
 L’eseguibile è `FlatCAM` (su macOS, `/Applications/FlatCAM.app/Contents/MacOS/FlatCAM`), `FlatCAM.exe` su Windows e `flatcam` su Linux.

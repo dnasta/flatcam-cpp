@@ -232,6 +232,7 @@ FlatCAM carte-B_Cu.gbr carte-Edge_Cuts.gbr carte.drl   # ouvre les fichiers (sel
 FlatCAM projet.FlatPrj                                  # ouvre un projet
 FlatCAM script.tcl                                      # ouvre et exécute un script Tcl
 FlatCAM --original-bugs                                 # se comporte exactement comme le FlatCAM d’origine
+FlatCAM --log-x2-attributes                             # signale chaque attribut X2 ignoré par le lecteur Gerber (silencieux par défaut)
 ```
 
 L’exécutable est `FlatCAM` (sous macOS, `/Applications/FlatCAM.app/Contents/MacOS/FlatCAM`), `FlatCAM.exe` sous Windows et `flatcam` sous Linux.

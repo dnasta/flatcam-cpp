@@ -232,6 +232,7 @@ FlatCAM platine-B_Cu.gbr platine-Edge_Cuts.gbr platine.drl   # öffnet die Datei
 FlatCAM projekt.FlatPrj                                       # öffnet ein Projekt
 FlatCAM skript.tcl                                            # öffnet und startet ein Tcl-Skript
 FlatCAM --original-bugs                                       # verhält sich genau wie das Original-FlatCAM
+FlatCAM --log-x2-attributes                                   # meldet jedes X2-Attribut, das der Gerber-Leser ignoriert (standardmäßig still)
 ```
 
 Das Programm heißt `FlatCAM` (unter macOS `/Applications/FlatCAM.app/Contents/MacOS/FlatCAM`), `FlatCAM.exe` unter Windows und `flatcam` unter Linux.
