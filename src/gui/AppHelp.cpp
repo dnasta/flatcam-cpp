@@ -23,7 +23,7 @@ namespace flatcam::gui {
 namespace {
 
 #ifndef FLATCAM_APP_VERSION
-#define FLATCAM_APP_VERSION "1.0.0"
+#define FLATCAM_APP_VERSION "1.0.1"
 #endif
 
 // Enlaces de la Ayuda (en el original eran de flatcam.org, Bitbucket y YouTube; el port apunta a su repositorio).

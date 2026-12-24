@@ -2,6 +2,7 @@
 #include <gtest/gtest.h>
 
 #include <QPlainTextEdit>
+#include <cmath>
 #include <QTextBlock>
 #include <QPushButton>
 

@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.0-b4771b"></a>
+  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.1-b4771b"></a>
   <a href="LICENSE"><img alt="licencia" src="https://img.shields.io/badge/licencia-MIT-2f6f4f"></a>
   <a href="https://github.com/dnasta/flatcam-cpp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/dnasta/flatcam-cpp/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="macOS" src="https://img.shields.io/badge/macOS-15%2B%20arm64-16202b">
@@ -23,8 +23,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><strong>⬇ Descargar v1.0.0</strong></a> ·
-  <a href="docs/NOTAS_1.0.0.md"><strong>📝 Notas de la versión</strong></a> ·
+  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><strong>⬇ Descargar v1.0.1</strong></a> ·
+  <a href="docs/NOTAS_1.0.1.md"><strong>📝 Notas de la versión</strong></a> ·
   <a href="https://github.com/dnasta/flatcam-cpp/issues"><strong>🐞 Informar un problema</strong></a>
 </p>
 
@@ -167,7 +167,7 @@ Los instaladores están en la página de [**Releases**](https://github.com/dnast
 ### macOS
 
 - **macOS 15 o posterior**, con **Apple Silicon** (M1 a M4).
-- Abrí `FlatCAM-1.0.0-macOS-arm64.dmg` y arrastrá **FlatCAM** a *Aplicaciones*.
+- Abrí `FlatCAM-1.0.1-macOS-arm64.dmg` y arrastrá **FlatCAM** a *Aplicaciones*.
 - Incluye Qt, GEOS, FreeType y Tcl: no hace falta Homebrew.
 
 > **Si macOS dice "No se ha abierto FlatCAM".** La aplicación está firmada "ad hoc" y no está notarizada por Apple
@@ -180,16 +180,16 @@ Los instaladores están en la página de [**Releases**](https://github.com/dnast
 ### Windows
 
 - **Windows 10 (1809 o posterior) y Windows 11**, de 64 bits.
-- `FlatCAM-1.0.0-Windows-x64-setup.exe` (instalador) o `FlatCAM-1.0.0-Windows-x64.zip` (portable, sin instalar).
+- `FlatCAM-1.0.1-Windows-x64-setup.exe` (instalador) o `FlatCAM-1.0.1-Windows-x64.zip` (portable, sin instalar).
 - Si aparece "Windows protegió su PC": **Más información → Ejecutar de todos modos** (no está firmado con certificado).
 
 ### Linux
 
 | Distribución | Archivo | Instalar |
 |---|---|---|
-| Ubuntu 24.04+, Debian 13, Linux Mint 22 | `flatcam-cpp_1.0.0_amd64.deb` | `sudo apt install ./flatcam-cpp_1.0.0_amd64.deb` |
-| Fedora 41+ | `flatcam-cpp-1.0.0-1.x86_64.rpm` | `sudo dnf install ./flatcam-cpp-1.0.0-1.x86_64.rpm` |
-| Otras (glibc 2.39+) | `FlatCAM-1.0.0-Linux-x86_64.AppImage` | `chmod +x FlatCAM-*.AppImage && ./FlatCAM-*.AppImage` |
+| Ubuntu 24.04+, Debian 13, Linux Mint 22 | `flatcam-cpp_1.0.1_amd64.deb` | `sudo apt install ./flatcam-cpp_1.0.1_amd64.deb` |
+| Fedora 41+ | `flatcam-cpp-1.0.1-1.x86_64.rpm` | `sudo dnf install ./flatcam-cpp-1.0.1-1.x86_64.rpm` |
+| Otras (glibc 2.39+) | `FlatCAM-1.0.1-Linux-x86_64.AppImage` | `chmod +x FlatCAM-*.AppImage && ./FlatCAM-*.AppImage` |
 
 Con el `.deb` o el `.rpm`, FlatCAM aparece en el menú de aplicaciones y se abre con el comando `flatcam`.
 
@@ -262,7 +262,7 @@ cmake -S . -B build -G Ninja
 cmake --build build
 ctest --test-dir build --output-on-failure
 open build/src/gui/FlatCAM.app
-tools/package_macos.sh            # build/dist/FlatCAM-1.0.0-macOS-arm64.dmg
+tools/package_macos.sh            # build/dist/FlatCAM-1.0.1-macOS-arm64.dmg
 ```
 
 **Linux (Ubuntu / Debian)**
@@ -331,4 +331,4 @@ Es un port de una cadena de versiones de FlatCAM:
 
 **Créditos:** los autores de FlatCAM y sus traductores; [GEOS](https://libgeos.org) (OSGeo); [Qt](https://www.qt.io) (The Qt Company); [Tcl](https://www.tcl-lang.org); [FreeType](https://freetype.org); la biblioteca [qrcode](https://github.com/lincolnloop/python-qrcode) de Lincoln Loop (portada a C++).
 
-<p align="center"><sub>C++17 · Qt 6 · GEOS · macOS · Windows · Linux · v1.0.0</sub></p>
+<p align="center"><sub>C++17 · Qt 6 · GEOS · macOS · Windows · Linux · v1.0.1</sub></p>

@@ -10,6 +10,7 @@
 
 #include <QPointer>
 #include <QWidget>
+#include <memory>
 
 #include "cam/GcodeSimulation.h"
 #include "gui/sim/SimFlatView.h"

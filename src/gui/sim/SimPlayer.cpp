@@ -2,6 +2,7 @@
 
 #include <QElapsedTimer>
 #include <algorithm>
+#include <memory>
 
 namespace flatcam::gui {
 

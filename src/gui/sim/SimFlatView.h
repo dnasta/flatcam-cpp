@@ -3,7 +3,7 @@
  * @brief La vista plana (XY) del simulador: dibuja sobre un `PlotCanvas` el recorrido completo atenuado, lo ya hecho
  * encima y la herramienta en su posición.
  *
- * Para no rehacer 500.000 tramos por cuadro, lo hecho se parte en bloques de @ref kChunk tramos: cada bloque terminado
+ * Para no rehacer 500.000 tramos por cuadro, lo hecho se parte en bloques de @ref flatcam::gui::SimFlatView::kChunk tramos: cada bloque terminado
  * es una capa fija y solo el bloque en curso se rearma en cada cuadro.
  */
 #pragma once
