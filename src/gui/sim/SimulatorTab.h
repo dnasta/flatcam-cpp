@@ -13,6 +13,7 @@
 #include <memory>
 
 #include "cam/GcodeSimulation.h"
+#include "cam/MaterialRemoval.h"
 #include "gui/sim/SimFlatView.h"
 #include "gui/sim/SimPlayer.h"
 #include "gui/sim/SimToolMesh.h"
@@ -68,6 +69,16 @@ public:
     void setView3D(bool on);
     /** @brief La forma de la herramienta `T` del CNC Job que se simula. @param tool Número. @return La forma. */
     SimToolShape toolShape(int tool) const;
+    /** @brief Si se muestra el material que se corta en la vista 3D. @return `true` si sí. */
+    bool materialShown() const { return showMaterial_; }
+    /** @brief Muestra u oculta el material (casilla "Material"). @param on `true`: se ve. */
+    void setMaterialShown(bool on);
+    /** @brief Espesor de la plaqueta simulada, en mm. @return Milímetros. */
+    double materialThickness() const { return matSettings_.thickness; }
+    /** @brief Cambia el espesor de la plaqueta y rehace el material. @param mm Milímetros (mayor que 0). */
+    void setMaterialThickness(double mm);
+    /** @brief El material simulado (para los tests). @return El material. */
+    MaterialSimulation& material() { return material_; }
     /** @brief La vista plana. @return La vista. */
     SimFlatView* flatView() { return view_.get(); }
     /** @brief El texto de los datos en vivo (para los tests). @return Una línea por dato. */
@@ -84,6 +95,7 @@ Q_SIGNALS:
 private:
     void build();
     void loadJob();
+    void setupMaterial();
     void onTime(double t);
     void onPlaying(bool on);
     void onCursorMoved();
@@ -94,6 +106,9 @@ private:
     App* app_;
     QPointer<CNCJobObject> job_;
     GcodeSimulation sim_;
+    MaterialSimulation material_;
+    MaterialSettings matSettings_;
+    bool showMaterial_{true};
     SimPlayer player_;
     PlotCanvas* canvas_{nullptr};
     SimView3D* view3d_{nullptr};

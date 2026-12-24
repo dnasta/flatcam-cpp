@@ -9,25 +9,13 @@
 
 #include <vector>
 
+#include "cam/SimTool.h"
 #include "gui/objects/CNCJobObject.h"
 
 namespace flatcam::gui {
 
-/** @brief Qué clase de herramienta se dibuja. */
-enum class SimToolKind {
-    Flat,   ///< Fresa de punta plana o redonda (C1, C2...): cilindro del diámetro de la herramienta.
-    VBit,   ///< Fresa en V: cono con su diámetro de punta y su ángulo.
-    Drill,  ///< Broca: cilindro con la punta cónica de 118 grados.
-    Laser   ///< Láser: cilindro delgado (y un haz cuando está encendido).
-};
-
-/** @brief Forma de la herramienta vigente. */
-struct SimToolShape {
-    SimToolKind kind{SimToolKind::Flat};  ///< Clase.
-    double diameter{1.0};                 ///< Diámetro mayor, en mm.
-    double tipDiameter{0.1};              ///< Diámetro de la punta de una fresa en V, en mm.
-    double tipAngle{30.0};                ///< Ángulo de la punta de una fresa en V, en grados.
-};
+using flatcam::SimToolKind;
+using flatcam::SimToolShape;
 
 /**
  * @brief La forma de una herramienta del CNC Job.

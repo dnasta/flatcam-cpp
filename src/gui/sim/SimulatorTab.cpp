@@ -11,6 +11,7 @@
 #include <QSlider>
 #include <QSplitter>
 #include <QCheckBox>
+#include <QDoubleSpinBox>
 #include <QStackedWidget>
 #include <QStyle>
 #include <QTimer>
@@ -155,6 +156,20 @@ void SimulatorTab::build() {
     ortho->setFocusPolicy(Qt::NoFocus);
     ortho->setToolTip(tr_("Orthographic projection"));
     presetLay->addWidget(ortho);
+    auto* matBox = new QCheckBox(tr_("Material"));
+    matBox->setFocusPolicy(Qt::NoFocus);
+    matBox->setChecked(true);
+    matBox->setToolTip(tr_("Show the material being cut"));
+    presetLay->addWidget(matBox);
+    auto* thick = new QDoubleSpinBox();
+    thick->setRange(0.01, 100.0);
+    thick->setDecimals(2);
+    thick->setSingleStep(0.1);
+    thick->setValue(1.6);
+    thick->setSuffix(" mm");
+    thick->setToolTip(tr_("Thickness of the board"));
+    thick->setFocusPolicy(Qt::ClickFocus);
+    presetLay->addWidget(thick);
     viewBar->addWidget(view3dBar_);
     viewBar->addStretch(1);
     view3dBar_->hide();
@@ -174,6 +189,8 @@ void SimulatorTab::build() {
     connect(btn3d_, &QPushButton::clicked, this, [this] { setView3D(true); });
     connect(bReset, &QPushButton::clicked, this, [this] { view3d_->resetCamera(); });
     connect(ortho, &QCheckBox::toggled, this, [this](bool on) { view3d_->setOrthographic(on); });
+    connect(matBox, &QCheckBox::toggled, this, [this](bool on) { setMaterialShown(on); });
+    connect(thick, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this](double v) { setMaterialThickness(v); });
     split->addWidget(left);
 
     auto* right = new QWidget();
@@ -279,7 +296,9 @@ void SimulatorTab::setJob(CNCJobObject* job) {
 void SimulatorTab::loadJob() {
     player_.setSimulation(nullptr);
     view_.reset();
+    view3d_->setMaterial(nullptr);
     view3d_->setSimulation(nullptr, {});
+    material_ = MaterialSimulation();
     sim_ = GcodeSimulation();
     lastLine_ = -1;
     text_->loadText(QString(), true);
@@ -322,7 +341,26 @@ void SimulatorTab::loadJob() {
     zGauge_->setRange(sim_.boundsMin().z, sim_.boundsMax().z);
     view3d_->setSimulation(&sim_, [this](int tool) { return toolShape(tool); });
     player_.setSimulation(&sim_);
+    setupMaterial();
     onTime(0.0);
+}
+
+void SimulatorTab::setupMaterial() {
+    material_.setup(&sim_, [this](int tool) { return toolShape(tool); }, matSettings_);
+    view3d_->setMaterial(showMaterial_ && material_.ready() ? &material_ : nullptr);
+    if (showMaterial_ && material_.ready()) material_.advanceTo(time_);
+    view3d_->materialChanged();
+}
+
+void SimulatorTab::setMaterialShown(bool on) {
+    showMaterial_ = on;
+    setupMaterial();
+}
+
+void SimulatorTab::setMaterialThickness(double mm) {
+    if (!(mm > 0.0)) return;
+    matSettings_.thickness = mm;
+    setupMaterial();
 }
 
 void SimulatorTab::onTime(double t) {
@@ -339,6 +377,10 @@ void SimulatorTab::onTime(double t) {
     const SimState st = sim_.stateAt(t);
     time_ = t;
     if (is3d_) {
+        if (showMaterial_ && material_.ready()) {
+            material_.advanceTo(t);
+            view3d_->materialChanged();
+        }
         view3d_->setTime(t);
     } else if (view_) {
         // La herramienta se dibuja con el diámetro de la que está en uso.
@@ -384,8 +426,13 @@ void SimulatorTab::setView3D(bool on) {
     stack_->setCurrentWidget(on ? static_cast<QWidget*>(view3d_) : static_cast<QWidget*>(canvas_));
     view3dBar_->setVisible(on);
     // La vista que estaba escondida se pone al día con el instante actual; el reproductor no se toca.
-    if (on) view3d_->setTime(time_);
-    else if (view_) view_->setTime(time_);
+    if (on) {
+        if (showMaterial_ && material_.ready()) {
+            material_.advanceTo(time_);
+            view3d_->materialChanged();
+        }
+        view3d_->setTime(time_);
+    } else if (view_) view_->setTime(time_);
 }
 
 SimToolShape SimulatorTab::toolShape(int tool) const {

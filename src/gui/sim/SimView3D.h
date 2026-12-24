@@ -20,6 +20,7 @@
 #include <memory>
 
 #include "cam/GcodeSimulation.h"
+#include "cam/MaterialRemoval.h"
 #include "gui/sim/SimCamera3D.h"
 #include "gui/sim/SimToolMesh.h"
 
@@ -46,6 +47,17 @@ public:
     /** @brief Pone la simulación en un instante. @param t Segundos. */
     void setTime(double t);
 
+    /**
+     * @brief Muestra el material de la plaqueta (superficie con colores por profundidad que se va cortando).
+     * @param material El material (debe vivir más que la vista) o nulo para no mostrarlo.
+     */
+    void setMaterial(MaterialSimulation* material);
+    /** @brief Avisa que el material cambió (después de `advanceTo`): se vuelve a cargar lo que cambió. */
+    void materialChanged();
+    /** @brief Cantidad de columnas y filas de vértices de la malla del material (para los tests). @return Par columnas, filas. */
+    std::pair<int, int> materialMeshSize() const { return {matVx_, matVy_}; }
+    /** @brief Altura (z) de un vértice de la malla del material, ya calculada en la CPU (para los tests). @param a Columna. @param b Fila. @return Altura. */
+    float materialVertexZ(int a, int b) const;
     /** @brief La cámara. @return La cámara. */
     SimCamera3D& camera() { return camera_; }
     /** @brief Una vista rápida. @param p Vista. */
@@ -92,6 +104,7 @@ private:
     void uploadStatic();
     void drawLines(QOpenGLBuffer& buf, int first, int count, const QColor& c);
     ToolGl& toolGl(const SimToolShape& shape);
+    void syncMaterial();
     QVector3D boundsLo() const;
     QVector3D boundsHi() const;
 
@@ -111,6 +124,16 @@ private:
     std::unique_ptr<QOpenGLShaderProgram> program_;
     QOpenGLBuffer cutVbo_, travelVbo_, frameVbo_, dynVbo_;
     std::map<std::pair<int, std::pair<long long, long long>>, ToolGl> tools_;
+    // Material: malla de vértices (x, y, z, profundidad) con un vértice por bloque de celdas; el índice es fijo.
+    MaterialSimulation* material_{nullptr};
+    std::vector<float> matVerts_;
+    int matVx_{0}, matVy_{0}, matStep_{1};
+    int matIndexCount_{0};
+    bool matAll_{true};   ///< Hay que armar y subir toda la malla.
+    bool matDirty_{false};
+    std::unique_ptr<QOpenGLShaderProgram> matProgram_;
+    QOpenGLBuffer matVbo_{QOpenGLBuffer::VertexBuffer};
+    QOpenGLBuffer matIbo_{QOpenGLBuffer::IndexBuffer};
     bool dragging_{false};
     bool panMode_{false};
     QPoint last_;

@@ -47,6 +47,7 @@ add_library(flatcam_core STATIC
     tools/Film.cpp
     cam/Autolevel.cpp
     cam/GcodeSimulation.cpp
+    cam/MaterialRemoval.cpp
     editors/EditorStorage.cpp
     editors/GeoEditorModel.cpp
     editors/ExcEditorModel.cpp

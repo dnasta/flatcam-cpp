@@ -43,6 +43,8 @@ SimView3D::~SimView3D() {
         travelVbo_.destroy();
         frameVbo_.destroy();
         dynVbo_.destroy();
+        matVbo_.destroy();
+        matIbo_.destroy();
         doneCurrent();
     }
 }
@@ -69,6 +71,7 @@ void SimView3D::setSimulation(const GcodeSimulation* sim, ToolProvider provider)
     frameColor_.clear();
     tools_.clear();
     dirty_ = true;
+    matAll_ = true;
     time_ = 0.0;
     state_ = SimState();
     if (sim_ && !sim_->empty()) {
@@ -142,6 +145,23 @@ void SimView3D::setOrthographic(bool on) {
     update();
 }
 
+void SimView3D::setMaterial(MaterialSimulation* material) {
+    material_ = material;
+    matAll_ = true;
+    matDirty_ = true;
+    update();
+}
+
+void SimView3D::materialChanged() {
+    matDirty_ = true;
+    update();
+}
+
+float SimView3D::materialVertexZ(int a, int b) const {
+    if (a < 0 || b < 0 || a >= matVx_ || b >= matVy_) return 0.0f;
+    return matVerts_[(static_cast<std::size_t>(b) * static_cast<std::size_t>(matVx_) + static_cast<std::size_t>(a)) * 4 + 2];
+}
+
 void SimView3D::initializeGL() {
     glReady_ = context() && context()->isValid();
     if (!glReady_) return;
@@ -168,7 +188,36 @@ void SimView3D::initializeGL() {
     program_->bindAttributeLocation("pos", 0);
     program_->bindAttributeLocation("nrm", 1);
     program_->link();
+    matProgram_ = std::make_unique<QOpenGLShaderProgram>();
+    matProgram_->addShaderFromSourceCode(QOpenGLShader::Vertex,
+                                         "#version 120\n"
+                                         "attribute vec3 pos;\n"
+                                         "attribute float dep;\n"
+                                         "uniform mat4 mvp;\n"
+                                         "varying vec3 wp;\n"
+                                         "varying float dp;\n"
+                                         "void main() { wp = pos; dp = dep; gl_Position = mvp * vec4(pos, 1.0); }\n");
+    matProgram_->addShaderFromSourceCode(QOpenGLShader::Fragment,
+                                         "#version 120\n"
+                                         "varying vec3 wp;\n"
+                                         "varying float dp;\n"
+                                         "void main() {\n"
+                                         "  if (dp >= 0.999) discard;  // atravesado de lado a lado\n"
+                                         "  vec3 n = normalize(cross(dFdx(wp), dFdy(wp)));\n"
+                                         "  float shade = 0.45 + 0.55 * abs(dot(n, normalize(vec3(0.35, 0.25, 0.9))));\n"
+                                         "  vec3 top = vec3(0.80, 0.50, 0.27);   // cobre\n"
+                                         "  vec3 low = vec3(0.30, 0.38, 0.20);   // lo que queda al sacar la capa\n"
+                                         "  float k = clamp(dp * 25.0, 0.0, 1.0);\n"
+                                         "  vec3 c = mix(top, low, k) * mix(1.0, 0.75, clamp(dp, 0.0, 1.0));\n"
+                                         "  gl_FragColor = vec4(c * shade, 1.0);\n"
+                                         "}\n");
+    matProgram_->bindAttributeLocation("pos", 0);
+    matProgram_->bindAttributeLocation("dep", 1);
+    matProgram_->link();
     dirty_ = true;
+    matAll_ = true;
+    matDirty_ = true;
+    matVx_ = matVy_ = 0;
     tools_.clear();
 }
 
@@ -217,6 +266,75 @@ void SimView3D::drawLines(QOpenGLBuffer& buf, int first, int count, const QColor
     buf.release();
 }
 
+void SimView3D::syncMaterial() {
+    if (!material_ || !material_->ready()) return;
+    MaterialMap& map = material_->map();
+    const int step = std::max(1, (std::max(map.nx(), map.ny()) + 511) / 512);
+    const int vx = std::max(2, (map.nx() + step - 1) / step);
+    const int vy = std::max(2, (map.ny() + step - 1) / step);
+    if (matAll_ || vx != matVx_ || vy != matVy_ || step != matStep_) {
+        matStep_ = step;
+        matVx_ = vx;
+        matVy_ = vy;
+        matVerts_.assign(static_cast<std::size_t>(vx) * static_cast<std::size_t>(vy) * 4, 0.0f);
+        // El índice es fijo: dos triángulos por cuadro de la malla.
+        std::vector<unsigned> idx;
+        idx.reserve(static_cast<std::size_t>(vx - 1) * static_cast<std::size_t>(vy - 1) * 6);
+        for (int b = 0; b + 1 < vy; ++b)
+            for (int a = 0; a + 1 < vx; ++a) {
+                const unsigned v00 = static_cast<unsigned>(b * vx + a);
+                const unsigned v10 = v00 + 1;
+                const unsigned v01 = v00 + static_cast<unsigned>(vx);
+                const unsigned v11 = v01 + 1;
+                idx.insert(idx.end(), {v00, v10, v11, v00, v11, v01});
+            }
+        matIndexCount_ = static_cast<int>(idx.size());
+        if (!matIbo_.isCreated()) matIbo_.create();
+        matIbo_.bind();
+        matIbo_.allocate(idx.data(), static_cast<int>(idx.size() * sizeof(unsigned)));
+        matIbo_.release();
+        if (!matVbo_.isCreated()) matVbo_.create();
+        matVbo_.bind();
+        matVbo_.setUsagePattern(QOpenGLBuffer::DynamicDraw);
+        matVbo_.allocate(static_cast<int>(matVerts_.size() * sizeof(float)));
+        matVbo_.release();
+        map.clearDirty();
+        matAll_ = true;
+    }
+    MaterialMap::Rect r = map.dirty();
+    int b0 = 0, b1 = vy - 1;
+    if (!matAll_) {
+        if (r.empty()) return;
+        b0 = std::max(0, r.j0 / step - 1);
+        b1 = std::min(vy - 1, r.j1 / step + 1);
+    }
+    const double thick = map.thickness();
+    for (int b = b0; b <= b1; ++b) {
+        const int j0 = b * step;
+        const int j1 = std::min(map.ny(), j0 + step);
+        for (int a = 0; a < vx; ++a) {
+            const int i0 = a * step;
+            const int i1 = std::min(map.nx(), i0 + step);
+            float zmin = 0.0f;
+            for (int j = j0; j < j1; ++j)
+                for (int i = i0; i < i1; ++i) zmin = std::min(zmin, map.z(i, j));
+            float* v = &matVerts_[(static_cast<std::size_t>(b) * static_cast<std::size_t>(vx) + static_cast<std::size_t>(a)) * 4];
+            v[0] = static_cast<float>(map.minX() + (std::min(i0 + step / 2.0, static_cast<double>(map.nx()))) * map.cell());
+            v[1] = static_cast<float>(map.minY() + (std::min(j0 + step / 2.0, static_cast<double>(map.ny()))) * map.cell());
+            v[2] = zmin;
+            v[3] = static_cast<float>(-zmin / thick);
+        }
+    }
+    matVbo_.bind();
+    const std::size_t first = static_cast<std::size_t>(b0) * static_cast<std::size_t>(vx) * 4;
+    const std::size_t count = static_cast<std::size_t>(b1 - b0 + 1) * static_cast<std::size_t>(vx) * 4;
+    matVbo_.write(static_cast<int>(first * sizeof(float)), matVerts_.data() + first, static_cast<int>(count * sizeof(float)));
+    matVbo_.release();
+    map.clearDirty();
+    matAll_ = false;
+    matDirty_ = false;
+}
+
 void SimView3D::paintGL() {
     if (!glReady_) return;
     glClearColor(static_cast<float>(kBackground.redF()), static_cast<float>(kBackground.greenF()),
@@ -250,13 +368,38 @@ void SimView3D::paintGL() {
         frameVbo_.release();
     }
 
+    // El material: la superficie de la plaqueta con lo ya cortado (si está activo).
+    const bool showMat = material_ && material_->ready();
+    if (showMat) {
+        if (matDirty_ || matAll_) syncMaterial();
+        program_->release();
+        matProgram_->bind();
+        matProgram_->setUniformValue("mvp", vp);
+        glEnable(GL_POLYGON_OFFSET_FILL);
+        glPolygonOffset(1.0f, 1.0f);
+        matVbo_.bind();
+        matIbo_.bind();
+        matProgram_->enableAttributeArray(0);
+        matProgram_->enableAttributeArray(1);
+        matProgram_->setAttributeBuffer(0, GL_FLOAT, 0, 3, 4 * sizeof(float));
+        matProgram_->setAttributeBuffer(1, GL_FLOAT, 3 * sizeof(float), 1, 4 * sizeof(float));
+        glDrawElements(GL_TRIANGLES, matIndexCount_, GL_UNSIGNED_INT, nullptr);
+        matProgram_->disableAttributeArray(0);
+        matProgram_->disableAttributeArray(1);
+        matIbo_.release();
+        matVbo_.release();
+        glDisable(GL_POLYGON_OFFSET_FILL);
+        matProgram_->release();
+        program_->bind();
+    }
+
     // El recorrido: lo que falta atenuado y lo hecho resaltado (prefijo de cada buffer).
     const int doneCut = static_cast<int>(doneCutSegments()) * 2;
     const int doneTravel = static_cast<int>(doneTravelSegments()) * 2;
     drawLines(travelVbo_, doneTravel, static_cast<int>(travelPos_.size() / 3) - doneTravel, kTravelRemaining);
     drawLines(cutVbo_, doneCut, static_cast<int>(cutPos_.size() / 3) - doneCut, kCutRemaining);
     drawLines(travelVbo_, 0, doneTravel, kTravelDone);
-    drawLines(cutVbo_, 0, doneCut, kCutDone);
+    if (!showMat) drawLines(cutVbo_, 0, doneCut, kCutDone);  // con el material a la vista, el corte hecho se ve en la superficie
 
     // El tramo en curso, hasta donde llegó la herramienta.
     if (state_.segment < sim_->segments().size()) {

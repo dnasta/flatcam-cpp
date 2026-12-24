@@ -973,5 +973,35 @@
   "ro": "Resetare",
   "ru": "Сброс",
   "tr": "Sıfırla"
+ },
+ "Material": {
+  "es": "Material",
+  "de": "Material",
+  "fr": "Matière",
+  "it": "Materiale",
+  "pt_BR": "Material",
+  "ro": "Material",
+  "ru": "Материал",
+  "tr": "Malzeme"
+ },
+ "Show the material being cut": {
+  "es": "Mostrar el material que se corta",
+  "de": "Das abgetragene Material anzeigen",
+  "fr": "Afficher la matière enlevée",
+  "it": "Mostra il materiale che viene tagliato",
+  "pt_BR": "Mostrar o material que está sendo cortado",
+  "ro": "Afișează materialul care se taie",
+  "ru": "Показывать срезаемый материал",
+  "tr": "Kesilen malzemeyi göster"
+ },
+ "Thickness of the board": {
+  "es": "Espesor de la plaqueta",
+  "de": "Dicke der Platine",
+  "fr": "Épaisseur de la carte",
+  "it": "Spessore della scheda",
+  "pt_BR": "Espessura da placa",
+  "ro": "Grosimea plăcii",
+  "ru": "Толщина платы",
+  "tr": "Kart kalınlığı"
  }
 }

@@ -367,3 +367,35 @@ TEST(GuiSimulator, Camera3DQuickViewsAndResetThroughTheView) {
     tab.setJob(dynamic_cast<CNCJobObject*>(app.collection()->byName("luz de noche Pascual-PTH.drl_cnc")));
     EXPECT_NE(v->camera().state().target, before);
 }
+
+TEST(GuiSimulator, MaterialFollowsThePlayerThicknessAndTheCheckbox) {
+    App app;
+    CNCJobObject* job = firstJob(app);
+    FakeClock clk;
+    SimulatorTab tab(&app, job, clk.fn());
+    SimPlayer* p = tab.player();
+    tab.setView3D(true);
+    ASSERT_TRUE(tab.material().ready());
+    EXPECT_TRUE(tab.materialShown());
+    EXPECT_EQ(tab.material().map().touchedCells(), 0u);
+    p->seek(p->total() * 0.5);
+    const std::size_t mid = tab.material().map().touchedCells();
+    EXPECT_GT(mid, 0u);
+    p->seek(p->total());
+    EXPECT_GT(tab.material().map().touchedCells(), mid);
+    // El contorno atraviesa la placa de lado a lado.
+    EXPECT_GT(tab.material().map().throughCells(), 0u);
+    // Hacia atrás el material vuelve a como estaba.
+    p->seek(p->total() * 0.5);
+    EXPECT_EQ(tab.material().map().touchedCells(), mid);
+    // Una plaqueta más gruesa que la profundidad del corte no queda atravesada.
+    tab.setMaterialThickness(50.0);
+    EXPECT_DOUBLE_EQ(tab.material().settings().thickness, 50.0);
+    p->seek(p->total());
+    EXPECT_EQ(tab.material().map().throughCells(), 0u);
+    // Sin la casilla no se calcula nada nuevo.
+    tab.setMaterialShown(false);
+    p->seek(0.0);
+    p->seek(p->total());
+    EXPECT_FALSE(tab.materialShown());
+}
