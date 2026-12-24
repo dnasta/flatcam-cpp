@@ -1,5 +1,5 @@
 # Arma los instaladores: macOS (.dmg, Apple Silicon), Windows (instalador y .zip), Linux (.deb, .rpm y AppImage).
-# Con una etiqueta v* (git tag v1.0.1 && git push origin v1.0.1) los publica en un Release de GitHub; a mano
+# Con una etiqueta v* (git tag v1.0.2 && git push origin v1.0.2) los publica en un Release de GitHub; a mano
 # (Actions -> Paquetes -> Run workflow) solo los deja como artefactos de la corrida.
 name: Paquetes
 
@@ -203,14 +203,14 @@ jobs:
   release:
     name: Publicar el Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [macos, windows, linux-deb, linux-rpm]
+    needs: [macos, windows, linux-deb, linux-rpm, linux-deb-arm64, linux-rpm-arm64]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: dist
-          pattern: '{macos,windows,linux-deb,linux-rpm}'
+          pattern: '{macos,windows,linux-deb,linux-rpm,linux-deb-arm64,linux-rpm-arm64}'
           merge-multiple: true
       - name: Release
         env:
