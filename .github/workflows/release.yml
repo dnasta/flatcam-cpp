@@ -67,6 +67,12 @@ jobs:
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
           ./tools/package_windows.ps1 -Build build -Out build/dist
+      - name: Consola Tcl (la biblioteca de scripts va embebida en tcl90.dll)
+        shell: pwsh
+        run: |
+          $p = Start-Process build/dist/FlatCAM/FlatCAM.exe -ArgumentList "--tcl-check","tcl-check.txt" -PassThru -Wait
+          if (Test-Path tcl-check.txt) { Get-Content tcl-check.txt }
+          if ($p.ExitCode -ne 0) { throw "La consola Tcl no arranca con el paquete (código $($p.ExitCode))" }
       - name: Que arranque (captura de pantalla)
         shell: pwsh
         run: |

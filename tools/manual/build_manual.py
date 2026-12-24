@@ -335,6 +335,18 @@ def labels(text, loc):
     return re.sub(r"\[\[(.+?)\]\]", sub, text)
 
 
+def web_item_in(lang, body):
+    """El punto "Versión web" de la portada, en el idioma (las demás páginas de estos idiomas usan la prosa en inglés)."""
+    p = os.path.join(DOCS, "_web_item.json")
+    if not os.path.exists(p):
+        return body
+    with open(p, encoding="utf-8") as fh:
+        items = json.load(fh)
+    if lang not in items:
+        return body
+    return re.sub(r"<li><b>Web version\.</b>.*?</li>", lambda m: items[lang], body, count=1, flags=re.S)
+
+
 def read_page(lang, pid):
     intros = os.path.join(DOCS, lang if os.path.exists(os.path.join(DOCS, lang, "_intros.json")) else "en", "_intros.json")
     if not os.path.exists(os.path.join(DOCS, lang, pid + ".html")) and os.path.exists(intros):
@@ -348,7 +360,10 @@ def read_page(lang, pid):
             with open(p, encoding="utf-8") as fh:
                 txt = fh.read()
             m = re.match(r"\s*<!--title:\s*(.*?)\s*-->\s*", txt)
-            return (m.group(1) if m else pid), txt[m.end():] if m else txt
+            title, body = (m.group(1) if m else pid), txt[m.end():] if m else txt
+            if pid == "index" and l == "en" and lang != "en":
+                body = web_item_in(lang, body)
+            return title, body
     return None, None
 
 

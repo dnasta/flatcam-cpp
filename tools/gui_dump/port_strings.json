@@ -2154,6 +2154,16 @@
     "ru": "Название и технология должны быть в одной строке.",
     "tr": "Ad ve teknoloji tek satırda olmalıdır."
   },
+  "The probe did not touch the board or GRBL gave no probe result.": {
+    "es": "La sonda no tocó la placa o GRBL no devolvió el resultado del sondeo.",
+    "de": "Die Sonde hat die Platine nicht berührt oder GRBL lieferte kein Sondierergebnis.",
+    "fr": "La sonde n'a pas touché la carte ou GRBL n'a pas renvoyé de résultat de palpage.",
+    "it": "La sonda non ha toccato la scheda o GRBL non ha restituito il risultato della sondatura.",
+    "pt_BR": "A sonda não tocou a placa ou o GRBL não devolveu o resultado da sondagem.",
+    "ro": "Sonda nu a atins placa sau GRBL nu a returnat rezultatul sondării.",
+    "ru": "Щуп не коснулся платы или GRBL не вернул результат измерения.",
+    "tr": "Prob kartı yoklamadı veya GRBL yoklama sonucunu döndürmedi."
+  },
   "Online Help (web)": {
     "es": "Ayuda en línea",
     "de": "Online-Hilfe (Web)",

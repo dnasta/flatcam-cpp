@@ -187,4 +187,8 @@ private:
     std::map<QString, TclCommand*> byAlias_;
 };
 
+/** @brief Prueba la Tcl como la usa la consola (biblioteca de scripts, `clock`, codificaciones), sin ventana.
+ *  @return "OK <ruta de la biblioteca>" o el motivo del fallo. */
+QString tclSelfTest();
+
 }  // namespace flatcam::gui

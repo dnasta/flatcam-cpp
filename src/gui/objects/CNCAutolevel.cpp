@@ -5,6 +5,7 @@
 #include <QApplication>
 #include <QDateTime>
 #include <QElapsedTimer>
+#include <QRegularExpression>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -643,6 +644,7 @@ void CNCAutolevel::grblAutolevel() {
     app_->ui()->shell_dock->show();
     app_->ui()->inform(tr_("Sending probing GCode to the GRBL controller."));
     grblProbeResult_.clear();
+    grblProbeZ_.clear();
     const QString travel = QString::fromStdString(pyFloatRepr(ui_->ptravelz_entry->value()));
     const QString fr = QString::fromStdString(pyFloatRepr(ui_->feedrate_probe_entry->value()));
     const QString depth = QString::fromStdString(pyFloatRepr(ui_->pdepth_entry->value()));
@@ -654,10 +656,40 @@ void CNCAutolevel::grblAutolevel() {
         const auto out = sendCommand("G38.2 Z" + depth + " F" + fr);
         if (!out) return;
         grblProbeResult_ += out->join("") + "\n";
+        bool touched = false;
+        const auto z = parseGrblProbe(*out, &touched);
+        if (!z || !touched) {
+            app_->ui()->inform("[ERROR_NOTCL] " + tr_("The probe did not touch the board or GRBL gave no probe result."));
+            return;
+        }
+        grblProbeZ_.push_back(*z);
     }
     if (!sendCommand("M2\n")) return;
     app_->ui()->inform(tr_("Finished probing. Doing the autolevelling."));
+    applyProbedHeights(grblProbeZ_);
     app_->ui()->inform(tr_("Finished autolevelling."));  // on_grbl_apply_autolevel: solo el mensaje
+}
+
+std::optional<double> CNCAutolevel::parseGrblProbe(const QStringList& lines, bool* ok) {
+    static const QRegularExpression re(R"(\[PRB:\s*(-?[\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+)\s*:\s*([01])\s*\])");
+    for (const QString& l : lines) {
+        const auto m = re.match(l);
+        if (!m.hasMatch()) continue;
+        bool good = false;
+        const double z = m.captured(3).toDouble(&good);
+        if (!good) continue;
+        if (ok) *ok = m.captured(4) == "1";
+        return z;
+    }
+    return std::nullopt;
+}
+
+bool CNCAutolevel::applyProbedHeights(const std::vector<double>& zs) {
+    if (zs.empty() || zs.size() != points_.size()) return false;
+    // GRBL da Z de máquina: las alturas son relativas al primer punto (el de referencia, donde se puso el cero).
+    for (std::size_t i = 0; i < points_.size(); ++i) points_[i].height = zs[i] - zs[0];
+    buildTable();
+    return true;
 }
 
 void CNCAutolevel::saveHeightMap() {

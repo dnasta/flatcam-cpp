@@ -117,7 +117,7 @@ FlatCAM-cpp is a **complete** port of FlatCAM 2024.4 (Python + PyQt5) to **C++17
 ### G-code
 
 - The original's **20 preprocessors** (`default`, `GRBL_laser`, `grbl_11`, `Marlin`, `Repetier`, `Roland_MDX_20`, `hpgl`, `ISEL_CNC`, `Toolchange_*`, `Z_laser`…), identical line by line.
-- **Height map applied to the G-code** (a port addition; the original does not do it): when you import the autolevelling height map (Voronoi or bilinear), the exported G-code adds the height at each X,Y to every Z and splits long moves. **Not tested on a real machine**: if you try it, please report in Issues whether it worked.
+- **Height map applied to the G-code** (a port addition; the original does not do it): when you import the autolevelling height map (Voronoi or bilinear), the exported G-code adds the height at each X,Y to every Z and splits long moves. **Not tested on a real machine**: if you try it, please report in Issues whether it worked. With a GRBL controller connected, probing with "Apply AutoLevelling" fills in the heights by itself (relative to the first point, which is the reference).
 - Multi-depth, extra cut, start and end code snippets, millimetres or inches.
 
 ### CNC Simulator

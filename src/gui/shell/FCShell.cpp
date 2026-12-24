@@ -32,6 +32,33 @@ namespace flatcam::gui {
 
 namespace {
 
+/// Crea un intérprete Tcl listo para usar: busca la biblioteca de scripts (init.tcl) al lado del ejecutable (paquetes de
+/// macOS y Windows) y, si no está, usa la que trae la propia Tcl (Tcl 9 la lleva embebida en su biblioteca; hace falta
+/// `Tcl_FindExecutable` para que la encuentre) o la instalada en el sistema.
+Tcl_Interp* newTclInterpreter() {
+    static const bool found = [] {
+        const QByteArray exe = QCoreApplication::applicationFilePath().toUtf8();
+        Tcl_FindExecutable(exe.constData());
+        return true;
+    }();
+    (void)found;
+    Tcl_Interp* interp = Tcl_CreateInterp();
+    const QString appDir = QCoreApplication::applicationDirPath();
+    for (const QString& dir : {appDir + "/../Resources/tcl" TCL_VERSION, appDir + "/tcl" TCL_VERSION,
+                               appDir + "/../share/flatcam/tcl" TCL_VERSION})
+        if (QFile::exists(dir + "/init.tcl")) {
+            Tcl_SetVar(interp, "tcl_library", QDir(dir).absolutePath().toUtf8().constData(), TCL_GLOBAL_ONLY);
+            break;
+        }
+    Tcl_Init(interp);
+    return interp;
+}
+
+}  // namespace
+
+
+namespace {
+
 /** `html.escape(text)`. */
 QString htmlEscape(const QString& s) {
     QString out;
@@ -244,18 +271,7 @@ FCShell::FCShell(App* app, const QString& version) : app_(app) {
     connect(deleteLine_, &FCLabel::clicked, edit_, [this] { edit_->clear(); });
 
     // FCShell: init_tcl + setup_shell.
-    interp_ = Tcl_CreateInterp();
-    // La biblioteca de scripts de Tcl (init.tcl), como tkinter.Tcl(). En un paquete armado con
-    // tools/package_macos.sh (o una instalación que la copie al lado del ejecutable) va dentro de la aplicación, para
-    // no depender de la Tcl instalada; si no está, Tcl la busca donde la instaló el sistema.
-    const QString appDir = QCoreApplication::applicationDirPath();
-    for (const QString& dir : {appDir + "/../Resources/tcl" TCL_VERSION, appDir + "/tcl" TCL_VERSION,
-                               appDir + "/../share/flatcam/tcl" TCL_VERSION})
-        if (QFile::exists(dir + "/init.tcl")) {
-            Tcl_SetVar(interp_, "tcl_library", QDir(dir).absolutePath().toUtf8().constData(), TCL_GLOBAL_ONLY);
-            break;
-        }
-    Tcl_Init(interp_);
+    interp_ = newTclInterpreter();
     commands_ = createTclCommands(app);
     for (const auto& c : commands_)
         for (const QString& alias : c->meta().aliases) {
@@ -381,6 +397,24 @@ void FCShell::onHistoryPrev() {
         edit_->setPlainText(history_[historyIndex_]);
         edit_->moveCursor(QTextCursor::End);
     }
+}
+
+}  // namespace flatcam::gui
+
+namespace flatcam::gui {
+
+QString tclSelfTest() {
+    Tcl_Interp* interp = newTclInterpreter();
+    // Lo que necesita la consola: la biblioteca de scripts, `clock` (msgcat y zonas horarias) y las codificaciones.
+    const char* script =
+        "set r [list [info exists tcl_library] [expr {1+2}] [clock format 0 -format %Y -timezone UTC] "
+        "[encoding convertfrom utf-8 abc]]";
+    const int code = Tcl_EvalEx(interp, script, -1, TCL_EVAL_GLOBAL);
+    QString out = QString::fromUtf8(Tcl_GetStringResult(interp));
+    const QString lib = QString::fromUtf8(Tcl_GetVar(interp, "tcl_library", TCL_GLOBAL_ONLY) ? Tcl_GetVar(interp, "tcl_library", TCL_GLOBAL_ONLY) : "");
+    Tcl_DeleteInterp(interp);
+    if (code != TCL_OK) return "ERROR: " + out;
+    return out == "1 3 1970 abc" ? "OK " + lib : "UNEXPECTED: " + out;
 }
 
 }  // namespace flatcam::gui

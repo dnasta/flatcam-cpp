@@ -117,7 +117,7 @@ FlatCAM-cpp, FlatCAM 2024.4'ün (Python + PyQt5) **C++17**'ye **tam** bir portud
 ### G-code
 
 - Orijinalin **20 son işlemcisi** (`default`, `GRBL_laser`, `grbl_11`, `Marlin`, `Repetier`, `Roland_MDX_20`, `hpgl`, `ISEL_CNC`, `Toolchange_*`, `Z_laser`…), satır satır aynı.
-- **G-code’a uygulanan yükseklik haritası** (portun eki; orijinalde yoktur): otomatik seviyelemenin yükseklik haritası (Voronoi veya çift doğrusal) içe aktarıldığında dışa aktarılan G-code her Z’ye kendi X,Y’sindeki yüksekliği ekler ve uzun hareketleri böler. **Gerçek bir makinede denenmedi**: denerseniz çalışıp çalışmadığını Issues’ta bildirin.
+- **G-code’a uygulanan yükseklik haritası** (portun eki; orijinalde yoktur): otomatik seviyelemenin yükseklik haritası (Voronoi veya çift doğrusal) içe aktarıldığında dışa aktarılan G-code her Z’ye kendi X,Y’sindeki yüksekliği ekler ve uzun hareketleri böler. **Gerçek bir makinede denenmedi**: denerseniz çalışıp çalışmadığını Issues’ta bildirin. Bir GRBL denetleyicisi bağlıyken yoklama yükseklikleri kendiliğinden doldurur (referans olan ilk noktaya göreli).
 - Çok derinlik, ek kesim, başlangıç ve bitiş kodu parçaları, milimetre veya inç.
 
 ### CNC Simülatörü

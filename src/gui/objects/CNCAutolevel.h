@@ -64,6 +64,15 @@ public:
     void onRelease(const QPointF& world, Qt::MouseButton button, bool dragged);
     /** @brief `on_key_press` mientras se agregan puntos. @param key Tecla. @return Si se usó. */
     bool handleKey(int key);
+    /** @brief Lee la Z de una respuesta de GRBL al sondeo (`[PRB:x,y,z:1]`).
+     *  @param lines Líneas de la respuesta.
+     *  @param ok Si no es nulo, `true` si el sondeo tocó (`:1`).
+     *  @return La Z de máquina, o nada si no hay una línea `[PRB:...]` bien formada. */
+    static std::optional<double> parseGrblProbe(const QStringList& lines, bool* ok = nullptr);
+    /** @brief Pasa las Z medidas por GRBL a alturas de los puntos (respecto del primero) y arma el mapa del CNC Job.
+     *  @param zs Una Z por punto, en el orden de la tabla.
+     *  @return Si había una Z por cada punto. */
+    bool applyProbedHeights(const std::vector<double>& zs);
     /** @brief `import_height_map`. @param filename Archivo. @return Si se leyó. */
     bool importHeightMap(const QString& filename);
     /** @brief `on_save_probing_gcode` sin el diálogo. @param filename Archivo. @return Si se escribió. */
@@ -106,6 +115,7 @@ private:
     std::vector<Point2D> bilinear_;             ///< `al_bilinear_geo_storage`.
     QString probingText_;                       ///< `probing_gcode_text`.
     QString grblProbeResult_;                   ///< `grbl_probe_result`.
+    std::vector<double> grblProbeZ_;            ///< Las Z de máquina que midió GRBL, una por punto.
     bool picking_{false};
     QMetaObject::Connection conn_;
     std::unique_ptr<QSerialPort> port_;

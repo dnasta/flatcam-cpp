@@ -5,13 +5,16 @@
 //                                                  abre la ventana (y los archivos), guarda una captura y sale
 //      --select <nombre>   elige ese objeto en el árbol (muestra sus Propiedades)
 //      --tool <ncc|paint|drill|cutout>   abre esa herramienta
+#include <cstdio>
 #include <QApplication>
+#include <QFile>
 #include <QStandardPaths>
 #include <QTimer>
 #include <cstring>
 
 #include "core/OriginalBugs.h"
 #include "gui/App.h"
+#include "gui/shell/FCShell.h"
 #include "gui/Translation.h"
 
 int main(int argc, char* argv[]) {
@@ -31,6 +34,17 @@ int main(int argc, char* argv[]) {
     flatcam::gui::setLanguage(flatcam::gui::startupLanguage(
         QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/settings.ini"));
     QStringList args = QApplication::arguments().mid(1);
+    // --tcl-check: comprueba que la consola Tcl arranca con la biblioteca del paquete (lo usa el CI de Windows).
+    if (args.contains("--tcl-check")) {
+        const QString r = flatcam::gui::tclSelfTest();
+        std::fputs((r + "\n").toUtf8().constData(), stdout);
+        const int at = args.indexOf("--tcl-check");
+        if (at + 1 < args.size()) {  // en Windows la aplicación no tiene consola: el resultado va a un archivo
+            QFile out(args[at + 1]);
+            if (out.open(QIODevice::WriteOnly | QIODevice::Text)) out.write((r + "\n").toUtf8());
+        }
+        return r.startsWith("OK") ? 0 : 1;
+    }
     // --original-bugs (o FLATCAM_ORIGINAL_BUGS=1): reproducir los errores del FlatCAM original (core/OriginalBugs.h).
     // Antes de crear la aplicación: los paneles leen el interruptor al armarse.
     if (args.removeAll("--original-bugs") > 0 || qEnvironmentVariableIntValue("FLATCAM_ORIGINAL_BUGS") == 1)

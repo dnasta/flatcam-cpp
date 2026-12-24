@@ -3878,6 +3878,37 @@ TEST(GuiAutolevel, ImportedHeightMapIsAppliedToTheExportedGcode) {
     EXPECT_EQ(job->exportText(), plain);
 }
 
+TEST(GuiAutolevel, GrblProbeAnswersFeedTheHeightMap) {
+    bool touched = false;
+    auto z = CNCAutolevel::parseGrblProbe({"[PRB:1.000,2.000,-3.250:1]", "ok"}, &touched);
+    ASSERT_TRUE(z.has_value());
+    EXPECT_DOUBLE_EQ(*z, -3.25);
+    EXPECT_TRUE(touched);
+    z = CNCAutolevel::parseGrblProbe({"[PRB:0.000,0.000,-5.000:0]", "ok"}, &touched);
+    ASSERT_TRUE(z.has_value());
+    EXPECT_FALSE(touched);
+    EXPECT_FALSE(CNCAutolevel::parseGrblProbe({"ok", "garbage"}).has_value());
+
+    App app;
+    FlatCAMObj* cnc = app.openGcode(QString(FLATCAM_TEST_DATA_DIR) + "/DosCau_PPal-Edge_Cuts.nc");
+    ASSERT_NE(cnc, nullptr);
+    app.showProperties(cnc);
+    auto* job = static_cast<CNCJobObject*>(cnc);
+    CNCAutolevel* al = job->autolevel(&app);
+    al->addProbePoints();
+    const std::string plain = job->exportText();
+    EXPECT_FALSE(al->applyProbedHeights({1.0, 2.0}));  // faltan puntos
+    EXPECT_FALSE(job->hasHeightMap());
+    // Z de máquina: la primera es la referencia y el resto son relativas a ella.
+    std::vector<double> zs(16, -10.0);
+    for (std::size_t i = 1; i < zs.size(); ++i) zs[i] = -10.0 + 0.25;
+    ASSERT_TRUE(al->applyProbedHeights(zs));
+    EXPECT_TRUE(job->hasHeightMap());
+    EXPECT_NEAR(al->points()[0].height, 0.0, 1e-12);
+    EXPECT_NEAR(al->points()[5].height, 0.25, 1e-12);
+    EXPECT_NE(job->exportText(), plain);
+}
+
 TEST(GuiAutolevel, GridAndManualProbePointsHeightMapAndGrbl) {
     App app;
     FlatCAMObj* cnc = app.openGcode(QString(FLATCAM_TEST_DATA_DIR) + "/DosCau_PPal-Edge_Cuts.nc");
