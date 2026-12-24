@@ -1748,7 +1748,7 @@ void MainGUIBase::setupUi() {
     shell_dock->hide();
 
     this->setAcceptDrops(true);
-    this->setWindowTitle(trUi_(QString::fromUtf8("FlatCAM 2024.4 BETA - 64bit - [3D]    New Project - Not saved")));
+    this->setWindowTitle(trUi_(QString::fromUtf8("FlatCAM C++ - 64bit - [3D]    New Project - Not saved")));
 }
 
 }  // namespace flatcam::gui

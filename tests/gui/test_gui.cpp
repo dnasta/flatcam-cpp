@@ -109,7 +109,7 @@ TEST(GuiMainWindow, MenusToolbarsAndTabsLikeTheOriginal) {
     ASSERT_GE(menus.size(), 8);
     EXPECT_EQ(menus.mid(0, 8), (QStringList{"Panel de palanca", "Archivo", "Editar", "Opciones", "Ver", "Objetos",
                                             "Herramienta", "Ayuda"}));
-    EXPECT_EQ(w.windowTitle(), QString::fromUtf8("FlatCAM 2024.4 BETA - 64bit - [3D]    Proyecto nuevo: no guardado"));
+    EXPECT_EQ(w.windowTitle(), QString::fromUtf8("FlatCAM C++ - 64bit - [3D]    Proyecto nuevo: no guardado"));
     // Diseño "minimal" de la primera ejecución: archivo, edición y herramientas visibles; vista, consola y editores no.
     EXPECT_FALSE(w.toolbarfile->isHidden());
     EXPECT_FALSE(w.toolbaredit->isHidden());

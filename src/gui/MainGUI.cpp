@@ -14,6 +14,8 @@ namespace flatcam::gui {
 
 MainGUI::MainGUI(QWidget* parent) : MainGUIBase(parent) {
     setupUi();
+    // Desvío: el título es FlatCAM C++ (el "2024.4 BETA" del original solo se menciona como la versión de origen).
+    setUiTitle(tr_("New Project - Not saved"));
 
     // MainGUI.__init__: ícono de la ventana en varios tamaños (el logo de FlatCAM C++; los flatcam_icon* del original
     // siguen siendo los de Gerber en los menús).
@@ -141,7 +143,7 @@ void MainGUI::onFullscreen(bool disable) {
 }
 
 void MainGUI::setUiTitle(const QString& name) {
-    setWindowTitle(QString("FlatCAM 2024.4 BETA - 64bit - [3D]    %1").arg(name));
+    setWindowTitle(QString("FlatCAM C++ - 64bit - [3D]    %1").arg(name));
 }
 
 void MainGUI::updateCoordinates(QPointF w) {
