@@ -1,0 +1,366 @@
+#include "gui/sim/SimulatorTab.h"
+
+#include <QComboBox>
+#include <QFontDatabase>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPainter>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSlider>
+#include <QSplitter>
+#include <QStyle>
+#include <QTimer>
+#include <QTextBlock>
+#include <QVBoxLayout>
+#include <cmath>
+
+#include "gui/App.h"
+#include "gui/AppTextEditor.h"
+#include "gui/PlotCanvas.h"
+#include "gui/Preferences.h"
+#include "gui/Translation.h"
+#include "gui/objects/CNCJobObject.h"
+
+namespace flatcam::gui {
+
+/** @brief Indicador vertical de la Z: la franja del recorrido, la Z de corte (cero) y la actual. */
+class SimZGauge : public QWidget {
+public:
+    /** @brief Crea el indicador. @param parent Padre. */
+    explicit SimZGauge(QWidget* parent = nullptr) : QWidget(parent) { setFixedWidth(46); }
+    /** @brief Fija el rango de Z. @param lo Mínima. @param hi Máxima. */
+    void setRange(double lo, double hi) {
+        lo_ = lo;
+        hi_ = hi > lo ? hi : lo + 1.0;
+        update();
+    }
+    /** @brief Fija la Z actual. @param z Valor. */
+    void setValue(double z) {
+        z_ = z;
+        update();
+    }
+
+protected:
+    /** @brief Dibuja la barra. @param e Evento. */
+    void paintEvent(QPaintEvent* e) override {
+        Q_UNUSED(e);
+        QPainter p(this);
+        const QRectF bar(14, 8, 18, height() - 16);
+        p.setPen(Qt::gray);
+        p.setBrush(QColor("#F0F0F0"));
+        p.drawRect(bar);
+        auto yOf = [&](double z) { return bar.bottom() - (z - lo_) / (hi_ - lo_) * bar.height(); };
+        if (lo_ < 0.0 && hi_ > 0.0) {
+            p.setPen(QPen(QColor("#0000FF"), 1, Qt::DashLine));
+            p.drawLine(QPointF(bar.left() - 4, yOf(0.0)), QPointF(bar.right() + 4, yOf(0.0)));
+        }
+        const double y = std::clamp(yOf(z_), bar.top(), bar.bottom());
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor("#FF0000"));
+        p.drawRect(QRectF(bar.left(), y - 2, bar.width(), 4));
+        p.setPen(Qt::black);
+        QFont f = font();
+        f.setPointSizeF(f.pointSizeF() * 0.8);
+        p.setFont(f);
+        p.drawText(QRectF(0, 0, width(), 8 + 4), Qt::AlignCenter, "Z");
+    }
+
+private:
+    double lo_{-1.0};
+    double hi_{1.0};
+    double z_{0.0};
+};
+
+namespace {
+
+QString clockText(double s) {
+    if (!(s >= 0.0)) s = 0.0;
+    const long long t = static_cast<long long>(std::llround(s));
+    const int h = static_cast<int>(t / 3600);
+    const int m = static_cast<int>((t / 60) % 60);
+    const int sec = static_cast<int>(t % 60);
+    if (h > 0) return QString("%1:%2:%3").arg(h).arg(m, 2, 10, QChar('0')).arg(sec, 2, 10, QChar('0'));
+    return QString("%1:%2").arg(m, 2, 10, QChar('0')).arg(sec, 2, 10, QChar('0'));
+}
+
+}  // namespace
+
+SimulatorTab::SimulatorTab(App* app, CNCJobObject* job, SimPlayer::Clock clock)
+    : QWidget(nullptr), app_(app), job_(job), player_(std::move(clock)) {
+    build();
+    refreshJobs();
+    loadJob();
+}
+
+SimulatorTab::~SimulatorTab() = default;
+
+double SimulatorTab::toDisplay(double mm) const { return appUnitsKind() == Units::Inches ? mm / 25.4 : mm; }
+QString SimulatorTab::unitsText() const { return appUnitsKind() == Units::Inches ? "in" : "mm"; }
+
+void SimulatorTab::build() {
+    setObjectName("simulator_tab");
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(4, 4, 4, 4);
+
+    // Arriba: el CNC Job que se simula.
+    auto* top = new QHBoxLayout();
+    top->addWidget(new QLabel("<b>" + tr_("CNC Job") + ":</b>"));
+    jobCombo_ = new QComboBox();
+    jobCombo_->setMinimumWidth(220);
+    top->addWidget(jobCombo_);
+    infoLabel_ = new QLabel();
+    infoLabel_->setWordWrap(true);
+    top->addWidget(infoLabel_, 1);
+    root->addLayout(top);
+
+    // Centro: la vista plana con el indicador de Z, y a la derecha los datos y el G-code.
+    auto* split = new QSplitter(Qt::Horizontal);
+    auto* left = new QWidget();
+    auto* leftLay = new QHBoxLayout(left);
+    leftLay->setContentsMargins(0, 0, 0, 0);
+    canvas_ = new PlotCanvas();
+    canvas_->setMinimumSize(320, 240);
+    leftLay->addWidget(canvas_, 1);
+    zGauge_ = new SimZGauge();
+    leftLay->addWidget(zGauge_);
+    split->addWidget(left);
+
+    auto* right = new QWidget();
+    auto* rightLay = new QVBoxLayout(right);
+    rightLay->setContentsMargins(0, 0, 0, 0);
+    liveLabel_ = new QLabel();
+    liveLabel_->setTextFormat(Qt::PlainText);
+    liveLabel_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    liveLabel_->setMinimumHeight(liveLabel_->fontMetrics().height() * 9);
+    rightLay->addWidget(liveLabel_);
+    text_ = new AppTextEditor(app_, true);
+    text_->setCompleterEnabled(false);
+    text_->buttonRun->hide();
+    text_->buttonSave->hide();
+    text_->buttonOpen->hide();
+    text_->buttonReplace->hide();
+    text_->sel_all_cb->hide();
+    text_->entryReplace->hide();
+    text_->plainEditor()->setReadOnly(true);
+    rightLay->addWidget(text_, 1);
+    split->addWidget(right);
+    split->setStretchFactor(0, 3);
+    split->setStretchFactor(1, 2);
+    root->addWidget(split, 1);
+
+    // Abajo: el reproductor.
+    auto* bar = new QHBoxLayout();
+    auto mk = [&](QStyle::StandardPixmap icon, const QString& tip) {
+        auto* b = new QPushButton();
+        b->setIcon(style()->standardIcon(icon));
+        b->setToolTip(tip);
+        b->setFocusPolicy(Qt::NoFocus);
+        bar->addWidget(b);
+        return b;
+    };
+    auto* bStart = mk(QStyle::SP_MediaSkipBackward, tr_("Go to the start"));
+    auto* bBack = mk(QStyle::SP_MediaSeekBackward, tr_("Previous G-code line"));
+    playButton_ = mk(QStyle::SP_MediaPlay, tr_("Play / Pause (Space)"));
+    auto* bFwd = mk(QStyle::SP_MediaSeekForward, tr_("Next G-code line"));
+    auto* bEnd = mk(QStyle::SP_MediaSkipForward, tr_("Go to the end"));
+    auto* bStop = mk(QStyle::SP_MediaStop, tr_("Stop and go to the start"));
+    slider_ = new QSlider(Qt::Horizontal);
+    slider_->setRange(0, 10000);
+    bar->addWidget(slider_, 1);
+    timeLabel_ = new QLabel();
+    timeLabel_->setMinimumWidth(110);
+    timeLabel_->setToolTip(tr_("Estimated time (rapids at a fixed speed, no acceleration)."));
+    bar->addWidget(timeLabel_);
+    bar->addWidget(new QLabel(tr_("Speed") + ":"));
+    speedCombo_ = new QComboBox();
+    speedCombo_->setEditable(true);
+    for (const char* s : {"0.25x", "0.5x", "1x", "2x", "5x", "10x", "50x", "100x"}) speedCombo_->addItem(s);
+    speedCombo_->setCurrentText("1x");
+    speedCombo_->setMaximumWidth(90);
+    bar->addWidget(speedCombo_);
+    root->addLayout(bar);
+
+    connect(bStart, &QPushButton::clicked, &player_, &SimPlayer::toStart);
+    connect(bBack, &QPushButton::clicked, &player_, &SimPlayer::stepBack);
+    connect(playButton_, &QPushButton::clicked, &player_, &SimPlayer::toggle);
+    connect(bFwd, &QPushButton::clicked, &player_, &SimPlayer::stepForward);
+    connect(bEnd, &QPushButton::clicked, &player_, &SimPlayer::toEnd);
+    connect(bStop, &QPushButton::clicked, &player_, &SimPlayer::stop);
+    connect(&player_, &SimPlayer::timeChanged, this, [this](double t) { onTime(t); });
+    connect(&player_, &SimPlayer::playingChanged, this, [this](bool on) { onPlaying(on); });
+    connect(slider_, &QSlider::sliderPressed, this, [this] {
+        resumeAfterDrag_ = player_.playing();
+        player_.pause();
+    });
+    connect(slider_, &QSlider::sliderMoved, this, [this](int v) {
+        player_.seek(player_.total() * v / 10000.0);
+    });
+    connect(slider_, &QSlider::sliderReleased, this, [this] {
+        if (resumeAfterDrag_) player_.play();
+        resumeAfterDrag_ = false;
+    });
+    connect(speedCombo_, &QComboBox::activated, this, [this] { setSpeedText(speedCombo_->currentText()); });
+    connect(speedCombo_->lineEdit(), &QLineEdit::editingFinished, this, [this] { setSpeedText(speedCombo_->currentText()); });
+    connect(jobCombo_, &QComboBox::activated, this, [this](int i) {
+        auto* j = qobject_cast<CNCJobObject*>(jobCombo_->itemData(i).value<QObject*>());
+        if (j) setJob(j);
+    });
+    connect(text_->plainEditor(), &QPlainTextEdit::cursorPositionChanged, this, [this] { onCursorMoved(); });
+    // Espacio: reproducir o pausar (con el foco en cualquier parte de la pestaña, salvo en un campo de texto).
+    setFocusPolicy(Qt::StrongFocus);
+}
+
+void SimulatorTab::refreshJobs() {
+    const QSignalBlocker b(jobCombo_);
+    jobCombo_->clear();
+    for (FlatCAMObj* o : app_->collection()->objects())
+        if (auto* j = qobject_cast<CNCJobObject*>(o)) jobCombo_->addItem(j->name(), QVariant::fromValue<QObject*>(j));
+    for (int i = 0; i < jobCombo_->count(); ++i)
+        if (jobCombo_->itemData(i).value<QObject*>() == job_.data()) jobCombo_->setCurrentIndex(i);
+}
+
+void SimulatorTab::setJob(CNCJobObject* job) {
+    job_ = job;
+    refreshJobs();
+    loadJob();
+}
+
+void SimulatorTab::loadJob() {
+    player_.setSimulation(nullptr);
+    view_.reset();
+    sim_ = GcodeSimulation();
+    lastLine_ = -1;
+    text_->loadText(QString(), true);
+    if (!job_) {
+        infoLabel_->setText(QString());
+        onTime(0.0);
+        return;
+    }
+    // El QPointer ya está anulado cuando se emite destroyed: si no queda trabajo, era el que se simulaba.
+    connect(job_, &QObject::destroyed, this, [this] {
+        if (!job_) Q_EMIT jobGone();
+        else QTimer::singleShot(0, this, [this] { refreshJobs(); });
+    });
+    const QString text = QString::fromStdString(
+        job_->exportText(job_->prependSnippet().toStdString(), job_->appendSnippet().toStdString()));
+    SimSettings st;
+    const double rapid = defNum("geometry_feedrate_rapid", 0.0);
+    if (rapid > 0.0) st.fallbackRapid = appUnitsKind() == Units::Inches ? rapid * 25.4 : rapid;
+    sim_.load(text.toStdString(), st);
+    text_->loadText(text, true);
+    warnings_.clear();
+    for (const std::string& w : sim_.warnings()) warnings_ << QString::fromStdString(w);
+    QString src;
+    switch (sim_.rapidSource()) {
+        case GcodeSimulation::RapidSource::Settings: src = tr_("settings"); break;
+        case GcodeSimulation::RapidSource::Header: src = tr_("G-code header"); break;
+        default: src = tr_("default"); break;
+    }
+    QString info = tr_("Estimated time") + " — " + tr_("Rapid speed") + ": " +
+                   QString::number(toDisplay(sim_.rapidSpeed()), 'f', 1) + " " + unitsText() + "/min (" + src + ")";
+    if (!warnings_.isEmpty()) info += " — " + tr_("Warnings") + ": " + QString::number(warnings_.size());
+    infoLabel_->setText(info);
+    infoLabel_->setToolTip(warnings_.join("\n"));
+
+    view_ = std::make_unique<SimFlatView>(canvas_);
+    double dia = 0.0;
+    if (!job_->tools().empty()) dia = job_->tools().front().dia;
+    view_->setSimulation(&sim_, dia);
+    view_->fit();
+    zGauge_->setRange(sim_.boundsMin().z, sim_.boundsMax().z);
+    player_.setSimulation(&sim_);
+    onTime(0.0);
+}
+
+void SimulatorTab::onTime(double t) {
+    const double total = player_.total();
+    {
+        const QSignalBlocker b(slider_);
+        if (!slider_->isSliderDown()) slider_->setValue(total > 0 ? static_cast<int>(std::lround(t / total * 10000.0)) : 0);
+    }
+    timeLabel_->setText(clockText(t) + " / " + clockText(total));
+    if (sim_.empty()) {
+        liveLabel_->setText(tr_("No G-code movements to simulate."));
+        return;
+    }
+    const SimState st = sim_.stateAt(t);
+    if (view_) {
+        // La herramienta se dibuja con el diámetro de la que está en uso.
+        if (job_)
+            for (const CncToolRow& r : job_->tools())
+                if (r.tool == st.tool && r.dia > 0.0) view_->setToolDiameter(r.dia);
+        view_->setTime(t);
+    }
+    zGauge_->setValue(st.position.z);
+    const int dec = std::min(appDecimals(), 4);
+    const QString u = unitsText();
+    auto n = [&](double v) { return QString::number(toDisplay(v), 'f', dec); };
+    QString kind;
+    switch (st.kind) {
+        case SimKind::Rapid: kind = tr_("Rapid"); break;
+        case SimKind::Feed: kind = tr_("Feed"); break;
+        case SimKind::Arc: kind = tr_("Arc"); break;
+        case SimKind::Dwell: kind = tr_("Dwell"); break;
+        case SimKind::ToolChange: kind = tr_("Tool change"); break;
+        case SimKind::SpindleOn: kind = tr_("Spindle on"); break;
+        case SimKind::SpindleOff: kind = tr_("Spindle off"); break;
+    }
+    const QString pct = total > 0 ? QString::number(t / total * 100.0, 'f', 1) : QString("0.0");
+    liveLabel_->setText(QString("X %1 %2\nY %3 %2\nZ %4 %2\n%5: %6 %2/min\n%7: T%8\n%9: %10\n%11: %12\n%13: %14 %")
+                            .arg(n(st.position.x), u, n(st.position.y), n(st.position.z))
+                            .arg(tr_("Feed rate"), n(st.feed))
+                            .arg(tr_("Tool"))
+                            .arg(st.tool)
+                            .arg(tr_("Spindle / laser"), st.spindleOn ? tr_("on") : tr_("off"))
+                            .arg(tr_("Action"), kind + (st.cutting ? " (" + tr_("cutting") + ")" : QString()))
+                            .arg(tr_("Done"), pct));
+    highlightLine(st.line);
+}
+
+void SimulatorTab::highlightLine(int line) {
+    if (line == lastLine_ || line < 1) return;
+    lastLine_ = line;
+    QPlainTextEdit* ed = text_->plainEditor();
+    QTextBlock blk = ed->document()->findBlockByNumber(line - 1);
+    if (!blk.isValid()) return;
+    updating_ = true;
+    QTextCursor c(blk);
+    ed->setTextCursor(c);
+    ed->centerCursor();
+    QTextEdit::ExtraSelection sel;
+    sel.format.setBackground(QColor("#FFF2A8"));
+    sel.format.setProperty(QTextFormat::FullWidthSelection, true);
+    sel.cursor = c;
+    sel.cursor.clearSelection();
+    ed->setExtraSelections({sel});
+    updating_ = false;
+}
+
+void SimulatorTab::onCursorMoved() {
+    if (updating_ || sim_.empty()) return;
+    // Un clic en una línea del texto lleva el reproductor a ese instante.
+    const int line = text_->plainEditor()->textCursor().blockNumber() + 1;
+    if (line == lastLine_) return;
+    player_.seek(sim_.timeOfLine(line));
+}
+
+void SimulatorTab::onPlaying(bool on) {
+    playButton_->setIcon(style()->standardIcon(on ? QStyle::SP_MediaPause : QStyle::SP_MediaPlay));
+}
+
+bool SimulatorTab::setSpeedText(const QString& text) {
+    QString t = text.trimmed();
+    if (t.endsWith('x', Qt::CaseInsensitive)) t.chop(1);
+    t.replace(',', '.');
+    bool ok = false;
+    const double v = t.toDouble(&ok);
+    if (!ok || !(v > 0.0)) return false;
+    player_.setSpeed(v);
+    return true;
+}
+
+QString SimulatorTab::liveText() const { return liveLabel_->text(); }
+QString SimulatorTab::timeText() const { return timeLabel_->text(); }
+
+}  // namespace flatcam::gui

@@ -70,6 +70,7 @@ void App::setupProjectMenu() {
     menuProjectCopy = m->addAction(QIcon(":/images/copy32.png"), tr_("Copy"));
     menuProjectDelete = m->addAction(QIcon(":/images/delete32.png"), tr_("Delete"));
     menuProjectSave = m->addAction(QIcon(":/images/save_as.png"), tr_("Save"));
+    menuProjectSimulate = m->addAction(QIcon(":/images/cnc32.png"), tr_("Simulate"));
     m->addSeparator();
     menuProjectProperties = m->addAction(QIcon(":/images/properties32.png"), tr_("Properties"));
 
@@ -87,6 +88,9 @@ void App::setupProjectMenu() {
     });
     connect(menuProjectViewSource, &QAction::triggered, this, [this] { viewSource(activeObject()); });
     connect(menuProjectEdit, &QAction::triggered, this, [this] { objectToEditor(); });
+    connect(menuProjectSimulate, &QAction::triggered, this, [this] {
+        if (auto* c = dynamic_cast<CNCJobObject*>(activeObject())) openSimulator(c);
+    });
     connect(menuProjectCopy, &QAction::triggered, this, [this] { copySelected(); });
     connect(menuProjectDelete, &QAction::triggered, this, [this] { deleteSelected(); });
     connect(menuProjectSave, &QAction::triggered, this, [this] { saveSelected(); });
@@ -107,6 +111,7 @@ void App::updateProjectMenu() {
         a->setEnabled(any);
     menuProjectColor->setEnabled(any);
     menuProjectGenerateCnc->setVisible(any);
+    menuProjectSimulate->setVisible(sel.size() == 1 && dynamic_cast<CNCJobObject*>(sel.front()) != nullptr);
     if (!any) return;
     for (QAction* a : {menuProjectEdit, menuProjectSave, menuProjectViewSource}) a->setVisible(true);
     if (!reproduceOriginalBugs())  // corregido: lo que esconde un Script o Documento vuelve con los demás objetos

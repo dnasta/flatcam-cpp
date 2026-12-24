@@ -553,5 +553,325 @@
   "ro": "Autorul portării în C++, corecturi și funcționalități",
   "ru": "Автор порта на C++, исправления и функции",
   "tr": "C++ portunun yazarı, düzeltmeler ve özellikler"
+ },
+ "Simulator": {
+  "es": "Simulador",
+  "de": "Simulator",
+  "fr": "Simulateur",
+  "it": "Simulatore",
+  "pt_BR": "Simulador",
+  "ro": "Simulator",
+  "ru": "Симулятор",
+  "tr": "Simülatör"
+ },
+ "Simulate": {
+  "es": "Simular",
+  "de": "Simulieren",
+  "fr": "Simuler",
+  "it": "Simula",
+  "pt_BR": "Simular",
+  "ro": "Simulează",
+  "ru": "Симулировать",
+  "tr": "Simüle et"
+ },
+ "CNC Job": {
+  "es": "Trabajo CNC",
+  "de": "CNC-Job",
+  "fr": "Job CNC",
+  "it": "Job CNC",
+  "pt_BR": "Trabalho CNC",
+  "ro": "Job CNC",
+  "ru": "Задание ЧПУ",
+  "tr": "CNC İşi"
+ },
+ "Go to the start": {
+  "es": "Ir al principio",
+  "de": "Zum Anfang",
+  "fr": "Aller au début",
+  "it": "Vai all'inizio",
+  "pt_BR": "Ir para o início",
+  "ro": "La început",
+  "ru": "В начало",
+  "tr": "Başa git"
+ },
+ "Previous G-code line": {
+  "es": "Línea anterior del G-code",
+  "de": "Vorherige G-Code-Zeile",
+  "fr": "Ligne précédente du G-code",
+  "it": "Riga G-code precedente",
+  "pt_BR": "Linha anterior do G-code",
+  "ro": "Linia anterioară de G-code",
+  "ru": "Предыдущая строка G-кода",
+  "tr": "Önceki G-kodu satırı"
+ },
+ "Play / Pause (Space)": {
+  "es": "Reproducir / Pausa (Espacio)",
+  "de": "Abspielen / Pause (Leertaste)",
+  "fr": "Lecture / Pause (Espace)",
+  "it": "Riproduci / Pausa (Spazio)",
+  "pt_BR": "Reproduzir / Pausar (Espaço)",
+  "ro": "Redare / Pauză (Spațiu)",
+  "ru": "Воспроизвести / Пауза (Пробел)",
+  "tr": "Oynat / Duraklat (Boşluk)"
+ },
+ "Next G-code line": {
+  "es": "Línea siguiente del G-code",
+  "de": "Nächste G-Code-Zeile",
+  "fr": "Ligne suivante du G-code",
+  "it": "Riga G-code successiva",
+  "pt_BR": "Próxima linha do G-code",
+  "ro": "Linia următoare de G-code",
+  "ru": "Следующая строка G-кода",
+  "tr": "Sonraki G-kodu satırı"
+ },
+ "Go to the end": {
+  "es": "Ir al final",
+  "de": "Zum Ende",
+  "fr": "Aller à la fin",
+  "it": "Vai alla fine",
+  "pt_BR": "Ir para o fim",
+  "ro": "La sfârșit",
+  "ru": "В конец",
+  "tr": "Sona git"
+ },
+ "Stop and go to the start": {
+  "es": "Detener y volver al principio",
+  "de": "Stoppen und zum Anfang",
+  "fr": "Arrêter et revenir au début",
+  "it": "Ferma e torna all'inizio",
+  "pt_BR": "Parar e voltar ao início",
+  "ro": "Oprește și revino la început",
+  "ru": "Остановить и вернуться в начало",
+  "tr": "Durdur ve başa dön"
+ },
+ "Estimated time (rapids at a fixed speed, no acceleration).": {
+  "es": "Tiempo estimado (rápidos a velocidad fija, sin aceleración).",
+  "de": "Geschätzte Zeit (Eilgang mit fester Geschwindigkeit, ohne Beschleunigung).",
+  "fr": "Temps estimé (déplacements rapides à vitesse fixe, sans accélération).",
+  "it": "Tempo stimato (rapidi a velocità fissa, senza accelerazione).",
+  "pt_BR": "Tempo estimado (rápidos em velocidade fixa, sem aceleração).",
+  "ro": "Timp estimat (deplasări rapide cu viteză fixă, fără accelerare).",
+  "ru": "Расчётное время (быстрые перемещения с постоянной скоростью, без ускорения).",
+  "tr": "Tahmini süre (sabit hızlı hızlı hareketler, ivmelenme yok)."
+ },
+ "Speed": {
+  "es": "Velocidad",
+  "de": "Geschwindigkeit",
+  "fr": "Vitesse",
+  "it": "Velocità",
+  "pt_BR": "Velocidade",
+  "ro": "Viteză",
+  "ru": "Скорость",
+  "tr": "Hız"
+ },
+ "settings": {
+  "es": "ajustes",
+  "de": "Einstellungen",
+  "fr": "réglages",
+  "it": "impostazioni",
+  "pt_BR": "ajustes",
+  "ro": "setări",
+  "ru": "настройки",
+  "tr": "ayarlar"
+ },
+ "G-code header": {
+  "es": "encabezado del G-code",
+  "de": "G-Code-Kopfzeile",
+  "fr": "en-tête du G-code",
+  "it": "intestazione del G-code",
+  "pt_BR": "cabeçalho do G-code",
+  "ro": "antetul G-code",
+  "ru": "заголовок G-кода",
+  "tr": "G-kodu başlığı"
+ },
+ "default": {
+  "es": "por defecto",
+  "de": "Standard",
+  "fr": "par défaut",
+  "it": "predefinito",
+  "pt_BR": "padrão",
+  "ro": "implicit",
+  "ru": "по умолчанию",
+  "tr": "varsayılan"
+ },
+ "Estimated time": {
+  "es": "Tiempo estimado",
+  "de": "Geschätzte Zeit",
+  "fr": "Temps estimé",
+  "it": "Tempo stimato",
+  "pt_BR": "Tempo estimado",
+  "ro": "Timp estimat",
+  "ru": "Расчётное время",
+  "tr": "Tahmini süre"
+ },
+ "Rapid speed": {
+  "es": "Velocidad de rápidos",
+  "de": "Eilganggeschwindigkeit",
+  "fr": "Vitesse des rapides",
+  "it": "Velocità dei rapidi",
+  "pt_BR": "Velocidade dos rápidos",
+  "ro": "Viteza deplasărilor rapide",
+  "ru": "Скорость быстрых перемещений",
+  "tr": "Hızlı hareket hızı"
+ },
+ "Warnings": {
+  "es": "Avisos",
+  "de": "Warnungen",
+  "fr": "Avertissements",
+  "it": "Avvisi",
+  "pt_BR": "Avisos",
+  "ro": "Avertismente",
+  "ru": "Предупреждения",
+  "tr": "Uyarılar"
+ },
+ "No G-code movements to simulate.": {
+  "es": "No hay movimientos de G-code para simular.",
+  "de": "Keine G-Code-Bewegungen zum Simulieren.",
+  "fr": "Aucun mouvement de G-code à simuler.",
+  "it": "Nessun movimento G-code da simulare.",
+  "pt_BR": "Não há movimentos de G-code para simular.",
+  "ro": "Nu există mișcări G-code de simulat.",
+  "ru": "Нет движений G-кода для симуляции.",
+  "tr": "Simüle edilecek G-kodu hareketi yok."
+ },
+ "Rapid": {
+  "es": "Rápido",
+  "de": "Eilgang",
+  "fr": "Rapide",
+  "it": "Rapido",
+  "pt_BR": "Rápido",
+  "ro": "Rapid",
+  "ru": "Быстрое",
+  "tr": "Hızlı"
+ },
+ "Feed": {
+  "es": "Avance",
+  "de": "Vorschub",
+  "fr": "Avance",
+  "it": "Avanzamento",
+  "pt_BR": "Avanço",
+  "ro": "Avans",
+  "ru": "Подача",
+  "tr": "İlerleme"
+ },
+ "Dwell": {
+  "es": "Espera",
+  "de": "Verweilen",
+  "fr": "Temporisation",
+  "it": "Pausa",
+  "pt_BR": "Espera",
+  "ro": "Pauză",
+  "ru": "Выдержка",
+  "tr": "Bekleme"
+ },
+ "Tool change": {
+  "es": "Cambio de herramienta",
+  "de": "Werkzeugwechsel",
+  "fr": "Changement d'outil",
+  "it": "Cambio utensile",
+  "pt_BR": "Troca de ferramenta",
+  "ro": "Schimbare unealtă",
+  "ru": "Смена инструмента",
+  "tr": "Takım değişimi"
+ },
+ "Spindle on": {
+  "es": "Husillo encendido",
+  "de": "Spindel an",
+  "fr": "Broche allumée",
+  "it": "Mandrino acceso",
+  "pt_BR": "Spindle ligado",
+  "ro": "Motor pornit",
+  "ru": "Шпиндель включён",
+  "tr": "Mil açık"
+ },
+ "Spindle off": {
+  "es": "Husillo apagado",
+  "de": "Spindel aus",
+  "fr": "Broche éteinte",
+  "it": "Mandrino spento",
+  "pt_BR": "Spindle desligado",
+  "ro": "Motor oprit",
+  "ru": "Шпиндель выключен",
+  "tr": "Mil kapalı"
+ },
+ "Feed rate": {
+  "es": "Avance",
+  "de": "Vorschubgeschwindigkeit",
+  "fr": "Vitesse d'avance",
+  "it": "Velocità di avanzamento",
+  "pt_BR": "Taxa de avanço",
+  "ro": "Viteză de avans",
+  "ru": "Скорость подачи",
+  "tr": "İlerleme hızı"
+ },
+ "Spindle / laser": {
+  "es": "Husillo / láser",
+  "de": "Spindel / Laser",
+  "fr": "Broche / laser",
+  "it": "Mandrino / laser",
+  "pt_BR": "Spindle / laser",
+  "ro": "Motor / laser",
+  "ru": "Шпиндель / лазер",
+  "tr": "Mil / lazer"
+ },
+ "on": {
+  "es": "encendido",
+  "de": "an",
+  "fr": "allumé",
+  "it": "acceso",
+  "pt_BR": "ligado",
+  "ro": "pornit",
+  "ru": "вкл.",
+  "tr": "açık"
+ },
+ "off": {
+  "es": "apagado",
+  "de": "aus",
+  "fr": "éteint",
+  "it": "spento",
+  "pt_BR": "desligado",
+  "ro": "oprit",
+  "ru": "выкл.",
+  "tr": "kapalı"
+ },
+ "Action": {
+  "es": "Acción",
+  "de": "Aktion",
+  "fr": "Action",
+  "it": "Azione",
+  "pt_BR": "Ação",
+  "ro": "Acțiune",
+  "ru": "Действие",
+  "tr": "İşlem"
+ },
+ "cutting": {
+  "es": "cortando",
+  "de": "schneidet",
+  "fr": "coupe",
+  "it": "taglio",
+  "pt_BR": "cortando",
+  "ro": "taie",
+  "ru": "резание",
+  "tr": "kesiyor"
+ },
+ "Done": {
+  "es": "Hecho",
+  "de": "Erledigt",
+  "fr": "Fait",
+  "it": "Fatto",
+  "pt_BR": "Feito",
+  "ro": "Efectuat",
+  "ru": "Выполнено",
+  "tr": "Tamamlandı"
+ },
+ "Play the G-code of this job in a simulator (estimated time).": {
+  "es": "Reproduce el G-code de este trabajo en un simulador (tiempo estimado).",
+  "de": "Spielt den G-Code dieses Jobs in einem Simulator ab (geschätzte Zeit).",
+  "fr": "Joue le G-code de ce job dans un simulateur (temps estimé).",
+  "it": "Riproduce il G-code di questo job in un simulatore (tempo stimato).",
+  "pt_BR": "Reproduz o G-code deste trabalho em um simulador (tempo estimado).",
+  "ro": "Redă G-code-ul acestui job într-un simulator (timp estimat).",
+  "ru": "Воспроизводит G-код этого задания в симуляторе (расчётное время).",
+  "tr": "Bu işin G-kodunu bir simülatörde oynatır (tahmini süre)."
  }
 }

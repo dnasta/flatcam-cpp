@@ -245,6 +245,7 @@ public:
     QAction* menuProjectDelete{nullptr};       ///< "Borrar".
     QAction* menuProjectSave{nullptr};         ///< "Guardar".
     QAction* menuProjectProperties{nullptr};   ///< "Propiedades".
+    QAction* menuProjectSimulate{nullptr};     ///< "Simular" (agregado del port).
 
     /**
      * @brief Carpeta de datos de la aplicación (`data_path`): la de la aplicación en el sistema, salvo que se cambie.
@@ -403,6 +404,18 @@ public:
      * @return La pestaña.
      */
     class AppTextEditor* reviewGcode(class CNCJobObject* job);
+
+    /**
+     * @brief Abre la pestaña "Simulador" con un CNC Job (agregado del port, `AGENTS.md` 15.4); si ya está abierta, la
+     * muestra y cambia de trabajo.
+     * @param job Objeto.
+     * @return La pestaña.
+     */
+    class SimulatorTab* openSimulator(class CNCJobObject* job);
+    /** @brief Cierra la pestaña "Simulador" si está abierta. */
+    void closeSimulator();
+    /** @brief La pestaña "Simulador" si está abierta. @return La pestaña o nula. */
+    class SimulatorTab* simulatorTab() const;
 
     /**
      * @brief Abre la pestaña "Base de datos de herramientas" (`on_tools_database`); si ya está abierta no hace nada.

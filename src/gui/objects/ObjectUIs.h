@@ -181,6 +181,8 @@ public:
     /** @brief Crea el panel. @param parent Widget padre. */
     explicit CNCObjectUI(QWidget* parent = nullptr);
 
+    QPushButton* simulate_button{nullptr};  ///< "Simulador" (agregado del port).
+
     /**
      * @brief Carga el trabajo en el panel (`build_ui`): nombre y tabla de herramientas del taladrado.
      * @param obj Objeto.
@@ -191,6 +193,7 @@ public:
     std::function<void()> onExport;
     /** @brief Qué hacer al apretar "Revisar código CNC" (`on_review_code_click`). */
     std::function<void()> onReview;
+    std::function<void()> onSimulate;  ///< Abre el simulador (agregado del port).
     /** @brief Qué hacer al apretar "Editor de código G" (`object2editor`). */
     std::function<void()> onEdit;
     /** @brief Vuelve a dibujar el trabajo (lo fija la aplicación). */

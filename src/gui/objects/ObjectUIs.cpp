@@ -1107,6 +1107,19 @@ CNCObjectUI::CNCObjectUI(QWidget* parent) : CNCObjectUIBase(parent) {
     connect(editor_button, &QPushButton::clicked, this, [this] {
         if (onEdit) onEdit();
     });
+    // Agregado del port: el botón del simulador, debajo del del editor de G-code (fila 5 de la grilla, que está libre).
+    simulate_button = new QPushButton(tr_("Simulator"));
+    simulate_button->setToolTip(tr_("Play the G-code of this job in a simulator (estimated time)."));
+    { QFont f = simulate_button->font(); f.setBold(true); simulate_button->setFont(f); }
+    connect(simulate_button, &QPushButton::clicked, this, [this] {
+        if (onSimulate) onSimulate();
+    });
+    if (QLayout* top = editor_button->parentWidget() ? editor_button->parentWidget()->layout() : nullptr)
+        for (auto* grid : top->findChildren<QGridLayout*>())
+            if (grid->indexOf(editor_button) >= 0) {
+                grid->addWidget(simulate_button, 5, 0, 1, 3);
+                break;
+            }
 }
 
 void CNCObjectUI::build(CNCJobObject& obj) {

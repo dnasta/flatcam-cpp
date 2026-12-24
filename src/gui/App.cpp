@@ -550,6 +550,7 @@ void App::connectSignals() {
 QString App::lastFolder() const { return lastFolder_; }
 
 void App::clearProject() {
+    closeSimulator();
     // Sin objetos no queda nada que editar ni un área que elegir para un panel que se borra (antes: memoria liberada).
     if (editorActive()) editorToObject(false, true);
     if (picker_ && picker_->active()) picker_->cancel();
@@ -1162,6 +1163,7 @@ void App::showProperties(FlatCAMObj* obj) {
         auto* cui = static_cast<CNCObjectUI*>(panel);
         cui->onExport = [this, job] { exportGcode(job); };
         cui->onReview = [this, job] { reviewGcode(job); };
+        cui->onSimulate = [this, job] { openSimulator(job); };
         cui->onEdit = [this] { objectToEditor(); };
         job->autolevel(this)->attach(static_cast<CNCObjectUI*>(panel));
     } else if (obj && obj->kind() == ObjectKind::Excellon) {
