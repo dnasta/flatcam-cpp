@@ -58,7 +58,7 @@ se guarda en el archivo de proyecto, junto con la definición de las herramienta
 <li>Con <b>Guardar compatible con el FlatCAM original</b> (Preferencias -&gt; General) nada de esto se escribe, porque el original no
 lo conoce.</li>
 <li>El <b>[[Simulator]]</b> usa el proceso de la herramienta: una que <i>corta</i> con un haz (plasma, chorro de agua) atraviesa todo
-el espesor de la plaqueta, un láser <i>quema</i> una capa fina, un marcador <i>dibuja</i> una línea casi invisible y una que dosifica
+el espesor de la plaqueta, un láser <i>quema</i> una capa fina, un marcador <i>dibuja</i> con tinta oscura sobre la superficie, sin sacar material (sirve para enegrecer una zona que la luz UV no debe curar, marcar la serigrafía o una máscara) y una que dosifica
 o hace otra operación no saca nada. La herramienta muestra su nombre en los datos en vivo.</li>
 </ul>
 <h2>El postprocesador Generic_Custom</h2>
@@ -69,3 +69,4 @@ espera el tiempo de perforación y baja a la Z de corte; al final escribe el <b>
 corte y la de viaje son iguales (un plotter, un láser) no hay movimientos en Z. Las líneas de los códigos van precedidas de los
 comentarios <code>(Tool on)</code> y <code>(Tool off)</code>, que lee el simulador, así que sirve con cualquier código
 (<code>M3</code>, <code>M8</code>, una antorcha...).</p>
+<p><b>Sin probar en una máquina real:</b> el G-code de las herramientas personalizadas de plasma, chorro de agua y plotter (postprocesador <code>Generic_Custom</code>) solo se verificó con pruebas automáticas y con el simulador. Si lo probás en tu máquina, contanos si funcionó o falló (con el G-code y el modelo de la máquina) en <a href="https://github.com/dnasta/flatcam-cpp/issues">github.com/dnasta/flatcam-cpp/issues</a>. Revisá siempre el código G y hacé una prueba en el aire antes de cortar.</p>

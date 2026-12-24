@@ -129,7 +129,9 @@ FlatCAM-cpp este un port **complet** al FlatCAM 2024.4 (Python + PyQt5) în **C+
 
 - Creează-ți propriile scule cu **toți parametrii** și **ce fac**: taie (freză, plasmă, jet de apă), ard (laser, plasmă), desenează (marker, creion), gravează, dozează, perforează sau orice altă operație.
 - Forma (plată, rotundă, în V, con, burghiu, fascicul), avansuri, ax sau putere, Z de tăiere și de deplasare, treceri, perforare, intrări și ieșiri, și codurile de pornire și oprire.
-- O bibliotecă în folderul de date, cu șabloane, și **export și import JSON** între calculatoare (Opțiuni → Scule personalizate). Panourile și proiectul le păstrează, simulatorul le desenează după proces (plasma și apa taie complet, laserul arde, markerul desenează) iar postprocesorul `Generic_Custom` scrie codurile lor de pornire și oprire.
+- O bibliotecă în folderul de date, cu șabloane, și **export și import JSON** între calculatoare (Opțiuni → Scule personalizate). Panourile și proiectul le păstrează, simulatorul le desenează după proces (plasma și apa taie complet, laserul arde, markerul desenează cu cerneală vizibilă) iar postprocesorul `Generic_Custom` scrie codurile lor de pornire și oprire.
+
+> **Netestat pe o mașină reală:** codul G al sculelor personalizate de plasmă, jet de apă și plotter (postprocesorul `Generic_Custom`) a fost verificat doar cu teste automate și cu simulatorul. Dacă îl încerci pe mașina ta, raportează dacă a funcționat sau a eșuat (cu codul G și modelul mașinii) în [Issues](https://github.com/dnasta/flatcam-cpp/issues). Verifică mereu codul G și fă o probă în gol înainte de a tăia.
 - Cu **Adaugă în baza de date de scule** intră în bază și panourile Pictare, NCC, Izolare, Decupare și Geometrie le pot folosi.
 
 ### Editoare

@@ -56,7 +56,7 @@ tools it does not have, without touching the ones you already have.</li>
 <li>With <b>Save compatible with the original FlatCAM</b> (Preferences -&gt; General) none of this is written, because the
 original does not know it.</li>
 <li>The <b>[[Simulator]]</b> uses the process of the tool: a tool that <i>cuts</i> with a beam (plasma, waterjet) goes through the
-whole thickness of the board, a laser <i>burns</i> a thin layer, a marker <i>draws</i> an almost invisible line, and one that
+whole thickness of the board, a laser <i>burns</i> a thin layer, a marker <i>draws</i> dark ink on the surface without removing material (useful to blacken an area the UV light must not cure, or to mark silkscreen or a mask), and one that
 dispenses or does another operation does not remove anything. The tool shows its name in the live data.</li>
 </ul>
 <h2>The Generic_Custom postprocessor</h2>
@@ -66,3 +66,4 @@ start of each path it goes up to the pierce height (if there is one), writes the
 to the cutting Z; at the end it writes the <b>turn-off code</b> and goes up to the travel Z. If the cutting Z and the travel Z are equal
 (a plotter, a laser) there are no Z moves. The lines of the codes are preceded by the comments <code>(Tool on)</code> and
 <code>(Tool off)</code>, which the simulator reads, so it works with any code (<code>M3</code>, <code>M8</code>, a torch...).</p>
+<p><b>Not tested on a real machine:</b> the G-code of the custom plasma, waterjet and plotter tools (the <code>Generic_Custom</code> postprocessor) has only been checked with automated tests and the simulator. If you try it on your machine, please report whether it worked or failed (with the G-code and the machine model) at <a href="https://github.com/dnasta/flatcam-cpp/issues">github.com/dnasta/flatcam-cpp/issues</a>. Always review the G-code and do a dry run in the air before cutting.</p>

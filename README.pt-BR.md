@@ -129,7 +129,9 @@ O FlatCAM-cpp é um port **completo** do FlatCAM 2024.4 (Python + PyQt5) para **
 
 - Crie suas próprias ferramentas com **todos os parâmetros** e **o que elas fazem**: cortar (fresa, plasma, jato de água), queimar (laser, plasma), desenhar (marcador, caneta), gravar, dosar, puncionar ou qualquer outra operação.
 - Forma (plana, redonda, em V, cone, broca, feixe), avanços, spindle ou potência, Z de corte e de viagem, passadas, perfuração, entradas e saídas, e os códigos de ligar e desligar.
-- Uma biblioteca na pasta de dados, com modelos, e **exportação e importação em JSON** entre computadores (Opções → Ferramentas personalizadas). Os painéis e o projeto as conservam, o simulador as desenha conforme o processo (plasma e água atravessam, o laser queima, o marcador desenha) e o pós-processador `Generic_Custom` escreve seus códigos de ligar e desligar.
+- Uma biblioteca na pasta de dados, com modelos, e **exportação e importação em JSON** entre computadores (Opções → Ferramentas personalizadas). Os painéis e o projeto as conservam, o simulador as desenha conforme o processo (plasma e água atravessam, o laser queima, o marcador desenha com tinta visível) e o pós-processador `Generic_Custom` escreve seus códigos de ligar e desligar.
+
+> **Não testado em uma máquina real:** o G-code das ferramentas personalizadas de plasma, jato de água e plotter (pós-processador `Generic_Custom`) só foi verificado com testes automáticos e com o simulador. Se você testar na sua máquina, conte se funcionou ou falhou (com o G-code e o modelo da máquina) nas [Issues](https://github.com/dnasta/flatcam-cpp/issues). Sempre revise o G-code e faça um teste no ar antes de cortar.
 - Com **Adicionar ao banco de ferramentas** elas entram no banco e os painéis Pintura, NCC, Isolamento, Recorte e Geometria podem usá-las.
 
 ### Editores

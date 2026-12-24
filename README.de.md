@@ -129,7 +129,9 @@ FlatCAM-cpp ist ein **vollständiger** Port von FlatCAM 2024.4 (Python + PyQt5) 
 
 - Eigene Werkzeuge mit **allen Parametern** und **ihrer Funktion** anlegen: schneiden (Fräser, Plasma, Wasserstrahl), brennen (Laser, Plasma), zeichnen (Marker, Stift), gravieren, dosieren, stanzen oder jede andere Operation.
 - Form (flach, rund, V-Fräser, Kegel, Bohrer, Strahl), Vorschübe, Spindel oder Leistung, Schnitt- und Fahr-Z, Durchgänge, Einstechen, An- und Abfahrwege sowie Ein- und Ausschaltcodes.
-- Eine Bibliothek im Datenordner, mit Vorlagen, und **JSON-Export und -Import** zwischen Rechnern (Optionen → Eigene Werkzeuge). Die Panels und das Projekt behalten sie, der Simulator zeichnet sie nach ihrem Prozess (Plasma und Wasser schneiden durch, der Laser brennt, der Marker zeichnet) und der Postprozessor `Generic_Custom` schreibt ihre Ein- und Ausschaltcodes.
+- Eine Bibliothek im Datenordner, mit Vorlagen, und **JSON-Export und -Import** zwischen Rechnern (Optionen → Eigene Werkzeuge). Die Panels und das Projekt behalten sie, der Simulator zeichnet sie nach ihrem Prozess (Plasma und Wasser schneiden durch, der Laser brennt, der Marker zeichnet sichtbare Tinte) und der Postprozessor `Generic_Custom` schreibt ihre Ein- und Ausschaltcodes.
+
+> **Nicht an einer echten Maschine getestet:** Der G-Code der benutzerdefinierten Plasma-, Wasserstrahl- und Plotter-Werkzeuge (Postprozessor `Generic_Custom`) wurde nur mit automatischen Tests und dem Simulator geprüft. Wenn du ihn an deiner Maschine ausprobierst, berichte bitte in den [Issues](https://github.com/dnasta/flatcam-cpp/issues), ob es funktioniert hat oder gescheitert ist (mit G-Code und Maschinenmodell). Prüfe den G-Code immer und mache einen Probelauf in der Luft, bevor du schneidest.
 - Mit **Zur Werkzeugdatenbank hinzufügen** gelangen sie in die Datenbank und die Panels Malen, NCC, Isolation, Ausschnitt und Geometrie können sie nutzen.
 
 ### Editoren

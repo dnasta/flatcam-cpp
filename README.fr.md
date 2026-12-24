@@ -129,7 +129,9 @@ FlatCAM-cpp est un portage **complet** de FlatCAM 2024.4 (Python + PyQt5) en **C
 
 - Créez vos propres outils avec **tous leurs paramètres** et **ce qu'ils font** : couper (fraise, plasma, jet d'eau), brûler (laser, plasma), dessiner (marqueur, stylo), graver, déposer, poinçonner ou toute autre opération.
 - Forme (plate, ronde, en V, cône, foret, faisceau), avances, broche ou puissance, Z de coupe et de déplacement, passes, perçage, amorces d'entrée et de sortie, et codes d'allumage et d'arrêt.
-- Une bibliothèque dans le dossier de données, avec des modèles, et **export et import JSON** entre ordinateurs (Options → Outils personnalisés). Les panneaux et le projet les conservent, le simulateur les dessine selon leur procédé (plasma et eau traversent, le laser brûle, le marqueur dessine) et le postprocesseur `Generic_Custom` écrit leurs codes d'allumage et d'arrêt.
+- Une bibliothèque dans le dossier de données, avec des modèles, et **export et import JSON** entre ordinateurs (Options → Outils personnalisés). Les panneaux et le projet les conservent, le simulateur les dessine selon leur procédé (plasma et eau traversent, le laser brûle, le marqueur dessine à l'encre visible) et le postprocesseur `Generic_Custom` écrit leurs codes d'allumage et d'arrêt.
+
+> **Non testé sur une vraie machine :** le G-code des outils personnalisés de plasma, jet d'eau et traceur (postprocesseur `Generic_Custom`) n'a été vérifié que par des tests automatiques et le simulateur. Si vous l'essayez sur votre machine, indiquez s'il a fonctionné ou échoué (avec le G-code et le modèle de la machine) dans les [Issues](https://github.com/dnasta/flatcam-cpp/issues). Vérifiez toujours le G-code et faites un essai à vide avant de couper.
 - Avec **Ajouter à la base d'outils**, ils entrent dans la base et les panneaux Peinture, NCC, Isolation, Découpe et Géométrie peuvent les utiliser.
 
 ### Éditeurs

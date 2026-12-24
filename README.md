@@ -129,7 +129,9 @@ FlatCAM-cpp es un port **completo** de FlatCAM 2024.4 (Python + PyQt5) a **C++17
 
 - Creá tus propias herramientas con **todos sus parámetros** y **qué hacen**: cortar (fresa, plasma, chorro de agua), quemar (láser, plasma), dibujar (marcador, lápiz), grabar, dosificar, punzonar u otra operación.
 - Forma (plana, redonda, en V, cono, broca, haz), avances, husillo o potencia, Z de corte y de viaje, pasadas, perforación, entradas y salidas, y los códigos de encendido y apagado.
-- Biblioteca guardada en la carpeta de datos, con plantillas, y **exportación e importación en JSON** entre computadoras (Opciones → Herramientas personalizadas). Los paneles y el proyecto las conservan, el simulador las dibuja según su proceso (plasma y agua atraviesan, el láser quema, el marcador dibuja) y el postprocesador `Generic_Custom` escribe sus códigos de encendido y apagado.
+- Biblioteca guardada en la carpeta de datos, con plantillas, y **exportación e importación en JSON** entre computadoras (Opciones → Herramientas personalizadas). Los paneles y el proyecto las conservan, el simulador las dibuja según su proceso (plasma y agua atraviesan, el láser quema, el marcador dibuja con tinta visible) y el postprocesador `Generic_Custom` escribe sus códigos de encendido y apagado.
+
+> **Sin probar en una máquina real:** el G-code de las herramientas personalizadas de plasma, chorro de agua y plotter (postprocesador `Generic_Custom`) solo se verificó con pruebas automáticas y con el simulador. Si lo probás en tu máquina, contanos si funcionó o falló (con el G-code y el modelo de la máquina) en los [Issues](https://github.com/dnasta/flatcam-cpp/issues). Siempre revisá el código G y probá en el aire antes de cortar.
 - Con **Agregar a la base de herramientas** pasan a la base y las usan los paneles de Pintura, NCC, Aislamiento, Corte y Geometría.
 
 ### Editores

@@ -44,6 +44,7 @@ void MaterialMap::init(double minX, double minY, double maxX, double maxY, const
 
 void MaterialMap::reset() {
     z_.assign(static_cast<std::size_t>(nx_) * static_cast<std::size_t>(ny_), 0.0f);
+    ink_.assign(z_.size(), 0);
     through_ = 0;
     touched_ = 0;
     dirty_ = Rect{0, 0, nx_ - 1, ny_ - 1};
@@ -92,6 +93,17 @@ void MaterialMap::applyCut(const SimPoint3& a, const SimPoint3& b, const SimTool
             if (l2 > 0.0) t = std::clamp(((cx - a.x) * dx + (cy - a.y) * dy) / l2, 0.0, 1.0);
             const double d = std::hypot(cx - (a.x + t * dx), cy - (a.y + t * dy));
             if (d > R) continue;
+            if (tool.paint) {
+                unsigned char& ink = ink_[static_cast<std::size_t>(j) * static_cast<std::size_t>(nx_) + static_cast<std::size_t>(i)];
+                if (!ink) {
+                    ink = 1;
+                    changed = true;
+                    ci0 = std::min(ci0, i);
+                    cj0 = std::min(cj0, j);
+                    ci1 = std::max(ci1, i);
+                    cj1 = std::max(cj1, j);
+                }
+            }
             double zc;
             if (laser) {
                 zc = tool.through ? -thickness_ : -(tool.markDepth >= 0.0 ? tool.markDepth : laserDepth);

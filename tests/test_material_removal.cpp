@@ -216,3 +216,20 @@ TEST(MaterialSimulation, RealLaserFileBurnsFastEnough) {
     EXPECT_LT(back, 8.0);
     EXPECT_GT(ms.map().touchedCells(), 10000u);
 }
+
+TEST(MaterialInk, AMarkerLeavesInkOnlyWhereItDrewAndKeepsTheSurface) {
+    MaterialMap map;
+    map.init(0, 0, 20, 10);
+    SimToolShape marker;
+    marker.kind = SimToolKind::Laser;
+    marker.diameter = 0.5;
+    marker.markDepth = 0.0;
+    marker.paint = true;
+    map.applyCut({2, 5, 0}, {18, 5, 0}, marker, 0.05);
+    const int i = static_cast<int>((10 - map.minX()) / map.cell());
+    EXPECT_TRUE(map.inked(i, static_cast<int>((5 - map.minY()) / map.cell())));
+    EXPECT_FALSE(map.inked(i, static_cast<int>((8 - map.minY()) / map.cell())));
+    EXPECT_NEAR(map.heightAt(10, 5), 0.0, 1e-9);  // no saca material
+    map.reset();
+    EXPECT_FALSE(map.inked(i, static_cast<int>((5 - map.minY()) / map.cell())));
+}

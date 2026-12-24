@@ -223,6 +223,7 @@ void SimView3D::initializeGL() {
                                          "  vec3 low = vec3(0.30, 0.38, 0.20);   // lo que queda al sacar la capa\n"
                                          "  float k = clamp(dp * 25.0, 0.0, 1.0);\n"
                                          "  vec3 c = mix(top, low, k) * mix(1.0, 0.75, clamp(dp, 0.0, 1.0));\n"
+                                         "  if (dp < 0.0) c = vec3(0.05, 0.06, 0.12);   // tinta de un marcador\n"
                                          "  gl_FragColor = vec4(c * shade, 1.0);\n"
                                          "}\n");
     matProgram_->bindAttributeLocation("pos", 0);
@@ -330,13 +331,17 @@ void SimView3D::syncMaterial() {
             const int i0 = a * step;
             const int i1 = std::min(map.nx(), i0 + step);
             float zmin = 0.0f;
+            bool ink = false;
             for (int j = j0; j < j1; ++j)
-                for (int i = i0; i < i1; ++i) zmin = std::min(zmin, map.z(i, j));
+                for (int i = i0; i < i1; ++i) {
+                    zmin = std::min(zmin, map.z(i, j));
+                    ink = ink || map.inked(i, j);
+                }
             float* v = &matVerts_[(static_cast<std::size_t>(b) * static_cast<std::size_t>(vx) + static_cast<std::size_t>(a)) * 4];
             v[0] = static_cast<float>(map.minX() + (std::min(i0 + step / 2.0, static_cast<double>(map.nx()))) * map.cell());
             v[1] = static_cast<float>(map.minY() + (std::min(j0 + step / 2.0, static_cast<double>(map.ny()))) * map.cell());
             v[2] = zmin;
-            v[3] = static_cast<float>(-zmin / thick);
+            v[3] = (ink && zmin > -0.5f * static_cast<float>(thick)) ? -1.0f : static_cast<float>(-zmin / thick);  // < 0: tinta
         }
     }
     matVbo_.bind();

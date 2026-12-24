@@ -110,7 +110,7 @@ SimToolShape CustomTool::simShape() const {
         process == ToolProcess::Other || geometry == ToolGeometry::Beam) {
         s.kind = SimToolKind::Laser;
         if (process == ToolProcess::Cut && geometry == ToolGeometry::Beam) s.through = true;
-        else if (process == ToolProcess::Draw) s.markDepth = 0.01;
+        else if (process == ToolProcess::Draw) { s.markDepth = 0.01; s.paint = true; }
         else if (process == ToolProcess::Paste || process == ToolProcess::Other) s.markDepth = 0.0;
         return s;
     }

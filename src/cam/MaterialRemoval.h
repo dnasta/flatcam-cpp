@@ -93,6 +93,10 @@ public:
     /// @param x X en mm. @param y Y en mm.
     /// @return La altura.
     double heightAt(double x, double y) const;
+    /// @brief Si la celda tiene tinta de un marcador o lápiz.
+    /// @param i Columna. @param j Fila.
+    /// @return Verdadero si la marcó una herramienta que dibuja.
+    bool inked(int i, int j) const { return ink_[static_cast<std::size_t>(j) * static_cast<std::size_t>(nx_) + static_cast<std::size_t>(i)] != 0; }
     /// @brief Cantidad de celdas atravesadas de lado a lado.
     /// @return Cantidad.
     std::size_t throughCells() const { return through_; }
@@ -123,6 +127,7 @@ private:
     double minY_{0};
     double thickness_{1.6};
     std::vector<float> z_;
+    std::vector<unsigned char> ink_;
     std::size_t through_{0};
     std::size_t touched_{0};
     Rect dirty_;

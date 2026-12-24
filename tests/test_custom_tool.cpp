@@ -397,3 +397,75 @@ TEST(GenericCustom, TheSimulatorCutsOnlyWhileTheToolIsOnAndUnderstandsAnyOnCode)
     for (const SimSegment& s : sim.segments())
         if (s.kind == SimKind::Rapid) EXPECT_FALSE(s.cutting);
 }
+
+// ---- Plasma de punta a punta: placa con contorno y agujeros, revisada línea por línea y simulada sobre el material
+
+#include <cmath>
+#include <sstream>
+#include "cam/MaterialRemoval.h"
+
+TEST(GenericCustomPlasma, WholeBoardFollowsTheTorchSafetyRulesAndCutsThroughOnlyAlongThePaths) {
+    const CustomTool plasma = ToolLibrary::templates()[4];
+    ShapeList paths;
+    paths.push_back(Shape::linearRing({{0, 0}, {60, 0}, {60, 40}, {0, 40}}));  // contorno
+    for (double x : {10.0, 30.0, 50.0}) paths.push_back(Shape::linearRing({{x - 2, 18}, {x + 2, 18}, {x + 2, 22}, {x - 2, 22}}));
+    paths.push_back(Shape::lineString({{5, 5}, {55, 5}}));  // línea abierta
+    const std::string g = generate(plasma, paths);
+
+    // Máquina de estados: lee el G-code como lo haría el controlador.
+    bool on = false;
+    double z = 99, feedZ = 0;
+    int pierces = 0, ons = 0, offs = 0;
+    double zCut = plasma.cutZ, zTravel = plasma.travelZ;
+    std::istringstream in(g);
+    std::string line;
+    bool body = false;
+    while (std::getline(in, line)) {
+        if (line.find("(Preprocessor") != std::string::npos) continue;
+        if (line == "G90") body = true;
+        if (!body) continue;
+        if (line.rfind("(Tool on)", 0) == 0) {
+            ++ons;
+            // Se enciende solo a la altura de perforación, nunca en la Z de viaje ni ya en la de corte.
+            EXPECT_NEAR(z, plasma.pierceHeight, 1e-6) << "antorcha encendida fuera de la altura de perforación";
+            continue;
+        }
+        if (line.rfind("(Tool off)", 0) == 0) { ++offs; continue; }
+        if (line == "M3") { on = true; ++pierces; continue; }
+        if (line == "M5") { on = false; continue; }
+        const bool rapid = line.rfind("G00", 0) == 0, lin = line.rfind("G01", 0) == 0;
+        if (!rapid && !lin) continue;
+        const std::size_t zp = line.find(" Z");
+        const bool hasXY = line.find(" X") != std::string::npos || line.find(" Y") != std::string::npos;
+        if (zp != std::string::npos) z = std::stod(line.substr(zp + 2));
+        if (rapid && hasXY) EXPECT_FALSE(on) << "desplazamiento rápido con la antorcha encendida: " << line;
+        if (lin && hasXY && line.find("F") == std::string::npos) {
+            EXPECT_TRUE(on) << "corte con la antorcha apagada: " << line;
+            EXPECT_NEAR(z, zCut, 1e-6) << "corte fuera de la altura de corte: " << line;
+        }
+        if (rapid && hasXY) EXPECT_GE(z, zTravel - 1e-6) << "viaje por debajo de la Z de viaje: " << line;
+    }
+    (void)feedZ;
+    EXPECT_FALSE(on) << "terminó con la antorcha encendida";
+    EXPECT_EQ(ons, 5);   // una perforación por trazado
+    // Apagados: 1 de seguridad al inicio, 1 por trazado (5) y 2 al cierre (después de la última subida y antes de la Z final).
+    EXPECT_EQ(offs, 1 + 5 + 2);
+    EXPECT_EQ(pierces, 5);
+
+    // Simulación sobre el material: atraviesa a lo largo de los trazados y en ningún otro lado.
+    GcodeSimulation sim;
+    sim.load(g, SimSettings{});
+    MaterialMap map;
+    MaterialSettings ms;
+    ms.thickness = 1.6;
+    ms.minCell = 0.1;
+    map.init(-2, -2, 62, 42, ms);
+    SimToolShape shape = plasma.simShape();
+    for (const SimSegment& s : sim.segments())
+        if (s.cutting) map.applyCut(s.a, s.b, shape, 0.05);
+    EXPECT_NEAR(map.heightAt(30, 0), -1.6, 1e-3);   // sobre el contorno
+    EXPECT_NEAR(map.heightAt(8, 20), -1.6, 1e-3);    // borde de un agujero
+    EXPECT_NEAR(map.heightAt(30, 5), -1.6, 1e-3);    // línea abierta
+    EXPECT_NEAR(map.heightAt(30, 12), 0.0, 1e-9);    // entre medio no se toca
+    EXPECT_NEAR(map.heightAt(20, 30), 0.0, 1e-9);
+}
