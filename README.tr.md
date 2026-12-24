@@ -25,6 +25,7 @@
 <p align="center">
   <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><strong>⬇ v1.0.1'ı indir</strong></a> ·
   <a href="docs/NOTAS_1.0.1.md"><strong>📝 Sürüm notları (İspanyolca)</strong></a> ·
+  <a href="https://dnasta.github.io/flatcam-cpp/tr/index.html"><strong>📖 Çevrimiçi kılavuz</strong></a> ·
   <a href="https://github.com/dnasta/flatcam-cpp/issues"><strong>🐞 Sorun bildir</strong></a>
 </p>
 
@@ -116,6 +117,7 @@ FlatCAM-cpp, FlatCAM 2024.4'ün (Python + PyQt5) **C++17**'ye **tam** bir portud
 ### G-code
 
 - Orijinalin **20 son işlemcisi** (`default`, `GRBL_laser`, `grbl_11`, `Marlin`, `Repetier`, `Roland_MDX_20`, `hpgl`, `ISEL_CNC`, `Toolchange_*`, `Z_laser`…), satır satır aynı.
+- **G-code’a uygulanan yükseklik haritası** (portun eki; orijinalde yoktur): otomatik seviyelemenin yükseklik haritası (Voronoi veya çift doğrusal) içe aktarıldığında dışa aktarılan G-code her Z’ye kendi X,Y’sindeki yüksekliği ekler ve uzun hareketleri böler. **Gerçek bir makinede denenmedi**: denerseniz çalışıp çalışmadığını Issues’ta bildirin.
 - Çok derinlik, ek kesim, başlangıç ve bitiş kodu parçaları, milimetre veya inç.
 
 ### CNC Simülatörü

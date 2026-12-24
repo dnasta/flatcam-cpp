@@ -80,6 +80,11 @@ std::string CNCJobObject::compose(const std::string& header, std::string preambl
     // include_header = False solo en Roland_MDX_20 e ISEL_ICP_CNC.
     const bool includeHeader = pp != "Roland_MDX_20" && pp != "ISEL_ICP_CNC";
     std::string gcode = job_->gcode();
+    if (heightMap_ && includeHeader && pp.find("hpgl") == std::string::npos) {
+        const auto r = applyHeightMap(gcode, *heightMap_, heightMapSegment_, defInt("cncjob_coords_decimals", 4));
+        gcode = "(Autolevel: height map applied, " + std::to_string(heightMap_->size()) + " points, " +
+                (heightMap_->method() == HeightInterpolation::Nearest ? "nearest point" : "bilinear") + ")\n" + r.text;
+    }
     if (!includeHeader) {
         // Un taladrado es multitool y esta rama solo suma los G-code de cnc_tools (vacío en un taladrado): sale sin
         // cuerpo, como el original (corregido: con el G-code del taladrado).

@@ -1,5 +1,6 @@
 // Menú Ayuda: on_about (AboutDialog), el manual del usuario, los enlaces y on_shortcut_list (ShortcutsTab).
 #include <QDesktopServices>
+#include <QIcon>
 #include <QFile>
 #include <QHBoxLayout>
 #include <QJsonDocument>
@@ -32,6 +33,14 @@ const char* kDownloadUrl = "https://github.com/dnasta/flatcam-cpp/releases";
 const char* kGerberSpecUrl =
     "https://www.ucamco.com/files/downloads/file/81/The_Gerber_File_Format_specification.pdf?7ac957791daba2cdf4c2c913f67a43da";
 const char* kExcellonSpecUrl = "https://www.ucamco.com/files/downloads/file/305/the_xnc_file_format_specification.pdf";
+/// Manual publicado en la web (GitHub Pages), en una carpeta por idioma de la interfaz (los mismos códigos).
+QString onlineManualUrl(const QString& lang) {
+    static const char* const kLangs[] = {"en", "es", "de", "fr", "it", "pt_BR", "ro", "ru", "tr"};
+    QString l = "en";
+    for (const char* c : kLangs)
+        if (lang == c) l = lang;
+    return "https://dnasta.github.io/flatcam-cpp/" + l + "/index.html";
+}
 const char* kBugReportUrl = "https://github.com/dnasta/flatcam-cpp/issues";
 
 /// El botón "Cerrar" de un diálogo generado (en el original es una variable local, no un atributo).
@@ -141,6 +150,10 @@ void App::setupHelpMenu() {
     ui_->menuhelp_manual->setText(tr_("User Manual") + "\tF1");
     ui_->menuhelp_manual->setToolTip(tr_("User Manual") + "\tF1");
     connect(ui_->menuhelp_manual, &QAction::triggered, this, [this] { openUserManual(); });
+    // "Ayuda en línea": el manual publicado en la web, en el idioma de la interfaz (si no existe esa carpeta, la web ofrece inglés).
+    auto* online = new QAction(QIcon(QStringLiteral(":/images/globe16.png")), tr_("Online Help (web)"), ui_.get());
+    ui_->menuhelp->insertAction(ui_->menuhelp_report_bug, online);
+    connect(online, &QAction::triggered, this, [this] { openUrl(onlineManualUrl(language())); });
     auto link = [this](QAction* a, const char* url) {
         connect(a, &QAction::triggered, this, [url] { QDesktopServices::openUrl(QUrl(url)); });
     };

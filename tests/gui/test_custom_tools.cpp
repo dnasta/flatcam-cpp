@@ -14,6 +14,7 @@
 #include "gui/CustomToolsTab.h"
 #include "gui/MainGUI.h"
 #include "gui/ToolsDBTab.h"
+#include "gui/Translation.h"
 #include "gui/ToolsDatabase.h"
 #include "gui/Preferences.h"
 #include "gui/sim/SimToolMesh.h"
@@ -418,4 +419,19 @@ TEST(GuiCustomToolsAudit, ReopeningTheTabKeepsUnsavedEdits) {
     d->setValue(5.5);
     EXPECT_EQ(app.openCustomTools(), tab);
     EXPECT_NEAR(qobject_cast<QDoubleSpinBox*>(tab->field("diameter"))->value(), 5.5, 1e-9);
+}
+
+// Ayuda -> "Ayuda en línea": abre el manual web en el idioma de la interfaz.
+TEST(GuiHelpOnline, MenuItemOpensTheWebManualInTheInterfaceLanguage) {
+    flatcam::gui::App app;
+    QStringList opened;
+    app.urlOpener = [&opened](const QString& u) { opened << u; };
+    QAction* item = nullptr;
+    for (QAction* a : app.ui()->menuhelp->actions())
+        if (a->text() == flatcam::gui::tr_("Online Help (web)")) item = a;
+    ASSERT_NE(item, nullptr);
+    item->trigger();
+    ASSERT_EQ(opened.size(), 1);
+    EXPECT_EQ(opened[0], "https://dnasta.github.io/flatcam-cpp/" + flatcam::gui::language() + "/index.html");
+    EXPECT_EQ(opened[0], "https://dnasta.github.io/flatcam-cpp/es/index.html");  // los tests corren en español
 }

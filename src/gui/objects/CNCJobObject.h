@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "cam/CncJob.h"
+#include "cam/HeightMap.h"
 #include "gui/objects/FlatCAMObj.h"
 
 namespace flatcam::gui {
@@ -140,6 +141,20 @@ public:
     const std::optional<QString>& editedSource() const { return editedSource_; }
     /** @brief Sin ningún fragmento al componer (la casilla "Usar fragmentos" apagada). @param on Verdadero: sin. */
     void setNoSnippets(bool on) const { noSnippets_ = on; }
+
+    /**
+     * @brief Mapa de alturas de la autonivelación (AGENTS.md 15.1, agregado del port): mientras haya uno, el G-code que se
+     * exporta lleva a cada Z la altura del mapa en su X,Y y los tramos largos partidos (@ref applyHeightMap). No se guarda en el
+     * proyecto y no cambia el G-code del objeto, solo lo exportado. No se aplica con hpgl, Roland_MDX_20 ni ISEL_ICP_CNC.
+     * @param map El mapa; vacío o nulo lo quita.
+     * @param maxSegment Largo máximo de un tramo, en las unidades del trabajo.
+     */
+    void setHeightMap(std::shared_ptr<const HeightMap> map, double maxSegment) {
+        heightMap_ = (map && !map->empty()) ? std::move(map) : nullptr;
+        heightMapSegment_ = maxSegment;
+    }
+    /** @brief @return `true` si hay un mapa de alturas que se aplica al exportar. */
+    bool hasHeightMap() const { return heightMap_ != nullptr; }
     /** @brief Fija lo editado (también `source_file`). @param s Texto. */
     void setEditedSource(const QString& s) {
         editedSource_ = s;
@@ -199,6 +214,8 @@ private:
     std::optional<std::string> storedHeader_;
     QString sourceFile_;
     std::optional<QString> editedSource_;
+    std::shared_ptr<const HeightMap> heightMap_;  ///< Mapa de alturas aplicado al exportar.
+    double heightMapSegment_{1.0};                ///< Largo máximo de los tramos al aplicarlo.
     mutable bool noSnippets_{false};  ///< Exportar sin ningún fragmento (la casilla apagada, corregido).
     std::string sourceHeader_;
     QString prependSnippet_;

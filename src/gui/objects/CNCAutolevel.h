@@ -79,6 +79,8 @@ public:
 
 private:
     void buildTable();
+    /** @brief Arma el mapa de alturas con las alturas importadas y se lo da al CNC Job (o lo quita si no hay). */
+    void updateHeightMap();
     void onModeRadio(const QString& v);
     void onMethodRadio(const QString& v);
     void onControllerChange();

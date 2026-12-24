@@ -2153,5 +2153,35 @@
     "ro": "Numele și tehnologia trebuie să fie pe o singură linie.",
     "ru": "Название и технология должны быть в одной строке.",
     "tr": "Ad ve teknoloji tek satırda olmalıdır."
+  },
+  "Online Help (web)": {
+    "es": "Ayuda en línea",
+    "de": "Online-Hilfe (Web)",
+    "fr": "Aide en ligne (web)",
+    "it": "Guida online (web)",
+    "pt_BR": "Ajuda online (web)",
+    "ro": "Ajutor online (web)",
+    "ru": "Справка в интернете",
+    "tr": "Çevrimiçi yardım (web)"
+  },
+  "Height map applied: the exported G-code is levelled with the measured heights.": {
+    "es": "Mapa de alturas aplicado: el G-code exportado se nivela con las alturas medidas.",
+    "de": "Höhenkarte angewendet: Der exportierte G-Code wird mit den gemessenen Höhen nivelliert.",
+    "fr": "Carte de hauteurs appliquée : le G-code exporté est nivelé avec les hauteurs mesurées.",
+    "it": "Mappa delle altezze applicata: il G-code esportato viene livellato con le altezze misurate.",
+    "pt_BR": "Mapa de alturas aplicado: o G-code exportado é nivelado com as alturas medidas.",
+    "ro": "Harta de înălțimi aplicată: G-code-ul exportat este nivelat cu înălțimile măsurate.",
+    "ru": "Карта высот применена: экспортируемый G-код выравнивается по измеренным высотам.",
+    "tr": "Yükseklik haritası uygulandı: dışa aktarılan G-code ölçülen yüksekliklerle seviyelenir."
+  },
+  "Height map removed: the exported G-code is not levelled.": {
+    "es": "Mapa de alturas quitado: el G-code exportado no está nivelado.",
+    "de": "Höhenkarte entfernt: Der exportierte G-Code ist nicht nivelliert.",
+    "fr": "Carte de hauteurs supprimée : le G-code exporté n'est pas nivelé.",
+    "it": "Mappa delle altezze rimossa: il G-code esportato non è livellato.",
+    "pt_BR": "Mapa de alturas removido: o G-code exportado não está nivelado.",
+    "ro": "Harta de înălțimi eliminată: G-code-ul exportat nu este nivelat.",
+    "ru": "Карта высот удалена: экспортируемый G-код не выровнен.",
+    "tr": "Yükseklik haritası kaldırıldı: dışa aktarılan G-code seviyelenmemiştir."
   }
 }

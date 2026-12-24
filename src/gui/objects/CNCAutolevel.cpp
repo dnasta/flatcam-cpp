@@ -260,6 +260,7 @@ void CNCAutolevel::buildTable() {
     }
     t->resizeColumnsToContents();
     t->resizeRowsToContents();
+    updateHeightMap();
     QHeaderView* hh = t->horizontalHeader();
     hh->setMinimumSectionSize(10);
     hh->setDefaultSectionSize(70);
@@ -273,6 +274,27 @@ void CNCAutolevel::buildTable() {
     for (QWidget* w : std::initializer_list<QWidget*>{ui_->grbl_get_heightmap_button, ui_->grbl_save_height_map_button,
                                                       ui_->h_gcode_button, ui_->view_h_gcode_button})
         w->setDisabled(!any);
+}
+
+void CNCAutolevel::updateHeightMap() {
+    // El mapa se aplica al exportar mientras haya alturas medidas (importadas): puntos nuevos o sin alturas lo quitan.
+    const bool had = job_->hasHeightMap();
+    std::vector<HeightSample> s;
+    bool any = false;
+    for (const ProbePoint& p : points_) {
+        s.push_back({p.point, p.height});
+        any = any || p.height != 0.0;
+    }
+    if (!any) {
+        job_->setHeightMap(nullptr, 1.0);
+        if (had) app_->ui()->inform(tr_("Height map removed: the exported G-code is not levelled."));
+        return;
+    }
+    const bool bilinear = ui_->al_method_radio->value().toString() == "b";
+    job_->setHeightMap(std::make_shared<HeightMap>(std::move(s), bilinear ? HeightInterpolation::Bilinear
+                                                                           : HeightInterpolation::Nearest),
+                       mm() ? 1.0 : 0.04);
+    app_->ui()->inform(tr_("Height map applied: the exported G-code is levelled with the measured heights."));
 }
 
 void CNCAutolevel::onModeRadio(const QString& v) {
@@ -290,6 +312,7 @@ void CNCAutolevel::onModeRadio(const QString& v) {
 void CNCAutolevel::onMethodRadio(const QString& v) {
     ui_->al_columns_entry->setMinimum(v == "b" ? 2 : 1);
     ui_->al_rows_entry->setMinimum(v == "b" ? 2 : 1);
+    if (job_->hasHeightMap()) updateHeightMap();  // cambia la interpolación del mapa que ya está aplicado
 }
 
 void CNCAutolevel::onControllerChange() {

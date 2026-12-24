@@ -54,6 +54,7 @@
 #include <QTemporaryDir>
 #include <sstream>
 
+#include "cam/GcodeSimulation.h"
 #include "gui/objects/CNCAutolevel.h"
 #include "golden_cnc_svg.h"
 #include "golden_image.h"
@@ -3840,6 +3841,41 @@ TEST(GuiFilm, ExportsSvgPngPdfAndThePunchedFilm) {
     // Cancelar el diálogo (sin archivo) no escribe nada.
     t->punch_cb->setChecked(false);
     t->setSaveFileOverride(QString());
+}
+
+TEST(GuiAutolevel, ImportedHeightMapIsAppliedToTheExportedGcode) {
+    App app;
+    FlatCAMObj* cnc = app.openGcode(QString(FLATCAM_TEST_DATA_DIR) + "/DosCau_PPal-Edge_Cuts.nc");
+    ASSERT_NE(cnc, nullptr);
+    app.showProperties(cnc);
+    auto* job = static_cast<CNCJobObject*>(cnc);
+    CNCAutolevel* al = job->autolevel(&app);
+    al->addProbePoints();
+    ASSERT_EQ(al->points().size(), 16u);
+    EXPECT_FALSE(job->hasHeightMap());
+    const std::string plain = job->exportText();
+    EXPECT_EQ(plain.find("Autolevel"), std::string::npos);
+    QTemporaryDir dir;
+    {
+        QFile hm(dir.filePath("hm.txt"));
+        ASSERT_TRUE(hm.open(QIODevice::WriteOnly | QIODevice::Text));
+        for (int i = 0; i < 16; ++i) hm.write(QString("%1 %1 0.5\n").arg(i).toUtf8());
+    }
+    ASSERT_TRUE(al->importHeightMap(dir.filePath("hm.txt")));
+    EXPECT_TRUE(job->hasHeightMap());
+    const std::string levelled = job->exportText();
+    EXPECT_NE(levelled.find("(Autolevel: height map applied, 16 points"), std::string::npos);
+    flatcam::GcodeSimulation a, b;
+    a.load(plain);
+    b.load(levelled);
+    EXPECT_NEAR(b.boundsMin().z - a.boundsMin().z, 0.5, 1e-3);
+    EXPECT_NEAR(b.boundsMin().x, a.boundsMin().x, 1e-3);
+    EXPECT_NEAR(b.boundsMax().y, a.boundsMax().y, 1e-3);
+    // El G-code del objeto no cambia (solo lo exportado), y puntos nuevos sin alturas quitan el mapa.
+    EXPECT_EQ(job->exportText().find("G01"), levelled.find("G01"));
+    al->addProbePoints();
+    EXPECT_FALSE(job->hasHeightMap());
+    EXPECT_EQ(job->exportText(), plain);
 }
 
 TEST(GuiAutolevel, GridAndManualProbePointsHeightMapAndGrbl) {

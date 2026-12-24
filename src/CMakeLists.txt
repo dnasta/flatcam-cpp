@@ -46,6 +46,7 @@ add_library(flatcam_core STATIC
     tools/Calibration.cpp
     tools/Film.cpp
     cam/Autolevel.cpp
+    cam/HeightMap.cpp
     cam/GcodeSimulation.cpp
     cam/MaterialRemoval.cpp
     cam/CustomTool.cpp

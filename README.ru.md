@@ -25,6 +25,7 @@
 <p align="center">
   <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><strong>⬇ Скачать v1.0.1</strong></a> ·
   <a href="docs/NOTAS_1.0.1.md"><strong>📝 Примечания к выпуску (на испанском)</strong></a> ·
+  <a href="https://dnasta.github.io/flatcam-cpp/ru/index.html"><strong>📖 Онлайн-руководство</strong></a> ·
   <a href="https://github.com/dnasta/flatcam-cpp/issues"><strong>🐞 Сообщить о проблеме</strong></a>
 </p>
 
@@ -116,6 +117,7 @@ FlatCAM-cpp — это **полный** порт FlatCAM 2024.4 (Python + PyQt5)
 ### G-code
 
 - **20 постпроцессоров** оригинала (`default`, `GRBL_laser`, `grbl_11`, `Marlin`, `Repetier`, `Roland_MDX_20`, `hpgl`, `ISEL_CNC`, `Toolchange_*`, `Z_laser`…), построчно идентичные.
+- **Карта высот применяется к G-коду** (дополнение порта; в оригинале этого нет): при импорте карты высот автонивелирования (Вороной или билинейная) экспортируемый G-код добавляет к каждому Z высоту в его X,Y и разбивает длинные перемещения. **Не проверено на реальном станке**: если вы попробуете, сообщите в Issues, получилось ли.
 - Многопроходная глубина, дополнительный рез, начальный и конечный код, миллиметры или дюймы.
 
 ### Симулятор ЧПУ

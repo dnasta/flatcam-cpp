@@ -44,6 +44,7 @@ add_executable(core_tests
     test_calibration.cpp
     test_film.cpp
     test_autolevel.cpp
+    test_height_map.cpp
     test_gcode_simulation.cpp
     test_material_removal.cpp
     test_custom_tool.cpp

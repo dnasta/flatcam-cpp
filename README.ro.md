@@ -25,6 +25,7 @@
 <p align="center">
   <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><strong>⬇ Descarcă v1.0.1</strong></a> ·
   <a href="docs/NOTAS_1.0.1.md"><strong>📝 Note de versiune (spaniolă)</strong></a> ·
+  <a href="https://dnasta.github.io/flatcam-cpp/ro/index.html"><strong>📖 Manual online</strong></a> ·
   <a href="https://github.com/dnasta/flatcam-cpp/issues"><strong>🐞 Raportează o problemă</strong></a>
 </p>
 
@@ -116,6 +117,7 @@ FlatCAM-cpp este un port **complet** al FlatCAM 2024.4 (Python + PyQt5) în **C+
 ### G-code
 
 - Cele **20 de postprocesoare** ale originalului (`default`, `GRBL_laser`, `grbl_11`, `Marlin`, `Repetier`, `Roland_MDX_20`, `hpgl`, `ISEL_CNC`, `Toolchange_*`, `Z_laser`…), identice linie cu linie.
+- **Harta de înălțimi aplicată pe G-code** (adaos al port-ului; originalul nu o face): la importul hărții de înălțimi a autonivelării (Voronoi sau biliniară), G-code-ul exportat adaugă fiecărui Z înălțimea din X,Y-ul său și împarte mișcările lungi. **Netestat pe o mașină reală**: dacă îl încercați, spuneți în Issues dacă a funcționat.
 - Adâncime multiplă, tăiere suplimentară, cod de început și de sfârșit, milimetri sau țoli.
 
 ### Simulator CNC

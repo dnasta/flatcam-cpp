@@ -14,8 +14,15 @@ elegiste. Si activás <i>Usar fragmentos de código CNC</i> se agregan al princi
 <h2>Autonivelación (nivel Avanzado)</h2>
 <p>Si la placa no está plana podés sondear su altura en una grilla de puntos: elegí el controlador (MACH3, MACH4, LinuxCNC
 o GRBL), el modo manual o en grilla, columnas y filas, y guardá o mirá el G-code de sondeo. Con GRBL conectado se puede mover
-la máquina y mandar comandos desde el panel. Cargar un mapa de alturas existente es posible; <b>aplicar</b> la nivelación al
-G-code no está hecho (igual que en el FlatCAM original) y es un trabajo previsto para una próxima versión.</p>
+la máquina y mandar comandos desde el panel. Cargar un mapa de alturas existente (<b>Importar mapa de alturas</b>) <b>lo aplica al G-code que
+exportás</b>: a cada Z se le suma la altura del mapa en su X,Y y los tramos largos se parten en tramos de 1 mm (0,04 pulgadas),
+de modo que la herramienta sigue la superficie. Con <b>Voronoi</b> se usa la altura del punto sondeado más cercano; con
+<b>Bilineal</b>, la interpolación entre los cuatro puntos vecinos de la grilla (si los puntos no forman una grilla, una
+ponderación por distancia). Esto es un agregado del port: el FlatCAM original importa el mapa pero no lo aplica. Los arcos
+(G2/G3) y el modo incremental (G91) no se compensan; no se aplica con hpgl, Roland_MDX_20 ni ISEL_ICP_CNC. El mapa no se guarda
+en el proyecto (importalo de nuevo al abrirlo) y se quita si volvés a armar los puntos de sondeo. El G-code exportado lleva
+la línea <code>(Autolevel: height map applied...)</code>. <b>Sin probar en una máquina real</b>: si lo probás, contá en
+<a href="https://github.com/dnasta/flatcam-cpp/issues">Issues</a> si funcionó o falló.</p>
 <h2>Cómo se lee el G-code abierto</h2>
 <p>Con [[File]] -&gt; [[Open G-Code]] se abre un <code>.nc</code> como CNC Job para verlo y editarlo. Los tramos con
 láser se dibujan según los <code>M3</code>/<code>M5</code> del archivo.</p>
