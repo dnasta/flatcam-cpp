@@ -2083,5 +2083,75 @@
     "ro": "Marker 0,5 mm",
     "ru": "Маркер 0,5 мм",
     "tr": "İşaretleyici 0,5 mm"
+  },
+  "The texts must be valid UTF-8 without control characters.": {
+    "es": "Los textos deben ser UTF-8 válido y sin caracteres de control.",
+    "de": "Die Texte müssen gültiges UTF-8 ohne Steuerzeichen sein.",
+    "fr": "Les textes doivent être de l'UTF-8 valide, sans caractères de contrôle.",
+    "it": "I testi devono essere UTF-8 valido, senza caratteri di controllo.",
+    "pt_BR": "Os textos devem ser UTF-8 válido, sem caracteres de controle.",
+    "ro": "Textele trebuie să fie UTF-8 valid, fără caractere de control.",
+    "ru": "Тексты должны быть корректным UTF-8 без управляющих символов.",
+    "tr": "Metinler denetim karakteri içermeyen geçerli UTF-8 olmalıdır."
+  },
+  "The cutting and plunge feed rates must be greater than zero.": {
+    "es": "Los avances de corte y de bajada deben ser mayores que cero.",
+    "de": "Die Schnitt- und Eintauchvorschübe müssen größer als null sein.",
+    "fr": "Les avances de coupe et de plongée doivent être supérieures à zéro.",
+    "it": "Gli avanzamenti di taglio e di discesa devono essere maggiori di zero.",
+    "pt_BR": "Os avanços de corte e de descida devem ser maiores que zero.",
+    "ro": "Avansurile de tăiere și de pătrundere trebuie să fie mai mari decât zero.",
+    "ru": "Подачи резания и врезания должны быть больше нуля.",
+    "tr": "Kesme ve dalma ilerlemeleri sıfırdan büyük olmalıdır."
+  },
+  "A tool with a turn-on code needs a turn-off code.": {
+    "es": "Una herramienta con código de encendido necesita código de apagado.",
+    "de": "Ein Werkzeug mit Einschaltcode braucht einen Ausschaltcode.",
+    "fr": "Un outil avec un code d'allumage a besoin d'un code d'arrêt.",
+    "it": "Un utensile con codice di accensione richiede un codice di spegnimento.",
+    "pt_BR": "Uma ferramenta com código de ligar precisa de um código de desligar.",
+    "ro": "O sculă cu cod de pornire are nevoie de cod de oprire.",
+    "ru": "Инструменту с кодом включения нужен код выключения.",
+    "tr": "Açma koduna sahip bir takımın kapatma koduna da ihtiyacı vardır."
+  },
+  "The pierce height cannot be above the travel Z.": {
+    "es": "La altura de perforación no puede estar por encima de la Z de viaje.",
+    "de": "Die Einstechhöhe darf nicht über der Verfahr-Z liegen.",
+    "fr": "La hauteur de perçage ne peut pas dépasser la Z de déplacement.",
+    "it": "L'altezza di foratura non può superare la Z di spostamento.",
+    "pt_BR": "A altura de perfuração não pode ficar acima do Z de deslocamento.",
+    "ro": "Înălțimea de perforare nu poate fi peste Z-ul de deplasare.",
+    "ru": "Высота прокола не может быть выше Z перемещения.",
+    "tr": "Delme yüksekliği hareket Z'sinin üzerinde olamaz."
+  },
+  "The pierce height cannot be below the cutting Z.": {
+    "es": "La altura de perforación no puede estar por debajo de la Z de corte.",
+    "de": "Die Einstechhöhe darf nicht unter der Schnitt-Z liegen.",
+    "fr": "La hauteur de perçage ne peut pas être sous la Z de coupe.",
+    "it": "L'altezza di foratura non può essere sotto la Z di taglio.",
+    "pt_BR": "A altura de perfuração não pode ficar abaixo do Z de corte.",
+    "ro": "Înălțimea de perforare nu poate fi sub Z-ul de tăiere.",
+    "ru": "Высота прокола не может быть ниже Z резания.",
+    "tr": "Delme yüksekliği kesme Z'sinin altında olamaz."
+  },
+  "The codes cannot contain the (Tool on) or (Tool off) markers.": {
+    "es": "Los códigos no pueden contener las marcas (Tool on) ni (Tool off).",
+    "de": "Die Codes dürfen die Markierungen (Tool on) und (Tool off) nicht enthalten.",
+    "fr": "Les codes ne peuvent pas contenir les marques (Tool on) ni (Tool off).",
+    "it": "I codici non possono contenere i marcatori (Tool on) o (Tool off).",
+    "pt_BR": "Os códigos não podem conter as marcas (Tool on) nem (Tool off).",
+    "ro": "Codurile nu pot conține marcajele (Tool on) sau (Tool off).",
+    "ru": "Коды не могут содержать метки (Tool on) и (Tool off).",
+    "tr": "Kodlar (Tool on) veya (Tool off) işaretlerini içeremez."
+  },
+  "The name and technology must be on a single line.": {
+    "es": "El nombre y la tecnología deben estar en una sola línea.",
+    "de": "Name und Technologie müssen in einer Zeile stehen.",
+    "fr": "Le nom et la technologie doivent tenir sur une seule ligne.",
+    "it": "Nome e tecnologia devono stare su una sola riga.",
+    "pt_BR": "O nome e a tecnologia devem ficar em uma única linha.",
+    "ro": "Numele și tehnologia trebuie să fie pe o singură linie.",
+    "ru": "Название и технология должны быть в одной строке.",
+    "tr": "Ad ve teknoloji tek satırda olmalıdır."
   }
 }

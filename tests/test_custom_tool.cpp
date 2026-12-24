@@ -596,3 +596,62 @@ TEST(MaterialAudit, HugeOrNonFiniteBoxesAndPointsDoNotAllocateOrOverflow) {
     EXPECT_EQ(map.heightAt(std::nan(""), 0), 0.0);
     EXPECT_EQ(map.heightAt(1e300, 0), 0.0);
 }
+
+// ---- Auditoría (ronda 50, núcleo, segunda pasada)
+
+TEST(CustomToolAudit, IdenticalNamesImportInLinearTimeAndStayDistinct) {
+    JsonValue tools = JsonValue::array();
+    const CustomTool base = ToolLibrary::templates()[0];
+    for (int i = 0; i < 12000; ++i) {
+        CustomTool t = base;
+        t.id = "same" + std::to_string(i);
+        t.name = "x";
+        tools.push(t.toJson());
+    }
+    JsonValue doc = JsonValue::object();
+    doc.set("format", JsonValue::string("flatcam-cpp-tools"));
+    doc.set("version", JsonValue::integer(1));
+    doc.set("tools", tools);
+    ToolLibrary lib;
+    std::string err;
+    const auto t0 = std::chrono::steady_clock::now();
+    ASSERT_TRUE(lib.importJson(doc, err));
+    EXPECT_LT(std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), 1.5);
+    std::set<std::string> names;
+    for (const CustomTool& t : lib.tools()) names.insert(t.name);
+    EXPECT_EQ(names.size(), 12000u);
+}
+
+TEST(CustomToolAudit, MoreOddToolsAreRejected) {
+    CustomTool t = ToolLibrary::templates()[4];
+    CustomTool a = t;
+    a.name = "tab\there";
+    EXPECT_FALSE(a.validate().empty());
+    a = t;
+    a.onCode = "M3 (Tool off)";
+    EXPECT_FALSE(a.validate().empty());
+    a = t;
+    a.pierceHeight = a.cutZ - 0.5;
+    a.cutZ = 1.5;
+    a.pierceHeight = 1.0;  // por debajo de la Z de corte
+    EXPECT_FALSE(a.validate().empty());
+}
+
+TEST(MaterialAudit, LongDiagonalCutsOnlyTouchTheCellsNearTheLine) {
+    MaterialMap map;
+    MaterialSettings ms;
+    ms.minCell = 0.1;
+    map.init(0, 0, 100, 100, ms);
+    SimToolShape sh;
+    sh.diameter = 3.0;
+    sh.kind = SimToolKind::Flat;
+    const auto t0 = std::chrono::steady_clock::now();
+    for (int i = 0; i < 2000; ++i) map.applyCut({0, 0, -1}, {100, 100, -1}, sh, 0.05);
+    const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    EXPECT_LT(secs, 3.0);
+    EXPECT_LT(map.heightAt(50, 50), 0.0);   // sobre la diagonal
+    EXPECT_NEAR(map.heightAt(10, 90), 0.0, 1e-9);  // lejos
+    EXPECT_NEAR(map.heightAt(90, 10), 0.0, 1e-9);
+    EXPECT_LT(map.heightAt(50, 51), 0.0);   // dentro del radio
+    EXPECT_NEAR(map.heightAt(50, 55), 0.0, 1e-9);  // fuera
+}

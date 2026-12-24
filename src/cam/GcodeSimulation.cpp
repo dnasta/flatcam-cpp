@@ -543,7 +543,7 @@ void GcodeSimulation::load(const std::string& text, const SimSettings& settings)
         }
     }
     total_ = m.time;
-    if (settings.acceleration > 0.0) applyAcceleration(settings.acceleration);
+    if (settings.acceleration > 0.0) applyAcceleration(std::max(settings.acceleration, 1.0));  // piso: una aceleración ínfima daría horas
 
     // Índice de línea -> primer tramo (si la línea no hizo nada, el de la siguiente que sí).
     firstSegmentOfLine_.assign(static_cast<std::size_t>(lineCount_) + 2, -1);

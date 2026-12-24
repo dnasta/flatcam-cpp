@@ -194,6 +194,14 @@ std::vector<std::string> CustomTool::validate() const {
     if (!(feedCut > 0.0) || !(feedPlunge > 0.0)) e.push_back("The cutting and plunge feed rates must be greater than zero.");
     if (!trim(onCode).empty() && trim(offCode).empty()) e.push_back("A tool with a turn-on code needs a turn-off code.");
     if (pierceHeight > 0.0 && pierceHeight > travelZ) e.push_back("The pierce height cannot be above the travel Z.");
+    if (pierceHeight > 0.0 && pierceHeight < cutZ) e.push_back("The pierce height cannot be below the cutting Z.");
+    for (const std::string* code : {&onCode, &offCode}) {
+        const std::string l = lower(*code);
+        if (l.find("(tool on)") != std::string::npos || l.find("(tool off)") != std::string::npos)
+            e.push_back("The codes cannot contain the (Tool on) or (Tool off) markers.");
+    }
+    for (const std::string* txt : {&name, &technology})
+        if (txt->find_first_of("\t\n\r") != std::string::npos) e.push_back("The name and technology must be on a single line.");
     if (spindle < 0.0) e.push_back("The spindle speed or power cannot be negative.");
     if (depthPerPass < 0.0) e.push_back("The depth per pass cannot be negative.");
     if (passes < 1 || passes > 1000) e.push_back("The number of passes must be between 1 and 1000.");
@@ -393,6 +401,7 @@ std::optional<ToolImportReport> ToolLibrary::importJson(const JsonValue& doc, st
     }
     ToolImportReport rep;
     int index = 0;
+    std::unordered_map<std::string, int> nextSuffix;  // por nombre base: desde dónde seguir probando " (n)"
     // Índices por id y por nombre (sin distinguir mayúsculas) para no recorrer la biblioteca por cada herramienta.
     std::unordered_map<std::string, std::size_t> byId;
     std::unordered_map<std::string, std::string> byName;  // nombre en minúsculas -> id
@@ -407,9 +416,14 @@ std::optional<ToolImportReport> ToolLibrary::importJson(const JsonValue& doc, st
             return it != byName.end() && it->second != exceptId;
         };
         if (!taken(b)) return b;
-        for (int i = 2; i < 10000000; ++i) {
+        int& start = nextSuffix[lower(b)];
+        if (start < 2) start = 2;
+        for (int i = start; i < 10000000; ++i) {
             const std::string n = b + " (" + std::to_string(i) + ")";
-            if (!taken(n)) return n;
+            if (!taken(n)) {
+                start = i + 1;
+                return n;
+            }
         }
         return b;
     };

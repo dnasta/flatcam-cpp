@@ -109,7 +109,23 @@ void MaterialMap::applyCut(const SimPoint3& a, const SimPoint3& b, const SimTool
     int ci0 = i1 + 1, cj0 = j1 + 1, ci1 = i0 - 1, cj1 = j0 - 1;
     for (int j = j0; j <= j1; ++j) {
         const double cy = minY_ + (j + 0.5) * cell_;
-        for (int i = i0; i <= i1; ++i) {
+        // Solo las celdas de esta fila que pueden estar a menos de R del tramo (no toda la caja de un tramo diagonal largo).
+        int ri0 = i0, ri1 = i1;
+        if (l2 > 0.0) {
+            double tlo = 0.0, thi = 1.0;
+            if (std::fabs(dy) > 1e-12) {
+                const double t1 = (cy - R - a.y) / dy, t2 = (cy + R - a.y) / dy;
+                tlo = std::max(0.0, std::min(t1, t2));
+                thi = std::min(1.0, std::max(t1, t2));
+            } else if (std::fabs(a.y - cy) > R) {
+                continue;
+            }
+            if (tlo > thi) continue;
+            const double xa = a.x + tlo * dx, xb = a.x + thi * dx;
+            ri0 = std::max(i0, cellIndex(std::min(xa, xb) - R, minX_, nx_));
+            ri1 = std::min(i1, cellIndex(std::max(xa, xb) + R, minX_, nx_));
+        }
+        for (int i = ri0; i <= ri1; ++i) {
             const double cx = minX_ + (i + 0.5) * cell_;
             double t = 0.0;
             if (l2 > 0.0) t = std::clamp(((cx - a.x) * dx + (cy - a.y) * dy) / l2, 0.0, 1.0);
