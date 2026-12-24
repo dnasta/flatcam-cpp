@@ -1,0 +1,9 @@
+<!--title: Passo dopo passo: incisione laser-->
+<h2>1. Preparazione</h2><p>Apri e specchia i file come per la <a href="tut_cnc.html">fresatura</a>. Usa un postprocessore per laser (<code>GRBL_laser</code>, <code>Marlin_laser_*</code>, <code>Z_laser</code>).</p>
+<h2>2. NCC</h2><ol><li>Apri [[Non-Copper Clearing]]; scegli l'oggetto in rame e la larghezza del fascio come diametro dell'utensile.</li>
+<li>Operazione: {{w:tool_ncc.op_radio}}. Metodo: {{w:tool_ncc.ncc_method_combo}}. Sovrapposizione {{w:tool_ncc.ncc_overlap_entry}}, margine {{w:tool_ncc.ncc_margin_entry}}.</li>
+<li>{{if w:tool_ncc.ncc_connect_cb=on}}Connetti è attivo: le passate vicine vengono unite.{{else}}Connetti è disattivo: ogni passata è separata.{{endif}}</li>
+<li>Selezione: {{w:tool_ncc.select_combo}}. Premi <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. Pittura (logo)</h2><p>[[Paint Tool]] con metodo {{w:tool_paint.paintmethod_combo}} e selezione {{w:tool_paint.selectmethod_combo}}.</p>
+<h2>4. G-code</h2><p>Imposta la potenza (velocità del mandrino), l'avanzamento e il postprocessore; <b>[[Generate CNCJob object]]</b>, <b>[[Save CNC Code]]</b>. Prova su uno scarto a bassa potenza.</p>
+<p class="warn"><b>Laser:</b> indossa sempre una protezione per gli occhi e non lasciare mai la macchina incustodita.</p>

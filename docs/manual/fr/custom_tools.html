@@ -1,0 +1,71 @@
+<!--title: Outils personnalisés-->
+<p><b>Custom Tools</b> vous permet de créer vos propres outils et de définir <b>tous leurs paramètres</b>, y compris <b>ce qu'ils font</b> : couper
+(fraiser, plasma, jet d'eau...), brûler (laser, plasma...), dessiner (marqueur, stylo...), graver, déposer de la pâte ou de la colle, poinçonner, ou toute autre
+opération. Les outils sont conservés dans une <b>bibliothèque</b> que vous pouvez exporter et importer d'un ordinateur à l'autre.</p>
+<p><img src="images/herramientas_personalizadas.png" width="760" alt="Onglet Outils personnalisés"></p>
+<h2>Comment l'ouvrir</h2>
+<ul>
+<li>Utilisez <b>[[Options]]</b> -&gt; <b>[[Custom Tools]]</b>. Un onglet du même nom s'ouvre ; il n'y en a qu'un seul.</li>
+<li>À gauche se trouve la liste des outils ; à droite, le formulaire avec les paramètres de l'outil sélectionné.</li>
+</ul>
+<h2>Créer et modifier des outils</h2>
+<ul>
+<li>La liste déroulante <b>[[New from template]]</b> crée un outil à partir de l'un des modèles (fraise cylindrique, fraise en V, foret, laser, plasma,
+jet d'eau et marqueur) ou d'un modèle vierge. Modifiez ensuite ses paramètres et appuyez sur <b>[[Save tool]]</b>.</li>
+<li><b>[[Revert]]</b> annule vos modifications et recharge les valeurs enregistrées. <b>[[Duplicate]]</b> et <b>[[Delete tool]]</b> agissent sur
+l'outil sélectionné. Les noms sont uniques (sans distinguer majuscules et minuscules) : si vous en répétez un, l'outil n'est pas enregistré.</li>
+<li>Toutes les longueurs sont en <b>millimètres</b> et toutes les vitesses d'avance en <b>mm/min</b>, quelles que soient les unités de l'application.</li>
+<li>Si une valeur n'est pas valide (par exemple un diamètre nul ou un Z de déplacement inférieur au Z de coupe), l'outil n'est pas enregistré et le
+message sous le formulaire en indique la raison.</li>
+</ul>
+<h2>Les paramètres</h2>
+<ul>
+<li><b>[[Process]]</b> : ce que fait l'outil. Un outil qui <i>coupe</i>, <i>grave</i> ou <i>poinçonne</i> enlève de la matière dans le
+simulateur ; un outil qui <i>brûle</i> ou <i>dessine</i> ne marque que la surface, avec la largeur de son faisceau.</li>
+<li><b>[[Shape]]</b> : plate, ronde, en V, conique, foret ou faisceau. Le <b>[[Tip diameter]]</b> et le <b>[[Tip angle]]</b> ne sont utilisés que pour
+la fraise en V et le cône. Le simulateur dessine l'outil avec cette forme.</li>
+<li><b>[[Diameter / cutting width]]</b> (le <i>kerf</i> pour un faisceau), les vitesses d'avance (<b>[[Cutting feed rate]]</b>,
+<b>[[Plunge feed rate]]</b>, <b>[[Rapid feed rate]]</b>), <b>[[Spindle speed / power]]</b>, <b>[[Cutting Z]]</b>, <b>[[Travel Z]]</b>,
+<b>[[Depth per pass]]</b> et <b>[[Passes]]</b>.</li>
+<li><b>[[Pierce height]]</b> et <b>[[Pierce delay]]</b> (plasma et jet d'eau), <b>[[Lead in]]</b>, <b>[[Lead out]]</b> et
+<b>[[Kerf offset]]</b>.</li>
+<li><b>[[Turn-on code]]</b> et <b>[[Turn-off code]]</b> : les lignes de G-code qui allument et éteignent l'outil (par exemple
+<code>M3 S1000</code> et <code>M5</code>, une torche ou une pompe). Ainsi que <b>[[Notes]]</b>.</li>
+</ul>
+<h2>La bibliothèque</h2>
+<ul>
+<li>Les outils sont enregistrés automatiquement dans <code>custom_tools.json</code>, dans le dossier de données de l'application, chaque fois que vous
+créez, enregistrez, dupliquez, supprimez ou importez.</li>
+<li><b>[[Export tools...]]</b> écrit tous les outils dans un fichier JSON et <b>[[Import tools...]]</b> en lit un. À l'importation, un outil ayant
+le même identifiant remplace celui qui existe, un outil dont le nom est déjà utilisé par un autre est renommé et les outils invalides sont
+ignorés ; le résultat s'affiche sous le formulaire.</li>
+</ul>
+<h2>Les utiliser dans les autres outils</h2>
+<ul>
+<li>Sélectionnez un outil et appuyez sur <b>[[Add to Tools Database...]]</b>, puis choisissez la destination (General, Milling, Drilling, Isolation, Painting,
+NCC ou Cutout). L'outil devient une entrée de la <b>[[Tools Database]]</b> (convertie dans les unités de l'application) avec son
+diamètre, sa forme, ses vitesses d'avance, ses valeurs Z, sa vitesse de broche et la pointe de la fraise en V.</li>
+<li>Dès lors, le bouton <b>Add from DB</b> des panneaux Paint, NCC, Isolation, Cutout et Geometry le trouve comme n'importe quel autre outil de la
+base de données.</li>
+</ul>
+<h2>Ce qui accompagne l'outil</h2>
+<ul>
+<li>Lorsqu'un outil de la base de données provient d'un outil personnalisé, les panneaux qui l'ajoutent (Paint, NCC, Isolation, Cutout et Geometry) conservent aussi
+son identifiant, ses codes d'allumage et d'extinction ainsi que sa hauteur et son délai de perçage. Ils sont enregistrés dans le fichier de projet, avec
+la définition des outils personnalisés qu'il utilise (la clé <code>custom_tools</code>) ; l'ouverture d'un projet ajoute à votre bibliothèque les
+outils qu'elle ne contient pas, sans toucher à ceux que vous avez déjà.</li>
+<li>Avec <b>Save compatible with the original FlatCAM</b> (Preferences -&gt; General), rien de tout cela n'est écrit, car
+l'original ne le connaît pas.</li>
+<li>Le <b>[[Simulator]]</b> utilise le procédé de l'outil : un outil qui <i>coupe</i> avec un faisceau (plasma, jet d'eau) traverse
+toute l'épaisseur de la carte, un laser <i>brûle</i> une couche mince, un marqueur <i>dessine</i> de l'encre sombre sur la surface sans enlever de matière (utile pour noircir une zone que la lumière UV ne doit pas durcir, ou pour marquer la sérigraphie ou un masque), et un outil qui
+dépose ou effectue une autre opération n'enlève rien. L'outil affiche son nom dans les données en direct.</li>
+</ul>
+<h2>Le postprocesseur Generic_Custom</h2>
+<p>Les outils qui coupent avec un faisceau, dessinent, déposent ou effectuent une autre opération (le laser qui brûle conserve le postprocesseur que vous avez choisi) se voient
+attribuer le postprocesseur <b>Generic_Custom</b>, que vous pouvez aussi choisir manuellement. Il écrit comme <code>default</code>, mais au
+début de chaque trajet il monte à la hauteur de perçage (s'il y en a une), écrit le <b>code d'allumage</b>, attend le délai de perçage et descend
+au Z de coupe ; à la fin, il écrit le <b>code d'extinction</b> et monte au Z de déplacement. Si le Z de coupe et le Z de déplacement sont égaux
+(traceur, laser), il n'y a aucun mouvement en Z. Les lignes des codes sont précédées des commentaires <code>(Tool on)</code> et
+<code>(Tool off)</code>, que lit le simulateur ; cela fonctionne donc avec n'importe quel code (<code>M3</code>, <code>M8</code>, une torche...).</p>
+<p>Pour éviter un G-code dangereux, un outil n'est pas enregistré s'il a un code d'allumage sans code d'extinction, si son avance de coupe ou de plongée est nulle, ou si la hauteur de perçage est supérieure au Z de déplacement. Avec <code>Generic_Custom</code>, il n'y a ni passes multiples ni coupe supplémentaire : l'outil perce et s'allume une seule fois par trajet. Lorsque vous changez d'outil avec des modifications non enregistrées, l'onglet demande s'il faut les enregistrer.</p>
+<p><b>Non testé sur une vraie machine :</b> le G-code des outils personnalisés plasma, jet d'eau et traceur (le postprocesseur <code>Generic_Custom</code>) n'a été vérifié qu'avec des tests automatisés et le simulateur. Si vous l'essayez sur votre machine, merci de signaler s'il a fonctionné ou échoué (avec le G-code et le modèle de la machine) sur <a href="https://github.com/dnasta/flatcam-cpp/issues">github.com/dnasta/flatcam-cpp/issues</a>. Vérifiez toujours le G-code et faites un essai à vide, dans l'air, avant de couper.</p>

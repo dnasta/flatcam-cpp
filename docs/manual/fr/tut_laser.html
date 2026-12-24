@@ -1,0 +1,9 @@
+<!--title: Pas à pas : gravure laser-->
+<h2>1. Préparer</h2><p>Ouvrez et retournez les fichiers comme pour le <a href="tut_cnc.html">fraisage</a>. Utilisez un postprocesseur laser (<code>GRBL_laser</code>, <code>Marlin_laser_*</code>, <code>Z_laser</code>).</p>
+<h2>2. NCC</h2><ol><li>Ouvrez [[Non-Copper Clearing]] ; choisissez l'objet cuivre et la largeur du faisceau comme diamètre d'outil.</li>
+<li>Opération : {{w:tool_ncc.op_radio}}. Méthode : {{w:tool_ncc.ncc_method_combo}}. Recouvrement {{w:tool_ncc.ncc_overlap_entry}}, marge {{w:tool_ncc.ncc_margin_entry}}.</li>
+<li>{{if w:tool_ncc.ncc_connect_cb=on}}Connect est activé : les passes voisines sont reliées.{{else}}Connect est désactivé : chaque passe est séparée.{{endif}}</li>
+<li>Sélection : {{w:tool_ncc.select_combo}}. Appuyez sur <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. Paint (logos)</h2><p>[[Paint Tool]] avec la méthode {{w:tool_paint.paintmethod_combo}} et la sélection {{w:tool_paint.selectmethod_combo}}.</p>
+<h2>4. G-code</h2><p>Réglez la puissance (vitesse de broche), l'avance et le postprocesseur ; <b>[[Generate CNCJob object]]</b>, <b>[[Save CNC Code]]</b>. Testez sur une chute à faible puissance.</p>
+<p class="warn"><b>Laser :</b> portez toujours une protection oculaire et ne laissez jamais la machine sans surveillance.</p>

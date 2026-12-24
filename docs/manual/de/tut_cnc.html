@@ -1,0 +1,14 @@
+<!--title: Schritt für Schritt: eine Platine fräsen-->
+<p>Führt eine einseitige Platine von den Entwurfsdateien zu drei G-Code-Dateien. Die Schritte ändern sich mit dem, was in den Werkzeug-Panels gewählt ist.</p>
+<h2>1. Dateien öffnen</h2><ol><li>[[Open Gerber]] für Kupfer und Umriss; [[Open Excellon]] für Bohrungen.</li><li>Drücken Sie <b>V</b>. Für Kupfer der Unterseite drücken Sie <b>X</b> (spiegeln), ebenso bei Bohrungen und Umriss.</li><li>Verschieben Sie alles zum Nullpunkt.</li></ol>
+<h2>2. Isolation</h2><ol><li>Wählen Sie das Kupfer aus und öffnen Sie [[Tool]] -&gt; [[Isolation Tool]].</li><li>Geben Sie den Werkzeugdurchmesser ein und fügen Sie es hinzu.</li>
+<li><b>Durchgänge</b>: <b>{{w:tool_isolation.passes_entry}}</b>. {{if w:tool_isolation.combine_passes_cb=on}}Kombinieren ist an: Alle Ringe kommen in ein Objekt.{{else}}Kombinieren ist aus: ein Objekt pro Durchgang.{{endif}}</li>
+<li>Fräsart: {{w:tool_isolation.milling_type_radio}}; Isolationsart: {{w:tool_isolation.iso_type_radio}}.</li>
+<li>{{if w:tool_isolation.follow_cb=on}}Folgen ist an: Das Werkzeug folgt den Mitten der Leiterbahnen.{{else}}Folgen ist aus: Das Werkzeug fährt um das Kupfer herum.{{endif}}</li>
+<li>Drücken Sie <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. CNC-Job</h2><ol><li>Wählen Sie die Geometrie aus; stellen Sie <b>Schnitt-Z</b> (z. B. -0,1), <b>Fahr-Z</b> (2), Vorschübe und Postprozessor ein.</li><li><b>[[Generate CNCJob object]]</b>, dann <b>[[Save CNC Code]]</b>.</li></ol>
+<h2>4. Bohren</h2><ol><li>Wählen Sie das Excellon aus, öffnen Sie [[Drilling Tool]]; wählen Sie die Durchmesser.</li>
+<li>Schnitt-Z {{w:tool_drilling.cutz_entry}}, Fahr-Z {{w:tool_drilling.travelz_entry}}. {{if w:tool_drilling.mpass_cb=on}}Mehrfachtiefe ist an (Schritt {{w:tool_drilling.maxdepth_entry}}).{{else}}Mehrfachtiefe ist aus.{{endif}} {{if w:tool_drilling.toolchange_cb=on}}Werkzeugwechsel ist an: Der Code hält an, um den Bohrer zu wechseln.{{else}}Kein Werkzeugwechsel: ein Bohrer für alle Löcher.{{endif}}</li>
+<li>Erzeugen und speichern.</li></ol>
+<h2>5. Ausschneiden</h2><ol><li>Wählen Sie den Umriss-Gerber aus und öffnen Sie [[Cutout PCB]]; Werkzeugdurchmesser, Rand, Stegtyp ({{w:tool_cutout.gaptype_radio}}) und Stege ({{w:tool_cutout.gaps}}).</li><li>Erzeugen Sie die Geometrie, dann einen CNC-Job mit Mehrfachtiefe bis zur Platinendicke.</li></ol>
+<h2>6. Vor dem Schneiden</h2><p>Prüfen Sie die drei <code>.nc</code>-Dateien, machen Sie einen Trockenlauf in der Luft und kontrollieren Sie den Nullpunkt.</p>

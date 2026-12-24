@@ -1,0 +1,9 @@
+<!--title: Пошагово: лазерная гравировка-->
+<h2>1. Подготовка</h2><p>Откройте и отразите файлы, как при <a href="tut_cnc.html">фрезеровании</a>. Используйте лазерный постпроцессор (<code>GRBL_laser</code>, <code>Marlin_laser_*</code>, <code>Z_laser</code>).</p>
+<h2>2. NCC</h2><ol><li>Откройте [[Non-Copper Clearing]]; выберите объект меди и ширину луча в качестве диаметра инструмента.</li>
+<li>Операция: {{w:tool_ncc.op_radio}}. Метод: {{w:tool_ncc.ncc_method_combo}}. Перекрытие {{w:tool_ncc.ncc_overlap_entry}}, отступ {{w:tool_ncc.ncc_margin_entry}}.</li>
+<li>{{if w:tool_ncc.ncc_connect_cb=on}}Соединение включено: соседние проходы объединяются.{{else}}Соединение выключено: каждый проход отдельный.{{endif}}</li>
+<li>Выбор: {{w:tool_ncc.select_combo}}. Нажмите <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. Закраска (логотипы)</h2><p>[[Paint Tool]] с методом {{w:tool_paint.paintmethod_combo}} и выбором {{w:tool_paint.selectmethod_combo}}.</p>
+<h2>4. G-код</h2><p>Задайте мощность (скорость шпинделя), подачу и постпроцессор; <b>[[Generate CNCJob object]]</b>, <b>[[Save CNC Code]]</b>. Проверьте на обрезке при малой мощности.</p>
+<p class="warn"><b>Лазер:</b> всегда надевайте защитные очки и никогда не оставляйте станок без присмотра.</p>

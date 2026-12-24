@@ -1,0 +1,19 @@
+<!--title: FlatCAM C++ Kullanım Kılavuzu-->
+<p align="center"><img src="images/cabecera.png" width="560" alt="FlatCAM-cpp"></p>
+<p><b>FlatCAM C++</b>, baskılı devre kartları (PCB) yapmak için kullanılan 2B bir CAM programıdır: tasarım programınızın dışa aktardığı dosyalardan (bakır, serigrafi ve kart kenarı için Gerber; delikler için Excellon) takım yollarını hesaplar ve bir CNC freze, lazer kazıyıcı veya matkabı süren <b>G-kodunu</b> yazar.</p>
+<p>Bu kılavuz, programın her bölümünü adım adım örneklerle açıklar. C++ sürümünün (FlatCAM 2024.4 β portu) kılavuzudur.</p>
+<h2>Bu kılavuz nasıl kullanılır</h2>
+<ul>
+<li><b>Bağlamsal yardım.</b> <b>F1</b> tuşuna (veya [[Help]] -&gt; <b>Kullanım Kılavuzu</b>) basın; kılavuz, karşınızdaki şeyin sayfasında açılır: [[Tool]] sekmesinde açık olan araç, seçili nesne, etkin düzenleyici veya Tercihler.</li>
+<li><b>Kılavuz yaptığınız değişiklikleri izler.</b> Her aracın başvuru tablosunda, panelin her onay kutusunun, açılır listesinin ve seçenek düğmesinin şu anda ne durumda olduğunu gösteren bir <i>Geçerli durum</i> sütunu bulunur ve adımlar seçimlerinize göre değişir. Panelde bir şeyi değiştirdikçe sayfa yenilenir.</li>
+<li><b>Web sürümü.</b> Aynı kılavuz <a href="https://dnasta.github.io/flatcam-cpp/tr/index.html">https://dnasta.github.io/flatcam-cpp/tr/index.html</a> adresinde (9 dilin tamamında) yayımlanmıştır ve [[Help]] -&gt; <b>Çevrimiçi Yardım (web)</b> ile açılır. Web sürümünde <i>Geçerli durum</i> sütunu yoktur, çünkü programın panellerini göremez.</li>
+<li><b>Dil.</b> Kılavuz, [[Preferences]] -&gt; Genel -&gt; Diller bölümünde seçilen dili kullanır. Menü, düğme ve alan adları programın kendisinden gelir, bu nedenle her zaman gördüğünüzle eşleşir.</li>
+</ul>
+<h2>Nereden başlamalı</h2>
+<ul>
+<li>FlatCAM'e yeni başlıyorsanız: <a href="concepts.html">Kavramlar</a>, <a href="interface.html">Ana pencere</a>, <a href="quickstart.html">İlk adımlar</a>.</li>
+<li>Kart frezeleme: <a href="tut_cnc.html">İzolasyon, delme ve kesme</a>. Lazer: <a href="tut_laser.html">Lazerle kazıma</a>. İki yüz: <a href="tut_twosided.html">Çift yüzlü PCB</a>.</li>
+<li>Başvuru: <a href="objects.html">Nesneler</a>, <a href="tools.html">Araçlar</a>, <a href="editors.html">Düzenleyiciler</a>, <a href="prefs.html">Tercihler</a>, <a href="menus.html">Menüler</a>.</li>
+<li>Bir şeyler ters giderse: <a href="troubleshooting.html">Sorun giderme</a>.</li>
+</ul>
+<p class="warn"><b>Güvenlik.</b> Program, gerçek makineleri hareket ettiren G-kodu üretir. Yeni bir dosyayı kullanmadan önce kodu gözden geçirin, kesici yukarıdayken veya lazer kapalıyken havada deneyin ve acil durdurma düğmesini elinizin altında tutun.</p>

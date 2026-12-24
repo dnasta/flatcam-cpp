@@ -1,0 +1,15 @@
+<!--title: Temel kavramlar-->
+<h2>Bir kartın izlediği yol</h2>
+<ol>
+<li><b>Tasarım dosyaları</b>: bakır, kart kenarı (Edge Cuts), serigrafi ve maske için Gerber; delikler için Excellon.</li>
+<li><b>Nesneler</b>: açılan her dosya bir proje nesnesi olur (<a href="obj_gerber.html">Gerber</a>, <a href="obj_excellon.html">Excellon</a>).</li>
+<li><b>Geometri</b>: bir araç (<a href="tool_isolation.html">İzolasyon</a>, <a href="tool_ncc.html">NCC</a>, <a href="tool_paint.html">Boyama</a>, <a href="tool_cutout.html">Kesme</a>) kesicinin nereye gideceğini hesaplar ve bir <a href="obj_geometry.html">Geometri</a> oluşturur.</li>
+<li><b>CNC işi</b>: derinlikleri, hızları ve makinenizin <a href="postprocessors.html">son işlemcisini</a> eklersiniz.</li>
+<li><b>G-kodu</b>: CNC işi, denetleyicinizin okuduğu bir <code>.nc</code> dosyasına aktarılır.</li>
+</ol>
+<h2>Birimler ve başlangıç noktası</h2>
+<p>Program <b>milimetre</b> veya <b>inç</b> ile çalışır (Tercihler -&gt; Genel); geçerli birim <b>{{p:units}}</b>. Tüm koordinatlar <b>başlangıç noktasından (0, 0)</b> ölçülür; iş oluşturmadan önce kartın köşesi (0, 0) noktasında olsun diye [[Edit]] -&gt; başlangıca taşı komutunu kullanın.</p>
+<h2>Üst ve alt yüz</h2>
+<p>Alt yüz bakırı, işlenmeden önce <b>yansıtılmalıdır</b> (<b>X</b> / <b>Y</b> tuşları); delikler de aynı şekilde yansıtılır. <a href="tool_dblsided.html">Çift Yüzlü PCB</a> bir eksen etrafında yansıtır.</p>
+<h2>Yükseklikler</h2>
+<ul><li><b>Kesme Z</b>: kesme derinliği (negatif).</li><li><b>Hareket Z</b>: kesimler arasındaki güvenli yükseklik (pozitif).</li><li><b>Çoklu derinlik</b>: tek geçiş yerine birkaç geçiş.</li></ul>

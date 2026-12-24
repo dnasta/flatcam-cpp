@@ -1,0 +1,9 @@
+<!--title: Adım adım: lazerle kazıma-->
+<h2>1. Hazırlık</h2><p>Dosyaları <a href="tut_cnc.html">frezelemedeki</a> gibi açın ve yansıtın. Bir lazer son işlemcisi kullanın (<code>GRBL_laser</code>, <code>Marlin_laser_*</code>, <code>Z_laser</code>).</p>
+<h2>2. NCC</h2><ol><li>[[Non-Copper Clearing]] aracını açın; bakır nesnesini ve araç çapı olarak ışın genişliğini seçin.</li>
+<li>İşlem: {{w:tool_ncc.op_radio}}. Yöntem: {{w:tool_ncc.ncc_method_combo}}. Bindirme {{w:tool_ncc.ncc_overlap_entry}}, pay {{w:tool_ncc.ncc_margin_entry}}.</li>
+<li>{{if w:tool_ncc.ncc_connect_cb=on}}Bağla açık: komşu geçişler birleştirilir.{{else}}Bağla kapalı: her geçiş ayrıdır.{{endif}}</li>
+<li>Seçim: {{w:tool_ncc.select_combo}}. <b>[[Generate Geometry]]</b> düğmesine basın.</li></ol>
+<h2>3. Boyama (logolar)</h2><p>{{w:tool_paint.paintmethod_combo}} yöntemi ve {{w:tool_paint.selectmethod_combo}} seçimiyle [[Paint Tool]].</p>
+<h2>4. G-kodu</h2><p>Gücü (iş mili hızı), ilerleme hızını ve son işlemciyi ayarlayın; <b>[[Generate CNCJob object]]</b>, <b>[[Save CNC Code]]</b>. Düşük güçte bir hurda parça üzerinde deneyin.</p>
+<p class="warn"><b>Lazer:</b> her zaman göz koruması takın ve makineyi asla başıboş bırakmayın.</p>

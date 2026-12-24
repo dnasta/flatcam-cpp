@@ -1,0 +1,14 @@
+<!--title: Passo dopo passo: fresare una scheda-->
+<p>Porta una scheda a una sola faccia dai file di progetto a tre file G-code. I passaggi cambiano in base a ciò che è scelto nei pannelli degli strumenti.</p>
+<h2>1. Aprire i file</h2><ol><li>[[Open Gerber]] per il rame e il contorno; [[Open Excellon]] per i fori.</li><li>Premi <b>V</b>. Per il rame del lato inferiore premi <b>X</b> (specchio), così come per i fori e il contorno.</li><li>Sposta tutto all'origine.</li></ol>
+<h2>2. Isolamento</h2><ol><li>Seleziona il rame e apri [[Tool]] -&gt; [[Isolation Tool]].</li><li>Inserisci il diametro dell'utensile e aggiungilo.</li>
+<li><b>Passate</b>: <b>{{w:tool_isolation.passes_entry}}</b>. {{if w:tool_isolation.combine_passes_cb=on}}Combina è attivo: tutti gli anelli vanno in un unico oggetto.{{else}}Combina è disattivo: un oggetto per passata.{{endif}}</li>
+<li>Tipo di fresatura: {{w:tool_isolation.milling_type_radio}}; tipo di isolamento: {{w:tool_isolation.iso_type_radio}}.</li>
+<li>{{if w:tool_isolation.follow_cb=on}}Segui è attivo: l'utensile segue i centri delle piste.{{else}}Segui è disattivo: l'utensile gira attorno al rame.{{endif}}</li>
+<li>Premi <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. CNC Job</h2><ol><li>Seleziona la geometria; imposta la <b>Z di taglio</b> (ad es. -0,1), la <b>Z di spostamento</b> (2), gli avanzamenti e il postprocessore.</li><li><b>[[Generate CNCJob object]]</b>, poi <b>[[Save CNC Code]]</b>.</li></ol>
+<h2>4. Foratura</h2><ol><li>Seleziona l'Excellon, apri [[Drilling Tool]]; scegli i diametri.</li>
+<li>Z di taglio {{w:tool_drilling.cutz_entry}}, Z di spostamento {{w:tool_drilling.travelz_entry}}. {{if w:tool_drilling.mpass_cb=on}}La profondità multipla è attiva (passo {{w:tool_drilling.maxdepth_entry}}).{{else}}La profondità multipla è disattiva.{{endif}} {{if w:tool_drilling.toolchange_cb=on}}Il cambio utensile è attivo: il codice si ferma per cambiare la punta.{{else}}Nessun cambio utensile: una sola punta per tutti i fori.{{endif}}</li>
+<li>Genera e salva.</li></ol>
+<h2>5. Taglio</h2><ol><li>Seleziona il Gerber del contorno e apri [[Cutout PCB]]; diametro dell'utensile, margine, tipo di ponticello ({{w:tool_cutout.gaptype_radio}}) e ponticelli ({{w:tool_cutout.gaps}}).</li><li>Genera la geometria, poi un CNC Job con profondità multipla fino allo spessore della scheda.</li></ol>
+<h2>6. Prima di tagliare</h2><p>Rivedi i tre file <code>.nc</code>, esegui una prova a vuoto in aria e controlla l'origine.</p>

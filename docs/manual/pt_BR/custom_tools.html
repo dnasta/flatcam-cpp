@@ -1,0 +1,43 @@
+<!--title: Ferramentas personalizadas-->
+<p>As <b>Ferramentas personalizadas</b> permitem criar suas próprias ferramentas e definir <b>todos os seus parâmetros</b>, incluindo <b>o que elas fazem</b>: cortar (fresa, plasma, jato de água...), queimar (laser, plasma...), desenhar (marcador, caneta...), gravar, dosar pasta ou cola, puncionar ou qualquer outra operação. As ferramentas ficam em uma <b>biblioteca</b> que você pode exportar e importar entre computadores.</p>
+<p><img src="images/herramientas_personalizadas.png" width="760" alt="Aba Ferramentas personalizadas"></p>
+<h2>Como abri-la</h2>
+<ul>
+<li>Use <b>[[Options]]</b> -&gt; <b>[[Custom Tools]]</b>. Abre-se uma aba com o mesmo nome; só existe uma.</li>
+<li>À esquerda fica a lista de ferramentas; à direita, o formulário com os parâmetros da selecionada.</li>
+</ul>
+<h2>Criar e editar ferramentas</h2>
+<ul>
+<li>A lista <b>[[New from template]]</b> cria uma ferramenta a partir de um dos modelos (fresa de topo, fresa em V, broca, laser, plasma, jato de água e marcador) ou uma em branco. Depois edite os parâmetros e pressione <b>[[Save tool]]</b>.</li>
+<li><b>[[Revert]]</b> descarta o que você alterou e carrega os valores salvos. <b>[[Duplicate]]</b> e <b>[[Delete tool]]</b> atuam sobre a ferramenta selecionada. Os nomes são únicos (sem distinguir maiúsculas de minúsculas): se você repetir um, ela não é salva.</li>
+<li>Todos os comprimentos estão em <b>milímetros</b> e todos os avanços em <b>mm/min</b>, quaisquer que sejam as unidades da aplicação.</li>
+<li>Se um valor não for válido (por exemplo, um diâmetro zero ou um Z de deslocamento abaixo do Z de corte), a ferramenta não é salva e a mensagem abaixo do formulário diz o motivo.</li>
+</ul>
+<h2>Os parâmetros</h2>
+<ul>
+<li><b>[[Process]]</b>: o que a ferramenta faz. Uma ferramenta que <i>corta</i>, <i>grava</i> ou <i>punciona</i> remove material no simulador; uma que <i>queima</i> ou <i>desenha</i> apenas marca a superfície com a largura do seu feixe.</li>
+<li><b>[[Shape]]</b>: plana, redonda, fresa em V, cone, broca ou feixe. O <b>[[Tip diameter]]</b> e o <b>[[Tip angle]]</b> só são usados pela fresa em V e pelo cone. O simulador desenha a ferramenta com esta forma.</li>
+<li><b>[[Diameter / cutting width]]</b> (o <i>kerf</i> no caso de um feixe), os avanços (<b>[[Cutting feed rate]]</b>, <b>[[Plunge feed rate]]</b>, <b>[[Rapid feed rate]]</b>), <b>[[Spindle speed / power]]</b>, <b>[[Cutting Z]]</b>, <b>[[Travel Z]]</b>, <b>[[Depth per pass]]</b> e <b>[[Passes]]</b>.</li>
+<li><b>[[Pierce height]]</b> e <b>[[Pierce delay]]</b> (plasma e jato de água), <b>[[Lead in]]</b>, <b>[[Lead out]]</b> e <b>[[Kerf offset]]</b>.</li>
+<li><b>[[Turn-on code]]</b> e <b>[[Turn-off code]]</b>: as linhas de G-code que ligam e desligam a ferramenta (por exemplo, <code>M3 S1000</code> e <code>M5</code>, uma tocha ou uma bomba). Também <b>[[Notes]]</b>.</li>
+</ul>
+<h2>A biblioteca</h2>
+<ul>
+<li>As ferramentas são salvas automaticamente em <code>custom_tools.json</code>, na pasta de dados da aplicação, toda vez que você cria, salva, duplica, apaga ou importa.</li>
+<li><b>[[Export tools...]]</b> grava todas as ferramentas em um arquivo JSON e <b>[[Import tools...]]</b> lê um. Ao importar, uma ferramenta com o mesmo identificador substitui a existente, uma ferramenta cujo nome já é usado por outra é renomeada e as inválidas são ignoradas; o resultado aparece abaixo do formulário.</li>
+</ul>
+<h2>Usá-las nas outras ferramentas</h2>
+<ul>
+<li>Selecione uma ferramenta e pressione <b>[[Add to Tools Database...]]</b>, depois escolha o destino (Geral, Fresamento, Furação, Isolamento, Pintura, NCC ou Recorte). A ferramenta passa a ser uma entrada da <b>[[Tools Database]]</b> (convertida para as unidades da aplicação) com seu diâmetro, forma, avanços, valores de Z, velocidade do spindle e ponta da fresa em V.</li>
+<li>A partir daí, o botão <b>Add from DB</b> dos painéis de Pintura, NCC, Isolamento, Recorte e Geometria a encontra como qualquer outra ferramenta da base de dados.</li>
+</ul>
+<h2>O que acompanha a ferramenta</h2>
+<ul>
+<li>Quando uma ferramenta da base de dados vem de uma ferramenta personalizada, os painéis que a adicionam (Pintura, NCC, Isolamento, Recorte e Geometria) também guardam seu identificador, seus códigos de ligar e desligar e sua altura e espera de perfuração. Tudo isso é salvo no arquivo do projeto, junto com a definição das ferramentas personalizadas que ele usa (a chave <code>custom_tools</code>); ao abrir um projeto, são adicionadas à sua biblioteca as ferramentas que ela não tem, sem tocar nas que você já tem.</li>
+<li>Com <b>Salvar compatível com o FlatCAM original</b> (Preferências -&gt; Geral) nada disso é escrito, porque o original não o conhece.</li>
+<li>O <b>[[Simulator]]</b> usa o processo da ferramenta: uma ferramenta que <i>corta</i> com um feixe (plasma, jato de água) atravessa toda a espessura da placa, um laser <i>queima</i> uma camada fina, um marcador <i>desenha</i> tinta escura na superfície sem remover material (útil para escurecer uma área que a luz UV não deve curar, ou para marcar a serigrafia ou uma máscara), e uma que dosa ou realiza outra operação não remove nada. A ferramenta mostra seu nome nos dados ao vivo.</li>
+</ul>
+<h2>O pós-processador Generic_Custom</h2>
+<p>As ferramentas que cortam com um feixe, desenham, dosam ou realizam outra operação (o laser que queima mantém o pós-processador que você escolheu) recebem o pós-processador <b>Generic_Custom</b>, que você também pode escolher à mão. Ele escreve como o <code>default</code>, mas no início de cada caminho sobe até a altura de perfuração (se houver), escreve o <b>código de ligar</b>, espera o tempo de perfuração e desce até o Z de corte; no fim escreve o <b>código de desligar</b> e sobe até o Z de deslocamento. Se o Z de corte e o Z de deslocamento forem iguais (um plotter, um laser), não há movimentos em Z. As linhas dos códigos são precedidas pelos comentários <code>(Tool on)</code> e <code>(Tool off)</code>, que o simulador lê, de modo que funciona com qualquer código (<code>M3</code>, <code>M8</code>, uma tocha...).</p>
+<p>Para evitar G-code perigoso, uma ferramenta não é salva se tiver um código de ligar sem código de desligar, se seu avanço de corte ou de mergulho for zero, ou se a altura de perfuração estiver acima do Z de deslocamento. Com <code>Generic_Custom</code> não há multiprofundidade nem corte extra: a ferramenta perfura e liga uma vez por caminho. Ao trocar de ferramenta com alterações não salvas, a aba pergunta se deseja salvá-las.</p>
+<p><b>Não testado em uma máquina real:</b> o G-code das ferramentas personalizadas de plasma, jato de água e plotter (o pós-processador <code>Generic_Custom</code>) só foi verificado com testes automáticos e com o simulador. Se você experimentar na sua máquina, informe se funcionou ou falhou (com o G-code e o modelo da máquina) em <a href="https://github.com/dnasta/flatcam-cpp/issues">github.com/dnasta/flatcam-cpp/issues</a>. Revise sempre o G-code e faça um teste no ar antes de cortar.</p>

@@ -1,0 +1,72 @@
+<!--title: CNC-Simulator-->
+<p>Der <b>Simulator</b> spielt den G-Code eines CNC-Jobs ab, <b>ohne eine Maschine zu bewegen</b>: Sie sehen, wie der Job abgefahren wird, an welcher
+Zeile des Codes Sie sich befinden und, in der 3D-Ansicht, wie das Werkzeug die Platine schneidet. Verwenden Sie ihn, um eine Datei zu prüfen, bevor Sie sie an die
+Maschine senden.</p>
+<p><img src="images/simulador.png" width="760" alt="Simulator in der 3D-Ansicht mit dem Material"></p>
+<h2>So öffnen Sie ihn</h2>
+<ul>
+<li>Wählen Sie einen CNC-Job aus und drücken Sie <b>[[Simulator]]</b> in seinem Eigenschaften-Panel, oder verwenden Sie <b>[[Simulate]]</b> im Projektmenü (Rechtsklick
+auf den CNC-Job).</li>
+<li>Es öffnet sich eine Registerkarte namens <b>Simulator</b>. Es gibt nur eine: Verwenden Sie die Auswahl <b>CNC-Job</b> oben, um den Job zu wechseln. Wenn Sie
+den CNC-Job löschen oder ein neues Projekt beginnen, schließt sich die Registerkarte von selbst.</li>
+<li>Simuliert wird der <b>genaue G-Code-Text</b>, der exportiert würde (mit Postprozessor, Einheiten und Code-Schnipseln des CNC-
+Jobs), sodass Sie sehen, was die Maschine tun wird. Es funktioniert auch mit einer <code>.nc</code>, die mit [[File]] -&gt; [[Open G-Code]] geöffnet wurde.</li>
+</ul>
+<h2>Der Player</h2>
+<ul>
+<li><b>Wiedergabe / Pause</b> (Leertaste), <b>Stopp</b> (zurück zum Anfang), <b>zum Anfang</b>, <b>zum Ende</b> und ein Schritt pro G-Code-<b>Zeile</b>
+rückwärts und vorwärts.</li>
+<li>Ziehen Sie die <b>Fortschrittsleiste</b>, um zu einem beliebigen Zeitpunkt zu springen. Der Player pausiert, während Sie ziehen, und läuft danach weiter.</li>
+<li><b>Geschwindigkeit</b>: von 0,25x bis 100x oder eine beliebige eingegebene Zahl (bis 10000x). Sie kann während des Ablaufs geändert werden.</li>
+<li>Die Zeit ist eine <b>Schätzung</b>: Sie ergibt sich aus den Vorschüben <code>F</code>, der Eilganggeschwindigkeit und den Verweilzeiten (<code>G4</code>); die
+Anzeige weist darauf hin („Geschätzte Zeit“) und zeigt, woher die Eilganggeschwindigkeit stammt: aus den Einstellungen, dem G-Code-Kopf oder 1500 mm/min.</li>
+</ul>
+<h2>Der G-Code und die Livedaten</h2>
+<p>Rechts sehen Sie den G-Code-Text mit der <b>aktuellen Zeile hervorgehoben</b>; ein Klick auf eine Zeile führt den Player an diesen Zeitpunkt. Darüber stehen
+die Daten zu diesem Augenblick: X, Y, Z, Vorschub, Werkzeug, Spindel oder Laser, was gerade geschieht (Eilgang, Vorschub, Bogen, Verweilzeit, Werkzeug-
+wechsel) und der erledigte Prozentsatz. Die vertikale <b>Z</b>-Anzeige zeigt die Höhe des Werkzeugs zwischen dem niedrigsten und dem höchsten Z des
+Jobs.</p>
+<h2>Die zwei Ansichten</h2>
+<p>Mit <b>[[Flat view]]</b> und <b>[[3D view]]</b> (oben links) wählen Sie, wie Sie es sehen; Sie können während des Ablaufs wechseln, ohne die
+Position oder die Geschwindigkeit zu verlieren.</p>
+<ul>
+<li><b>Flache Ansicht (XY).</b> Die gewohnte Zeichenfläche mit Zoom und Verschieben. Das Erledigte wird kräftiger gezeichnet (Schnitte in einer Farbe, Fahrwege in einer anderen)
+und das Übrige abgedunkelt; das Werkzeug ist ein Kreis mit dem Durchmesser des verwendeten.</li>
+<li><b>3D-Ansicht.</b> Eine Orbitalkamera: Die <b>linke Taste</b> dreht, die <b>rechte Taste</b> (oder Umschalt) verschiebt, das <b>Mausrad</b> zoomt
+und ein <b>Doppelklick</b> passt alles ein. <b>[[Top view]]</b>, <b>[[Front view]]</b>, <b>[[Side view]]</b> und
+<b>[[Isometric view]]</b> sind Schnellansichten, <b>[[Reset view]]</b> kehrt zur eingepassten isometrischen Ansicht zurück und <b>[[Ortho]]</b> wechselt
+zwischen perspektivischer und orthografischer Projektion.</li>
+</ul>
+<h3>Das Werkzeug</h3>
+<p>Es wird gemäß dem Werkzeug des CNC-Jobs gezeichnet und ändert sich, wenn der G-Code das Werkzeug wechselt: ein <b>V-Fräser</b> (ein Kegel mit Spitzendurchmesser
+und -winkel), ein <b>Schaftfräser mit flacher Stirn</b> (ein Zylinder mit dem Werkzeugdurchmesser), ein <b>Bohrer</b> (mit der 118-Grad-Spitze) und ein
+<b>Laser</b> (ein dünner Zylinder mit einem roten Strahl, solange er eingeschaltet ist).</p>
+<h2>Das Material beim Schneiden</h2>
+<p>In der 3D-Ansicht wird bei angekreuztem Kästchen <b>[[Material]]</b> die Platine als kupferfarbene Oberfläche gezeigt, die das Werkzeug im Verlauf der
+Simulation <b>schneidet</b>: Der V-Fräser hinterlässt seine Rille mit schrägen Wänden, der flache Schaftfräser eine Rille so breit wie das Werkzeug, der Bohrer ein
+Loch, und der Laser brennt nur eine dünne Schicht (die Strahlbreite). Wo der Schnitt den Boden der Platine erreicht (zum Beispiel der Umriss oder die
+Bohrungen), verschwindet das Material von Seite zu Seite. Wenn der Player rückwärts läuft, kehrt das Material in den früheren Zustand zurück.</p>
+<ul>
+<li>Das Feld daneben legt die <b>Platinendicke</b> fest (standardmäßig 1,6 mm). Ein tieferer Schnitt geht hindurch; ein flacherer lässt
+darunter Material übrig.</li>
+<li>Es ist eine 2,5D-Höhenkarte (ein Raster aus Zellen, feinstenfalls 0,05 mm): Hinterschneidungen werden nicht dargestellt.</li>
+<li>Das Material wird nur berechnet, wenn die 3D-Ansicht sichtbar und das Kästchen angekreuzt ist; wenn Sie [[Material]] abwählen, wird nur der Pfad
+gezeichnet.</li>
+</ul>
+<h2>Plotter und Roland</h2>
+<p>Neben G-Code versteht der Simulator Plottercode (<code>hpgl</code>: <code>PU</code>, <code>PD</code>, <code>PA</code>, <code>SP</code>) und Roland-Code (<code>Roland_MDX_20</code>: <code>V</code>, <code>Z x,y,z</code>, <code>!MC</code>), in Einheiten von 0,025 mm. Bei hpgl wird die Linie gezeichnet, solange der Stift unten ist, und es gibt keinen Vorschub: Es wird die Eilganggeschwindigkeit verwendet. Bei Roland ist die Geschwindigkeit die des letzten Befehls <code>V</code> (mm/s).</p>
+<h2>Einstellungen in den Preferences</h2>
+<p>Unter <b>[[Edit]] -&gt; [[Preferences]] -&gt; Allgemein</b> gibt es eine Spalte <b>Simulator</b> mit diesen Feldern:</p>
+<ul>
+<li><b>In 3D-Ansicht öffnen</b> und <b>Orthografische Projektion</b>: wie sich der Simulator öffnet.</li>
+<li><b>Das geschnittene Material anzeigen</b> und <b>Platinendicke</b>.</li>
+<li><b>Eilganggeschwindigkeit</b> (mm/min): Bei 0 wird die aus dem G-Code-Kopf verwendet.</li>
+<li><b>Beschleunigung</b> (mm/s2): Bei 0 ist die Zeit Länge / Vorschub; mit einem Wert addiert die Zeit Beschleunigen und Bremsen an den
+Enden und in den Ecken (eine Schätzung: innerhalb eines Segments bewegt sich das Werkzeug gleichmäßig).</li>
+<li><b>Werkzeugwechselzeit</b> (Sekunden pro <code>M6</code>).</li>
+<li>Der <b>Azimut</b>, die <b>Elevation</b> und der <b>Zoom</b> der 3D-Kamera sowie die Schaltfläche <b>Kamera zurücksetzen</b>.</li>
+</ul>
+<p>Ansicht, Projektion, Material, Dicke und Kamera werden <b>automatisch gespeichert</b>, wenn Sie sie im Simulator ändern, und
+beim nächsten Öffnen sind sie so, wie Sie sie verlassen haben.</p>
+<p class="warn"><b>Hinweis.</b> Der Simulator hilft Ihnen, den Code zu prüfen: Die Zeit ist eine Schätzung, und er ersetzt nicht den Test des Jobs
+in der Luft, bevor Sie wirklich schneiden.</p>

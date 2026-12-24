@@ -1,0 +1,14 @@
+<!--title: Passo a passo: fresar uma placa-->
+<p>Leva uma placa de face simples dos arquivos de projeto até três arquivos de G-code. Os passos mudam conforme o que está escolhido nos painéis das ferramentas.</p>
+<h2>1. Abrir os arquivos</h2><ol><li>[[Open Gerber]] para o cobre e o contorno; [[Open Excellon]] para as furações.</li><li>Pressione <b>V</b>. Para o cobre da face inferior, pressione <b>X</b> (espelhar), e o mesmo para as furações e o contorno.</li><li>Mova tudo para a origem.</li></ol>
+<h2>2. Isolamento</h2><ol><li>Selecione o cobre e abra [[Tool]] -&gt; [[Isolation Tool]].</li><li>Digite o diâmetro da ferramenta e adicione-a.</li>
+<li><b>Passadas</b>: <b>{{w:tool_isolation.passes_entry}}</b>. {{if w:tool_isolation.combine_passes_cb=on}}Combinar está ativado: todos os anéis vão em um só objeto.{{else}}Combinar está desativado: um objeto por passada.{{endif}}</li>
+<li>Tipo de fresamento: {{w:tool_isolation.milling_type_radio}}; tipo de isolamento: {{w:tool_isolation.iso_type_radio}}.</li>
+<li>{{if w:tool_isolation.follow_cb=on}}Seguir está ativado: a ferramenta segue os centros das trilhas.{{else}}Seguir está desativado: a ferramenta contorna o cobre.{{endif}}</li>
+<li>Pressione <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. Job CNC</h2><ol><li>Selecione a geometria; defina o <b>Z de corte</b> (p. ex. -0,1), o <b>Z de deslocamento</b> (2), os avanços e o pós-processador.</li><li><b>[[Generate CNCJob object]]</b> e depois <b>[[Save CNC Code]]</b>.</li></ol>
+<h2>4. Furação</h2><ol><li>Selecione o Excellon, abra a [[Drilling Tool]]; escolha os diâmetros.</li>
+<li>Z de corte {{w:tool_drilling.cutz_entry}}, Z de deslocamento {{w:tool_drilling.travelz_entry}}. {{if w:tool_drilling.mpass_cb=on}}Multiprofundidade está ativada (passo {{w:tool_drilling.maxdepth_entry}}).{{else}}Multiprofundidade está desativada.{{endif}} {{if w:tool_drilling.toolchange_cb=on}}Troca de ferramenta está ativada: o código para a máquina para trocar a broca.{{else}}Sem troca de ferramenta: uma só broca para todos os furos.{{endif}}</li>
+<li>Gere e salve.</li></ol>
+<h2>5. Recorte</h2><ol><li>Selecione o Gerber do contorno e abra [[Cutout PCB]]; diâmetro da ferramenta, margem, tipo de ponte ({{w:tool_cutout.gaptype_radio}}) e pontes ({{w:tool_cutout.gaps}}).</li><li>Gere a geometria e depois um Job CNC com multiprofundidade até a espessura da placa.</li></ol>
+<h2>6. Antes de cortar</h2><p>Revise os três arquivos <code>.nc</code>, faça um teste no ar e confira a origem.</p>

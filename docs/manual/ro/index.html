@@ -1,0 +1,19 @@
+<!--title: Manualul utilizatorului FlatCAM C++-->
+<p align="center"><img src="images/cabecera.png" width="560" alt="FlatCAM-cpp"></p>
+<p><b>FlatCAM C++</b> este un program CAM 2D pentru realizarea plăcilor de circuite imprimate (PCB): pornind de la fișierele exportate de programul dumneavoastră de proiectare (Gerber pentru cupru, serigrafie și contur; Excellon pentru găuri), calculează traseele uneltei și scrie <b>G-code</b>-ul care comandă o freză CNC, un gravor laser sau o mașină de găurit.</p>
+<p>Acest manual explică fiecare parte a programului cu exemple pas cu pas. Este manualul versiunii C++ (port al FlatCAM 2024.4 β).</p>
+<h2>Cum se folosește acest manual</h2>
+<ul>
+<li><b>Ajutor contextual.</b> Apăsați <b>F1</b> (sau [[Help]] -&gt; <b>User Manual</b>) și se deschide pagina despre ceea ce aveți în fața ochilor: unealta deschisă în fila [[Tool]], obiectul selectat, editorul activ sau Preferences.</li>
+<li><b>Manualul urmărește ce modificați.</b> Tabelul de referință al fiecărei unelte are o coloană <i>Current state</i> care arată ce valoare au în acest moment fiecare casetă de bifare, listă derulantă și buton radio din panou, iar pașii se schimbă după alegerile dumneavoastră. Pagina se reîmprospătează în timp ce modificați panoul.</li>
+<li><b>Versiunea web.</b> Același manual este publicat la <a href="https://dnasta.github.io/flatcam-cpp/ro/index.html">https://dnasta.github.io/flatcam-cpp/ro/index.html</a> (în toate cele 9 limbi) și se deschide din [[Help]] -&gt; <b>Online Help (web)</b>. Versiunea web nu are coloana <i>Current state</i>, deoarece nu poate vedea panourile programului.</li>
+<li><b>Limba.</b> Manualul folosește limba aleasă în [[Preferences]] -&gt; General -&gt; Languages. Numele meniurilor, butoanelor și câmpurilor provin din program, deci coincid întotdeauna cu ce vedeți.</li>
+</ul>
+<h2>De unde să începeți</h2>
+<ul>
+<li>Dacă sunteți nou în FlatCAM: <a href="concepts.html">Concepte</a>, <a href="interface.html">Fereastra principală</a>, <a href="quickstart.html">Primii pași</a>.</li>
+<li>Frezarea unei plăcuțe: <a href="tut_cnc.html">Izolare, găurire și decupare</a>. Laser: <a href="tut_laser.html">Gravare cu laser</a>. Două fețe: <a href="tut_twosided.html">PCB cu două fețe</a>.</li>
+<li>Referință: <a href="objects.html">Obiecte</a>, <a href="tools.html">Unelte</a>, <a href="editors.html">Editoare</a>, <a href="prefs.html">Preferințe</a>, <a href="menus.html">Meniuri</a>.</li>
+<li>Dacă ceva nu merge: <a href="troubleshooting.html">Depanare</a>.</li>
+</ul>
+<p class="warn"><b>Siguranță.</b> Programul generează G-code care mișcă mașini reale. Verificați codul înainte de a folosi un fișier nou, testați-l în aer, cu freza ridicată sau cu laserul oprit, și țineți oprirea de urgență la îndemână.</p>

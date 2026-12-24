@@ -1,0 +1,15 @@
+<!--title: Concetti di base-->
+<h2>Il percorso di una scheda</h2>
+<ol>
+<li><b>File di progetto</b>: Gerber per il rame, il contorno (Edge Cuts), la serigrafia e la maschera; Excellon per i fori.</li>
+<li><b>Oggetti</b>: ogni file aperto diventa un oggetto del progetto (<a href="obj_gerber.html">Gerber</a>, <a href="obj_excellon.html">Excellon</a>).</li>
+<li><b>Geometria</b>: uno strumento (<a href="tool_isolation.html">Isolamento</a>, <a href="tool_ncc.html">NCC</a>, <a href="tool_paint.html">Pittura</a>, <a href="tool_cutout.html">Taglio</a>) calcola dove deve passare la fresa e crea una <a href="obj_geometry.html">Geometria</a>.</li>
+<li><b>CNC Job</b>: si aggiungono profondità, velocità e il <a href="postprocessors.html">postprocessore</a> della propria macchina.</li>
+<li><b>G-code</b>: il CNC Job viene esportato in un file <code>.nc</code> che il controller legge.</li>
+</ol>
+<h2>Unità e origine</h2>
+<p>Il programma lavora in <b>millimetri</b> o <b>pollici</b> (Preferenze -&gt; Generale); l'unità attuale è <b>{{p:units}}</b>. Tutte le coordinate sono misurate dall'<b>origine (0, 0)</b>; usa [[Edit]] -&gt; sposta all'origine in modo che l'angolo della scheda sia in (0, 0) prima di generare i job.</p>
+<h2>Lato superiore e inferiore</h2>
+<p>Il rame inferiore deve essere <b>specchiato</b> (tasti <b>X</b> / <b>Y</b>) prima dell'incisione; i fori si specchiano allo stesso modo. <a href="tool_dblsided.html">PCB a 2 facce</a> specchia rispetto a un asse.</p>
+<h2>Altezze</h2>
+<ul><li><b>Z di taglio</b>: profondità di taglio (negativa).</li><li><b>Z di spostamento</b>: altezza di sicurezza tra un taglio e l'altro (positiva).</li><li><b>Profondità multipla</b>: più passate invece di una sola.</li></ul>

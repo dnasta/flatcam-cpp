@@ -1,0 +1,14 @@
+<!--title: Pas cu pas: frezarea unei plăcuțe-->
+<p>Duce o plăcuță cu o singură față de la fișierele de proiectare la trei fișiere G-code. Pașii se schimbă după ce este ales în panourile uneltelor.</p>
+<h2>1. Deschideți fișierele</h2><ol><li>[[Open Gerber]] pentru cupru și contur; [[Open Excellon]] pentru găuri.</li><li>Apăsați <b>V</b>. Pentru cuprul feței de jos apăsați <b>X</b> (oglindire), la fel pentru găuri și contur.</li><li>Mutați totul la origine.</li></ol>
+<h2>2. Isolation</h2><ol><li>Selectați cuprul și deschideți [[Tool]] -&gt; [[Isolation Tool]].</li><li>Introduceți diametrul uneltei și adăugați-o.</li>
+<li><b>Treceri</b>: <b>{{w:tool_isolation.passes_entry}}</b>. {{if w:tool_isolation.combine_passes_cb=on}}Combine este activat: toate inelele merg într-un singur obiect.{{else}}Combine este dezactivat: un obiect pe fiecare trecere.{{endif}}</li>
+<li>Tip de frezare: {{w:tool_isolation.milling_type_radio}}; tip de izolare: {{w:tool_isolation.iso_type_radio}}.</li>
+<li>{{if w:tool_isolation.follow_cb=on}}Follow este activat: unealta urmărește centrele pistelor.{{else}}Follow este dezactivat: unealta ocolește cuprul.{{endif}}</li>
+<li>Apăsați <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. CNC Job</h2><ol><li>Selectați geometria; setați <b>Cut Z</b> (de ex. -0.1), <b>Travel Z</b> (2), vitezele de avans și postprocesorul.</li><li><b>[[Generate CNCJob object]]</b>, apoi <b>[[Save CNC Code]]</b>.</li></ol>
+<h2>4. Drilling</h2><ol><li>Selectați Excellon-ul, deschideți [[Drilling Tool]]; alegeți diametrele.</li>
+<li>Cut Z {{w:tool_drilling.cutz_entry}}, Travel Z {{w:tool_drilling.travelz_entry}}. {{if w:tool_drilling.mpass_cb=on}}Multi-depth este activat (pas {{w:tool_drilling.maxdepth_entry}}).{{else}}Multi-depth este dezactivat.{{endif}} {{if w:tool_drilling.toolchange_cb=on}}Schimbarea uneltei este activată: codul se oprește pentru a schimba burghiul.{{else}}Fără schimbarea uneltei: un singur burghiu pentru toate găurile.{{endif}}</li>
+<li>Generați și salvați.</li></ol>
+<h2>5. Cutout</h2><ol><li>Selectați Gerber-ul de contur și deschideți [[Cutout PCB]]; diametrul uneltei, marginea, tipul punților ({{w:tool_cutout.gaptype_radio}}) și punțile ({{w:tool_cutout.gaps}}).</li><li>Generați geometria, apoi un CNC Job cu multi-depth până la grosimea plăcuței.</li></ol>
+<h2>6. Înainte de tăiere</h2><p>Verificați cele trei fișiere <code>.nc</code>, faceți o probă în aer și controlați originea.</p>

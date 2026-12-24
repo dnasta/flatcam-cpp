@@ -1,0 +1,71 @@
+<!--title: Benutzerdefinierte Werkzeuge-->
+<p><b>Benutzerdefinierte Werkzeuge</b> erlaubt es Ihnen, eigene Werkzeuge anzulegen und <b>alle ihre Parameter</b> festzulegen, auch <b>was sie tun</b>: schneiden
+(fräsen, Plasma, Wasserstrahl ...), brennen (Laser, Plasma ...), zeichnen (Marker, Stift ...), gravieren, Paste oder Kleber auftragen, stanzen oder jeden anderen
+Vorgang. Die Werkzeuge werden in einer <b>Bibliothek</b> verwaltet, die Sie exportieren und zwischen Rechnern importieren können.</p>
+<p><img src="images/herramientas_personalizadas.png" width="760" alt="Registerkarte Benutzerdefinierte Werkzeuge"></p>
+<h2>So öffnen Sie sie</h2>
+<ul>
+<li>Verwenden Sie <b>[[Options]]</b> -&gt; <b>[[Custom Tools]]</b>. Es öffnet sich eine gleichnamige Registerkarte; es gibt nur eine.</li>
+<li>Links steht die Liste der Werkzeuge, rechts das Formular mit den Parametern des ausgewählten Werkzeugs.</li>
+</ul>
+<h2>Werkzeuge erstellen und bearbeiten</h2>
+<ul>
+<li>Die Auswahl <b>[[New from template]]</b> erstellt ein Werkzeug aus einer der Vorlagen (Schaftfräser, V-Fräser, Bohrer, Laser, Plasma,
+Wasserstrahl und Marker) oder ein leeres. Bearbeiten Sie anschließend seine Parameter und drücken Sie <b>[[Save tool]]</b>.</li>
+<li><b>[[Revert]]</b> verwirft Ihre Änderungen und lädt die gespeicherten Werte. <b>[[Duplicate]]</b> und <b>[[Delete tool]]</b> wirken auf das
+ausgewählte Werkzeug. Namen sind eindeutig (ohne Unterscheidung von Groß- und Kleinschreibung): Wenn Sie einen wiederholen, wird nicht gespeichert.</li>
+<li>Alle Längen sind in <b>Millimetern</b> und alle Vorschübe in <b>mm/min</b>, unabhängig von den Einheiten der Anwendung.</li>
+<li>Ist ein Wert ungültig (zum Beispiel ein Durchmesser von null oder ein Fahr-Z unterhalb des Schnitt-Z), wird das Werkzeug nicht gespeichert, und die
+Meldung unter dem Formular nennt den Grund.</li>
+</ul>
+<h2>Die Parameter</h2>
+<ul>
+<li><b>[[Process]]</b>: was das Werkzeug tut. Ein Werkzeug, das <i>schneidet</i>, <i>graviert</i> oder <i>stanzt</i>, trägt im Simulator Material ab; eines, das
+<i>brennt</i> oder <i>zeichnet</i>, markiert nur die Oberfläche mit der Breite seines Strahls.</li>
+<li><b>[[Shape]]</b>: flach, rund, V-Fräser, Kegel, Bohrer oder Strahl. <b>[[Tip diameter]]</b> und <b>[[Tip angle]]</b> werden nur
+beim V-Fräser und beim Kegel verwendet. Der Simulator zeichnet das Werkzeug mit dieser Form.</li>
+<li><b>[[Diameter / cutting width]]</b> (die <i>Schnittfuge</i> bei einem Strahl), die Vorschübe (<b>[[Cutting feed rate]]</b>,
+<b>[[Plunge feed rate]]</b>, <b>[[Rapid feed rate]]</b>), <b>[[Spindle speed / power]]</b>, <b>[[Cutting Z]]</b>, <b>[[Travel Z]]</b>,
+<b>[[Depth per pass]]</b> und <b>[[Passes]]</b>.</li>
+<li><b>[[Pierce height]]</b> und <b>[[Pierce delay]]</b> (Plasma und Wasserstrahl), <b>[[Lead in]]</b>, <b>[[Lead out]]</b> und
+<b>[[Kerf offset]]</b>.</li>
+<li><b>[[Turn-on code]]</b> und <b>[[Turn-off code]]</b>: die G-Code-Zeilen, die das Werkzeug ein- und ausschalten (zum Beispiel
+<code>M3 S1000</code> und <code>M5</code>, ein Brenner oder eine Pumpe). Dazu <b>[[Notes]]</b>.</li>
+</ul>
+<h2>Die Bibliothek</h2>
+<ul>
+<li>Die Werkzeuge werden automatisch in <code>custom_tools.json</code> im Datenordner der Anwendung gespeichert, jedes Mal, wenn Sie
+erstellen, speichern, duplizieren, löschen oder importieren.</li>
+<li><b>[[Export tools...]]</b> schreibt alle Werkzeuge in eine JSON-Datei und <b>[[Import tools...]]</b> liest eine ein. Beim Importieren ersetzt ein Werkzeug mit
+derselben Kennung das vorhandene, ein Werkzeug, dessen Name bereits von einem anderen verwendet wird, wird umbenannt, und ungültige
+werden übersprungen; das Ergebnis wird unter dem Formular angezeigt.</li>
+</ul>
+<h2>Verwendung in den anderen Werkzeugen</h2>
+<ul>
+<li>Wählen Sie ein Werkzeug aus und drücken Sie <b>[[Add to Tools Database...]]</b>, dann wählen Sie das Ziel (Allgemein, Fräsen, Bohren, Isolation, Malen,
+NCC oder Ausschneiden). Das Werkzeug wird zu einem Eintrag der <b>[[Tools Database]]</b> (in die Einheiten der Anwendung umgerechnet) mit seinem
+Durchmesser, seiner Form, den Vorschüben, den Z-Werten, der Spindeldrehzahl und der V-Fräser-Spitze.</li>
+<li>Von da an findet die Schaltfläche <b>Aus Datenbank hinzufügen</b> der Panels Malen, NCC, Isolation, Ausschneiden und Geometrie es wie jedes andere Werkzeug der
+Datenbank.</li>
+</ul>
+<h2>Was mit dem Werkzeug mitwandert</h2>
+<ul>
+<li>Stammt ein Werkzeug der Datenbank von einem benutzerdefinierten Werkzeug, behalten die Panels, die es hinzufügen (Malen, NCC, Isolation, Ausschneiden und Geometrie), auch
+seine Kennung, seinen Ein- und Ausschaltcode sowie seine Einstechhöhe und -verzögerung. Sie werden in der Projektdatei gespeichert, zusammen
+mit der Definition der verwendeten benutzerdefinierten Werkzeuge (der Schlüssel <code>custom_tools</code>); beim Öffnen eines Projekts werden Ihrer Bibliothek die
+Werkzeuge hinzugefügt, die ihr fehlen, ohne die vorhandenen anzutasten.</li>
+<li>Mit <b>Kompatibel mit dem ursprünglichen FlatCAM speichern</b> (Einstellungen -&gt; Allgemein) wird nichts davon geschrieben, weil das
+Original es nicht kennt.</li>
+<li>Der <b>[[Simulator]]</b> verwendet den Prozess des Werkzeugs: Ein Werkzeug, das mit einem Strahl <i>schneidet</i> (Plasma, Wasserstrahl), geht durch die
+gesamte Dicke der Platine, ein Laser <i>brennt</i> eine dünne Schicht, ein Marker <i>zeichnet</i> dunkle Tinte auf die Oberfläche, ohne Material abzutragen (nützlich, um einen Bereich zu schwärzen, den das UV-Licht nicht aushärten soll, oder um Bestückungsdruck oder eine Maske zu markieren), und eines, das
+Material aufträgt oder einen anderen Vorgang ausführt, trägt nichts ab. Das Werkzeug zeigt seinen Namen in den Livedaten.</li>
+</ul>
+<h2>Der Postprozessor Generic_Custom</h2>
+<p>Werkzeugen, die mit einem Strahl schneiden, zeichnen, Material auftragen oder einen anderen Vorgang ausführen (der brennende Laser behält den von Ihnen gewählten Postprozessor), wird der Postprozessor
+<b>Generic_Custom</b> zugewiesen, den Sie auch von Hand wählen können. Er schreibt wie <code>default</code>, fährt aber am
+Anfang jedes Pfads auf die Einstechhöhe (falls vorhanden), schreibt den <b>Einschaltcode</b>, wartet die Einstechverzögerung ab und fährt auf das Schnitt-Z
+hinunter; am Ende schreibt er den <b>Ausschaltcode</b> und fährt auf das Fahr-Z hinauf. Sind Schnitt-Z und Fahr-Z gleich
+(ein Plotter, ein Laser), gibt es keine Z-Bewegungen. Den Zeilen der Codes gehen die Kommentare <code>(Tool on)</code> und
+<code>(Tool off)</code> voraus, die der Simulator liest, sodass es mit jedem Code funktioniert (<code>M3</code>, <code>M8</code>, ein Brenner ...).</p>
+<p>Um gefährlichen G-Code zu vermeiden, wird ein Werkzeug nicht gespeichert, wenn es einen Einschaltcode ohne Ausschaltcode hat, wenn sein Schnitt- oder Eintauchvorschub null ist oder wenn die Einstechhöhe über dem Fahr-Z liegt. Mit <code>Generic_Custom</code> gibt es keine Mehrfachtiefe und keinen zusätzlichen Schnitt: Das Werkzeug sticht ein und schaltet pro Pfad einmal ein. Wenn Sie das Werkzeug mit ungespeicherten Änderungen wechseln, fragt die Registerkarte, ob sie gespeichert werden sollen.</p>
+<p><b>Nicht an einer echten Maschine getestet:</b> Der G-Code der benutzerdefinierten Plasma-, Wasserstrahl- und Plotter-Werkzeuge (der Postprozessor <code>Generic_Custom</code>) wurde nur mit automatisierten Tests und dem Simulator geprüft. Wenn Sie es an Ihrer Maschine ausprobieren, melden Sie bitte, ob es funktioniert hat oder fehlgeschlagen ist (mit dem G-Code und dem Maschinenmodell), unter <a href="https://github.com/dnasta/flatcam-cpp/issues">github.com/dnasta/flatcam-cpp/issues</a>. Prüfen Sie den G-Code immer und führen Sie einen Trockenlauf in der Luft durch, bevor Sie schneiden.</p>

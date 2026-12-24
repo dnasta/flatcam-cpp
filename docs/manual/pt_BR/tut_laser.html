@@ -1,0 +1,9 @@
+<!--title: Passo a passo: gravação a laser-->
+<h2>1. Preparar</h2><p>Abra e espelhe os arquivos como no <a href="tut_cnc.html">fresamento</a>. Use um pós-processador de laser (<code>GRBL_laser</code>, <code>Marlin_laser_*</code>, <code>Z_laser</code>).</p>
+<h2>2. NCC</h2><ol><li>Abra [[Non-Copper Clearing]]; escolha o objeto de cobre e a largura do feixe como diâmetro da ferramenta.</li>
+<li>Operação: {{w:tool_ncc.op_radio}}. Método: {{w:tool_ncc.ncc_method_combo}}. Sobreposição {{w:tool_ncc.ncc_overlap_entry}}, margem {{w:tool_ncc.ncc_margin_entry}}.</li>
+<li>{{if w:tool_ncc.ncc_connect_cb=on}}Conectar está ativado: as passadas vizinhas são unidas.{{else}}Conectar está desativado: cada passada é separada.{{endif}}</li>
+<li>Seleção: {{w:tool_ncc.select_combo}}. Pressione <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. Pintura (logotipos)</h2><p>[[Paint Tool]] com o método {{w:tool_paint.paintmethod_combo}} e a seleção {{w:tool_paint.selectmethod_combo}}.</p>
+<h2>4. G-code</h2><p>Defina a potência (velocidade do spindle), o avanço e o pós-processador; <b>[[Generate CNCJob object]]</b>, <b>[[Save CNC Code]]</b>. Teste em uma sobra de material com baixa potência.</p>
+<p class="warn"><b>Laser:</b> use sempre proteção para os olhos e nunca deixe a máquina sem supervisão.</p>

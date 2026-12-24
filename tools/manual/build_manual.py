@@ -336,7 +336,7 @@ def labels(text, loc):
 
 
 def web_item_in(lang, body):
-    """El punto "Versión web" de la portada, en el idioma (las demás páginas de estos idiomas usan la prosa en inglés)."""
+    """El punto "Versión web" de la portada, en el idioma (si el idioma no tiene su propia página, se usa la de inglés)."""
     p = os.path.join(DOCS, "_web_item.json")
     if not os.path.exists(p):
         return body

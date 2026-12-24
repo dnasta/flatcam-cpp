@@ -1,0 +1,15 @@
+<!--title: Grundbegriffe-->
+<h2>Der Weg einer Platine</h2>
+<ol>
+<li><b>Entwurfsdateien</b>: Gerber für Kupfer, Umriss (Edge Cuts), Bestückungsdruck und Lötstopplack; Excellon für Bohrungen.</li>
+<li><b>Objekte</b>: Jede geöffnete Datei wird zu einem Projektobjekt (<a href="obj_gerber.html">Gerber</a>, <a href="obj_excellon.html">Excellon</a>).</li>
+<li><b>Geometrie</b>: Ein Werkzeug (<a href="tool_isolation.html">Isolation</a>, <a href="tool_ncc.html">NCC</a>, <a href="tool_paint.html">Malen</a>, <a href="tool_cutout.html">Ausschneiden</a>) berechnet, wohin der Fräser fährt, und erzeugt eine <a href="obj_geometry.html">Geometrie</a>.</li>
+<li><b>CNC-Job</b>: Sie ergänzen Tiefen, Geschwindigkeiten und den <a href="postprocessors.html">Postprozessor</a> Ihrer Maschine.</li>
+<li><b>G-Code</b>: Der CNC-Job wird in eine <code>.nc</code>-Datei exportiert, die Ihre Steuerung liest.</li>
+</ol>
+<h2>Einheiten und Nullpunkt</h2>
+<p>Das Programm arbeitet in <b>Millimetern</b> oder <b>Zoll</b> (Einstellungen -&gt; Allgemein); die aktuelle Einheit ist <b>{{p:units}}</b>. Alle Koordinaten werden vom <b>Nullpunkt (0, 0)</b> aus gemessen; verwenden Sie [[Edit]] -&gt; zum Nullpunkt verschieben, damit die Platinenecke vor dem Erzeugen von Jobs bei (0, 0) liegt.</p>
+<h2>Oberseite und Unterseite</h2>
+<p>Das Kupfer der Unterseite muss vor dem Gravieren <b>gespiegelt</b> werden (Tasten <b>X</b> / <b>Y</b>); Bohrungen werden genauso gespiegelt. <a href="tool_dblsided.html">Doppelseitige Platine</a> spiegelt an einer Achse.</p>
+<h2>Höhen</h2>
+<ul><li><b>Schnitt-Z</b>: Schnitttiefe (negativ).</li><li><b>Fahr-Z</b>: sichere Höhe zwischen den Schnitten (positiv).</li><li><b>Mehrfachtiefe</b>: mehrere Durchgänge statt eines einzigen.</li></ul>

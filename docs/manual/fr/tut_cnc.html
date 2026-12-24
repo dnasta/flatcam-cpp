@@ -1,0 +1,14 @@
+<!--title: Pas à pas : fraiser une carte-->
+<p>Mène une carte simple face des fichiers de conception à trois fichiers G-code. Les étapes changent selon ce qui est choisi dans les panneaux des outils.</p>
+<h2>1. Ouvrir les fichiers</h2><ol><li>[[Open Gerber]] pour le cuivre et le contour ; [[Open Excellon]] pour les perçages.</li><li>Appuyez sur <b>V</b>. Pour le cuivre de la face inférieure, appuyez sur <b>X</b> (miroir), de même pour les perçages et le contour.</li><li>Déplacez le tout vers l'origine.</li></ol>
+<h2>2. Isolation</h2><ol><li>Sélectionnez le cuivre et ouvrez [[Tool]] -&gt; [[Isolation Tool]].</li><li>Saisissez le diamètre de l'outil et ajoutez-le.</li>
+<li><b>Passes</b> : <b>{{w:tool_isolation.passes_entry}}</b>. {{if w:tool_isolation.combine_passes_cb=on}}Combine est activé : tous les anneaux vont dans un seul objet.{{else}}Combine est désactivé : un objet par passe.{{endif}}</li>
+<li>Type de fraisage : {{w:tool_isolation.milling_type_radio}} ; type d'isolation : {{w:tool_isolation.iso_type_radio}}.</li>
+<li>{{if w:tool_isolation.follow_cb=on}}Follow est activé : l'outil suit les centres des pistes.{{else}}Follow est désactivé : l'outil contourne le cuivre.{{endif}}</li>
+<li>Appuyez sur <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. CNC Job</h2><ol><li>Sélectionnez la géométrie ; réglez <b>Cut Z</b> (p. ex. -0.1), <b>Travel Z</b> (2), les vitesses d'avance et le postprocesseur.</li><li><b>[[Generate CNCJob object]]</b>, puis <b>[[Save CNC Code]]</b>.</li></ol>
+<h2>4. Perçage</h2><ol><li>Sélectionnez l'Excellon, ouvrez [[Drilling Tool]] ; choisissez les diamètres.</li>
+<li>Cut Z {{w:tool_drilling.cutz_entry}}, Travel Z {{w:tool_drilling.travelz_entry}}. {{if w:tool_drilling.mpass_cb=on}}Multi-depth est activé (pas {{w:tool_drilling.maxdepth_entry}}).{{else}}Multi-depth est désactivé.{{endif}} {{if w:tool_drilling.toolchange_cb=on}}Le changement d'outil est activé : le code s'arrête pour changer le foret.{{else}}Pas de changement d'outil : un seul foret pour tous les trous.{{endif}}</li>
+<li>Générez et enregistrez.</li></ol>
+<h2>5. Cutout</h2><ol><li>Sélectionnez le Gerber du contour et ouvrez [[Cutout PCB]] ; diamètre de l'outil, marge, type de pont ({{w:tool_cutout.gaptype_radio}}) et ponts ({{w:tool_cutout.gaps}}).</li><li>Générez la géométrie, puis un CNC Job avec profondeur multiple jusqu'à l'épaisseur de la carte.</li></ol>
+<h2>6. Avant de couper</h2><p>Vérifiez les trois fichiers <code>.nc</code>, faites un essai à vide dans l'air et contrôlez l'origine.</p>

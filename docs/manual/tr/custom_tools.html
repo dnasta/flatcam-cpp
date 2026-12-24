@@ -1,0 +1,43 @@
+<!--title: Özel Araçlar-->
+<p><b>Özel Araçlar</b>, kendi araçlarınızı oluşturmanıza ve <b>tüm parametrelerini</b>, ayrıca <b>ne yaptıklarını</b> tanımlamanıza olanak tanır: kesme (freze, plazma, su jeti...), yakma (lazer, plazma...), çizme (keçeli kalem, kalem...), kazıma, pasta veya yapıştırıcı sürme, zımbalama ya da başka herhangi bir işlem. Araçlar, bilgisayarlar arasında dışa ve içe aktarabileceğiniz bir <b>kitaplıkta</b> tutulur.</p>
+<p><img src="images/herramientas_personalizadas.png" width="760" alt="Özel Araçlar sekmesi"></p>
+<h2>Nasıl açılır</h2>
+<ul>
+<li><b>[[Options]]</b> -&gt; <b>[[Custom Tools]]</b> komutunu kullanın. Aynı adlı bir sekme açılır; yalnızca bir tane olabilir.</li>
+<li>Solda araç listesi, sağda seçili aracın parametrelerini içeren form bulunur.</li>
+</ul>
+<h2>Araç oluşturma ve düzenleme</h2>
+<ul>
+<li><b>[[New from template]]</b> açılır listesi, şablonlardan birinden (parmak freze, V freze, matkap, lazer, plazma, su jeti ve keçeli kalem) ya da boş bir şablondan araç oluşturur. Ardından parametrelerini düzenleyin ve <b>[[Save tool]]</b> düğmesine basın.</li>
+<li><b>[[Revert]]</b>, yaptığınız değişiklikleri atar ve kaydedilmiş değerleri yükler. <b>[[Duplicate]]</b> ve <b>[[Delete tool]]</b> seçili araç üzerinde çalışır. Adlar benzersizdir (büyük/küçük harf ayrımı yapılmaz): bir adı tekrarlarsanız araç kaydedilmez.</li>
+<li>Uygulamanın birimleri ne olursa olsun, tüm uzunluklar <b>milimetre</b>, tüm ilerleme hızları <b>mm/dk</b> cinsindendir.</li>
+<li>Geçersiz bir değer varsa (örneğin sıfır çap ya da kesme Z'sinin altında bir hareket Z'si) araç kaydedilmez ve formun altındaki ileti nedenini söyler.</li>
+</ul>
+<h2>Parametreler</h2>
+<ul>
+<li><b>[[Process]]</b>: aracın ne yaptığı. <i>Kesen</i>, <i>kazıyan</i> veya <i>zımbalayan</i> bir araç simülatörde malzemeyi kaldırır; <i>yakan</i> veya <i>çizen</i> bir araç yalnızca yüzeyi ışın genişliği kadar işaretler.</li>
+<li><b>[[Shape]]</b>: düz, yuvarlak, V freze, koni, matkap veya ışın. <b>[[Tip diameter]]</b> ve <b>[[Tip angle]]</b> yalnızca V freze ve koni için kullanılır. Simülatör aracı bu şekille çizer.</li>
+<li><b>[[Diameter / cutting width]]</b> (ışın için <i>kerf</i>), ilerleme hızları (<b>[[Cutting feed rate]]</b>, <b>[[Plunge feed rate]]</b>, <b>[[Rapid feed rate]]</b>), <b>[[Spindle speed / power]]</b>, <b>[[Cutting Z]]</b>, <b>[[Travel Z]]</b>, <b>[[Depth per pass]]</b> ve <b>[[Passes]]</b>.</li>
+<li><b>[[Pierce height]]</b> ve <b>[[Pierce delay]]</b> (plazma ve su jeti), <b>[[Lead in]]</b>, <b>[[Lead out]]</b> ve <b>[[Kerf offset]]</b>.</li>
+<li><b>[[Turn-on code]]</b> ve <b>[[Turn-off code]]</b>: aracı açan ve kapatan G-kodu satırları (örneğin <code>M3 S1000</code> ve <code>M5</code>, bir torç veya bir pompa). Ayrıca <b>[[Notes]]</b>.</li>
+</ul>
+<h2>Kitaplık</h2>
+<ul>
+<li>Araçlar, her oluşturduğunuzda, kaydettiğinizde, çoğalttığınızda, sildiğinizde veya içe aktardığınızda uygulamanın veri klasöründeki <code>custom_tools.json</code> dosyasına otomatik olarak kaydedilir.</li>
+<li><b>[[Export tools...]]</b> tüm araçları bir JSON dosyasına yazar, <b>[[Import tools...]]</b> ise birini okur. İçe aktarırken aynı tanımlayıcıya sahip bir araç mevcut olanın yerini alır, adı başka bir araç tarafından kullanılan bir araç yeniden adlandırılır ve geçersiz olanlar atlanır; sonuç formun altında gösterilir.</li>
+</ul>
+<h2>Diğer araçlarda kullanma</h2>
+<ul>
+<li>Bir araç seçin ve <b>[[Add to Tools Database...]]</b> düğmesine basın, sonra hedefi seçin (Genel, Frezeleme, Delme, İzolasyon, Boyama, NCC veya Kesme). Araç, çapı, şekli, ilerleme hızları, Z değerleri, iş mili hızı ve V freze ucuyla birlikte <b>[[Tools Database]]</b> içinde bir kayıt olur (uygulamanın birimlerine dönüştürülür).</li>
+<li>Bundan sonra Boyama, NCC, İzolasyon, Kesme ve Geometri panellerindeki <b>Veritabanından ekle</b> düğmesi onu, veritabanındaki herhangi bir araç gibi bulur.</li>
+</ul>
+<h2>Araçla birlikte neler taşınır</h2>
+<ul>
+<li>Veritabanındaki bir araç özel bir araçtan geliyorsa, onu ekleyen paneller (Boyama, NCC, İzolasyon, Kesme ve Geometri) tanımlayıcısını, açma ve kapatma kodlarını ve delme yüksekliği ile gecikmesini de saklar. Bunlar, kullandığı özel araçların tanımıyla (<code>custom_tools</code> anahtarı) birlikte proje dosyasına kaydedilir; bir proje açıldığında kitaplığınızda olmayan araçlar eklenir, sahip olduklarınıza dokunulmaz.</li>
+<li><b>Özgün FlatCAM ile uyumlu kaydet</b> (Tercihler -&gt; Genel) seçiliyken bunların hiçbiri yazılmaz, çünkü özgün program bunları bilmez.</li>
+<li><b>[[Simulator]]</b>, aracın işlemini kullanır: bir ışınla <i>kesen</i> araç (plazma, su jeti) kartın tüm kalınlığını geçer, lazer ince bir katmanı <i>yakar</i>, keçeli kalem malzemeyi kaldırmadan yüzeye koyu mürekkep <i>çizer</i> (UV ışığının sertleştirmemesi gereken bir alanı karartmak, serigrafiyi veya bir maskeyi işaretlemek için kullanışlıdır); malzeme süren veya başka bir işlem yapan bir araç ise hiçbir şey kaldırmaz. Araç, canlı verilerde adını gösterir.</li>
+</ul>
+<h2>Generic_Custom son işlemcisi</h2>
+<p>Bir ışınla kesen, çizen, malzeme süren veya başka bir işlem yapan araçlara (yakan lazer, seçtiğiniz son işlemciyi korur) <b>Generic_Custom</b> son işlemcisi atanır; bunu elle de seçebilirsiniz. <code>default</code> gibi yazar, ancak her yolun başında (varsa) delme yüksekliğine çıkar, <b>açma kodunu</b> yazar, delme gecikmesi kadar bekler ve kesme Z'sine iner; sonunda <b>kapatma kodunu</b> yazar ve hareket Z'sine çıkar. Kesme Z'si ile hareket Z'si eşitse (çizici, lazer) Z hareketi olmaz. Kod satırlarından önce, simülatörün okuduğu <code>(Tool on)</code> ve <code>(Tool off)</code> yorumları yer alır; böylece herhangi bir kodla (<code>M3</code>, <code>M8</code>, bir torç...) çalışır.</p>
+<p>Tehlikeli G-kodunu önlemek için, kapatma kodu olmadan açma kodu içeren, kesme veya dalma ilerleme hızı sıfır olan ya da delme yüksekliği hareket Z'sinin üstünde olan bir araç kaydedilmez. <code>Generic_Custom</code> ile çoklu derinlik veya ek kesim yoktur: araç her yolda bir kez deler ve açılır. Kaydedilmemiş değişiklikler varken araç değiştirirseniz sekme bunları kaydedip kaydetmeyeceğinizi sorar.</p>
+<p><b>Gerçek bir makinede denenmedi:</b> özel plazma, su jeti ve çizici araçlarının G-kodu (<code>Generic_Custom</code> son işlemcisi) yalnızca otomatik testlerle ve simülatörle doğrulandı. Kendi makinenizde denerseniz, işe yarayıp yaramadığını (G-kodu ve makine modeliyle birlikte) <a href="https://github.com/dnasta/flatcam-cpp/issues">github.com/dnasta/flatcam-cpp/issues</a> adresinden bildirin. Kesmeden önce G-kodunu mutlaka gözden geçirin ve havada deneme çalıştırması yapın.</p>

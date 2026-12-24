@@ -1,0 +1,72 @@
+<!--title: Simulateur CNC-->
+<p>Le <b>Simulator</b> lit le G-code d'un CNC Job <b>sans déplacer aucune machine</b> : vous voyez comment le job est parcouru, à quelle
+ligne du code vous en êtes et, dans la vue 3D, comment l'outil coupe la carte. Utilisez-le pour vérifier un fichier avant de l'envoyer à la
+machine.</p>
+<p><img src="images/simulador.png" width="760" alt="Simulateur en vue 3D avec la matière"></p>
+<h2>Comment l'ouvrir</h2>
+<ul>
+<li>Sélectionnez un CNC Job et appuyez sur <b>[[Simulator]]</b> dans son panneau de propriétés, ou utilisez <b>[[Simulate]]</b> dans le menu du Projet (clic
+droit sur le CNC Job).</li>
+<li>Un onglet appelé <b>Simulator</b> s'ouvre. Il n'y en a qu'un : utilisez la liste déroulante <b>CNC Job</b> en haut pour changer de job. Si vous supprimez
+le CNC Job ou démarrez un nouveau projet, l'onglet se ferme tout seul.</li>
+<li>Ce qui est simulé, c'est le <b>texte exact du G-code</b> qui serait exporté (avec le postprocesseur, les unités et les extraits du CNC
+Job), vous voyez donc ce que la machine fera. Cela fonctionne aussi avec un fichier <code>.nc</code> ouvert avec [[File]] -&gt; [[Open G-Code]].</li>
+</ul>
+<h2>Le lecteur</h2>
+<ul>
+<li><b>Lecture / pause</b> (barre d'espace), <b>arrêt</b> (retour au début), <b>aller au début</b>, <b>à la fin</b> et un pas par <b>ligne</b> de G-code
+en arrière et en avant.</li>
+<li>Faites glisser la <b>barre de progression</b> pour sauter à n'importe quel instant. Le lecteur se met en pause pendant le glissement et reprend ensuite.</li>
+<li><b>Vitesse</b> : de 0,25x à 100x ou n'importe quel nombre que vous saisissez (jusqu'à 10000x). Elle peut être modifiée pendant la lecture.</li>
+<li>La durée est une <b>estimation</b> : elle provient des avances <code>F</code>, de la vitesse des déplacements rapides et des temporisations (<code>G4</code>) ;
+l'écran l'indique (« Estimated time ») et montre l'origine de la vitesse rapide : les réglages, l'en-tête du G-code ou 1500 mm/min.</li>
+</ul>
+<h2>Le G-code et les données en direct</h2>
+<p>À droite, vous voyez le texte du G-code avec la <b>ligne courante en surbrillance</b> ; cliquer sur une ligne amène le lecteur à cet instant.
+Au-dessus, les données à cet instant : X, Y, Z, avance, outil, broche ou laser, ce qu'il fait (rapide, avance, arc, temporisation, changement
+d'outil) et le pourcentage réalisé. La jauge <b>Z</b> verticale indique la hauteur de l'outil entre le Z le plus bas et le Z le plus haut du
+job.</p>
+<h2>Les deux vues</h2>
+<p>Utilisez <b>[[Flat view]]</b> et <b>[[3D view]]</b> (en haut à gauche) pour choisir comment l'afficher ; vous pouvez changer pendant la lecture sans perdre la
+position ni la vitesse.</p>
+<ul>
+<li><b>Vue plane (XY).</b> Le canevas habituel, avec zoom et déplacement. Ce qui est fait est dessiné plus fort (coupes d'une couleur, déplacements d'une autre)
+et ce qui reste est atténué ; l'outil est un cercle ayant le diamètre de l'outil utilisé.</li>
+<li><b>Vue 3D.</b> Une caméra orbitale : le <b>bouton gauche</b> fait pivoter, le <b>bouton droit</b> (ou Maj) déplace la vue, la <b>molette</b> zoome
+et un <b>double-clic</b> recadre le tout. <b>[[Top view]]</b>, <b>[[Front view]]</b>, <b>[[Side view]]</b> et
+<b>[[Isometric view]]</b> sont des vues rapides, <b>[[Reset view]]</b> revient à la vue isométrique cadrée et <b>[[Ortho]]</b> bascule
+entre la projection en perspective et la projection orthographique.</li>
+</ul>
+<h3>L'outil</h3>
+<p>Il est dessiné d'après l'outil du CNC Job et change lorsque le G-code change d'outil : une <b>fraise en V</b> (un cône avec le diamètre et l'angle de sa pointe), une <b>fraise cylindrique à bout plat</b> (un cylindre du diamètre de l'outil), un <b>foret</b> (avec la pointe à 118 degrés) et un
+<b>laser</b> (un cylindre fin avec un faisceau rouge tant qu'il est allumé).</p>
+<h2>La matière en cours de coupe</h2>
+<p>Dans la vue 3D, avec la case <b>[[Material]]</b> cochée, la carte est affichée comme une surface couleur cuivre que l'outil <b>coupe</b> à mesure que la
+simulation avance : la fraise en V laisse sa rainure aux parois inclinées, la fraise cylindrique une rainure aussi large que l'outil, le foret un
+trou et le laser ne brûle qu'une couche mince (la largeur du faisceau). Là où la coupe atteint le fond de la carte (le contour ou les
+perçages, par exemple), la matière disparaît de part en part. Lorsque le lecteur recule, la matière revient à son état
+précédent.</p>
+<ul>
+<li>Le champ à côté définit l'<b>épaisseur de la carte</b> (1,6 mm par défaut). Une coupe plus profonde traverse ; une coupe moins profonde laisse
+de la matière en dessous.</li>
+<li>C'est une carte de hauteurs 2,5D (une grille de cellules, 0,05 mm au plus fin) : elle ne représente pas les contre-dépouilles.</li>
+<li>La matière n'est calculée que lorsque la vue 3D est visible et la case cochée ; si vous décochez [[Material]], seul le trajet est
+dessiné.</li>
+</ul>
+<h2>Traceurs et Roland</h2>
+<p>Outre le G-code, le simulateur comprend le code de traceur (<code>hpgl</code> : <code>PU</code>, <code>PD</code>, <code>PA</code>, <code>SP</code>) et le code Roland (<code>Roland_MDX_20</code> : <code>V</code>, <code>Z x,y,z</code>, <code>!MC</code>), en unités de 0,025 mm. En hpgl, la ligne est dessinée tant que le stylo est baissé et il n'y a pas de vitesse d'avance : la vitesse rapide est utilisée. En Roland, la vitesse est celle de la dernière commande <code>V</code> (mm/s).</p>
+<h2>Réglages dans les Préférences</h2>
+<p>Dans <b>[[Edit]] -&gt; [[Preferences]] -&gt; General</b> se trouve une colonne <b>Simulator</b> avec ces champs :</p>
+<ul>
+<li><b>Open in 3D view</b> et <b>Orthographic projection</b> : la façon dont le simulateur s'ouvre.</li>
+<li><b>Show the material being cut</b> et <b>Board thickness</b>.</li>
+<li><b>Rapid speed</b> (mm/min) : avec 0, celle de l'en-tête du G-code est utilisée.</li>
+<li><b>Acceleration</b> (mm/s2) : avec 0, la durée est longueur / avance ; avec une valeur, la durée inclut l'accélération et le freinage aux
+extrémités et dans les angles (une estimation : à l'intérieur d'un segment, l'outil se déplace à allure constante).</li>
+<li><b>Tool change time</b> (secondes par <code>M6</code>).</li>
+<li>L'<b>azimut</b>, l'<b>élévation</b> et le <b>zoom</b> de la caméra 3D, et le bouton <b>Reset camera</b>.</li>
+</ul>
+<p>La vue, la projection, la matière, l'épaisseur et la caméra sont <b>enregistrées automatiquement</b> lorsque vous les modifiez dans le simulateur, et
+à la prochaine ouverture elles sont comme vous les avez laissées.</p>
+<p class="warn"><b>Remarque.</b> Le simulateur vous aide à vérifier le code : la durée est une estimation et ne remplace pas un essai du job
+à vide avant de couper réellement.</p>

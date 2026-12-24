@@ -1,0 +1,47 @@
+<!--title: CNC Simülatörü-->
+<p><b>Simülatör</b>, bir CNC işinin G-kodunu <b>hiçbir makineyi hareket ettirmeden</b> oynatır: işin nasıl izlendiğini, kodun hangi satırında olduğunuzu ve 3B görünümde aracın kartı nasıl kestiğini görürsünüz. Bir dosyayı makineye göndermeden önce kontrol etmek için kullanın.</p>
+<p><img src="images/simulador.png" width="760" alt="Malzemeyle birlikte 3B görünümdeki Simülatör"></p>
+<h2>Nasıl açılır</h2>
+<ul>
+<li>Bir CNC işi seçin ve özellikler panelinde <b>[[Simulator]]</b> düğmesine basın ya da Proje menüsündeki <b>[[Simulate]]</b> komutunu kullanın (CNC işine sağ tıklayın).</li>
+<li><b>Simülatör</b> adlı bir sekme açılır. Yalnızca bir tane vardır: işi değiştirmek için üstteki <b>CNC İşi</b> açılır listesini kullanın. CNC işini silerseniz veya yeni bir proje başlatırsanız sekme kendiliğinden kapanır.</li>
+<li>Simüle edilen şey, dışa aktarılacak <b>tam G-kodu metnidir</b> (CNC işinin son işlemcisi, birimleri ve kod parçacıklarıyla), yani makinenin ne yapacağını görürsünüz. [[File]] -&gt; [[Open G-Code]] ile açılan bir <code>.nc</code> dosyasıyla da çalışır.</li>
+</ul>
+<h2>Oynatıcı</h2>
+<ul>
+<li><b>Oynat / duraklat</b> (boşluk tuşu), <b>durdur</b> (başa döner), <b>başa git</b>, <b>sona git</b> ve G-kodu <b>satırı</b> başına geri ve ileri adım.</li>
+<li>Herhangi bir ana atlamak için <b>ilerleme çubuğunu</b> sürükleyin. Oynatıcı sürüklerken duraklar ve sonra devam eder.</li>
+<li><b>Hız</b>: 0,25x ile 100x arası veya yazdığınız herhangi bir sayı (10000x'e kadar). Çalışırken değiştirilebilir.</li>
+<li>Süre bir <b>tahmindir</b>: <code>F</code> ilerleme hızlarından, hızlı hareket hızından ve beklemelerden (<code>G4</code>) hesaplanır; ekran bunu belirtir ("Tahmini süre") ve hızlı hareket hızının nereden geldiğini gösterir: ayarlar, G-kodu başlığı veya 1500 mm/dk.</li>
+</ul>
+<h2>G-kodu ve canlı veriler</h2>
+<p>Sağda, <b>geçerli satırı vurgulanmış</b> G-kodu metnini görürsünüz; bir satıra tıklamak oynatıcıyı o ana götürür. Üstünde, o andaki veriler yer alır: X, Y, Z, ilerleme hızı, araç, iş mili veya lazer, ne yaptığı (hızlı hareket, ilerleme, yay, bekleme, araç değişimi) ve tamamlanan yüzde. Dikey <b>Z</b> göstergesi, aracın yüksekliğini işin en düşük ve en yüksek Z değerleri arasında gösterir.</p>
+<h2>İki görünüm</h2>
+<p>Nasıl görüneceğini seçmek için (sol üstteki) <b>[[Flat view]]</b> ve <b>[[3D view]]</b> düğmelerini kullanın; çalışırken konumu veya hızı kaybetmeden geçiş yapabilirsiniz.</p>
+<ul>
+<li><b>Düz görünüm (XY).</b> Yakınlaştırma ve kaydırma özellikli olağan tuval. Yapılanlar daha belirgin çizilir (kesimler bir renkte, hareketler başka bir renkte), kalanlar soluktur; araç, kullanılan aracın çapında bir dairedir.</li>
+<li><b>3B görünüm.</b> Yörüngesel bir kamera: <b>sol düğme</b> döndürür, <b>sağ düğme</b> (veya Shift) kaydırır, <b>tekerlek</b> yakınlaştırır ve <b>çift tık</b> her şeyi çerçeveler. <b>[[Top view]]</b>, <b>[[Front view]]</b>, <b>[[Side view]]</b> ve <b>[[Isometric view]]</b> hızlı görünümlerdir, <b>[[Reset view]]</b> çerçevelenmiş izometrik görünüme döner ve <b>[[Ortho]]</b> perspektif ile ortografik izdüşüm arasında geçiş yapar.</li>
+</ul>
+<h3>Araç</h3>
+<p>CNC işinin aracına göre çizilir ve G-kodu araç değiştirdiğinde değişir: bir <b>V freze</b> (uç çapı ve açısıyla bir koni), bir <b>düz parmak freze</b> (araç çapında bir silindir), bir <b>matkap</b> (118 derecelik uçla) ve bir <b>lazer</b> (açıkken kırmızı bir ışınlı ince bir silindir).</p>
+<h2>Kesilen malzeme</h2>
+<p>3B görünümde, <b>[[Material]]</b> kutusu işaretliyken kart, simülasyon ilerledikçe aracın <b>kestiği</b> bakır renkli bir yüzey olarak gösterilir: V freze eğimli duvarlı oluğunu bırakır, düz parmak freze araç kadar geniş bir oluk, matkap bir delik bırakır ve lazer yalnızca ince bir katmanı (ışın genişliği) yakar. Kesimin kartın dibine ulaştığı yerlerde (örneğin kart kenarı veya delikler) malzeme baştan başa kaybolur. Oynatıcı geri giderken malzeme eski haline döner.</p>
+<ul>
+<li>Yanındaki alan <b>kart kalınlığını</b> belirler (varsayılan 1,6 mm). Daha derin bir kesim içinden geçer; daha sığ olan altında malzeme bırakır.</li>
+<li>Bu, 2,5B bir yükseklik haritasıdır (en ince 0,05 mm'lik bir hücre ızgarası): alttan oyulmaları temsil etmez.</li>
+<li>Malzeme yalnızca 3B görünüm görünürken ve kutu işaretliyken hesaplanır; [[Material]] işaretini kaldırırsanız yalnızca yol çizilir.</li>
+</ul>
+<h2>Çiziciler ve Roland</h2>
+<p>G-kodunun yanı sıra simülatör çizici kodunu (<code>hpgl</code>: <code>PU</code>, <code>PD</code>, <code>PA</code>, <code>SP</code>) ve Roland kodunu (<code>Roland_MDX_20</code>: <code>V</code>, <code>Z x,y,z</code>, <code>!MC</code>) 0,025 mm'lik birimlerle anlar. hpgl'de kalem aşağıdayken çizgi çizilir ve ilerleme hızı yoktur: hızlı hareket hızı kullanılır. Roland'da hız, son <code>V</code> komutunun hızıdır (mm/sn).</p>
+<h2>Tercihlerdeki ayarlar</h2>
+<p><b>[[Edit]] -&gt; [[Preferences]] -&gt; Genel</b> bölümünde şu alanları içeren bir <b>Simülatör</b> sütunu vardır:</p>
+<ul>
+<li><b>3B görünümde aç</b> ve <b>Ortografik izdüşüm</b>: simülatörün nasıl açılacağı.</li>
+<li><b>Kesilen malzemeyi göster</b> ve <b>Kart kalınlığı</b>.</li>
+<li><b>Hızlı hareket hızı</b> (mm/dk): 0 ise G-kodu başlığındaki kullanılır.</li>
+<li><b>İvmelenme</b> (mm/sn2): 0 ise süre uzunluk / ilerleme hızıdır; bir değerle, uçlardaki ve köşelerdeki hızlanma ve frenleme de süreye eklenir (bir tahmindir: bir parça içinde araç eşit hızla ilerler).</li>
+<li><b>Araç değiştirme süresi</b> (her <code>M6</code> için saniye).</li>
+<li>3B kameranın <b>azimutu</b>, <b>yüksekliği</b> ve <b>yakınlaştırması</b> ile <b>Kamerayı sıfırla</b> düğmesi.</li>
+</ul>
+<p>Görünüm, izdüşüm, malzeme, kalınlık ve kamera, simülatörde değiştirdiğinizde <b>otomatik olarak kaydedilir</b> ve bir dahaki sefere açtığınızda bıraktığınız gibi olur.</p>
+<p class="warn"><b>Not.</b> Simülatör kodu kontrol etmenize yardımcı olur: süre bir tahmindir ve gerçekten kesmeden önce işi havada denemenin yerini tutmaz.</p>

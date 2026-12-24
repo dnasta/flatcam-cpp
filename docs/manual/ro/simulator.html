@@ -1,0 +1,47 @@
+<!--title: Simulatorul CNC-->
+<p><b>Simulatorul</b> rulează G-code-ul unui CNC Job <b>fără a mișca nicio mașină</b>: vedeți cum este parcursă lucrarea, la ce linie a codului vă aflați și, în vederea 3D, cum taie unealta plăcuța. Folosiți-l pentru a verifica un fișier înainte de a-l trimite mașinii.</p>
+<p><img src="images/simulador.png" width="760" alt="Simulatorul în vederea 3D cu materialul"></p>
+<h2>Cum se deschide</h2>
+<ul>
+<li>Selectați un CNC Job și apăsați <b>[[Simulator]]</b> în panoul său de proprietăți, sau folosiți <b>[[Simulate]]</b> în meniul Project (clic dreapta pe CNC Job).</li>
+<li>Se deschide o filă numită <b>Simulator</b>. Există una singură: folosiți lista <b>CNC Job</b> de sus pentru a schimba lucrarea. Dacă ștergeți CNC Job sau începeți un proiect nou, fila se închide singură.</li>
+<li>Ceea ce se simulează este <b>textul exact al G-code-ului</b> care ar fi exportat (cu postprocesorul, unitățile și fragmentele CNC Job), așa că vedeți ce va face mașina. Funcționează și cu un <code>.nc</code> deschis cu [[File]] -&gt; [[Open G-Code]].</li>
+</ul>
+<h2>Player-ul</h2>
+<ul>
+<li><b>Play / pauză</b> (bara de spațiu), <b>stop</b> (înapoi la început), <b>la început</b>, <b>la sfârșit</b> și un pas cu o <b>linie</b> de G-code înapoi și înainte.</li>
+<li>Trageți <b>bara de progres</b> pentru a sări la orice moment. Player-ul se oprește cât timp trageți și reia după aceea.</li>
+<li><b>Viteza</b>: de la 0,25x la 100x sau orice număr tastat de dumneavoastră (până la 10000x). Se poate schimba în timpul rulării.</li>
+<li>Timpul este o <b>estimare</b>: provine din vitezele de avans <code>F</code>, din viteza rapidelor și din pauze (<code>G4</code>); ecranul spune acest lucru („Estimated time”) și arată de unde provine viteza rapidelor: din setări, din antetul G-code-ului sau 1500 mm/min.</li>
+</ul>
+<h2>G-code-ul și datele în timp real</h2>
+<p>În dreapta vedeți textul G-code cu <b>linia curentă evidențiată</b>; un clic pe o linie duce player-ul la acel moment. Deasupra se află datele din acel moment: X, Y, Z, viteza de avans, unealta, axul sau laserul, ce face în acel moment (mișcare rapidă, avans, arc, pauză, schimbarea uneltei) și procentul parcurs. Indicatorul vertical <b>Z</b> arată înălțimea uneltei între cel mai mic și cel mai mare Z al lucrării.</p>
+<h2>Cele două vederi</h2>
+<p>Folosiți <b>[[Flat view]]</b> și <b>[[3D view]]</b> (sus în stânga) pentru a alege cum vedeți; puteți comuta în timpul rulării fără a pierde poziția sau viteza.</p>
+<ul>
+<li><b>Vederea plană (XY).</b> Canvasul obișnuit, cu zoom și deplasare. Ce este făcut se desenează mai intens (tăieturile cu o culoare, deplasările cu alta), iar ce a rămas, mai estompat; unealta este un cerc cu diametrul celei în uz.</li>
+<li><b>Vederea 3D.</b> O cameră orbitală: <b>butonul stâng</b> rotește, <b>butonul drept</b> (sau Shift) deplasează, <b>rotița</b> face zoom, iar un <b>dublu clic</b> încadrează totul. <b>[[Top view]]</b>, <b>[[Front view]]</b>, <b>[[Side view]]</b> și <b>[[Isometric view]]</b> sunt vederi rapide, <b>[[Reset view]]</b> revine la vederea izometrică încadrată, iar <b>[[Ortho]]</b> comută între proiecția în perspectivă și cea ortografică.</li>
+</ul>
+<h3>Unealta</h3>
+<p>Se desenează după unealta din CNC Job și se schimbă când G-code-ul schimbă unealta: o <b>freză în V</b> (un con cu diametrul și unghiul vârfului), o <b>freză cu vârf plat</b> (un cilindru cu diametrul uneltei), un <b>burghiu</b> (cu vârful de 118 grade) și un <b>laser</b> (un cilindru subțire cu un fascicul roșu cât timp este pornit).</p>
+<h2>Materialul care este tăiat</h2>
+<p>În vederea 3D, cu caseta <b>[[Material]]</b> bifată, plăcuța se afișează ca o suprafață de culoarea cuprului pe care unealta o <b>taie</b> pe măsură ce simularea avansează: freza în V lasă canalul cu pereți înclinați, freza cu vârf plat un canal la fel de lat ca unealta, burghiul o gaură, iar laserul doar arde un strat subțire (lățimea fasciculului). Acolo unde tăietura ajunge la fundul plăcuței (conturul sau găurile, de exemplu), materialul dispare de la o parte la alta. Când player-ul merge înapoi, materialul revine așa cum era.</p>
+<ul>
+<li>Câmpul de lângă ea stabilește <b>grosimea plăcuței</b> (implicit 1,6 mm). O tăietură mai adâncă o traversează; una mai puțin adâncă lasă material dedesubt.</li>
+<li>Este o hartă de înălțimi 2,5D (o grilă de celule, de 0,05 mm la cea mai fină): nu reprezintă porțiuni de material aflate sub o margine (undercuts).</li>
+<li>Materialul se calculează numai cu vederea 3D vizibilă și caseta bifată; dacă debifați [[Material]], se desenează doar traseul.</li>
+</ul>
+<h2>Plottere și Roland</h2>
+<p>Pe lângă G-code, simulatorul înțelege codul de plotter (<code>hpgl</code>: <code>PU</code>, <code>PD</code>, <code>PA</code>, <code>SP</code>) și codul Roland (<code>Roland_MDX_20</code>: <code>V</code>, <code>Z x,y,z</code>, <code>!MC</code>), în unități de 0,025 mm. În hpgl linia se desenează cât timp stiloul este jos și nu există viteză de avans: se folosește viteza rapidelor. În Roland, viteza este cea a ultimei comenzi <code>V</code> (mm/s).</p>
+<h2>Setările din Preferences</h2>
+<p>În <b>[[Edit]] -&gt; [[Preferences]] -&gt; General</b> există o coloană <b>Simulator</b> cu aceste câmpuri:</p>
+<ul>
+<li><b>Open in 3D view</b> și <b>Orthographic projection</b>: cum se deschide simulatorul.</li>
+<li><b>Show the material being cut</b> și <b>Board thickness</b>.</li>
+<li><b>Rapid speed</b> (mm/min): cu 0 se folosește cea din antetul G-code-ului.</li>
+<li><b>Acceleration</b> (mm/s2): cu 0, timpul este lungime / viteză de avans; cu o valoare, timpul include accelerarea și frânarea la capete și în colțuri (o estimare: în interiorul unui segment unealta se mișcă uniform).</li>
+<li><b>Tool change time</b> (secunde pentru fiecare <code>M6</code>).</li>
+<li><b>Azimutul</b>, <b>elevația</b> și <b>zoom-ul</b> camerei 3D, precum și butonul <b>Reset camera</b>.</li>
+</ul>
+<p>Vederea, proiecția, materialul, grosimea și camera se <b>salvează automat</b> când le schimbați în simulator, iar la următoarea deschidere sunt așa cum le-ați lăsat.</p>
+<p class="warn"><b>Notă.</b> Simulatorul vă ajută să verificați codul: timpul este o estimare și nu înlocuiește testarea lucrării în aer înainte de a tăia cu adevărat.</p>

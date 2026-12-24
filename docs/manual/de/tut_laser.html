@@ -1,0 +1,9 @@
+<!--title: Schritt für Schritt: Lasergravur-->
+<h2>1. Vorbereiten</h2><p>Öffnen und spiegeln Sie die Dateien wie beim <a href="tut_cnc.html">Fräsen</a>. Verwenden Sie einen Laser-Postprozessor (<code>GRBL_laser</code>, <code>Marlin_laser_*</code>, <code>Z_laser</code>).</p>
+<h2>2. NCC</h2><ol><li>Öffnen Sie [[Non-Copper Clearing]]; wählen Sie das Kupferobjekt und die Strahlbreite als Werkzeugdurchmesser.</li>
+<li>Vorgang: {{w:tool_ncc.op_radio}}. Methode: {{w:tool_ncc.ncc_method_combo}}. Überlappung {{w:tool_ncc.ncc_overlap_entry}}, Rand {{w:tool_ncc.ncc_margin_entry}}.</li>
+<li>{{if w:tool_ncc.ncc_connect_cb=on}}Verbinden ist an: Benachbarte Durchgänge werden verbunden.{{else}}Verbinden ist aus: Jeder Durchgang steht für sich.{{endif}}</li>
+<li>Auswahl: {{w:tool_ncc.select_combo}}. Drücken Sie <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. Malen (Logos)</h2><p>[[Paint Tool]] mit Methode {{w:tool_paint.paintmethod_combo}} und Auswahl {{w:tool_paint.selectmethod_combo}}.</p>
+<h2>4. G-Code</h2><p>Stellen Sie Leistung (Spindeldrehzahl), Vorschub und Postprozessor ein; <b>[[Generate CNCJob object]]</b>, <b>[[Save CNC Code]]</b>. Testen Sie an Abfallmaterial mit niedriger Leistung.</p>
+<p class="warn"><b>Laser:</b> Tragen Sie immer einen Augenschutz und lassen Sie die Maschine nie unbeaufsichtigt.</p>

@@ -1,0 +1,19 @@
+<!--title: Manual do usuário do FlatCAM C++-->
+<p align="center"><img src="images/cabecera.png" width="560" alt="FlatCAM-cpp"></p>
+<p>O <b>FlatCAM C++</b> é um programa de CAM 2D para fabricar placas de circuito impresso (PCB): a partir dos arquivos que o seu programa de projeto exporta (Gerber para cobre, serigrafia e contorno; Excellon para furações), ele calcula as trajetórias da ferramenta e escreve o <b>G-code</b> que comanda uma fresadora CNC, uma gravadora a laser ou uma furadeira.</p>
+<p>Este manual explica cada parte do programa com exemplos passo a passo. É o manual da versão em C++ (port do FlatCAM 2024.4 β).</p>
+<h2>Como usar este manual</h2>
+<ul>
+<li><b>Ajuda contextual.</b> Pressione <b>F1</b> (ou [[Help]] -&gt; <b>User Manual</b>) e ele abre na página do que você tem à frente: a ferramenta aberta na aba [[Tool]], o objeto selecionado, o editor ativo ou as Preferências.</li>
+<li><b>O manual acompanha o que você altera.</b> A tabela de referência de cada ferramenta tem uma coluna <i>Estado atual</i> que mostra o que cada caixa de seleção, lista suspensa e botão de opção do painel tem neste momento, e os passos mudam conforme as suas escolhas. A página é atualizada enquanto você altera o painel.</li>
+<li><b>Versão web.</b> O mesmo manual está publicado em <a href="https://dnasta.github.io/flatcam-cpp/pt_BR/index.html">https://dnasta.github.io/flatcam-cpp/pt_BR/index.html</a> (nos 9 idiomas) e abre em [[Help]] -&gt; <b>Online Help (web)</b>. A versão web não tem a coluna <i>Estado atual</i>, porque não consegue ver os painéis do programa.</li>
+<li><b>Idioma.</b> O manual usa o idioma selecionado em [[Preferences]] -&gt; Geral -&gt; Idiomas. Os nomes de menus, botões e campos vêm do próprio programa, por isso sempre coincidem com o que você vê.</li>
+</ul>
+<h2>Por onde começar</h2>
+<ul>
+<li>Novo no FlatCAM: <a href="concepts.html">Conceitos</a>, <a href="interface.html">A janela principal</a>, <a href="quickstart.html">Primeiros passos</a>.</li>
+<li>Fresar uma placa: <a href="tut_cnc.html">Isolamento, furação e recorte</a>. Laser: <a href="tut_laser.html">Gravação a laser</a>. Duas faces: <a href="tut_twosided.html">PCB de duas faces</a>.</li>
+<li>Referência: <a href="objects.html">Objetos</a>, <a href="tools.html">Ferramentas</a>, <a href="editors.html">Editores</a>, <a href="prefs.html">Preferências</a>, <a href="menus.html">Menus</a>.</li>
+<li>Se algo der errado: <a href="troubleshooting.html">Solução de problemas</a>.</li>
+</ul>
+<p class="warn"><b>Segurança.</b> O programa gera G-code que move máquinas reais. Revise o código antes de usar um arquivo novo, teste no ar com a fresa levantada ou o laser desligado e mantenha o botão de emergência ao alcance da mão.</p>

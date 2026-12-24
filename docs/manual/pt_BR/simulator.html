@@ -1,0 +1,47 @@
+<!--title: Simulador de CNC-->
+<p>O <b>Simulador</b> reproduz o G-code de um Job CNC <b>sem mover nenhuma máquina</b>: você vê como o job é percorrido, em que linha do código está e, na vista 3D, como a ferramenta corta a placa. Use-o para conferir um arquivo antes de enviá-lo à máquina.</p>
+<p><img src="images/simulador.png" width="760" alt="Simulador na vista 3D com o material"></p>
+<h2>Como abri-lo</h2>
+<ul>
+<li>Selecione um Job CNC e pressione <b>[[Simulator]]</b> no painel de propriedades dele, ou use <b>[[Simulate]]</b> no menu do Projeto (clique com o botão direito no Job CNC).</li>
+<li>Abre-se uma aba chamada <b>Simulador</b>. Só existe uma: use a lista <b>Job CNC</b> no topo para trocar de job. Se você apagar o Job CNC ou iniciar um novo projeto, a aba se fecha sozinha.</li>
+<li>O que se simula é o <b>texto exato do G-code</b> que seria exportado (com o pós-processador, as unidades e os trechos de código do Job CNC), de modo que você vê o que a máquina vai fazer. Também funciona com um <code>.nc</code> aberto com [[File]] -&gt; [[Open G-Code]].</li>
+</ul>
+<h2>O reprodutor</h2>
+<ul>
+<li><b>Reproduzir / pausar</b> (barra de espaço), <b>parar</b> (volta ao início), <b>ir ao início</b>, <b>ao fim</b> e um passo por <b>linha</b> de G-code para trás e para a frente.</li>
+<li>Arraste a <b>barra de progresso</b> para saltar a qualquer momento. O reprodutor pausa enquanto você arrasta e continua depois.</li>
+<li><b>Velocidade</b>: de 0,25x a 100x ou qualquer número que você digitar (até 10000x). Pode ser alterada durante a execução.</li>
+<li>O tempo é uma <b>estimativa</b>: vem dos avanços <code>F</code>, da velocidade de rápidos e das pausas (<code>G4</code>); a tela avisa isso ("Tempo estimado") e mostra de onde veio a velocidade de rápidos: das configurações, do cabeçalho do G-code ou 1500 mm/min.</li>
+</ul>
+<h2>O G-code e os dados ao vivo</h2>
+<p>À direita você vê o texto do G-code com a <b>linha atual destacada</b>; clicar em uma linha leva o reprodutor àquele momento. Acima dele ficam os dados desse instante: X, Y, Z, avanço, ferramenta, spindle ou laser, o que está fazendo (rápido, avanço, arco, pausa, troca de ferramenta) e a porcentagem concluída. O indicador vertical de <b>Z</b> mostra a altura da ferramenta entre o menor e o maior Z do job.</p>
+<h2>As duas vistas</h2>
+<p>Use <b>[[Flat view]]</b> e <b>[[3D view]]</b> (no canto superior esquerdo) para escolher como ver; você pode alternar durante a execução sem perder a posição nem a velocidade.</p>
+<ul>
+<li><b>Vista plana (XY).</b> A tela habitual, com zoom e deslocamento. O que já foi feito é desenhado mais forte (cortes em uma cor, deslocamentos em outra) e o que falta, esmaecido; a ferramenta é um círculo com o diâmetro da que está em uso.</li>
+<li><b>Vista 3D.</b> Uma câmera orbital: o <b>botão esquerdo</b> gira, o <b>botão direito</b> (ou Shift) desloca, a <b>roda</b> dá zoom e um <b>duplo clique</b> enquadra tudo. <b>[[Top view]]</b>, <b>[[Front view]]</b>, <b>[[Side view]]</b> e <b>[[Isometric view]]</b> são vistas rápidas, <b>[[Reset view]]</b> volta à vista isométrica enquadrada e <b>[[Ortho]]</b> alterna entre projeção em perspectiva e ortográfica.</li>
+</ul>
+<h3>A ferramenta</h3>
+<p>É desenhada de acordo com a ferramenta do Job CNC e muda quando o G-code troca de ferramenta: uma <b>fresa em V</b> (um cone com o diâmetro e o ângulo da ponta), uma <b>fresa de ponta plana</b> (um cilindro com o diâmetro da ferramenta), uma <b>broca</b> (com ponta de 118 graus) e um <b>laser</b> (um cilindro fino com um feixe vermelho enquanto está ligado).</p>
+<h2>O material sendo cortado</h2>
+<p>Na vista 3D, com a caixa <b>[[Material]]</b> marcada, a placa é mostrada como uma superfície cor de cobre que a ferramenta <b>corta</b> à medida que a simulação avança: a fresa em V deixa seu sulco com paredes inclinadas, a fresa de ponta plana um sulco tão largo quanto a ferramenta, a broca um furo e o laser apenas queima uma camada fina (a largura do feixe). Onde o corte alcança o fundo da placa (o contorno ou as furações, por exemplo), o material desaparece de lado a lado. Quando o reprodutor volta, o material retorna ao que era.</p>
+<ul>
+<li>O campo ao lado define a <b>espessura da placa</b> (1,6 mm por padrão). Um corte mais profundo atravessa; um mais raso deixa material por baixo.</li>
+<li>É um mapa de alturas 2,5D (uma grade de células, de 0,05 mm no máximo de detalhe): não representa reentrâncias.</li>
+<li>O material só é calculado com a vista 3D visível e a caixa marcada; se você desmarcar [[Material]], apenas a trajetória é desenhada.</li>
+</ul>
+<h2>Plotters e Roland</h2>
+<p>Além do G-code, o simulador entende código de plotter (<code>hpgl</code>: <code>PU</code>, <code>PD</code>, <code>PA</code>, <code>SP</code>) e código Roland (<code>Roland_MDX_20</code>: <code>V</code>, <code>Z x,y,z</code>, <code>!MC</code>), em unidades de 0,025 mm. Em hpgl a linha é desenhada enquanto a caneta está baixada e não há avanço: usa-se a velocidade de rápidos. Em Roland a velocidade é a do último comando <code>V</code> (mm/s).</p>
+<h2>Configurações em Preferências</h2>
+<p>Em <b>[[Edit]] -&gt; [[Preferences]] -&gt; Geral</b> há uma coluna <b>Simulador</b> com estes campos:</p>
+<ul>
+<li><b>Abrir na vista 3D</b> e <b>Projeção ortográfica</b>: como o simulador abre.</li>
+<li><b>Mostrar o material sendo cortado</b> e <b>Espessura da placa</b>.</li>
+<li><b>Velocidade de rápidos</b> (mm/min): com 0 usa-se a do cabeçalho do G-code.</li>
+<li><b>Aceleração</b> (mm/s2): com 0 o tempo é comprimento / avanço; com um valor, o tempo soma a aceleração e a frenagem nas extremidades e nos cantos (uma estimativa: dentro de um segmento a ferramenta se move em ritmo constante).</li>
+<li><b>Tempo de troca de ferramenta</b> (segundos por <code>M6</code>).</li>
+<li>O <b>azimute</b>, a <b>elevação</b> e o <b>zoom</b> da câmera 3D, e o botão <b>Restaurar câmera</b>.</li>
+</ul>
+<p>A vista, a projeção, o material, a espessura e a câmera são <b>salvos automaticamente</b> quando você os altera no simulador e, da próxima vez que o abrir, estarão como você os deixou.</p>
+<p class="warn"><b>Nota.</b> O simulador ajuda a conferir o código: o tempo é uma estimativa e ele não substitui testar o job no ar antes de cortar de verdade.</p>

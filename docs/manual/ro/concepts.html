@@ -1,0 +1,15 @@
+<!--title: Concepte de bază-->
+<h2>Drumul unei plăcuțe</h2>
+<ol>
+<li><b>Fișiere de proiectare</b>: Gerber pentru cupru, contur (Edge Cuts), serigrafie și mască; Excellon pentru găuri.</li>
+<li><b>Obiecte</b>: fiecare fișier deschis devine un obiect al proiectului (<a href="obj_gerber.html">Gerber</a>, <a href="obj_excellon.html">Excellon</a>).</li>
+<li><b>Geometrie</b>: o unealtă (<a href="tool_isolation.html">Isolation</a>, <a href="tool_ncc.html">NCC</a>, <a href="tool_paint.html">Paint</a>, <a href="tool_cutout.html">Cutout</a>) calculează pe unde merge freza și creează o <a href="obj_geometry.html">Geometrie</a>.</li>
+<li><b>CNC Job</b>: adăugați adâncimile, vitezele și <a href="postprocessors.html">postprocesorul</a> mașinii dumneavoastră.</li>
+<li><b>G-code</b>: CNC Job se exportă într-un fișier <code>.nc</code> pe care îl citește controlerul.</li>
+</ol>
+<h2>Unități și origine</h2>
+<p>Programul lucrează în <b>milimetri</b> sau în <b>inci</b> (Preferences -&gt; General); unitatea curentă este <b>{{p:units}}</b>. Toate coordonatele se măsoară de la <b>origine (0, 0)</b>; folosiți [[Edit]] -&gt; move to origin pentru ca colțul plăcuței să fie în (0, 0) înainte de a genera lucrările.</p>
+<h2>Fața de sus și fața de jos</h2>
+<p>Cuprul feței de jos trebuie <b>oglindit</b> (tastele <b>X</b> / <b>Y</b>) înainte de gravare; găurile se oglindesc la fel. <a href="tool_dblsided.html">2-Sided PCB</a> oglindește în jurul unei axe.</p>
+<h2>Înălțimi</h2>
+<ul><li><b>Cut Z</b>: adâncimea de tăiere (negativă).</li><li><b>Travel Z</b>: înălțimea sigură între tăieturi (pozitivă).</li><li><b>Multi-depth</b>: mai multe treceri în loc de una singură.</li></ul>

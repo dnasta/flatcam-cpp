@@ -1,0 +1,5 @@
+<!--title: Консоль Tcl-->
+<p>Открывается клавишей <b>S</b>. Вводите команды; <code>help</code> выводит их список (65 команд FlatCAM плюс весь Tcl).</p><pre>open_gerber board-B_Cu.gbl -outname copper
+isolate copper -dia 0.2 -passes 2 -outname iso
+cncjob iso -dia 0.2 -z_cut -0.1 -z_move 2 -feedrate 120 -outname iso_cnc
+write_gcode iso_cnc iso.nc</pre>

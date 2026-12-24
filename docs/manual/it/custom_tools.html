@@ -1,0 +1,71 @@
+<!--title: Utensili personalizzati-->
+<p><b>Utensili personalizzati</b> permette di creare i propri utensili e di definirne <b>tutti i parametri</b>, compreso <b>ciò che fanno</b>: tagliare
+(fresa, plasma, getto d'acqua...), bruciare (laser, plasma...), disegnare (pennarello, penna...), incidere, depositare pasta o colla, punzonare o qualsiasi altra
+operazione. Gli utensili sono conservati in una <b>libreria</b> che si può esportare e importare tra computer.</p>
+<p><img src="images/herramientas_personalizadas.png" width="760" alt="Scheda Utensili personalizzati"></p>
+<h2>Come aprirla</h2>
+<ul>
+<li>Usa <b>[[Options]]</b> -&gt; <b>[[Custom Tools]]</b>. Si apre una scheda con lo stesso nome; ne esiste una sola.</li>
+<li>A sinistra c'è l'elenco degli utensili; a destra, il modulo con i parametri di quello selezionato.</li>
+</ul>
+<h2>Creare e modificare utensili</h2>
+<ul>
+<li>Il combo <b>[[New from template]]</b> crea un utensile a partire da uno dei modelli (fresa a candela, fresa a V, punta, laser, plasma,
+getto d'acqua e pennarello) oppure da uno vuoto. Poi modifica i parametri e premi <b>[[Save tool]]</b>.</li>
+<li><b>[[Revert]]</b> scarta le modifiche e carica i valori salvati. <b>[[Duplicate]]</b> e <b>[[Delete tool]]</b> agiscono sull'utensile
+selezionato. I nomi sono univoci (senza distinguere maiuscole e minuscole): se ne ripeti uno, non viene salvato.</li>
+<li>Tutte le lunghezze sono in <b>millimetri</b> e tutti gli avanzamenti in <b>mm/min</b>, qualunque siano le unità dell'applicazione.</li>
+<li>Se un valore non è valido (per esempio un diametro pari a zero o una Z di spostamento inferiore alla Z di taglio) l'utensile non viene salvato e il
+messaggio sotto il modulo ne spiega il motivo.</li>
+</ul>
+<h2>I parametri</h2>
+<ul>
+<li><b>[[Process]]</b>: ciò che fa l'utensile. Un utensile che <i>taglia</i>, <i>incide</i> o <i>punzona</i> rimuove materiale nel
+simulatore; uno che <i>brucia</i> o <i>disegna</i> segna solo la superficie con la larghezza del suo fascio.</li>
+<li><b>[[Shape]]</b>: piatta, tonda, fresa a V, cono, punta o fascio. Il <b>[[Tip diameter]]</b> e il <b>[[Tip angle]]</b> sono usati solo dalla
+fresa a V e dal cono. Il simulatore disegna l'utensile con questa forma.</li>
+<li><b>[[Diameter / cutting width]]</b> (il <i>kerf</i> per un fascio), gli avanzamenti (<b>[[Cutting feed rate]]</b>,
+<b>[[Plunge feed rate]]</b>, <b>[[Rapid feed rate]]</b>), <b>[[Spindle speed / power]]</b>, <b>[[Cutting Z]]</b>, <b>[[Travel Z]]</b>,
+<b>[[Depth per pass]]</b> e <b>[[Passes]]</b>.</li>
+<li><b>[[Pierce height]]</b> e <b>[[Pierce delay]]</b> (plasma e getto d'acqua), <b>[[Lead in]]</b>, <b>[[Lead out]]</b> e
+<b>[[Kerf offset]]</b>.</li>
+<li><b>[[Turn-on code]]</b> e <b>[[Turn-off code]]</b>: le righe di G-code che accendono e spengono l'utensile (per esempio
+<code>M3 S1000</code> e <code>M5</code>, una torcia o una pompa). Inoltre <b>[[Notes]]</b>.</li>
+</ul>
+<h2>La libreria</h2>
+<ul>
+<li>Gli utensili vengono salvati automaticamente in <code>custom_tools.json</code>, nella cartella dati dell'applicazione, ogni volta che
+si crea, salva, duplica, elimina o importa.</li>
+<li><b>[[Export tools...]]</b> scrive tutti gli utensili in un file JSON e <b>[[Import tools...]]</b> ne legge uno. Durante l'importazione, un utensile con
+lo stesso identificatore sostituisce quello esistente, un utensile il cui nome è già usato da un altro viene rinominato e quelli non validi
+vengono saltati; il risultato è mostrato sotto il modulo.</li>
+</ul>
+<h2>Usarli negli altri strumenti</h2>
+<ul>
+<li>Seleziona un utensile e premi <b>[[Add to Tools Database...]]</b>, poi scegli la destinazione (Generale, Fresatura, Foratura, Isolamento, Pittura,
+NCC o Taglio). L'utensile diventa una voce del <b>[[Tools Database]]</b> (convertita nelle unità dell'applicazione) con il suo
+diametro, forma, avanzamenti, valori Z, velocità del mandrino e punta a V.</li>
+<li>Da quel momento il pulsante <b>Add from DB</b> dei pannelli Pittura, NCC, Isolamento, Taglio e Geometria lo trova come qualsiasi altro utensile del
+database.</li>
+</ul>
+<h2>Cosa accompagna l'utensile</h2>
+<ul>
+<li>Quando un utensile del database proviene da un utensile personalizzato, i pannelli che lo aggiungono (Pittura, NCC, Isolamento, Taglio e Geometria) ne
+conservano anche l'identificatore, i codici di accensione e spegnimento e l'altezza e il ritardo di perforazione. Vengono salvati nel file del progetto, insieme
+alla definizione degli utensili personalizzati che usa (la chiave <code>custom_tools</code>); aprendo un progetto si aggiungono alla libreria gli
+utensili che mancano, senza toccare quelli già presenti.</li>
+<li>Con <b>Salva compatibile con il FlatCAM originale</b> (Preferenze -&gt; Generale) nulla di tutto questo viene scritto, perché
+l'originale non lo conosce.</li>
+<li>Il <b>[[Simulator]]</b> usa il processo dell'utensile: un utensile che <i>taglia</i> con un fascio (plasma, getto d'acqua) attraversa
+tutto lo spessore della scheda, un laser <i>brucia</i> uno strato sottile, un pennarello <i>disegna</i> inchiostro scuro sulla superficie senza rimuovere materiale (utile per annerire un'area che la luce UV non deve polimerizzare, o per segnare la serigrafia o una maschera), e uno che
+deposita o esegue un'altra operazione non rimuove nulla. L'utensile mostra il proprio nome nei dati in tempo reale.</li>
+</ul>
+<h2>Il postprocessore Generic_Custom</h2>
+<p>Agli utensili che tagliano con un fascio, disegnano, depositano o eseguono un'altra operazione (il laser che brucia mantiene il postprocessore scelto) viene
+assegnato il postprocessore <b>Generic_Custom</b>, che si può scegliere anche a mano. Scrive come <code>default</code>, ma all'
+inizio di ogni percorso sale all'altezza di perforazione (se presente), scrive il <b>codice di accensione</b>, attende il ritardo di perforazione e scende
+alla Z di taglio; alla fine scrive il <b>codice di spegnimento</b> e sale alla Z di spostamento. Se la Z di taglio e la Z di spostamento sono uguali
+(un plotter, un laser) non ci sono movimenti in Z. Le righe dei codici sono precedute dai commenti <code>(Tool on)</code> e
+<code>(Tool off)</code>, che il simulatore legge, per cui funziona con qualsiasi codice (<code>M3</code>, <code>M8</code>, una torcia...).</p>
+<p>Per evitare G-code pericoloso, un utensile non viene salvato se ha un codice di accensione senza codice di spegnimento, se il suo avanzamento di taglio o di affondo è zero, o se l'altezza di perforazione è superiore alla Z di spostamento. Con <code>Generic_Custom</code> non ci sono profondità multipla né taglio extra: l'utensile perfora e si accende una sola volta per percorso. Quando si cambia utensile con modifiche non salvate, la scheda chiede se salvarle.</p>
+<p><b>Non provato su una macchina reale:</b> il G-code degli utensili personalizzati di plasma, getto d'acqua e plotter (il postprocessore <code>Generic_Custom</code>) è stato verificato solo con test automatici e con il simulatore. Se lo provi sulla tua macchina, segnala se ha funzionato o meno (con il G-code e il modello della macchina) su <a href="https://github.com/dnasta/flatcam-cpp/issues">github.com/dnasta/flatcam-cpp/issues</a>. Rivedi sempre il G-code ed esegui una prova a vuoto in aria prima di tagliare.</p>

@@ -1,0 +1,19 @@
+<!--title: FlatCAM C++ Benutzerhandbuch-->
+<p align="center"><img src="images/cabecera.png" width="560" alt="FlatCAM-cpp"></p>
+<p><b>FlatCAM C++</b> ist ein 2D-CAM-Programm zur Herstellung von Leiterplatten (PCB): Aus den Dateien, die Ihr Entwurfsprogramm exportiert (Gerber für Kupfer, Bestückungsdruck und Umriss; Excellon für Bohrungen), berechnet es die Werkzeugbahnen und schreibt den <b>G-Code</b>, der eine CNC-Fräse, einen Lasergravierer oder eine Bohrmaschine steuert.</p>
+<p>Dieses Handbuch erklärt jeden Teil des Programms mit Schritt-für-Schritt-Beispielen. Es ist das Handbuch der C++-Version (Portierung von FlatCAM 2024.4 β).</p>
+<h2>So verwenden Sie dieses Handbuch</h2>
+<ul>
+<li><b>Kontexthilfe.</b> Drücken Sie <b>F1</b> (oder [[Help]] -&gt; <b>Benutzerhandbuch</b>), und es öffnet sich auf der Seite zu dem, was Sie gerade vor sich haben: dem in der Registerkarte [[Tool]] geöffneten Werkzeug, dem ausgewählten Objekt, dem aktiven Editor oder den Einstellungen.</li>
+<li><b>Das Handbuch folgt Ihren Änderungen.</b> Die Referenztabelle jedes Werkzeugs hat eine Spalte <i>Aktueller Zustand</i>, die zeigt, was jedes Kontrollkästchen, jede Auswahlliste und jeder Optionsschalter des Panels gerade hat, und die Schritte ändern sich mit Ihrer Auswahl. Die Seite aktualisiert sich, während Sie das Panel ändern.</li>
+<li><b>Webversion.</b> Dasselbe Handbuch ist unter <a href="https://dnasta.github.io/flatcam-cpp/de/index.html">https://dnasta.github.io/flatcam-cpp/de/index.html</a> veröffentlicht (in allen 9 Sprachen) und öffnet sich über [[Help]] -&gt; <b>Online-Hilfe (Web)</b>. Die Webversion hat keine Spalte <i>Aktueller Zustand</i>, da sie die Panels des Programms nicht sehen kann.</li>
+<li><b>Sprache.</b> Das Handbuch verwendet die in [[Preferences]] -&gt; Allgemein -&gt; Sprachen gewählte Sprache. Die Namen von Menüs, Schaltflächen und Feldern stammen aus dem Programm selbst und stimmen daher immer mit dem überein, was Sie sehen.</li>
+</ul>
+<h2>Wo Sie anfangen</h2>
+<ul>
+<li>Neu bei FlatCAM: <a href="concepts.html">Grundbegriffe</a>, <a href="interface.html">Das Hauptfenster</a>, <a href="quickstart.html">Erste Schritte</a>.</li>
+<li>Eine Platine fräsen: <a href="tut_cnc.html">Isolation, Bohren und Ausschneiden</a>. Laser: <a href="tut_laser.html">Lasergravur</a>. Zwei Seiten: <a href="tut_twosided.html">Doppelseitige Platine</a>.</li>
+<li>Referenz: <a href="objects.html">Objekte</a>, <a href="tools.html">Werkzeuge</a>, <a href="editors.html">Editoren</a>, <a href="prefs.html">Einstellungen</a>, <a href="menus.html">Menüs</a>.</li>
+<li>Wenn etwas schiefgeht: <a href="troubleshooting.html">Fehlerbehebung</a>.</li>
+</ul>
+<p class="warn"><b>Sicherheit.</b> Das Programm erzeugt G-Code, der echte Maschinen bewegt. Prüfen Sie den Code, bevor Sie eine neue Datei verwenden, testen Sie ihn in der Luft mit angehobenem Fräser oder ausgeschaltetem Laser und halten Sie den Not-Halt in Reichweite.</p>

@@ -1,0 +1,9 @@
+<!--title: Pas cu pas: gravare cu laser-->
+<h2>1. Pregătire</h2><p>Deschideți și oglindiți fișierele ca la <a href="tut_cnc.html">frezare</a>. Folosiți un postprocesor pentru laser (<code>GRBL_laser</code>, <code>Marlin_laser_*</code>, <code>Z_laser</code>).</p>
+<h2>2. NCC</h2><ol><li>Deschideți [[Non-Copper Clearing]]; alegeți obiectul de cupru și lățimea fasciculului ca diametru al uneltei.</li>
+<li>Operație: {{w:tool_ncc.op_radio}}. Metodă: {{w:tool_ncc.ncc_method_combo}}. Suprapunere {{w:tool_ncc.ncc_overlap_entry}}, margine {{w:tool_ncc.ncc_margin_entry}}.</li>
+<li>{{if w:tool_ncc.ncc_connect_cb=on}}Connect este activat: trecerile vecine sunt unite.{{else}}Connect este dezactivat: fiecare trecere este separată.{{endif}}</li>
+<li>Selecție: {{w:tool_ncc.select_combo}}. Apăsați <b>[[Generate Geometry]]</b>.</li></ol>
+<h2>3. Paint (logo-uri)</h2><p>[[Paint Tool]] cu metoda {{w:tool_paint.paintmethod_combo}} și selecția {{w:tool_paint.selectmethod_combo}}.</p>
+<h2>4. G-code</h2><p>Setați puterea (turația axului), avansul și postprocesorul; <b>[[Generate CNCJob object]]</b>, <b>[[Save CNC Code]]</b>. Testați pe un deșeu, la putere mică.</p>
+<p class="warn"><b>Laser:</b> purtați întotdeauna ochelari de protecție și nu lăsați niciodată mașina nesupravegheată.</p>
