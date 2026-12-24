@@ -48,6 +48,7 @@
 #include <functional>
 #include <array>
 #include <map>
+#include <QPushButton>
 #include <set>
 #include <vector>
 #include <QVariant>
@@ -61,6 +62,7 @@
 #include "cam/PyNumber.h"
 #include "core/Types.h"
 #include "gui/generated/PreferencesTabUIBase.h"
+#include "gui/widgets/FCSpinners.h"
 #include "io/JsonValue.h"
 
 namespace flatcam::gui {
@@ -150,8 +152,31 @@ public:
      */
     FCCheckBox* general_app_group_project_compat_cb{nullptr};
 
-    /** @brief Los widgets con nombre de la pestaña generada más la casilla propia del port. @return Nombre -> widget. */
+    /**
+     * @name Grupo "Simulador" (propio del port, columna nueva de la pestaña General)
+     * Las claves `sim_*`: vista y proyección iniciales, material, velocidad de los rápidos (0: la del G-code), aceleración,
+     * tiempo de cambio de herramienta y la cámara 3D guardada (ángulos y zoom respecto del encuadre).
+     * @{
+     */
+    FCCheckBox* sim_group_view3d_cb{nullptr};            ///< `sim_view_3d`: se abre en la vista 3D.
+    FCCheckBox* sim_group_ortho_cb{nullptr};             ///< `sim_ortho`: proyección ortográfica.
+    FCCheckBox* sim_group_material_cb{nullptr};          ///< `sim_show_material`: se ve el material que se corta.
+    FCDoubleSpinner* sim_group_thickness_entry{nullptr};  ///< `sim_material_thickness`: espesor de la plaqueta (mm).
+    FCDoubleSpinner* sim_group_rapid_entry{nullptr};      ///< `sim_rapid_speed`: rápidos en mm/min (0: la del G-code).
+    FCDoubleSpinner* sim_group_accel_entry{nullptr};      ///< `sim_acceleration`: mm/s2 (0: sin aceleración).
+    FCDoubleSpinner* sim_group_toolchange_entry{nullptr};  ///< `sim_toolchange_time`: segundos por cambio de herramienta.
+    FCDoubleSpinner* sim_group_azimuth_entry{nullptr};    ///< `sim_cam_azimuth`: acimut de la cámara 3D (grados).
+    FCDoubleSpinner* sim_group_elevation_entry{nullptr};  ///< `sim_cam_elevation`: elevación de la cámara 3D (grados).
+    FCDoubleSpinner* sim_group_zoom_entry{nullptr};       ///< `sim_cam_zoom`: distancia respecto de la del encuadre.
+    QPushButton* sim_group_reset_camera_button{nullptr};  ///< "Restablecer cámara": isométrica y encuadre de fábrica.
+    /// @}
+
+    /** @brief Los widgets con nombre de la pestaña generada más los propios del port. @return Nombre -> widget. */
     std::map<std::string, QObject*> allMembersByName() const;
+
+private:
+    /** @brief Arma el grupo "Simulador" (una columna más de la pestaña General). */
+    void buildSimulatorGroup();
 };
 
 /**

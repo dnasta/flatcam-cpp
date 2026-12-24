@@ -528,6 +528,7 @@ void GcodeSimulation::load(const std::string& text, const SimSettings& settings)
         }
     }
     total_ = m.time;
+    if (settings.acceleration > 0.0) applyAcceleration(settings.acceleration);
 
     // Índice de línea -> primer tramo (si la línea no hizo nada, el de la siguiente que sí).
     firstSegmentOfLine_.assign(static_cast<std::size_t>(lineCount_) + 2, -1);
@@ -552,6 +553,71 @@ std::size_t GcodeSimulation::segmentIndexAt(double t) const {
         else lo = mid + 1;
     }
     return lo >= segments_.size() ? segments_.size() - 1 : lo;
+}
+
+// Con aceleración: cada cadena de tramos de movimiento seguidos arranca y termina quieta; en cada empalme la velocidad es
+// la menor de las dos por el coseno del giro (0 si gira 90 grados o más), y entre empalmes se acelera y frena con `accel`
+// (perfil trapezoidal o triangular). Es una estimación: dentro de un tramo la posición sigue siendo lineal en el tiempo.
+void GcodeSimulation::applyAcceleration(double accel) {
+    const std::size_t n = segments_.size();
+    auto isMotion = [](const SimSegment& s) { return s.kind == SimKind::Rapid || s.kind == SimKind::Feed || s.kind == SimKind::Arc; };
+    auto length = [](const SimSegment& s) {
+        return std::sqrt((s.b.x - s.a.x) * (s.b.x - s.a.x) + (s.b.y - s.a.y) * (s.b.y - s.a.y) + (s.b.z - s.a.z) * (s.b.z - s.a.z));
+    };
+    std::vector<double> dur(n);
+    for (std::size_t i = 0; i < n; ++i) dur[i] = segments_[i].t1 - segments_[i].t0;
+    std::size_t i = 0;
+    while (i < n) {
+        if (!isMotion(segments_[i]) || length(segments_[i]) <= 0.0 || segments_[i].feed <= 0.0) {
+            ++i;
+            continue;
+        }
+        std::size_t j = i;
+        while (j + 1 < n && isMotion(segments_[j + 1]) && length(segments_[j + 1]) > 0.0 && segments_[j + 1].feed > 0.0) ++j;
+        const std::size_t cnt = j - i + 1;
+        std::vector<double> vj(cnt + 1, 0.0);  // velocidad en cada empalme (0 al principio y al final de la cadena)
+        auto dir = [&](const SimSegment& s) {
+            const double l = length(s);
+            return SimPoint3{(s.b.x - s.a.x) / l, (s.b.y - s.a.y) / l, (s.b.z - s.a.z) / l};
+        };
+        for (std::size_t k = 1; k < cnt; ++k) {
+            const SimSegment& p = segments_[i + k - 1];
+            const SimSegment& q = segments_[i + k];
+            const SimPoint3 d1 = dir(p), d2 = dir(q);
+            const double c = std::max(0.0, d1.x * d2.x + d1.y * d2.y + d1.z * d2.z);
+            vj[k] = std::min(p.feed, q.feed) / 60.0 * c;
+        }
+        for (std::size_t k = 0; k < cnt; ++k)
+            vj[k + 1] = std::min(vj[k + 1], std::sqrt(vj[k] * vj[k] + 2.0 * accel * length(segments_[i + k])));
+        for (std::size_t k = cnt; k-- > 0;)
+            vj[k] = std::min(vj[k], std::sqrt(vj[k + 1] * vj[k + 1] + 2.0 * accel * length(segments_[i + k])));
+        for (std::size_t k = 0; k < cnt; ++k) {
+            const double L = length(segments_[i + k]);
+            const double v = segments_[i + k].feed / 60.0;
+            const double u = std::min(vj[k], v), w = std::min(vj[k + 1], v);
+            const double d1 = (v * v - u * u) / (2.0 * accel), d2 = (v * v - w * w) / (2.0 * accel);
+            double t;
+            if (d1 + d2 <= L) {
+                t = (v - u) / accel + (v - w) / accel + (L - d1 - d2) / v;
+            } else {
+                const double vp = std::sqrt((2.0 * accel * L + u * u + w * w) / 2.0);
+                t = (vp - u) / accel + (vp - w) / accel;
+            }
+            dur[i + k] = t;
+        }
+        i = j + 1;
+    }
+    double t = 0.0;
+    cutTime_ = 0.0;
+    travelTime_ = 0.0;
+    for (std::size_t k = 0; k < n; ++k) {
+        segments_[k].t0 = t;
+        t += dur[k];
+        segments_[k].t1 = t;
+        if (isMotion(segments_[k])) (segments_[k].cutting ? cutTime_ : travelTime_) += dur[k];
+        else travelTime_ += dur[k];
+    }
+    total_ = t;
 }
 
 SimState GcodeSimulation::stateAt(double t) const {

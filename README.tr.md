@@ -118,6 +118,13 @@ FlatCAM-cpp, FlatCAM 2024.4'ün (Python + PyQt5) **C++17**'ye **tam** bir portud
 - Orijinalin **20 son işlemcisi** (`default`, `GRBL_laser`, `grbl_11`, `Marlin`, `Repetier`, `Roland_MDX_20`, `hpgl`, `ISEL_CNC`, `Toolchange_*`, `Z_laser`…), satır satır aynı.
 - Çok derinlik, ek kesim, başlangıç ve bitiş kodu parçaları, milimetre veya inç.
 
+### CNC Simülatörü
+
+- Bir CNC işinin G-kodunu **hiçbir makineyi hareket ettirmeden** oynatır: oynat, duraklat, ilerleme çubuğu ve 0,25x ile 100x arası hız; geçerli satır vurgulanır ve canlı veriler gösterilir (X, Y, Z, ilerleme, takım, mil).
+- **Düz görünüm** ve yörüngeli kameralı **3B görünüm** (döndür, kaydır, yakınlaştır; Üst, Ön, Yan ve İzometrik görünümler; perspektif veya ortografik); takım CNC işine göre çizilir (V freze, düz uçlu freze, matkap veya lazer).
+- **Kesilen malzeme**: takımın ilerledikçe kestiği 3B kart (oluklar, delikler ve kalınlığı delip geçen kontur).
+- İsteğe bağlı ivmelenmeli **tahmini** süre; görünüm, kamera ve malzeme tercihlere kaydedilir.
+
 ### Düzenleyiciler
 
 - **Geometri** (sistem yazı tipleriyle yazılmış metinlerle), **Excellon**, **Gerber** ve **G-code**.

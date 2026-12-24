@@ -566,5 +566,15 @@
   "util_autocomplete_keywords": "Desktop, Documents, FlatConfig, FlatPrj, False, Marius, My Documents, Paste_1, Repetier, Roland_MDX_20, True, Users, Toolchange_Custom, Toolchange_Probe_MACH3, Toolchange_manual, Users, all, axis, auto, axisoffset, box, center_x, center_y, columns, combine, connect, contour, default, depthperpass, dia, diatol, dist, drilled_dias, drillz, dpp, dwelltime, endxy, endz, extracut_length, f, feedrate, feedrate_z, grbl_11, GRBL_laser, gridoffsety, gridx, gridy, has_offset, holes, hpgl, iso_type, line_xyz, margin, marlin, method, milled_dias, minoffset, name, offset, opt_type, order, outname, overlap, passes, postamble, pp, ppname_e, ppname_g, preamble, radius, ref, rest, rows, shellvar_, scale_factor, spacing_columns, spacing_rows, spindlespeed, startz, startxy, toolchange_xy, toolchangez, tooldia, travelz, use_threads, value, x, x0, x1, y, y0, y1, z_cut, z_move",
   "version": 8.992,
   "zoom_in_key": "=",
-  "zoom_out_key": "-"
+  "zoom_out_key": "-",
+  "sim_view_3d": false,
+  "sim_ortho": false,
+  "sim_show_material": true,
+  "sim_material_thickness": 1.6,
+  "sim_rapid_speed": 0.0,
+  "sim_acceleration": 0.0,
+  "sim_toolchange_time": 0.0,
+  "sim_cam_azimuth": -45.0,
+  "sim_cam_elevation": 35.0,
+  "sim_cam_zoom": 1.0
 }

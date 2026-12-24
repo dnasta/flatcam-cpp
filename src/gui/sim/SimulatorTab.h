@@ -9,6 +9,9 @@
 #pragma once
 
 #include <QPointer>
+#include <QCheckBox>
+#include <QDoubleSpinBox>
+#include <QTimer>
 #include <QWidget>
 #include <memory>
 
@@ -96,6 +99,8 @@ private:
     void build();
     void loadJob();
     void setupMaterial();
+    void saveViewPrefs();
+    void scheduleCameraSave();
     void onTime(double t);
     void onPlaying(bool on);
     void onCursorMoved();
@@ -109,6 +114,11 @@ private:
     MaterialSimulation material_;
     MaterialSettings matSettings_;
     bool showMaterial_{true};
+    QCheckBox* orthoBox_{nullptr};
+    QCheckBox* matBox_{nullptr};
+    QDoubleSpinBox* thickSpin_{nullptr};
+    QTimer* camTimer_{nullptr};
+    bool restoring_{false};  ///< Se están poniendo los valores de las Preferencias (no se guardan de vuelta).
     SimPlayer player_;
     PlotCanvas* canvas_{nullptr};
     SimView3D* view3d_{nullptr};

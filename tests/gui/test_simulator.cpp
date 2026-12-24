@@ -3,12 +3,15 @@
 
 #include <QPlainTextEdit>
 #include <cmath>
+#include <QEventLoop>
+#include <QTimer>
 #include <QTextBlock>
 #include <QPushButton>
 
 #include "gui/App.h"
 #include "gui/AppTextEditor.h"
 #include "gui/MainGUI.h"
+#include "gui/Preferences.h"
 #include "gui/PlotCanvas.h"
 #include "gui/objects/CNCJobObject.h"
 #include "gui/objects/ObjectCollection.h"
@@ -398,4 +401,59 @@ TEST(GuiSimulator, MaterialFollowsThePlayerThicknessAndTheCheckbox) {
     p->seek(0.0);
     p->seek(p->total());
     EXPECT_FALSE(tab.materialShown());
+}
+
+TEST(GuiSimulator, PreferencesDriveTheSimulatorAndTheCameraIsSaved) {
+    App app;
+    Preferences* pr = app.preferences();
+    // De fábrica.
+    EXPECT_FALSE(app.defaults()["sim_view_3d"].toBool(true));
+    EXPECT_TRUE(app.defaults()["sim_show_material"].toBool(false));
+    EXPECT_DOUBLE_EQ(app.defaults()["sim_cam_azimuth"].toDouble(), -45.0);
+    for (const char* k : {"sim_view_3d", "sim_ortho", "sim_show_material", "sim_material_thickness", "sim_rapid_speed",
+                          "sim_acceleration", "sim_toolchange_time", "sim_cam_azimuth", "sim_cam_elevation", "sim_cam_zoom"})
+        ASSERT_EQ(Preferences::fields().count(k), 1u) << k;
+    CNCJobObject* job = firstJob(app);
+    FakeClock clk;
+    double flatTotal = 0.0;
+    {
+        SimulatorTab tab(&app, job, clk.fn());
+        EXPECT_FALSE(tab.is3D());
+        flatTotal = tab.player()->total();
+    }
+    // Con aceleración el total crece; la vista y la cámara salen de las Preferencias.
+    pr->set("sim_acceleration", flatcam::JsonValue::real(200.0));
+    pr->set("sim_view_3d", flatcam::JsonValue::boolean(true));
+    pr->set("sim_ortho", flatcam::JsonValue::boolean(true));
+    pr->set("sim_cam_azimuth", flatcam::JsonValue::real(10.0));
+    pr->set("sim_cam_elevation", flatcam::JsonValue::real(60.0));
+    pr->set("sim_cam_zoom", flatcam::JsonValue::real(0.5));
+    pr->set("sim_material_thickness", flatcam::JsonValue::real(2.4));
+    pr->set("sim_show_material", flatcam::JsonValue::boolean(false));
+    SimulatorTab tab(&app, job, clk.fn());
+    EXPECT_TRUE(tab.is3D());
+    EXPECT_GT(tab.player()->total(), flatTotal);
+    const SimCameraState& c = tab.view3D()->camera().state();
+    EXPECT_DOUBLE_EQ(c.azimuth, 10.0);
+    EXPECT_DOUBLE_EQ(c.elevation, 60.0);
+    EXPECT_TRUE(c.orthographic);
+    EXPECT_NEAR(tab.view3D()->cameraZoom(), 0.5, 1e-9);
+    EXPECT_FALSE(tab.materialShown());
+    EXPECT_DOUBLE_EQ(tab.materialThickness(), 2.4);
+    // Mover la cámara la guarda (con una demora corta) en las Preferencias.
+    tab.view3D()->viewPreset(SimViewPreset::Top);
+    {
+        QEventLoop loop;
+        QTimer::singleShot(1200, &loop, &QEventLoop::quit);
+        loop.exec();
+    }
+    EXPECT_NEAR(app.defaults()["sim_cam_elevation"].toDouble(), 89.9, 1e-9);
+    EXPECT_NEAR(app.defaults()["sim_cam_zoom"].toDouble(), 0.5, 1e-9);
+    // "Restablecer cámara" de la pestaña de Preferencias.
+    pr->open();
+    ASSERT_NE(pr->tab()->sim_group_reset_camera_button, nullptr);
+    pr->tab()->sim_group_reset_camera_button->click();
+    EXPECT_DOUBLE_EQ(pr->tab()->sim_group_azimuth_entry->value(), -45.0);
+    EXPECT_DOUBLE_EQ(pr->tab()->sim_group_elevation_entry->value(), 35.0);
+    EXPECT_DOUBLE_EQ(pr->tab()->sim_group_zoom_entry->value(), 1.0);
 }

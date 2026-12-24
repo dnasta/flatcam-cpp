@@ -62,6 +62,13 @@ public:
     SimCamera3D& camera() { return camera_; }
     /** @brief Una vista rápida. @param p Vista. */
     void viewPreset(SimViewPreset p);
+    /** @brief Zoom de la cámara respecto del encuadre (1: encuadra todo el recorrido). @return Cociente de distancias. */
+    double cameraZoom() const;
+    /**
+     * @brief Pone la cámara guardada en las Preferencias: ángulos y zoom respecto del encuadre (no emite `cameraChanged`).
+     * @param azimuth Grados. @param elevation Grados. @param zoom Distancia / distancia de encuadre.
+     */
+    void applyCameraPrefs(double azimuth, double elevation, double zoom);
     /** @brief Restablece la cámara (isométrica y encuadrada). */
     void resetCamera();
     /** @brief Encuadra el recorrido sin cambiar los ángulos. */

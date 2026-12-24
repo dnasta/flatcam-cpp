@@ -127,8 +127,8 @@ TEST(GuiPreferences, ProjectCompatLabelWrapsAndIsNotClipped) {
 TEST(GuiPreferences, FormMatchesTheOriginalForEveryField) {
     TempApp t;
     Preferences* p = t.p();
-    // 485 del original más la casilla propia del port (global_project_compat).
-    ASSERT_EQ(Preferences::fields().size(), 486u);
+    // 485 del original más la casilla propia del port (global_project_compat) y las 10 del simulador (sim_*).
+    ASSERT_EQ(Preferences::fields().size(), 496u);
     // Al arrancar (show_preferences_gui con __init_color_pickers y defaults_write_form) y después defaults_read_form():
     // mismo valor y mismo tipo que el original en las 485 claves. Los controles de alfa reescriben el alfa de los colores
     // en minúsculas ("#BBF268bf"), también en las opciones. El tema es distinto (el port solo tiene el claro) y el idioma

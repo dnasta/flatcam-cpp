@@ -75,6 +75,7 @@ struct SimSettings {
     double rapidSpeed{0.0};      ///< Velocidad de los rápidos en mm/min; 0: la del encabezado del G-code.
     double fallbackRapid{1500.0};///< Si no hay otra: 1500 mm/min, como el `GRBL_laser` de FlatCAM.
     double defaultFeed{0.0};     ///< Avance de un `G1` antes del primer `F` (0: se usa la velocidad de rápidos).
+    double acceleration{0.0};    ///< Aceleración de la máquina en mm/s2 (0: sin aceleración; el tiempo es L / F).
     double toolChangeTime{0.0};  ///< Segundos que dura un `M6` (de fábrica 0: el original no lo cuenta).
     double arcTolerance{0.005};  ///< Error máximo, en mm, al partir un arco en tramos rectos.
     int maxSegments{20000000};   ///< Tope de tramos: el resto del G-code se saltea con un aviso.
@@ -195,6 +196,7 @@ public:
     const std::vector<std::string>& warnings() const { return warnings_; }
 
 private:
+    void applyAcceleration(double accel);
     std::vector<SimSegment> segments_;
     std::vector<int> firstSegmentOfLine_;  ///< `firstSegmentOfLine_[n]`: primer tramo de la línea n o posterior.
     std::vector<std::string> warnings_;

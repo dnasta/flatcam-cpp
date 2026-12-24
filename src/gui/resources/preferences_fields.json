@@ -1942,5 +1942,45 @@
  "util_autocomplete_keywords": {
   "member": "kw_group_kw_list_text",
   "py": "FCTextArea"
+ },
+ "sim_view_3d": {
+  "member": "sim_group_view3d_cb",
+  "py": "FCCheckBox"
+ },
+ "sim_ortho": {
+  "member": "sim_group_ortho_cb",
+  "py": "FCCheckBox"
+ },
+ "sim_show_material": {
+  "member": "sim_group_material_cb",
+  "py": "FCCheckBox"
+ },
+ "sim_material_thickness": {
+  "member": "sim_group_thickness_entry",
+  "py": "FCDoubleSpinner"
+ },
+ "sim_rapid_speed": {
+  "member": "sim_group_rapid_entry",
+  "py": "FCDoubleSpinner"
+ },
+ "sim_acceleration": {
+  "member": "sim_group_accel_entry",
+  "py": "FCDoubleSpinner"
+ },
+ "sim_toolchange_time": {
+  "member": "sim_group_toolchange_entry",
+  "py": "FCDoubleSpinner"
+ },
+ "sim_cam_azimuth": {
+  "member": "sim_group_azimuth_entry",
+  "py": "FCDoubleSpinner"
+ },
+ "sim_cam_elevation": {
+  "member": "sim_group_elevation_entry",
+  "py": "FCDoubleSpinner"
+ },
+ "sim_cam_zoom": {
+  "member": "sim_group_zoom_entry",
+  "py": "FCDoubleSpinner"
  }
 }

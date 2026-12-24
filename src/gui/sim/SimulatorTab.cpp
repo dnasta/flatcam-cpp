@@ -94,11 +94,42 @@ QString clockText(double s) {
 SimulatorTab::SimulatorTab(App* app, CNCJobObject* job, SimPlayer::Clock clock)
     : QWidget(nullptr), app_(app), job_(job), player_(std::move(clock)) {
     build();
+    camTimer_ = new QTimer(this);
+    camTimer_->setSingleShot(true);
+    camTimer_->setInterval(700);
+    connect(camTimer_, &QTimer::timeout, this, [this] { saveViewPrefs(); });
+    connect(view3d_, &SimView3D::cameraChanged, this, [this] { scheduleCameraSave(); });
     refreshJobs();
     loadJob();
+    // La vista con que se abre sale de las Preferencias (sim_view_3d); el reproductor no se toca.
+    restoring_ = true;
+    setView3D(defBool("sim_view_3d"));
+    restoring_ = false;
 }
 
 SimulatorTab::~SimulatorTab() = default;
+
+void SimulatorTab::scheduleCameraSave() {
+    if (!restoring_ && camTimer_) camTimer_->start();
+}
+
+// Guarda en las Preferencias (en memoria y en current_defaults.FlatConfig) lo que el usuario deja armado en el simulador:
+// vista, proyección, material y la cámara 3D (ángulos y zoom respecto del encuadre).
+void SimulatorTab::saveViewPrefs() {
+    Preferences* pr = app_ ? app_->preferences() : nullptr;
+    if (!pr || restoring_) return;
+    const SimCameraState& c = view3d_->camera().state();
+    pr->set("sim_view_3d", JsonValue::boolean(is3d_));
+    pr->set("sim_ortho", JsonValue::boolean(c.orthographic));
+    pr->set("sim_show_material", JsonValue::boolean(showMaterial_));
+    pr->set("sim_material_thickness", JsonValue::real(matSettings_.thickness));
+    if (!sim_.empty()) {
+        pr->set("sim_cam_azimuth", JsonValue::real(c.azimuth));
+        pr->set("sim_cam_elevation", JsonValue::real(c.elevation));
+        pr->set("sim_cam_zoom", JsonValue::real(view3d_->cameraZoom()));
+    }
+    pr->saveDefaults(true);
+}
 
 double SimulatorTab::toDisplay(double mm) const { return appUnitsKind() == Units::Inches ? mm / 25.4 : mm; }
 QString SimulatorTab::unitsText() const { return appUnitsKind() == Units::Inches ? "in" : "mm"; }
@@ -153,19 +184,25 @@ void SimulatorTab::build() {
     bReset->setToolTip(tr_("Reset camera"));
     presetLay->addWidget(bReset);
     auto* ortho = new QCheckBox(tr_("Ortho"));
+    orthoBox_ = ortho;
+    ortho->setChecked(defBool("sim_ortho"));
     ortho->setFocusPolicy(Qt::NoFocus);
     ortho->setToolTip(tr_("Orthographic projection"));
     presetLay->addWidget(ortho);
     auto* matBox = new QCheckBox(tr_("Material"));
     matBox->setFocusPolicy(Qt::NoFocus);
-    matBox->setChecked(true);
+    matBox_ = matBox;
+    showMaterial_ = defBool("sim_show_material");
+    matBox->setChecked(showMaterial_);
     matBox->setToolTip(tr_("Show the material being cut"));
     presetLay->addWidget(matBox);
     auto* thick = new QDoubleSpinBox();
     thick->setRange(0.01, 100.0);
     thick->setDecimals(2);
     thick->setSingleStep(0.1);
-    thick->setValue(1.6);
+    thickSpin_ = thick;
+    matSettings_.thickness = std::max(0.01, defNum("sim_material_thickness", 1.6));
+    thick->setValue(matSettings_.thickness);
     thick->setSuffix(" mm");
     thick->setToolTip(tr_("Thickness of the board"));
     thick->setFocusPolicy(Qt::ClickFocus);
@@ -189,8 +226,9 @@ void SimulatorTab::build() {
     connect(btn3d_, &QPushButton::clicked, this, [this] { setView3D(true); });
     connect(bReset, &QPushButton::clicked, this, [this] { view3d_->resetCamera(); });
     connect(ortho, &QCheckBox::toggled, this, [this](bool on) { view3d_->setOrthographic(on); });
-    connect(matBox, &QCheckBox::toggled, this, [this](bool on) { setMaterialShown(on); });
-    connect(thick, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this](double v) { setMaterialThickness(v); });
+    view3d_->camera().setOrthographic(ortho->isChecked());
+    connect(matBox, &QCheckBox::toggled, this, [this](bool on) { setMaterialShown(on); scheduleCameraSave(); });
+    connect(thick, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this](double v) { setMaterialThickness(v); scheduleCameraSave(); });
     split->addWidget(left);
 
     auto* right = new QWidget();
@@ -317,6 +355,9 @@ void SimulatorTab::loadJob() {
     SimSettings st;
     const double rapid = defNum("geometry_feedrate_rapid", 0.0);
     if (rapid > 0.0) st.fallbackRapid = appUnitsKind() == Units::Inches ? rapid * 25.4 : rapid;
+    st.rapidSpeed = std::max(0.0, defNum("sim_rapid_speed", 0.0)) * (appUnitsKind() == Units::Inches ? 25.4 : 1.0);
+    st.acceleration = std::max(0.0, defNum("sim_acceleration", 0.0));
+    st.toolChangeTime = std::max(0.0, defNum("sim_toolchange_time", 0.0));
     sim_.load(text.toStdString(), st);
     text_->loadText(text, true);
     warnings_.clear();
@@ -329,6 +370,7 @@ void SimulatorTab::loadJob() {
     }
     QString info = tr_("Estimated time") + " — " + tr_("Rapid speed") + ": " +
                    QString::number(toDisplay(sim_.rapidSpeed()), 'f', 1) + " " + unitsText() + "/min (" + src + ")";
+    if (st.acceleration > 0.0) info += " — " + tr_("Acceleration") + ": " + QString::number(st.acceleration, 'f', 0) + " mm/s2";
     if (!warnings_.isEmpty()) info += " — " + tr_("Warnings") + ": " + QString::number(warnings_.size());
     infoLabel_->setText(info);
     infoLabel_->setToolTip(warnings_.join("\n"));
@@ -340,6 +382,13 @@ void SimulatorTab::loadJob() {
     view_->fit();
     zGauge_->setRange(sim_.boundsMin().z, sim_.boundsMax().z);
     view3d_->setSimulation(&sim_, [this](int tool) { return toolShape(tool); });
+    {  // La cámara guardada en las Preferencias (ángulos y zoom respecto del encuadre).
+        const bool was = restoring_;
+        restoring_ = true;
+        view3d_->applyCameraPrefs(defNum("sim_cam_azimuth", -45.0), defNum("sim_cam_elevation", 35.0),
+                                  defNum("sim_cam_zoom", 1.0));
+        restoring_ = was;
+    }
     player_.setSimulation(&sim_);
     setupMaterial();
     onTime(0.0);
@@ -425,6 +474,7 @@ void SimulatorTab::setView3D(bool on) {
     }
     stack_->setCurrentWidget(on ? static_cast<QWidget*>(view3d_) : static_cast<QWidget*>(canvas_));
     view3dBar_->setVisible(on);
+    scheduleCameraSave();
     // La vista que estaba escondida se pone al día con el instante actual; el reproductor no se toca.
     if (on) {
         if (showMaterial_ && material_.ready()) {

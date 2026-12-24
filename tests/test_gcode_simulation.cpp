@@ -277,3 +277,47 @@ TEST(GcodeSimulation, TheBigBCuFileIsFastToBuildAndQuery) {
     // La suma de los tiempos de los tramos es el total.
     EXPECT_NEAR(g.cuttingTime() + g.travelTime(), g.totalTime(), g.totalTime() * 1e-9);
 }
+
+// --- Aceleración (S5) -------------------------------------------------------------------------------------------------
+
+TEST(GcodeSimulationAccel, StraightMoveIsTrapezoidal) {
+    // 100 mm a F6000 (100 mm/s) con 500 mm/s2: acelera 10 mm en 0,2 s, frena igual y cruza 80 mm en 0,8 s: 1,2 s.
+    SimSettings s;
+    s.acceleration = 500.0;
+    const auto g = sim("G21\nG90\nG01 X100 F6000\n", s);
+    EXPECT_NEAR(g.totalTime(), 1.2, 1e-9);
+    // Sin aceleración es el cociente simple (1 s).
+    EXPECT_NEAR(sim("G21\nG90\nG01 X100 F6000\n").totalTime(), 1.0, 1e-9);
+}
+
+TEST(GcodeSimulationAccel, ShortMoveNeverReachesTheFeed) {
+    // 1 mm con a = 100 mm/s2 y F6000: perfil triangular, t = 2 sqrt(L / a) = 0,2 s (el pico, 10 mm/s, es menor que 100).
+    SimSettings s;
+    s.acceleration = 100.0;
+    EXPECT_NEAR(sim("G21\nG90\nG01 X1 F6000\n", s).totalTime(), 0.2, 1e-9);
+}
+
+TEST(GcodeSimulationAccel, CollinearSegmentsDoNotStopButCornersDo) {
+    SimSettings s;
+    s.acceleration = 500.0;
+    // Dos tramos alineados de 50 mm: como uno de 100 mm.
+    EXPECT_NEAR(sim("G21\nG90\nG01 X50 F6000\nG01 X100\n", s).totalTime(), 1.2, 1e-9);
+    // Una esquina de 90 grados: frena del todo (la cadena termina quieta) y es más lenta que alineada.
+    const double corner = sim("G21\nG90\nG01 X50 F6000\nG01 Y50\n", s).totalTime();
+    EXPECT_GT(corner, 1.2);
+    // Los tiempos de los tramos siguen siendo contiguos y `timeOfLine` coherente.
+    const auto g = sim("G21\nG90\nG01 X50 F6000\nG01 Y50\n", s);
+    for (std::size_t i = 1; i < g.segments().size(); ++i) EXPECT_DOUBLE_EQ(g.segments()[i].t0, g.segments()[i - 1].t1);
+    EXPECT_NEAR(g.segments().back().t1, g.totalTime(), 1e-12);
+}
+
+TEST(GcodeSimulationAccel, RealFileOnlyGetsSlower) {
+    const std::string dir = std::string(FLATCAM_TEST_DATA_DIR) + "/";
+    const std::string text = readFile(dir + "DosCau_PPal-Edge_Cuts.nc");
+    SimSettings a;
+    a.acceleration = 200.0;
+    const double flat = sim(text).totalTime();
+    const double acc = sim(text, a).totalTime();
+    EXPECT_GT(acc, flat);
+    EXPECT_LT(acc, flat * 3.0);
+}

@@ -1,6 +1,7 @@
 #include "core/OriginalBugs.h"
 #include "gui/Preferences.h"
 
+#include <algorithm>
 #include <map>
 
 #include <stdexcept>
@@ -14,6 +15,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGridLayout>
+#include <QGroupBox>
 #include <QLabel>
 #include <QHBoxLayout>
 #include <QIcon>
@@ -452,6 +454,7 @@ std::vector<double> defDias(const std::string& key) {
 
 PreferencesTab::PreferencesTab(QWidget* parent) : PreferencesTabUIBase(parent) {
     setupUi();
+    buildSimulatorGroup();
     // La casilla del formato compacto va justo debajo de "Guardar proyecto comprimido": las filas siguientes bajan una.
     // La casilla está en una grilla anidada dentro del layout vertical del grupo: se busca la que la contiene.
     QGridLayout* lay = nullptr;
@@ -504,9 +507,114 @@ PreferencesTab::PreferencesTab(QWidget* parent) : PreferencesTabUIBase(parent) {
     lay->addWidget(holder, row + 1, 0, 1, 2);
 }
 
+void PreferencesTab::buildSimulatorGroup() {
+    if (!layout) return;
+    auto* group = new QGroupBox(nullptr);
+    group->setObjectName("sim_group");
+    group->setTitle(tr_("Simulator"));
+    { QFont f = group->font(); f.setBold(true); f.setPixelSize(16); group->setFont(f); }
+    group->setMinimumSize(QSize(250, 0));
+    auto* lay = new QVBoxLayout(group);
+    lay->setContentsMargins(9, 9, 9, 9);
+    lay->setSpacing(6);
+    auto* form = new QGridLayout();
+    form->setContentsMargins(0, 0, 0, 0);
+    form->setSpacing(6);
+    int row = 0;
+    auto plain = [&](QWidget* w) {  // los rótulos y campos con la letra normal (la del grupo es negrita grande)
+        QFont f = w->font();
+        f.setBold(false);
+        f.setPixelSize(12);
+        w->setFont(f);
+    };
+    auto addCheck = [&](FCCheckBox*& cb, const char* name, const QString& text, const QString& tip) {
+        cb = new FCCheckBox(nullptr);
+        cb->setObjectName(name);
+        auto* label = new QLabel(text);
+        label->setWordWrap(true);
+        label->setBuddy(cb);
+        label->setToolTip(tip);
+        cb->setToolTip(tip);
+        plain(label);
+        form->addWidget(label, row, 0);
+        form->addWidget(cb, row, 1);
+        ++row;
+    };
+    auto addNum = [&](FCDoubleSpinner*& sp, const char* name, const QString& text, const QString& tip, double lo, double hi,
+                      int dec, const QString& suffix) {
+        sp = new FCDoubleSpinner(nullptr);
+        sp->setObjectName(name);
+        sp->setPrecision(dec);
+        sp->setRange_(lo, hi);
+        sp->setSingleStep(dec >= 2 ? 0.1 : 1.0);
+        if (!suffix.isEmpty()) sp->setSuffix(suffix);
+        auto* label = new QLabel(text);
+        label->setWordWrap(true);
+        label->setBuddy(sp);
+        label->setToolTip(tip);
+        sp->setToolTip(tip);
+        plain(label);
+        plain(sp);
+        form->addWidget(label, row, 0);
+        form->addWidget(sp, row, 1);
+        ++row;
+    };
+    addCheck(sim_group_view3d_cb, "sim_group_view3d_cb", tr_("Open in 3D view"),
+             tr_("When checked the simulator opens in the 3D view (otherwise in the flat view)."));
+    addCheck(sim_group_ortho_cb, "sim_group_ortho_cb", tr_("Orthographic projection"),
+             tr_("Use the orthographic projection in the 3D view (otherwise perspective)."));
+    addCheck(sim_group_material_cb, "sim_group_material_cb", tr_("Show the material being cut"),
+             tr_("Shows the board in the 3D view and removes material as the tool cuts."));
+    addNum(sim_group_thickness_entry, "sim_group_thickness_entry", tr_("Board thickness"),
+           tr_("Thickness of the simulated board, in mm. A cut deeper than this goes through it."), 0.01, 100.0, 2, " mm");
+    addNum(sim_group_rapid_entry, "sim_group_rapid_entry", tr_("Rapid speed"),
+           tr_("Speed of the rapid moves in mm/min. 0 uses the one written in the G-code header (or the preference "
+               "'Rapid feedrate', or 1500)."),
+           0.0, 100000.0, 1, " mm/min");
+    addNum(sim_group_accel_entry, "sim_group_accel_entry", tr_("Acceleration"),
+           tr_("Acceleration of the machine in mm/s2. 0 ignores it (time = length / feed rate); with a value the time "
+               "includes accelerating and braking at the ends and in the corners."),
+           0.0, 100000.0, 1, " mm/s2");
+    addNum(sim_group_toolchange_entry, "sim_group_toolchange_entry", tr_("Tool change time"),
+           tr_("Seconds that a tool change (M6) takes in the simulation."), 0.0, 3600.0, 1, " s");
+    addNum(sim_group_azimuth_entry, "sim_group_azimuth_entry", tr_("Camera azimuth"),
+           tr_("Angle of the 3D camera around the Z axis, in degrees."), -360.0, 360.0, 1, QString::fromUtf8("\u00B0"));
+    addNum(sim_group_elevation_entry, "sim_group_elevation_entry", tr_("Camera elevation"),
+           tr_("Angle of the 3D camera above the board, in degrees."), -89.9, 89.9, 1, QString::fromUtf8("\u00B0"));
+    addNum(sim_group_zoom_entry, "sim_group_zoom_entry", tr_("Camera zoom"),
+           tr_("Distance of the 3D camera relative to the one that frames the whole path (1 frames it)."), 0.01, 100.0, 2,
+           QString());
+    lay->addLayout(form);
+    sim_group_reset_camera_button = new QPushButton(tr_("Reset camera"));
+    sim_group_reset_camera_button->setObjectName("sim_group_reset_camera_button");
+    plain(sim_group_reset_camera_button);
+    sim_group_reset_camera_button->setToolTip(tr_("Isometric view framing the whole path (factory camera)."));
+    lay->addWidget(sim_group_reset_camera_button);
+    lay->addStretch(1);
+    // Antes del espaciador final de las columnas.
+    layout->insertWidget(std::max(0, layout->count() - 1), group);
+    connect(sim_group_reset_camera_button, &QPushButton::clicked, this, [this] {
+        sim_group_azimuth_entry->setValue(-45.0);
+        sim_group_elevation_entry->setValue(35.0);
+        sim_group_zoom_entry->setValue(1.0);
+    });
+}
+
 std::map<std::string, QObject*> PreferencesTab::allMembersByName() const {
     auto m = membersByName();
     if (general_app_group_project_compat_cb) m["general_app_group_project_compat_cb"] = general_app_group_project_compat_cb;
+    const std::pair<const char*, QObject*> sim[] = {{"sim_group_view3d_cb", sim_group_view3d_cb},
+                                                    {"sim_group_ortho_cb", sim_group_ortho_cb},
+                                                    {"sim_group_material_cb", sim_group_material_cb},
+                                                    {"sim_group_thickness_entry", sim_group_thickness_entry},
+                                                    {"sim_group_rapid_entry", sim_group_rapid_entry},
+                                                    {"sim_group_accel_entry", sim_group_accel_entry},
+                                                    {"sim_group_toolchange_entry", sim_group_toolchange_entry},
+                                                    {"sim_group_azimuth_entry", sim_group_azimuth_entry},
+                                                    {"sim_group_elevation_entry", sim_group_elevation_entry},
+                                                    {"sim_group_zoom_entry", sim_group_zoom_entry}};
+    for (const auto& [name, w] : sim)
+        if (w) m[name] = w;
     return m;
 }
 

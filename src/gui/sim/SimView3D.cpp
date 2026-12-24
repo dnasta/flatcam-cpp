@@ -129,6 +129,20 @@ void SimView3D::viewPreset(SimViewPreset p) {
     Q_EMIT cameraChanged();
     update();
 }
+double SimView3D::cameraZoom() const {
+    const double fitD = SimCamera3D::fitDistanceFor(boundsLo(), boundsHi());
+    return fitD > 0.0 ? camera_.state().distance / fitD : 1.0;
+}
+
+void SimView3D::applyCameraPrefs(double azimuth, double elevation, double zoom) {
+    SimCameraState st = camera_.state();
+    st.azimuth = azimuth;
+    st.elevation = elevation;
+    st.distance = SimCamera3D::fitDistanceFor(boundsLo(), boundsHi()) * std::clamp(zoom, 0.01, 100.0);
+    camera_.setState(st);
+    update();
+}
+
 void SimView3D::resetCamera() {
     camera_.reset(boundsLo(), boundsHi());
     Q_EMIT cameraChanged();

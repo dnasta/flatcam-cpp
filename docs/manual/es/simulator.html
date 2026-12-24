@@ -1,0 +1,73 @@
+<!--title: Simulador de CNC-->
+<p>El <b>Simulador</b> reproduce el código G de un CNC Job <b>sin mover ninguna máquina</b>: ves cómo se recorre el trabajo,
+en qué línea del código estás y, en la vista 3D, cómo la herramienta va cortando la plaqueta. Sirve para revisar un archivo
+antes de mandarlo a la máquina.</p>
+<h2>Cómo se abre</h2>
+<ul>
+<li>Elegí un CNC Job y apretá <b>[[Simulator]]</b> en su panel de propiedades, o usá <b>[[Simulate]]</b> en el menú del
+Proyecto (clic derecho sobre el CNC Job).</li>
+<li>Se abre una pestaña llamada <b>Simulador</b>. Solo hay una: con el combo <b>Trabajo CNC</b> de arriba cambiás de CNC Job.
+Si borrás el CNC Job o empezás un proyecto nuevo, la pestaña se cierra sola.</li>
+<li>Lo que se simula es el <b>texto exacto del código G</b> que se exportaría (con el postprocesador, las unidades y los
+fragmentos del CNC Job), así que ves lo que va a hacer la máquina. También sirve para un <code>.nc</code> abierto con
+[[File]] -&gt; [[Open G-Code]].</li>
+</ul>
+<h2>El reproductor</h2>
+<ul>
+<li><b>Reproducir / pausa</b> (barra espaciadora), <b>detener</b> (vuelve al principio), <b>ir al principio</b>, <b>al final</b>
+y un paso por <b>línea</b> de código G hacia atrás y hacia adelante.</li>
+<li>La <b>barra de progreso</b> se arrastra para saltar a cualquier momento. Mientras la arrastrás el reproductor se
+detiene y sigue después.</li>
+<li><b>Velocidad</b>: de 0,25x a 100x o el número que escribas (hasta 10000x). Se puede cambiar mientras corre.</li>
+<li>El tiempo es una <b>estimación</b>: se calcula con los avances <code>F</code>, la velocidad de los rápidos y las esperas
+(<code>G4</code>); la pantalla lo dice (&laquo;Tiempo estimado&raquo;) y muestra de dónde salió la velocidad de los rápidos:
+los ajustes, el encabezado del código G o 1500 mm/min.</li>
+</ul>
+<h2>El código G y los datos en vivo</h2>
+<p>A la derecha se ve el texto del código G con la <b>línea en curso resaltada</b>; un clic en una línea lleva el reproductor a
+ese instante. Arriba, los datos de ese momento: X, Y, Z, avance, herramienta, husillo o láser, qué está haciendo (rápido,
+avance, arco, espera, cambio de herramienta) y el porcentaje hecho. El indicador vertical de <b>Z</b> muestra la altura de la
+herramienta entre la Z más baja y la más alta del trabajo.</p>
+<h2>Las dos vistas</h2>
+<p>Con <b>[[Flat view]]</b> y <b>[[3D view]]</b> (arriba a la izquierda) elegís cómo verlo; podés cambiar mientras corre sin perder
+la posición ni la velocidad.</p>
+<ul>
+<li><b>Vista plana (XY).</b> Es el mismo lienzo de siempre, con zoom y desplazamiento. Lo ya hecho se ve más marcado (cortes en un
+color, viajes en otro) y lo que falta, atenuado; la herramienta es un círculo del diámetro de la que está en uso.</li>
+<li><b>Vista 3D.</b> Una cámara orbital: <b>botón izquierdo</b> gira, <b>botón derecho</b> (o Shift) desplaza, la <b>rueda</b>
+acerca y aleja, y el <b>doble clic</b> encuadra todo. Los botones <b>[[Top view]]</b>, <b>[[Front view]]</b>, <b>[[Side view]]</b> e
+<b>[[Isometric view]]</b> son vistas rápidas, <b>[[Reset view]]</b> vuelve a la isométrica encuadrada y <b>[[Ortho]]</b> cambia
+entre perspectiva y proyección ortográfica.</li>
+</ul>
+<h3>La herramienta</h3>
+<p>Se dibuja según la herramienta del CNC Job y cambia cuando el código G cambia de herramienta: <b>fresa en V</b> (un cono con
+su diámetro de punta y su ángulo), <b>fresa de punta plana</b> (un cilindro del diámetro de la herramienta), <b>broca</b> (con
+la punta de 118 grados) y <b>láser</b> (un cilindro delgado con un haz rojo cuando está encendido).</p>
+<h2>El material que se corta</h2>
+<p>En la vista 3D, con la casilla <b>[[Material]]</b> tildada, se ve la plaqueta como una superficie color cobre que la herramienta
+va <b>cortando</b> mientras avanza la simulación: la fresa en V deja su ranura con las paredes inclinadas, la fresa plana una
+ranura del ancho de la herramienta, la broca un agujero y el láser solo quema una capa fina (el ancho del haz). Donde el corte
+llega al fondo de la plaqueta (por ejemplo el contorno o los taladros), el material desaparece de lado a lado. Al retroceder el
+reproductor, el material vuelve a como estaba.</p>
+<ul>
+<li>El campo de al lado fija el <b>espesor de la plaqueta</b> (1,6 mm de fábrica). Un corte más profundo lo atraviesa; uno más
+superficial deja material debajo.</li>
+<li>Es un mapa de alturas 2,5D (una grilla de celdas, de 0,05 mm como mínimo): no representa socavados.</li>
+<li>El material se calcula solo con la vista 3D a la vista y la casilla tildada; si destildás [[Material]] se dibuja solo la
+trayectoria.</li>
+</ul>
+<h2>Ajustes en Preferencias</h2>
+<p>En <b>[[Edit]] -&gt; [[Preferences]] -&gt; General</b> hay una columna <b>Simulador</b> con estos campos:</p>
+<ul>
+<li><b>Abrir en la vista 3D</b> y <b>Proyección ortográfica</b>: cómo se abre el simulador.</li>
+<li><b>Mostrar el material que se corta</b> y <b>Espesor de la plaqueta</b>.</li>
+<li><b>Velocidad de rápidos</b> (mm/min): con 0 se usa la del encabezado del código G.</li>
+<li><b>Aceleración</b> (mm/s2): con 0 el tiempo es largo / avance; con un valor el tiempo suma acelerar y frenar en los
+extremos y en las esquinas (una estimación: dentro de un tramo la herramienta se mueve a ritmo parejo).</li>
+<li><b>Tiempo de cambio de herramienta</b> (segundos por cada <code>M6</code>).</li>
+<li><b>Acimut</b>, <b>elevación</b> y <b>zoom de la cámara</b> 3D, y el botón <b>Restablecer cámara</b>.</li>
+</ul>
+<p>La vista, la proyección, el material, el espesor y la cámara se <b>guardan solos</b> cuando los cambiás en el simulador, y la
+próxima vez que lo abras quedan como los dejaste.</p>
+<p class="warn"><b>Ojo.</b> El simulador es una ayuda para revisar el código: el tiempo es una estimación y no reemplaza probar el
+trabajo en el aire antes de cortar de verdad.</p>

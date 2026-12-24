@@ -1,0 +1,70 @@
+<!--title: CNC Simulator-->
+<p>The <b>Simulator</b> plays the G-code of a CNC Job <b>without moving any machine</b>: you see how the job is travelled, which
+line of the code you are at and, in the 3D view, how the tool cuts the board. Use it to check a file before sending it to the
+machine.</p>
+<h2>How to open it</h2>
+<ul>
+<li>Select a CNC Job and press <b>[[Simulator]]</b> in its properties panel, or use <b>[[Simulate]]</b> in the Project menu (right
+click on the CNC Job).</li>
+<li>A tab called <b>Simulator</b> opens. There is only one: use the <b>CNC Job</b> combo at the top to switch job. If you delete
+the CNC Job or start a new project, the tab closes by itself.</li>
+<li>What is simulated is the <b>exact G-code text</b> that would be exported (with the post-processor, units and snippets of the CNC
+Job), so you see what the machine will do. It also works with a <code>.nc</code> opened with [[File]] -&gt; [[Open G-Code]].</li>
+</ul>
+<h2>The player</h2>
+<ul>
+<li><b>Play / pause</b> (space bar), <b>stop</b> (back to the start), <b>go to start</b>, <b>to end</b> and a step by G-code <b>line</b>
+backwards and forwards.</li>
+<li>Drag the <b>progress bar</b> to jump to any moment. The player pauses while you drag and resumes afterwards.</li>
+<li><b>Speed</b>: from 0.25x to 100x or any number you type (up to 10000x). It can be changed while running.</li>
+<li>The time is an <b>estimate</b>: it comes from the <code>F</code> feed rates, the rapid speed and the dwells (<code>G4</code>); the
+screen says so ("Estimated time") and shows where the rapid speed came from: the settings, the G-code header or 1500 mm/min.</li>
+</ul>
+<h2>The G-code and the live data</h2>
+<p>On the right you see the G-code text with the <b>current line highlighted</b>; clicking a line takes the player to that moment.
+Above it, the data at that instant: X, Y, Z, feed rate, tool, spindle or laser, what it is doing (rapid, feed, arc, dwell, tool
+change) and the percentage done. The vertical <b>Z</b> gauge shows the height of the tool between the lowest and the highest Z of
+the job.</p>
+<h2>The two views</h2>
+<p>Use <b>[[Flat view]]</b> and <b>[[3D view]]</b> (top left) to choose how to see it; you can switch while it runs without losing the
+position or the speed.</p>
+<ul>
+<li><b>Flat view (XY).</b> The usual canvas, with zoom and pan. What is done is drawn stronger (cuts in one color, travels in another)
+and what is left, dimmed; the tool is a circle with the diameter of the one in use.</li>
+<li><b>3D view.</b> An orbital camera: the <b>left button</b> rotates, the <b>right button</b> (or Shift) pans, the <b>wheel</b> zooms
+and a <b>double click</b> frames everything. <b>[[Top view]]</b>, <b>[[Front view]]</b>, <b>[[Side view]]</b> and
+<b>[[Isometric view]]</b> are quick views, <b>[[Reset view]]</b> goes back to the framed isometric view and <b>[[Ortho]]</b> switches
+between perspective and orthographic projection.</li>
+</ul>
+<h3>The tool</h3>
+<p>It is drawn according to the tool of the CNC Job and changes when the G-code changes tool: a <b>V-bit</b> (a cone with its tip
+diameter and angle), a <b>flat end mill</b> (a cylinder with the tool diameter), a <b>drill</b> (with the 118 degree point) and a
+<b>laser</b> (a thin cylinder with a red beam while it is on).</p>
+<h2>The material being cut</h2>
+<p>In the 3D view, with the <b>[[Material]]</b> box checked, the board is shown as a copper-colored surface that the tool <b>cuts</b> as the
+simulation advances: the V-bit leaves its groove with sloped walls, the flat end mill a groove as wide as the tool, the drill a
+hole and the laser only burns a thin layer (the beam width). Where the cut reaches the bottom of the board (the outline or the
+drills, for instance) the material disappears from side to side. When the player goes backwards the material returns to how it
+was.</p>
+<ul>
+<li>The field next to it sets the <b>board thickness</b> (1.6 mm by default). A deeper cut goes through; a shallower one leaves
+material underneath.</li>
+<li>It is a 2.5D height map (a grid of cells, 0.05 mm at the finest): it does not represent undercuts.</li>
+<li>The material is computed only with the 3D view visible and the box checked; if you uncheck [[Material]] only the path is
+drawn.</li>
+</ul>
+<h2>Settings in Preferences</h2>
+<p>In <b>[[Edit]] -&gt; [[Preferences]] -&gt; General</b> there is a <b>Simulator</b> column with these fields:</p>
+<ul>
+<li><b>Open in 3D view</b> and <b>Orthographic projection</b>: how the simulator opens.</li>
+<li><b>Show the material being cut</b> and <b>Board thickness</b>.</li>
+<li><b>Rapid speed</b> (mm/min): with 0 the one in the G-code header is used.</li>
+<li><b>Acceleration</b> (mm/s2): with 0 the time is length / feed rate; with a value the time adds accelerating and braking at the
+ends and in the corners (an estimate: inside a segment the tool moves at an even pace).</li>
+<li><b>Tool change time</b> (seconds per <code>M6</code>).</li>
+<li>The 3D camera <b>azimuth</b>, <b>elevation</b> and <b>zoom</b>, and the <b>Reset camera</b> button.</li>
+</ul>
+<p>The view, projection, material, thickness and camera are <b>saved automatically</b> when you change them in the simulator, and
+next time you open it they are as you left them.</p>
+<p class="warn"><b>Note.</b> The simulator helps you check the code: the time is an estimate and it does not replace testing the job
+in the air before really cutting.</p>

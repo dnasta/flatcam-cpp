@@ -1003,5 +1003,185 @@
   "ro": "Grosimea plăcii",
   "ru": "Толщина платы",
   "tr": "Kart kalınlığı"
+ },
+ "Open in 3D view": {
+  "es": "Abrir en la vista 3D",
+  "de": "In der 3D-Ansicht öffnen",
+  "fr": "Ouvrir dans la vue 3D",
+  "it": "Apri nella vista 3D",
+  "pt_BR": "Abrir na vista 3D",
+  "ro": "Deschide în vederea 3D",
+  "ru": "Открывать в 3D-виде",
+  "tr": "3B görünümde aç"
+ },
+ "When checked the simulator opens in the 3D view (otherwise in the flat view).": {
+  "es": "Si está tildado, el simulador se abre en la vista 3D (si no, en la plana).",
+  "de": "Wenn aktiviert, öffnet sich der Simulator in der 3D-Ansicht (sonst in der flachen).",
+  "fr": "Si cochée, le simulateur s'ouvre dans la vue 3D (sinon dans la vue plane).",
+  "it": "Se selezionato, il simulatore si apre nella vista 3D (altrimenti in quella piana).",
+  "pt_BR": "Se marcado, o simulador abre na vista 3D (senão, na plana).",
+  "ro": "Dacă este bifat, simulatorul se deschide în vederea 3D (altfel, în cea plană).",
+  "ru": "Если отмечено, симулятор открывается в 3D-виде (иначе в плоском).",
+  "tr": "İşaretliyse simülatör 3B görünümde açılır (aksi halde düz görünümde)."
+ },
+ "Use the orthographic projection in the 3D view (otherwise perspective).": {
+  "es": "Usa la proyección ortográfica en la vista 3D (si no, perspectiva).",
+  "de": "Orthografische Projektion in der 3D-Ansicht verwenden (sonst perspektivisch).",
+  "fr": "Utilise la projection orthographique dans la vue 3D (sinon la perspective).",
+  "it": "Usa la proiezione ortografica nella vista 3D (altrimenti prospettica).",
+  "pt_BR": "Usa a projeção ortográfica na vista 3D (senão, perspectiva).",
+  "ro": "Folosește proiecția ortografică în vederea 3D (altfel, perspectivă).",
+  "ru": "Использовать ортографическую проекцию в 3D-виде (иначе перспективу).",
+  "tr": "3B görünümde ortografik izdüşümü kullanır (aksi halde perspektif)."
+ },
+ "Shows the board in the 3D view and removes material as the tool cuts.": {
+  "es": "Muestra la plaqueta en la vista 3D y le saca material a medida que la herramienta corta.",
+  "de": "Zeigt die Platine in der 3D-Ansicht und trägt Material ab, während das Werkzeug schneidet.",
+  "fr": "Affiche la carte dans la vue 3D et enlève de la matière à mesure que l'outil coupe.",
+  "it": "Mostra la scheda nella vista 3D e rimuove materiale man mano che l'utensile taglia.",
+  "pt_BR": "Mostra a placa na vista 3D e remove material conforme a ferramenta corta.",
+  "ro": "Afișează placa în vederea 3D și îndepărtează material pe măsură ce scula taie.",
+  "ru": "Показывает плату в 3D-виде и убирает материал по мере резания инструментом.",
+  "tr": "Kartı 3B görünümde gösterir ve takım kestikçe malzemeyi kaldırır."
+ },
+ "Board thickness": {
+  "es": "Espesor de la plaqueta",
+  "de": "Plattendicke",
+  "fr": "Épaisseur de la carte",
+  "it": "Spessore della scheda",
+  "pt_BR": "Espessura da placa",
+  "ro": "Grosimea plăcii",
+  "ru": "Толщина платы",
+  "tr": "Kart kalınlığı"
+ },
+ "Thickness of the simulated board, in mm. A cut deeper than this goes through it.": {
+  "es": "Espesor de la plaqueta simulada, en mm. Un corte más profundo la atraviesa.",
+  "de": "Dicke der simulierten Platine in mm. Ein tieferer Schnitt geht durch sie hindurch.",
+  "fr": "Épaisseur de la carte simulée, en mm. Une coupe plus profonde la traverse.",
+  "it": "Spessore della scheda simulata, in mm. Un taglio più profondo la attraversa.",
+  "pt_BR": "Espessura da placa simulada, em mm. Um corte mais fundo a atravessa.",
+  "ro": "Grosimea plăcii simulate, în mm. O tăietură mai adâncă o străpunge.",
+  "ru": "Толщина моделируемой платы в мм. Более глубокий рез проходит насквозь.",
+  "tr": "Simüle edilen kartın kalınlığı (mm). Daha derin bir kesim kartı deler geçer."
+ },
+ "Speed of the rapid moves in mm/min. 0 uses the one written in the G-code header (or the preference 'Rapid feedrate', or 1500).": {
+  "es": "Velocidad de los movimientos rápidos en mm/min. 0 usa la escrita en el encabezado del G-code (o la preferencia 'Avance de rápidos', o 1500).",
+  "de": "Geschwindigkeit der Eilgänge in mm/min. 0 verwendet die im G-Code-Kopf angegebene (oder die Einstellung 'Eilgangvorschub', oder 1500).",
+  "fr": "Vitesse des déplacements rapides en mm/min. 0 utilise celle de l'en-tête du G-code (ou la préférence « Avance rapide », ou 1500).",
+  "it": "Velocità dei movimenti rapidi in mm/min. 0 usa quella scritta nell'intestazione del G-code (o la preferenza «Avanzamento rapido», o 1500).",
+  "pt_BR": "Velocidade dos movimentos rápidos em mm/min. 0 usa a escrita no cabeçalho do G-code (ou a preferência 'Avanço rápido', ou 1500).",
+  "ro": "Viteza mișcărilor rapide în mm/min. 0 folosește viteza din antetul G-code (sau preferința „Avans rapid”, sau 1500).",
+  "ru": "Скорость холостых перемещений в мм/мин. 0 берёт скорость из заголовка G-кода (или настройку «Подача холостых», или 1500).",
+  "tr": "Hızlı hareketlerin hızı (mm/dk). 0, G-kodu başlığındaki değeri (veya 'Hızlı ilerleme' tercihini ya da 1500'ü) kullanır."
+ },
+ "Acceleration": {
+  "es": "Aceleración",
+  "de": "Beschleunigung",
+  "fr": "Accélération",
+  "it": "Accelerazione",
+  "pt_BR": "Aceleração",
+  "ro": "Accelerație",
+  "ru": "Ускорение",
+  "tr": "İvmelenme"
+ },
+ "Acceleration of the machine in mm/s2. 0 ignores it (time = length / feed rate); with a value the time includes accelerating and braking at the ends and in the corners.": {
+  "es": "Aceleración de la máquina en mm/s2. 0 la ignora (tiempo = largo / avance); con un valor, el tiempo incluye acelerar y frenar en los extremos y en las esquinas.",
+  "de": "Beschleunigung der Maschine in mm/s2. 0 ignoriert sie (Zeit = Länge / Vorschub); mit einem Wert enthält die Zeit Beschleunigen und Bremsen an den Enden und in den Ecken.",
+  "fr": "Accélération de la machine en mm/s2. 0 l'ignore (temps = longueur / avance) ; avec une valeur, le temps inclut l'accélération et le freinage aux extrémités et dans les angles.",
+  "it": "Accelerazione della macchina in mm/s2. 0 la ignora (tempo = lunghezza / avanzamento); con un valore il tempo include accelerazione e frenata alle estremità e negli angoli.",
+  "pt_BR": "Aceleração da máquina em mm/s2. 0 a ignora (tempo = comprimento / avanço); com um valor, o tempo inclui acelerar e frear nas pontas e nos cantos.",
+  "ro": "Accelerația mașinii în mm/s2. 0 o ignoră (timp = lungime / avans); cu o valoare, timpul include accelerarea și frânarea la capete și în colțuri.",
+  "ru": "Ускорение станка в мм/с2. 0 — не учитывать (время = длина / подача); при значении время включает разгон и торможение на концах и в углах.",
+  "tr": "Makinenin ivmesi (mm/s2). 0 yok sayar (süre = uzunluk / ilerleme); bir değerle süre, uçlarda ve köşelerde hızlanma ve frenlemeyi içerir."
+ },
+ "Tool change time": {
+  "es": "Tiempo de cambio de herramienta",
+  "de": "Werkzeugwechselzeit",
+  "fr": "Durée du changement d'outil",
+  "it": "Tempo di cambio utensile",
+  "pt_BR": "Tempo de troca de ferramenta",
+  "ro": "Timp de schimbare a sculei",
+  "ru": "Время смены инструмента",
+  "tr": "Takım değiştirme süresi"
+ },
+ "Seconds that a tool change (M6) takes in the simulation.": {
+  "es": "Segundos que dura un cambio de herramienta (M6) en la simulación.",
+  "de": "Sekunden, die ein Werkzeugwechsel (M6) in der Simulation dauert.",
+  "fr": "Secondes que dure un changement d'outil (M6) dans la simulation.",
+  "it": "Secondi che dura un cambio utensile (M6) nella simulazione.",
+  "pt_BR": "Segundos que dura uma troca de ferramenta (M6) na simulação.",
+  "ro": "Secunde cât durează o schimbare de sculă (M6) în simulare.",
+  "ru": "Секунды, которые занимает смена инструмента (M6) в симуляции.",
+  "tr": "Simülasyonda bir takım değişiminin (M6) süresi, saniye cinsinden."
+ },
+ "Camera azimuth": {
+  "es": "Acimut de la cámara",
+  "de": "Kamera-Azimut",
+  "fr": "Azimut de la caméra",
+  "it": "Azimut della camera",
+  "pt_BR": "Azimute da câmera",
+  "ro": "Azimutul camerei",
+  "ru": "Азимут камеры",
+  "tr": "Kamera azimutu"
+ },
+ "Angle of the 3D camera around the Z axis, in degrees.": {
+  "es": "Ángulo de la cámara 3D alrededor del eje Z, en grados.",
+  "de": "Winkel der 3D-Kamera um die Z-Achse in Grad.",
+  "fr": "Angle de la caméra 3D autour de l'axe Z, en degrés.",
+  "it": "Angolo della camera 3D attorno all'asse Z, in gradi.",
+  "pt_BR": "Ângulo da câmera 3D em torno do eixo Z, em graus.",
+  "ro": "Unghiul camerei 3D în jurul axei Z, în grade.",
+  "ru": "Угол 3D-камеры вокруг оси Z в градусах.",
+  "tr": "3B kameranın Z ekseni etrafındaki açısı (derece)."
+ },
+ "Camera elevation": {
+  "es": "Elevación de la cámara",
+  "de": "Kamera-Elevation",
+  "fr": "Élévation de la caméra",
+  "it": "Elevazione della camera",
+  "pt_BR": "Elevação da câmera",
+  "ro": "Elevația camerei",
+  "ru": "Высота камеры",
+  "tr": "Kamera yüksekliği"
+ },
+ "Angle of the 3D camera above the board, in degrees.": {
+  "es": "Ángulo de la cámara 3D sobre la plaqueta, en grados.",
+  "de": "Winkel der 3D-Kamera über der Platine in Grad.",
+  "fr": "Angle de la caméra 3D au-dessus de la carte, en degrés.",
+  "it": "Angolo della camera 3D sopra la scheda, in gradi.",
+  "pt_BR": "Ângulo da câmera 3D sobre a placa, em graus.",
+  "ro": "Unghiul camerei 3D deasupra plăcii, în grade.",
+  "ru": "Угол 3D-камеры над платой в градусах.",
+  "tr": "3B kameranın kartın üzerindeki açısı (derece)."
+ },
+ "Camera zoom": {
+  "es": "Zoom de la cámara",
+  "de": "Kamera-Zoom",
+  "fr": "Zoom de la caméra",
+  "it": "Zoom della camera",
+  "pt_BR": "Zoom da câmera",
+  "ro": "Zoomul camerei",
+  "ru": "Масштаб камеры",
+  "tr": "Kamera yakınlaştırması"
+ },
+ "Distance of the 3D camera relative to the one that frames the whole path (1 frames it).": {
+  "es": "Distancia de la cámara 3D respecto de la que encuadra todo el recorrido (1 lo encuadra).",
+  "de": "Abstand der 3D-Kamera relativ zu dem, der den ganzen Verlauf einrahmt (1 rahmt ihn ein).",
+  "fr": "Distance de la caméra 3D par rapport à celle qui cadre tout le parcours (1 le cadre).",
+  "it": "Distanza della camera 3D rispetto a quella che inquadra tutto il percorso (1 lo inquadra).",
+  "pt_BR": "Distância da câmera 3D em relação à que enquadra todo o percurso (1 o enquadra).",
+  "ro": "Distanța camerei 3D față de cea care încadrează tot traseul (1 îl încadrează).",
+  "ru": "Расстояние 3D-камеры относительно той, что охватывает весь путь (1 — охватывает).",
+  "tr": "3B kameranın, tüm yolu çerçeveleyen mesafeye göre uzaklığı (1 çerçeveler)."
+ },
+ "Isometric view framing the whole path (factory camera).": {
+  "es": "Vista isométrica que encuadra todo el recorrido (la cámara de fábrica).",
+  "de": "Isometrische Ansicht, die den ganzen Verlauf einrahmt (Werkskamera).",
+  "fr": "Vue isométrique cadrant tout le parcours (caméra d'usine).",
+  "it": "Vista isometrica che inquadra tutto il percorso (camera di fabbrica).",
+  "pt_BR": "Vista isométrica que enquadra todo o percurso (a câmera de fábrica).",
+  "ro": "Vedere izometrică ce încadrează tot traseul (camera din fabrică).",
+  "ru": "Изометрический вид, охватывающий весь путь (камера по умолчанию).",
+  "tr": "Tüm yolu çerçeveleyen izometrik görünüm (fabrika kamerası)."
  }
 }

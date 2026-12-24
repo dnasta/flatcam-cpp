@@ -11,6 +11,7 @@
 #include <QUrl>
 
 #include "gui/App.h"
+#include "gui/sim/SimulatorTab.h"
 #include "gui/AppTextEditor.h"
 #include "gui/MainGUI.h"
 #include "gui/PanelMembers.h"
@@ -92,6 +93,7 @@ QString App::currentHelpPage() const {
     if (QWidget* cur = ui_->plot_tab_area->currentWidget()) {
         if (cur->objectName() == "database_tab") return "tool_database";
         if (cur == codeEditor_.data()) return "ed_gcode";
+        if (cur == static_cast<QWidget*>(simulatorTab())) return "simulator";
         if (cur == const_cast<App*>(this)->shortcutsTab()) return "interface";
     }
     QWidget* tab = ui_->notebook->currentWidget();

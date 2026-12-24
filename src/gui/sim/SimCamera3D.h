@@ -70,6 +70,11 @@ public:
             case SimViewPreset::Isometric: s_.azimuth = -45.0; s_.elevation = 35.0; break;
         }
     }
+    /** @brief Distancia a la que la perspectiva encuadra una caja entera. @param lo Esquina mínima. @param hi Esquina máxima. @return mm. */
+    static double fitDistanceFor(const QVector3D& lo, const QVector3D& hi) {
+        const double radius = std::max(0.5 * static_cast<double>((hi - lo).length()), 1.0);
+        return radius / std::sin(kFov * M_PI / 360.0) * 1.05;
+    }
     /** @brief Encuadra una caja entera. @param lo Esquina mínima. @param hi Esquina máxima. */
     void fit(const QVector3D& lo, const QVector3D& hi) {
         s_.target = (lo + hi) / 2.0f;
