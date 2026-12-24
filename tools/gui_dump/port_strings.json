@@ -873,5 +873,105 @@
   "ro": "Redă G-code-ul acestui job într-un simulator (timp estimat).",
   "ru": "Воспроизводит G-код этого задания в симуляторе (расчётное время).",
   "tr": "Bu işin G-kodunu bir simülatörde oynatır (tahmini süre)."
+ },
+ "Flat view": {
+  "es": "Vista plana",
+  "de": "Flachansicht",
+  "fr": "Vue plane",
+  "it": "Vista piana",
+  "pt_BR": "Vista plana",
+  "ro": "Vedere plană",
+  "ru": "Плоский вид",
+  "tr": "Düz görünüm"
+ },
+ "3D view": {
+  "es": "Vista 3D",
+  "de": "3D-Ansicht",
+  "fr": "Vue 3D",
+  "it": "Vista 3D",
+  "pt_BR": "Vista 3D",
+  "ro": "Vedere 3D",
+  "ru": "3D-вид",
+  "tr": "3B görünüm"
+ },
+ "Reset camera": {
+  "es": "Restablecer la cámara",
+  "de": "Kamera zurücksetzen",
+  "fr": "Réinitialiser la caméra",
+  "it": "Ripristina la camera",
+  "pt_BR": "Restaurar a câmera",
+  "ro": "Resetează camera",
+  "ru": "Сбросить камеру",
+  "tr": "Kamerayı sıfırla"
+ },
+ "Ortho": {
+  "es": "Ortogonal",
+  "de": "Ortho",
+  "fr": "Ortho",
+  "it": "Orto",
+  "pt_BR": "Orto",
+  "ro": "Orto",
+  "ru": "Орто",
+  "tr": "Orto"
+ },
+ "Orthographic projection": {
+  "es": "Proyección ortográfica",
+  "de": "Orthografische Projektion",
+  "fr": "Projection orthographique",
+  "it": "Proiezione ortografica",
+  "pt_BR": "Projeção ortográfica",
+  "ro": "Proiecție ortografică",
+  "ru": "Ортографическая проекция",
+  "tr": "Ortografik izdüşüm"
+ },
+ "Top view": {
+  "es": "Superior",
+  "de": "Oben",
+  "fr": "Dessus",
+  "it": "Alto",
+  "pt_BR": "Superior",
+  "ro": "Sus",
+  "ru": "Сверху",
+  "tr": "Üst"
+ },
+ "Front view": {
+  "es": "Frontal",
+  "de": "Vorne",
+  "fr": "Face",
+  "it": "Fronte",
+  "pt_BR": "Frontal",
+  "ro": "Față",
+  "ru": "Спереди",
+  "tr": "Ön"
+ },
+ "Side view": {
+  "es": "Lateral",
+  "de": "Seite",
+  "fr": "Côté",
+  "it": "Lato",
+  "pt_BR": "Lateral",
+  "ro": "Lateral",
+  "ru": "Сбоку",
+  "tr": "Yan"
+ },
+ "Isometric view": {
+  "es": "Isométrica",
+  "de": "Isometrisch",
+  "fr": "Isométrique",
+  "it": "Isometrica",
+  "pt_BR": "Isométrica",
+  "ro": "Izometrică",
+  "ru": "Изометрия",
+  "tr": "İzometrik"
+ },
+ "Reset view": {
+  "es": "Restablecer",
+  "de": "Zurücksetzen",
+  "fr": "Réinitialiser",
+  "it": "Ripristina",
+  "pt_BR": "Restaurar",
+  "ro": "Resetare",
+  "ru": "Сброс",
+  "tr": "Sıfırla"
  }
 }

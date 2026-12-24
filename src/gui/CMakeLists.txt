@@ -85,6 +85,8 @@ add_library(flatcam_gui STATIC
     editors/GCodeEditor.cpp
     sim/SimPlayer.cpp
     sim/SimFlatView.cpp
+    sim/SimToolMesh.cpp
+    sim/SimView3D.cpp
     sim/SimulatorTab.cpp
     AppSimulator.cpp
     generated/GeoEditorUIBase.cpp

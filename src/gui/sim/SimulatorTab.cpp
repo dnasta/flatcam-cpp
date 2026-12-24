@@ -9,6 +9,8 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QSplitter>
+#include <QCheckBox>
+#include <QStackedWidget>
 #include <QStyle>
 #include <QTimer>
 #include <QTextBlock>
@@ -18,6 +20,7 @@
 #include "gui/App.h"
 #include "gui/AppTextEditor.h"
 #include "gui/PlotCanvas.h"
+#include "gui/sim/SimView3D.h"
 #include "gui/Preferences.h"
 #include "gui/Translation.h"
 #include "gui/objects/CNCJobObject.h"
@@ -117,13 +120,59 @@ void SimulatorTab::build() {
     // Centro: la vista plana con el indicador de Z, y a la derecha los datos y el G-code.
     auto* split = new QSplitter(Qt::Horizontal);
     auto* left = new QWidget();
-    auto* leftLay = new QHBoxLayout(left);
-    leftLay->setContentsMargins(0, 0, 0, 0);
+    auto* leftBox = new QVBoxLayout(left);
+    leftBox->setContentsMargins(0, 0, 0, 0);
+    // Selector de vista (plana o 3D) y, en 3D, las vistas rápidas.
+    auto* viewBar = new QHBoxLayout();
+    btn2d_ = new QPushButton(tr_("Flat view"));
+    btn3d_ = new QPushButton(tr_("3D view"));
+    for (QPushButton* b : {btn2d_, btn3d_}) {
+        b->setCheckable(true);
+        b->setAutoExclusive(true);
+        b->setFocusPolicy(Qt::NoFocus);
+        viewBar->addWidget(b);
+    }
+    btn2d_->setChecked(true);
+    view3dBar_ = new QWidget();
+    auto* presetLay = new QHBoxLayout(view3dBar_);
+    presetLay->setContentsMargins(0, 0, 0, 0);
+    auto preset = [&](const QString& text, SimViewPreset p) {
+        auto* b = new QPushButton(text);
+        b->setFocusPolicy(Qt::NoFocus);
+        presetLay->addWidget(b);
+        connect(b, &QPushButton::clicked, this, [this, p] { view3d_->viewPreset(p); });
+    };
+    preset(tr_("Top view"), SimViewPreset::Top);
+    preset(tr_("Front view"), SimViewPreset::Front);
+    preset(tr_("Side view"), SimViewPreset::Side);
+    preset(tr_("Isometric view"), SimViewPreset::Isometric);
+    auto* bReset = new QPushButton(tr_("Reset view"));
+    bReset->setFocusPolicy(Qt::NoFocus);
+    bReset->setToolTip(tr_("Reset camera"));
+    presetLay->addWidget(bReset);
+    auto* ortho = new QCheckBox(tr_("Ortho"));
+    ortho->setFocusPolicy(Qt::NoFocus);
+    ortho->setToolTip(tr_("Orthographic projection"));
+    presetLay->addWidget(ortho);
+    viewBar->addWidget(view3dBar_);
+    viewBar->addStretch(1);
+    view3dBar_->hide();
+    leftBox->addLayout(viewBar);
+    auto* viewRow = new QHBoxLayout();
+    stack_ = new QStackedWidget();
     canvas_ = new PlotCanvas();
     canvas_->setMinimumSize(320, 240);
-    leftLay->addWidget(canvas_, 1);
+    view3d_ = new SimView3D();
+    stack_->addWidget(canvas_);
+    stack_->addWidget(view3d_);
+    viewRow->addWidget(stack_, 1);
     zGauge_ = new SimZGauge();
-    leftLay->addWidget(zGauge_);
+    viewRow->addWidget(zGauge_);
+    leftBox->addLayout(viewRow, 1);
+    connect(btn2d_, &QPushButton::clicked, this, [this] { setView3D(false); });
+    connect(btn3d_, &QPushButton::clicked, this, [this] { setView3D(true); });
+    connect(bReset, &QPushButton::clicked, this, [this] { view3d_->resetCamera(); });
+    connect(ortho, &QCheckBox::toggled, this, [this](bool on) { view3d_->setOrthographic(on); });
     split->addWidget(left);
 
     auto* right = new QWidget();
@@ -229,6 +278,7 @@ void SimulatorTab::setJob(CNCJobObject* job) {
 void SimulatorTab::loadJob() {
     player_.setSimulation(nullptr);
     view_.reset();
+    view3d_->setSimulation(nullptr, {});
     sim_ = GcodeSimulation();
     lastLine_ = -1;
     text_->loadText(QString(), true);
@@ -269,6 +319,7 @@ void SimulatorTab::loadJob() {
     view_->setSimulation(&sim_, dia);
     view_->fit();
     zGauge_->setRange(sim_.boundsMin().z, sim_.boundsMax().z);
+    view3d_->setSimulation(&sim_, [this](int tool) { return toolShape(tool); });
     player_.setSimulation(&sim_);
     onTime(0.0);
 }
@@ -285,7 +336,10 @@ void SimulatorTab::onTime(double t) {
         return;
     }
     const SimState st = sim_.stateAt(t);
-    if (view_) {
+    time_ = t;
+    if (is3d_) {
+        view3d_->setTime(t);
+    } else if (view_) {
         // La herramienta se dibuja con el diámetro de la que está en uso.
         if (job_)
             for (const CncToolRow& r : job_->tools())
@@ -316,6 +370,31 @@ void SimulatorTab::onTime(double t) {
                             .arg(tr_("Action"), kind + (st.cutting ? " (" + tr_("cutting") + ")" : QString()))
                             .arg(tr_("Done"), pct));
     highlightLine(st.line);
+}
+
+void SimulatorTab::setView3D(bool on) {
+    is3d_ = on;
+    {
+        const QSignalBlocker b1(btn2d_);
+        const QSignalBlocker b2(btn3d_);
+        btn2d_->setChecked(!on);
+        btn3d_->setChecked(on);
+    }
+    stack_->setCurrentWidget(on ? static_cast<QWidget*>(view3d_) : static_cast<QWidget*>(canvas_));
+    view3dBar_->setVisible(on);
+    // La vista que estaba escondida se pone al día con el instante actual; el reproductor no se toca.
+    if (on) view3d_->setTime(time_);
+    else if (view_) view_->setTime(time_);
+}
+
+SimToolShape SimulatorTab::toolShape(int tool) const {
+    const CncToolRow* row = nullptr;
+    if (job_) {
+        for (const CncToolRow& r : job_->tools())
+            if (r.tool == tool) row = &r;
+        if (!row && !job_->tools().empty()) row = &job_->tools().front();
+    }
+    return toolShapeFor(row, job_ && job_->isDrilling(), sim_.isLaser());
 }
 
 void SimulatorTab::highlightLine(int line) {

@@ -14,11 +14,13 @@
 #include "cam/GcodeSimulation.h"
 #include "gui/sim/SimFlatView.h"
 #include "gui/sim/SimPlayer.h"
+#include "gui/sim/SimToolMesh.h"
 
 class QComboBox;
 class QLabel;
 class QPushButton;
 class QSlider;
+class QStackedWidget;
 
 namespace flatcam::gui {
 
@@ -27,6 +29,7 @@ class AppTextEditor;
 class CNCJobObject;
 class PlotCanvas;
 class SimZGauge;
+class SimView3D;
 
 /** @brief La pestaña del simulador. */
 class SimulatorTab : public QWidget {
@@ -56,6 +59,14 @@ public:
     AppTextEditor* textEditor() const { return text_; }
     /** @brief El canvas de la vista plana. @return El canvas. */
     PlotCanvas* canvas() const { return canvas_; }
+    /** @brief La vista 3D. @return El widget. */
+    SimView3D* view3D() const { return view3d_; }
+    /** @brief Si se ve la vista 3D (si no, la plana). @return `true` si es la 3D. */
+    bool is3D() const { return is3d_; }
+    /** @brief Elige la vista; el reproductor, la posición y la velocidad no cambian. @param on `true`: 3D. */
+    void setView3D(bool on);
+    /** @brief La forma de la herramienta `T` del CNC Job que se simula. @param tool Número. @return La forma. */
+    SimToolShape toolShape(int tool) const;
     /** @brief La vista plana. @return La vista. */
     SimFlatView* flatView() { return view_.get(); }
     /** @brief El texto de los datos en vivo (para los tests). @return Una línea por dato. */
@@ -84,6 +95,13 @@ private:
     GcodeSimulation sim_;
     SimPlayer player_;
     PlotCanvas* canvas_{nullptr};
+    SimView3D* view3d_{nullptr};
+    QStackedWidget* stack_{nullptr};
+    QWidget* view3dBar_{nullptr};
+    QPushButton* btn2d_{nullptr};
+    QPushButton* btn3d_{nullptr};
+    bool is3d_{false};
+    double time_{0.0};
     std::unique_ptr<SimFlatView> view_;
     AppTextEditor* text_{nullptr};
     SimZGauge* zGauge_{nullptr};

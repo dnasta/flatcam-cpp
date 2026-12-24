@@ -12,7 +12,10 @@
 #include "gui/objects/CNCJobObject.h"
 #include "gui/objects/ObjectCollection.h"
 #include "gui/objects/ObjectUIs.h"
+#include "gui/sim/SimCamera3D.h"
 #include "gui/sim/SimPlayer.h"
+#include "gui/sim/SimToolMesh.h"
+#include "gui/sim/SimView3D.h"
 #include "gui/sim/SimulatorTab.h"
 
 using namespace flatcam;
@@ -178,4 +181,188 @@ TEST(GuiSimulator, TheAppOpensOneTabAndClosesItWhenTheJobIsDeletedOrTheProjectIs
     app.clearProject();
     QCoreApplication::processEvents();
     EXPECT_EQ(app.simulatorTab(), nullptr);
+}
+
+namespace {
+
+/** Altura (z) máxima y radio máximo de una malla de la herramienta. */
+void meshExtent(const std::vector<float>& m, double& zMax, double& rMax, double& rAtTip) {
+    zMax = 0;
+    rMax = 0;
+    rAtTip = 1e9;
+    for (std::size_t i = 0; i + 5 < m.size(); i += 6) {
+        zMax = std::max<double>(zMax, m[i + 2]);
+        rMax = std::max<double>(rMax, std::hypot(m[i], m[i + 1]));
+        if (m[i + 2] < 1e-6) rAtTip = std::min<double>(rAtTip, std::hypot(m[i], m[i + 1]));
+    }
+}
+
+}  // namespace
+
+TEST(GuiSimulator, ToolMeshesFollowTheToolType) {
+    double zMax, rMax, rTip;
+    // Punta plana: cilindro del diámetro de la herramienta.
+    SimToolShape flat;
+    flat.diameter = 1.2;
+    auto m = buildToolMesh(flat);
+    ASSERT_FALSE(m.empty());
+    EXPECT_EQ(m.size() % 18, 0u);  // triángulos con seis números por vértice
+    meshExtent(m, zMax, rMax, rTip);
+    EXPECT_NEAR(rMax, 0.6, 1e-5);
+    EXPECT_NEAR(zMax, toolMeshLength(flat), 1e-5);
+    // Fresa en V: la punta de 0,1 y el ángulo de 30 grados dan la altura del cono.
+    SimToolShape v;
+    v.kind = SimToolKind::VBit;
+    v.diameter = 0.8;
+    v.tipDiameter = 0.1;
+    v.tipAngle = 30.0;
+    const double h = (0.4 - 0.05) / std::tan(15.0 * M_PI / 180.0);
+    EXPECT_NEAR(toolTipHeight(v), h, 1e-9);
+    m = buildToolMesh(v);
+    meshExtent(m, zMax, rMax, rTip);
+    EXPECT_NEAR(rMax, 0.4, 1e-5);
+    EXPECT_NEAR(rTip, 0.0, 1e-5);  // el centro de la punta plana
+    bool coneRing = false;  // hay vértices a z = 0 con el radio de la punta
+    for (std::size_t i = 0; i + 5 < m.size(); i += 6)
+        if (m[i + 2] < 1e-6 && std::abs(std::hypot(m[i], m[i + 1]) - 0.05) < 1e-5) coneRing = true;
+    EXPECT_TRUE(coneRing);
+    EXPECT_GE(toolMeshLength(v), h);
+    // Broca: punta de 118 grados que termina en un punto.
+    SimToolShape d;
+    d.kind = SimToolKind::Drill;
+    d.diameter = 1.0;
+    EXPECT_NEAR(toolTipHeight(d), 0.5 / std::tan(59.0 * M_PI / 180.0), 1e-9);
+    m = buildToolMesh(d);
+    meshExtent(m, zMax, rMax, rTip);
+    EXPECT_NEAR(rTip, 0.0, 1e-9);
+    EXPECT_NEAR(rMax, 0.5, 1e-5);
+    // Láser: cilindro delgado, nunca más ancho que 1 mm.
+    SimToolShape l;
+    l.kind = SimToolKind::Laser;
+    l.diameter = 5.0;
+    m = buildToolMesh(l);
+    meshExtent(m, zMax, rMax, rTip);
+    EXPECT_LE(rMax, 0.5 + 1e-6);
+    // Las normales son unitarias.
+    for (std::size_t i = 0; i + 5 < m.size(); i += 6)
+        EXPECT_NEAR(std::sqrt(m[i + 3] * m[i + 3] + m[i + 4] * m[i + 4] + m[i + 5] * m[i + 5]), 1.0, 1e-4);
+}
+
+TEST(GuiSimulator, ToolShapeComesFromTheCncJob) {
+    CncToolRow row;
+    row.dia = 0.8;
+    row.toolType = "V";
+    row.data = JsonValue::object();
+    row.data.set("vtipdia", JsonValue::real(0.2));
+    row.data.set("vtipangle", JsonValue::real(60.0));
+    SimToolShape s = toolShapeFor(&row, false, false);
+    EXPECT_EQ(s.kind, SimToolKind::VBit);
+    EXPECT_DOUBLE_EQ(s.diameter, 0.8);
+    EXPECT_DOUBLE_EQ(s.tipDiameter, 0.2);
+    EXPECT_DOUBLE_EQ(s.tipAngle, 60.0);
+    row.toolType = "C1";
+    EXPECT_EQ(toolShapeFor(&row, false, false).kind, SimToolKind::Flat);
+    EXPECT_EQ(toolShapeFor(&row, true, false).kind, SimToolKind::Drill);
+    EXPECT_EQ(toolShapeFor(&row, false, true).kind, SimToolKind::Laser);
+    EXPECT_EQ(toolShapeFor(nullptr, false, false).kind, SimToolKind::Flat);
+}
+
+TEST(GuiSimulator, CameraOrbitsPansZoomsAndFrames) {
+    SimCamera3D c;
+    c.fit(QVector3D(-10, -5, -2), QVector3D(10, 5, 2));
+    EXPECT_NEAR(c.state().target.x(), 0, 1e-5);
+    // El punto mirado cae en el centro de la pantalla.
+    auto project = [&](const QVector3D& p) { return (c.projection(1.5) * c.view()).map(p); };
+    EXPECT_NEAR(project(c.state().target).x(), 0.0, 1e-4);
+    EXPECT_NEAR(project(c.state().target).y(), 0.0, 1e-4);
+    // La caja entera entra en la vista.
+    for (float x : {-10.f, 10.f})
+        for (float y : {-5.f, 5.f})
+            for (float z : {-2.f, 2.f}) {
+                const QVector3D q = project({x, y, z});
+                EXPECT_LT(std::abs(q.x()), 1.0f);
+                EXPECT_LT(std::abs(q.y()), 1.0f);
+            }
+    // La elevación se acota y el acimut da la vuelta.
+    c.orbit(0, 500);
+    EXPECT_NEAR(c.state().elevation, 89.9, 1e-9);
+    c.orbit(0, -1000);
+    EXPECT_NEAR(c.state().elevation, -89.9, 1e-9);
+    c.orbit(400, 0);
+    EXPECT_LT(std::abs(c.state().azimuth), 360.0);
+    // Vistas rápidas: arriba mira hacia -Z con Y hacia arriba de la pantalla; de frente, el ojo queda en -Y.
+    c.setPreset(SimViewPreset::Top);
+    EXPECT_GT(c.eye().z(), c.state().target.z() + 0.99 * c.state().distance);
+    const QMatrix4x4 vTop = c.view();
+    EXPECT_GT(vTop.map(c.state().target + QVector3D(0, 1, 0)).y(), vTop.map(c.state().target).y());
+    c.setPreset(SimViewPreset::Front);
+    EXPECT_LT(c.eye().y(), c.state().target.y() - 0.99 * c.state().distance);
+    c.setPreset(SimViewPreset::Side);
+    EXPECT_GT(c.eye().x(), c.state().target.x() + 0.99 * c.state().distance);
+    // Acercar achica la distancia; desplazar mueve el punto en el plano de la pantalla.
+    const double d0 = c.state().distance;
+    c.zoom(2.0);
+    EXPECT_NEAR(c.state().distance, d0 / 2.0, 1e-9);
+    const QVector3D t0 = c.state().target;
+    c.setPreset(SimViewPreset::Top);
+    c.pan(0.1, 0.0, 1.0);  // el arrastre a la derecha mueve el punto a la izquierda
+    EXPECT_LT(c.state().target.x(), t0.x());
+    EXPECT_NEAR(c.state().target.z(), t0.z(), 1e-5);
+    // La ortográfica no cambia dónde cae el punto mirado.
+    c.setOrthographic(true);
+    EXPECT_NEAR((c.projection(1.0) * c.view()).map(c.state().target).x(), 0.0, 1e-4);
+}
+
+TEST(GuiSimulator, SwitchingBetweenFlatAnd3DKeepsPositionAndSpeed) {
+    App app;
+    CNCJobObject* job = firstJob(app);
+    FakeClock clk;
+    SimulatorTab tab(&app, job, clk.fn());
+    SimPlayer* p = tab.player();
+    EXPECT_FALSE(tab.is3D());
+    p->setSpeed(5.0);
+    p->seek(p->total() * 0.4);
+    const double t = p->time();
+    tab.setView3D(true);
+    EXPECT_TRUE(tab.is3D());
+    EXPECT_DOUBLE_EQ(p->time(), t);
+    EXPECT_DOUBLE_EQ(p->speed(), 5.0);
+    // La vista 3D sigue el tiempo mientras está a la vista, y lo hecho crece.
+    const std::size_t doneMid = tab.view3D()->doneCutSegments() + tab.view3D()->doneTravelSegments();
+    EXPECT_GT(doneMid, 0u);
+    p->seek(p->total() * 0.8);
+    EXPECT_GT(tab.view3D()->doneCutSegments() + tab.view3D()->doneTravelSegments(), doneMid);
+    p->seek(0.0);
+    EXPECT_EQ(tab.view3D()->doneCutSegments() + tab.view3D()->doneTravelSegments(), 0u);
+    // Lo que pasó con la 3D a la vista se ve al volver a la plana.
+    p->seek(p->total() * 0.9);
+    tab.setView3D(false);
+    EXPECT_FALSE(tab.is3D());
+    EXPECT_TRUE(tab.canvas()->hasLayer(SimFlatView::kTailLayer));
+    EXPECT_DOUBLE_EQ(p->time(), p->total() * 0.9);
+    // La herramienta del Corte es una fresa de punta plana; la del taladro, una broca.
+    EXPECT_NE(tab.toolShape(1).kind, SimToolKind::Drill);
+    SimulatorTab drill(&app, dynamic_cast<CNCJobObject*>(app.collection()->byName("luz de noche Pascual-PTH.drl_cnc")),
+                       clk.fn());
+    EXPECT_EQ(drill.toolShape(1).kind, SimToolKind::Drill);
+}
+
+TEST(GuiSimulator, Camera3DQuickViewsAndResetThroughTheView) {
+    App app;
+    CNCJobObject* job = firstJob(app);
+    SimulatorTab tab(&app, job);
+    SimView3D* v = tab.view3D();
+    v->viewPreset(SimViewPreset::Top);
+    EXPECT_NEAR(v->camera().state().elevation, 89.9, 1e-9);
+    v->setOrthographic(true);
+    EXPECT_TRUE(v->camera().state().orthographic);
+    int signals = 0;
+    QObject::connect(v, &SimView3D::cameraChanged, [&] { ++signals; });
+    v->resetCamera();
+    EXPECT_EQ(signals, 1);
+    EXPECT_NEAR(v->camera().state().elevation, 35.0, 1e-9);
+    // Cambiar de CNC Job encuadra la cámara al recorrido nuevo.
+    const QVector3D before = v->camera().state().target;
+    tab.setJob(dynamic_cast<CNCJobObject*>(app.collection()->byName("luz de noche Pascual-PTH.drl_cnc")));
+    EXPECT_NE(v->camera().state().target, before);
 }
