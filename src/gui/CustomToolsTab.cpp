@@ -5,6 +5,7 @@
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QGroupBox>
+#include <QInputDialog>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -18,6 +19,7 @@
 #include <QVBoxLayout>
 
 #include "gui/App.h"
+#include "gui/ToolsDBTab.h"
 #include "gui/Translation.h"
 
 namespace flatcam::gui {
@@ -80,6 +82,10 @@ void CustomToolsTab::build() {
     row1->addWidget(dup_);
     row1->addWidget(del_);
     ll->addLayout(row1);
+    toDb_ = new QPushButton(tr_("Add to Tools Database..."));
+    toDb_->setObjectName("custom_tools_to_db");
+    toDb_->setToolTip(tr_("Adds the selected tool to the Tools Database, so the Paint, NCC, Isolation, Cutout and Geometry panels can use it."));
+    ll->addWidget(toDb_);
     auto* row2 = new QHBoxLayout();
     auto* imp = new QPushButton(tr_("Import tools..."));
     export_ = new QPushButton(tr_("Export tools..."));
@@ -215,6 +221,7 @@ void CustomToolsTab::build() {
         const QString f = QFileDialog::getSaveFileName(this, tr_("Export tools..."), "flatcam_tools.json", "JSON (*.json)");
         if (!f.isEmpty()) exportFile(f, false);
     });
+    connect(toDb_, &QPushButton::clicked, this, [this] { addToDatabase(-1); });
     connect(save_, &QPushButton::clicked, this, [this] { saveCurrent(); });
     connect(revert_, &QPushButton::clicked, this, [this] {
         loadForm(app_->customTools().findById(currentId_));
@@ -242,7 +249,7 @@ void CustomToolsTab::updateEnabled() {
     num_["tip_angle"]->setEnabled(cone);
     const bool hasTool = !currentId_.empty();
     for (QWidget* w : {static_cast<QWidget*>(save_), static_cast<QWidget*>(revert_), static_cast<QWidget*>(dup_),
-                       static_cast<QWidget*>(del_)})
+                       static_cast<QWidget*>(del_), static_cast<QWidget*>(toDb_)})
         w->setEnabled(hasTool);
 }
 
@@ -406,6 +413,30 @@ bool CustomToolsTab::deleteCurrent() {
     refresh();
     if (ok) setStatus(tr_("Tool deleted."));
     return ok;
+}
+
+bool CustomToolsTab::addToDatabase(int target) {
+    if (currentId_.empty()) return false;
+    if (target < 0) {
+        // Los nombres de los objetivos son los del combo de la base.
+        ToolsDBTab* db = app_->openToolsDatabase();
+        if (!db) {
+            setStatus(tr_("Could not load the file."), true);
+            return false;
+        }
+        QStringList items;
+        for (int i = 0; i < db->tool_op_combo->count(); ++i) items << db->tool_op_combo->itemText(i);
+        bool ok = false;
+        const QString pick = QInputDialog::getItem(this, tr_("Add to Tools Database..."), tr_("Target"), items, 1, false, &ok);
+        if (!ok) return false;
+        target = static_cast<int>(items.indexOf(pick));
+    }
+    if (!app_->addCustomToolToDatabase(currentId_, target)) {
+        setStatus(tr_("Could not load the file."), true);
+        return false;
+    }
+    setStatus(tr_("Tool added to DB."));
+    return true;
 }
 
 bool CustomToolsTab::importFile(const QString& path) {

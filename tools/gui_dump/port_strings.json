@@ -1963,5 +1963,25 @@
   "ro": "Formă necunoscută: ",
   "ru": "Неизвестная форма: ",
   "tr": "Bilinmeyen şekil: "
+ },
+ "Add to Tools Database...": {
+  "es": "Agregar a la base de herramientas...",
+  "de": "Zur Werkzeugdatenbank hinzufügen...",
+  "fr": "Ajouter à la base d'outils...",
+  "it": "Aggiungi al database utensili...",
+  "pt_BR": "Adicionar ao banco de ferramentas...",
+  "ro": "Adaugă în baza de date de scule...",
+  "ru": "Добавить в базу инструментов...",
+  "tr": "Takım veritabanına ekle..."
+ },
+ "Adds the selected tool to the Tools Database, so the Paint, NCC, Isolation, Cutout and Geometry panels can use it.": {
+  "es": "Agrega la herramienta elegida a la base de herramientas, para que la usen los paneles de Pintura, NCC, Aislamiento, Corte y Geometría.",
+  "de": "Fügt das gewählte Werkzeug der Werkzeugdatenbank hinzu, damit die Panels Malen, NCC, Isolation, Ausschnitt und Geometrie es nutzen können.",
+  "fr": "Ajoute l'outil sélectionné à la base d'outils pour que les panneaux Peinture, NCC, Isolation, Découpe et Géométrie puissent l'utiliser.",
+  "it": "Aggiunge l'utensile selezionato al database utensili, così i pannelli Pittura, NCC, Isolamento, Ritaglio e Geometria possono usarlo.",
+  "pt_BR": "Adiciona a ferramenta selecionada ao banco de ferramentas, para que os painéis Pintura, NCC, Isolamento, Recorte e Geometria possam usá-la.",
+  "ro": "Adaugă scula selectată în baza de date de scule, ca panourile Pictare, NCC, Izolare, Decupare și Geometrie să o poată folosi.",
+  "ru": "Добавляет выбранный инструмент в базу инструментов, чтобы его могли использовать панели «Закраска», NCC, «Изоляция», «Вырез» и «Геометрия».",
+  "tr": "Seçili takımı takım veritabanına ekler; böylece Boyama, NCC, Yalıtım, Kesim ve Geometri panelleri onu kullanabilir."
  }
 }

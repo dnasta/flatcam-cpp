@@ -69,6 +69,9 @@ struct CustomTool {
     /// @brief Forma que usa el simulador para dibujarla y para el material (el proceso manda sobre la forma).
     /// @return La forma del simulador.
     SimToolShape simShape() const;
+    /// @brief Código de forma de la base de herramientas (`tool_type`): `"V"` para la V y el cono, `"C1"` para el resto.
+    /// @return El código.
+    std::string dbToolType() const;
     /// @brief Si saca material al cortar (corta, graba o punzona con una forma sólida).
     /// @return `true` si sí.
     bool removesMaterial() const;

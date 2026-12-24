@@ -39,6 +39,13 @@
 namespace flatcam::gui {
 
 struct ClearingTool;
+}  // namespace flatcam::gui
+
+namespace flatcam {
+struct CustomTool;
+}  // namespace flatcam
+
+namespace flatcam::gui {
 
 /**
  * @brief El archivo de la base (un objeto JSON: `"1": {...}, "2": {...}`, cada uno con `name`, `tooldia`, `offset`,
@@ -79,6 +86,20 @@ public:
      * @return La herramienta.
      */
     static JsonValue newTool(const JsonValue& db, const JsonValue& defaults);
+
+    /**
+     * @brief Entrada de la base para una herramienta personalizada (agregado del port, `AGENTS.md` 15.5): parte de una
+     * herramienta nueva con las preferencias y le pone el nombre, el diámetro, la forma y los avances, Z y velocidad de la
+     * herramienta, más `custom_tool_id` (con eso los paneles que la usan saben de qué herramienta viene).
+     * @param db La base (para numerar).
+     * @param defaults Las opciones de la aplicación.
+     * @param tool La herramienta personalizada (en mm y mm/min).
+     * @param target Índice del objetivo (`tool_target`, 0 a 6).
+     * @param factor Factor de longitudes: 1 en milímetros, 1 / 25,4 en pulgadas.
+     * @return La entrada.
+     */
+    static JsonValue fromCustomTool(const JsonValue& db, const JsonValue& defaults, const CustomTool& tool, int target,
+                                    double factor);
 
     /** @brief Resultado de buscar una herramienta por diámetro. */
     enum class Lookup {

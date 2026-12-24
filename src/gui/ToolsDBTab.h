@@ -36,6 +36,7 @@
 #include <utility>
 #include <vector>
 
+#include "cam/CustomTool.h"
 #include "gui/generated/ToolsDB2UIBase.h"
 #include "io/JsonValue.h"
 
@@ -66,6 +67,12 @@ public:
 
     /** @brief Agrega una herramienta (`on_tool_add`). */
     void addTool();
+    /**
+     * @brief Agrega una herramienta personalizada a la base (agregado del port, `AGENTS.md` 15.5) y guarda la base.
+     * @param tool La herramienta (en mm).
+     * @param target Índice del objetivo (0 a 6).
+     */
+    void addCustomTool(const CustomTool& tool, int target);
     /** @brief Copia las elegidas (`on_tool_copy`). */
     void copyTools();
     /** @brief Borra las elegidas (`on_tool_delete`). */

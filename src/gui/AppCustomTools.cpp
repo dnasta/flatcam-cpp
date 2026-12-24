@@ -4,6 +4,7 @@
 #include "gui/App.h"
 #include "gui/CustomToolsTab.h"
 #include "gui/MainGUI.h"
+#include "gui/ToolsDBTab.h"
 #include "gui/Translation.h"
 
 namespace flatcam::gui {
@@ -29,6 +30,15 @@ bool App::saveCustomTools() {
         ui_->inform("[ERROR_NOTCL] " + tr_("The tool library could not be saved."));
         return false;
     }
+    return true;
+}
+
+bool App::addCustomToolToDatabase(const std::string& id, int target) {
+    const CustomTool* t = customTools().findById(id);
+    if (!t) return false;
+    ToolsDBTab* db = openToolsDatabase();
+    if (!db) return false;
+    db->addCustomTool(*t, target);
     return true;
 }
 

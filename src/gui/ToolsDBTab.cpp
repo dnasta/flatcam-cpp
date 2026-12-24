@@ -1,4 +1,5 @@
 #include "gui/ToolsDBTab.h"
+#include "gui/Preferences.h"
 
 #include <QFileDialog>
 #include <QMenu>
@@ -354,6 +355,25 @@ void ToolsDBTab::addTool() {
         tree_widget->topLevelItem(n - 1)->setSelected(true);
     }
     onTargetChanged(0);
+    app_->ui()->inform("[success] " + tr_("Tool added to DB."));
+}
+
+void ToolsDBTab::addCustomTool(const CustomTool& tool, int target) {
+    const double factor = appUnitsKind() == Units::Inches ? 1.0 / 25.4 : 1.0;
+    JsonValue t = ToolsDatabase::fromCustomTool(db_, app_->defaults(), tool, std::clamp(target, 0, 6), factor);
+    const int newId = static_cast<int>(db_.members().size()) + 1;
+    db_.set(std::to_string(newId), t);
+    currentId_ = newId;
+    buildDbUi();
+    const int n = tree_widget->topLevelItemCount();
+    if (n) {
+        tree_widget->setCurrentItem(tree_widget->topLevelItem(n - 1));
+        tree_widget->topLevelItem(n - 1)->setSelected(true);
+    }
+    onTargetChanged(std::clamp(target, 0, 6));
+    markEdited(true);
+    changed_ = false;
+    save(true);
     app_->ui()->inform("[success] " + tr_("Tool added to DB."));
 }
 

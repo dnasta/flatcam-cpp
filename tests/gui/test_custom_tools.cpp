@@ -11,6 +11,8 @@
 #include "gui/App.h"
 #include "gui/CustomToolsTab.h"
 #include "gui/MainGUI.h"
+#include "gui/ToolsDBTab.h"
+#include "gui/ToolsDatabase.h"
 
 using namespace flatcam;
 using namespace flatcam::gui;
@@ -129,4 +131,37 @@ TEST(GuiCustomTools, MenuEntryOpensTheTab) {
     ASSERT_NE(a, nullptr);
     a->trigger();
     EXPECT_NE(app.customToolsTab(), nullptr);
+}
+
+TEST(GuiCustomTools, AddToTheToolsDatabaseConvertsTheParameters) {
+    App app;
+    app.customTools().clear();
+    CustomToolsTab* tab = app.openCustomTools();
+    CustomTool v = ToolLibrary::templates()[1];  // fresa en V
+    std::string err;
+    const std::string id = app.customTools().add(v, err);
+    ASSERT_FALSE(id.empty());
+    tab->refresh();
+    ASSERT_TRUE(tab->selectTool(id));
+    ASSERT_TRUE(tab->addToDatabase(5));  // NCC
+    ToolsDBTab* db = nullptr;
+    for (int i = 0; i < app.ui()->plot_tab_area->count(); ++i)
+        if (auto* d = qobject_cast<ToolsDBTab*>(app.ui()->plot_tab_area->widget(i))) db = d;
+    ASSERT_NE(db, nullptr);
+    const JsonValue& all = db->tools();
+    const JsonValue* last = all.find(std::to_string(all.members().size()));
+    ASSERT_NE(last, nullptr);
+    const CustomTool* t = app.customTools().findById(id);
+    EXPECT_EQ((*last)["name"].text(), t->name);
+    EXPECT_NEAR((*last)["tooldia"].toDouble(), t->diameter, 1e-9);
+    EXPECT_EQ((*last)["tool_type"].text(), "V");
+    EXPECT_EQ((*last)["data"]["tool_target"].toDouble(), 5.0);
+    EXPECT_NEAR((*last)["data"]["feedrate"].toDouble(), t->feedCut, 1e-9);
+    EXPECT_NEAR((*last)["data"]["vtipangle"].toDouble(), t->tipAngle, 1e-9);
+    EXPECT_EQ((*last)["data"]["custom_tool_id"].text(), id);
+    // Quedó guardada en el archivo de la base.
+    JsonValue onDisk;
+    QString e;
+    ASSERT_TRUE(ToolsDatabase::load(ToolsDatabase::fileName(app.dataPath()), onDisk, e));
+    EXPECT_NE(onDisk.find(std::to_string(all.members().size())), nullptr);
 }

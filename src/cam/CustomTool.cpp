@@ -87,6 +87,10 @@ std::optional<ToolGeometry> toolGeometryFromName(const std::string& s) {
     return std::nullopt;
 }
 
+std::string CustomTool::dbToolType() const {
+    return geometry == ToolGeometry::VBit || geometry == ToolGeometry::Conical ? "V" : "C1";
+}
+
 SimToolShape CustomTool::simShape() const {
     SimToolShape s;
     s.diameter = diameter;

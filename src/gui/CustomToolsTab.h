@@ -52,6 +52,12 @@ public:
     std::string duplicateCurrent();
     /** @brief Borra la herramienta elegida (sin preguntar: la pregunta la hace el botón). @return `true` si estaba. */
     bool deleteCurrent();
+    /**
+     * @brief Agrega la herramienta elegida a la base de herramientas (para usarla desde los paneles de Corte, Paint, NCC...).
+     * @param target Índice del objetivo de la base (0 a 6); negativo: se pregunta.
+     * @return `true` si se agregó.
+     */
+    bool addToDatabase(int target = -1);
     /** @brief Importa un archivo JSON y avisa el resultado. @param path Ruta. @return `true` si se pudo leer. */
     bool importFile(const QString& path);
     /** @brief Exporta a un archivo JSON. @param path Ruta. @param onlyCurrent Solo la elegida (si no, todas). @return `true` si se escribió. */
@@ -98,6 +104,7 @@ private:
     QPushButton* dup_{nullptr};
     QPushButton* del_{nullptr};
     QPushButton* export_{nullptr};
+    QPushButton* toDb_{nullptr};
     bool loading_{false};
 };
 

@@ -426,6 +426,13 @@ public:
     ToolLibrary& customTools();
     /** @brief Escribe la biblioteca en `custom_tools.json` de la carpeta de datos. @return `true` si se escribió. */
     bool saveCustomTools();
+    /**
+     * @brief Agrega una herramienta personalizada a la base de herramientas (abre su pestaña si hace falta).
+     * @param id Identificador en la biblioteca.
+     * @param target Índice del objetivo de la base (0 General, 1 Fresado, 2 Perforación, 3 Aislamiento, 4 Pintura, 5 NCC, 6 Corte).
+     * @return `true` si se agregó.
+     */
+    bool addCustomToolToDatabase(const std::string& id, int target);
     /** @brief Abre (o muestra) la pestaña "Herramientas personalizadas". @return La pestaña. */
     class CustomToolsTab* openCustomTools();
     /** @brief La pestaña "Herramientas personalizadas" si está abierta. @return La pestaña o nula. */

@@ -1,5 +1,7 @@
 #include "gui/ToolsDatabase.h"
 
+#include "cam/CustomTool.h"
+
 #include <QDir>
 #include <QFile>
 #include <QStringList>
@@ -152,6 +154,30 @@ JsonValue ToolsDatabase::newTool(const JsonValue& db, const JsonValue& defaults)
     tool.set("tool_type", JsonValue::string("C1"));
     tool.set("data", data);
     return tool;
+}
+
+JsonValue ToolsDatabase::fromCustomTool(const JsonValue& db, const JsonValue& defaults, const CustomTool& tool,
+                                        int target, double factor) {
+    JsonValue t = newTool(db, defaults);
+    JsonValue data = t["data"];
+    auto real = [factor](double mm) { return JsonValue::real(round4(mm * factor)); };
+    t.set("name", JsonValue::string(tool.name));
+    t.set("tooldia", real(tool.diameter));
+    t.set("tool_type", JsonValue::string(tool.dbToolType()));
+    data.set("tool_target", JsonValue::integer(target));
+    data.set("cutz", real(tool.cutZ));
+    data.set("travelz", real(tool.travelZ));
+    data.set("multidepth", JsonValue::boolean(tool.passes > 1 && tool.depthPerPass > 0.0));
+    data.set("depthperpass", real(tool.depthPerPass));
+    data.set("feedrate", real(tool.feedCut));
+    data.set("feedrate_z", real(tool.feedPlunge));
+    data.set("feedrate_rapid", real(tool.feedRapid));
+    data.set("spindlespeed", JsonValue::integer(static_cast<long long>(std::llround(tool.spindle))));
+    data.set("vtipdia", real(tool.tipDiameter));
+    data.set("vtipangle", JsonValue::real(tool.tipAngle));
+    data.set("custom_tool_id", JsonValue::string(tool.id));
+    t.set("data", data);
+    return t;
 }
 
 ToolsDatabase::LookupResult ToolsDatabase::lookup(const QString& path,
