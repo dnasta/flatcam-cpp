@@ -81,6 +81,7 @@ include(GoogleTest)
 # MSVC arma en la pila los inicializadores de los goldens grandes: con el 1 MB de Windows se desborda al arrancar.
 if(MSVC)
     target_link_options(core_tests PRIVATE /STACK:536870912)
+    target_link_libraries(core_tests PRIVATE dbghelp)
 endif()
 gtest_discover_tests(core_tests DISCOVERY_TIMEOUT 120)
 

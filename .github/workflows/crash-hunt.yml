@@ -1,0 +1,60 @@
+# Caza de la caída intermitente de Windows al salir de core_tests (el test pasa y el proceso cae después).
+# Se lanza a mano: compila core_tests con símbolos y repite un test corto miles de veces, mostrando la pila de cada caída.
+name: Caza de caídas (Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      repeticiones:
+        description: "Cuántas veces se repite el test"
+        default: "3000"
+      filtro:
+        description: "Filtro de gtest del test que se repite"
+        default: "Original/GeometryModes.MatchesOriginalGenerator/inches"
+      paralelo:
+        description: "Procesos a la vez"
+        default: "4"
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    env:
+      VCPKG_DEFAULT_TRIPLET: x64-windows
+      VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/vcpkg-cache,readwrite
+    steps:
+      - uses: actions/checkout@v4
+      - name: Caché de vcpkg
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/vcpkg-cache
+          key: vcpkg-${{ runner.os }}-geos-lzma-freetype-gtest-hunt-v1
+      - name: Dependencias (vcpkg)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "${{ github.workspace }}/vcpkg-cache" | Out-Null
+          & "$env:VCPKG_INSTALLATION_ROOT/vcpkg" install geos liblzma freetype gtest
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compilar core_tests con símbolos
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFLATCAM_BUILD_DOCS=OFF -DFLATCAM_BUILD_GUI=OFF `
+            "-DCMAKE_CXX_FLAGS=/Zi" "-DCMAKE_EXE_LINKER_FLAGS=/DEBUG" `
+            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          cmake --build build --target core_tests
+      - name: Repetir el test
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin;$env:PATH"
+          $exe = (Get-ChildItem build -Recurse -Filter core_tests.exe | Select-Object -First 1).FullName
+          Write-Host "exe: $exe"
+          $env:FLATCAM_CRASH_TRACE = "1"
+          $n = [int]"${{ inputs.repeticiones }}"
+          $filtro = "${{ inputs.filtro }}"
+          $res = 1..$n | ForEach-Object -ThrottleLimit ([int]"${{ inputs.paralelo }}") -Parallel {
+            $out = & $using:exe "--gtest_filter=$using:filtro" 2>&1 | Out-String
+            [pscustomobject]@{ N = $_; Code = $LASTEXITCODE; Out = $out }
+          }
+          $bad = @($res | Where-Object { $_.Code -ne 0 })
+          Write-Host "Corridas: $n, caídas: $($bad.Count)"
+          $bad | Select-Object -First 5 | ForEach-Object { Write-Host "---- corrida $($_.N), código $($_.Code)"; Write-Host $_.Out }
+          if ($bad.Count -gt 0) { exit 1 }
