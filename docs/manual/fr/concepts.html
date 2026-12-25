@@ -4,7 +4,7 @@
 <li><b>Fichiers de conception</b> : Gerber pour le cuivre, le contour (Edge Cuts), la sérigraphie et le masque ; Excellon pour les perçages.</li>
 <li><b>Objets</b> : chaque fichier ouvert devient un objet du projet (<a href="obj_gerber.html">Gerber</a>, <a href="obj_excellon.html">Excellon</a>).</li>
 <li><b>Géométrie</b> : un outil (<a href="tool_isolation.html">Isolation</a>, <a href="tool_ncc.html">NCC</a>, <a href="tool_paint.html">Paint</a>, <a href="tool_cutout.html">Cutout</a>) calcule où passe la fraise et crée une <a href="obj_geometry.html">Géométrie</a>.</li>
-<li><b>CNC Job</b> : vous ajoutez les profondeurs, les vitesses et le <a href="postprocessors.html">postprocesseur</a> de votre machine.</li>
+<li><b>Job CNC</b> : vous ajoutez les profondeurs, les vitesses et le <a href="postprocessors.html">postprocesseur</a> de votre machine.</li>
 <li><b>G-code</b> : le CNC Job est exporté vers un fichier <code>.nc</code> que lit votre contrôleur.</li>
 </ol>
 <h2>Unités et origine</h2>
@@ -12,4 +12,4 @@
 <h2>Dessus et dessous</h2>
 <p>Le cuivre de la face inférieure doit être <b>retourné en miroir</b> (touches <b>X</b> / <b>Y</b>) avant la gravure ; les perçages se retournent de la même façon. <a href="tool_dblsided.html">2-Sided PCB</a> effectue le miroir autour d'un axe.</p>
 <h2>Hauteurs</h2>
-<ul><li><b>Cut Z</b> : profondeur de coupe (négative).</li><li><b>Travel Z</b> : hauteur de sécurité entre les coupes (positive).</li><li><b>Multi-depth</b> : plusieurs passes au lieu d'une seule.</li></ul>
+<ul><li><b>Profondeur Z</b> : profondeur de coupe (négative).</li><li><b>Déplacement Z</b> : hauteur de sécurité entre les coupes (positive).</li><li><b>Multi-depth</b> : plusieurs passes au lieu d'une seule.</li></ul>

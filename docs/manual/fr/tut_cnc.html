@@ -6,7 +6,7 @@
 <li>Type de fraisage : {{w:tool_isolation.milling_type_radio}} ; type d'isolation : {{w:tool_isolation.iso_type_radio}}.</li>
 <li>{{if w:tool_isolation.follow_cb=on}}Follow est activé : l'outil suit les centres des pistes.{{else}}Follow est désactivé : l'outil contourne le cuivre.{{endif}}</li>
 <li>Appuyez sur <b>[[Generate Geometry]]</b>.</li></ol>
-<h2>3. CNC Job</h2><ol><li>Sélectionnez la géométrie ; réglez <b>Cut Z</b> (p. ex. -0.1), <b>Travel Z</b> (2), les vitesses d'avance et le postprocesseur.</li><li><b>[[Generate CNCJob object]]</b>, puis <b>[[Save CNC Code]]</b>.</li></ol>
+<h2>3. CNC Job</h2><ol><li>Sélectionnez la géométrie ; réglez <b>Profondeur Z</b> (p. ex. -0.1), <b>Déplacement Z</b> (2), les vitesses d'avance et le postprocesseur.</li><li><b>[[Generate CNCJob object]]</b>, puis <b>[[Save CNC Code]]</b>.</li></ol>
 <h2>4. Perçage</h2><ol><li>Sélectionnez l'Excellon, ouvrez [[Drilling Tool]] ; choisissez les diamètres.</li>
 <li>Cut Z {{w:tool_drilling.cutz_entry}}, Travel Z {{w:tool_drilling.travelz_entry}}. {{if w:tool_drilling.mpass_cb=on}}Multi-depth est activé (pas {{w:tool_drilling.maxdepth_entry}}).{{else}}Multi-depth est désactivé.{{endif}} {{if w:tool_drilling.toolchange_cb=on}}Le changement d'outil est activé : le code s'arrête pour changer le foret.{{else}}Pas de changement d'outil : un seul foret pour tous les trous.{{endif}}</li>
 <li>Générez et enregistrez.</li></ol>

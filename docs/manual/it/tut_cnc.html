@@ -6,7 +6,7 @@
 <li>Tipo di fresatura: {{w:tool_isolation.milling_type_radio}}; tipo di isolamento: {{w:tool_isolation.iso_type_radio}}.</li>
 <li>{{if w:tool_isolation.follow_cb=on}}Segui è attivo: l'utensile segue i centri delle piste.{{else}}Segui è disattivo: l'utensile gira attorno al rame.{{endif}}</li>
 <li>Premi <b>[[Generate Geometry]]</b>.</li></ol>
-<h2>3. CNC Job</h2><ol><li>Seleziona la geometria; imposta la <b>Z di taglio</b> (ad es. -0,1), la <b>Z di spostamento</b> (2), gli avanzamenti e il postprocessore.</li><li><b>[[Generate CNCJob object]]</b>, poi <b>[[Save CNC Code]]</b>.</li></ol>
+<h2>3. CNC Job</h2><ol><li>Seleziona la geometria; imposta la <b>Taglio Z</b> (ad es. -0,1), la <b>Z di spostamento</b> (2), gli avanzamenti e il postprocessore.</li><li><b>[[Generate CNCJob object]]</b>, poi <b>[[Save CNC Code]]</b>.</li></ol>
 <h2>4. Foratura</h2><ol><li>Seleziona l'Excellon, apri [[Drilling Tool]]; scegli i diametri.</li>
 <li>Z di taglio {{w:tool_drilling.cutz_entry}}, Z di spostamento {{w:tool_drilling.travelz_entry}}. {{if w:tool_drilling.mpass_cb=on}}La profondità multipla è attiva (passo {{w:tool_drilling.maxdepth_entry}}).{{else}}La profondità multipla è disattiva.{{endif}} {{if w:tool_drilling.toolchange_cb=on}}Il cambio utensile è attivo: il codice si ferma per cambiare la punta.{{else}}Nessun cambio utensile: una sola punta per tutti i fori.{{endif}}</li>
 <li>Genera e salva.</li></ol>

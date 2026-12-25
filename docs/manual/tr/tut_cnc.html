@@ -6,7 +6,7 @@
 <li>Frezeleme türü: {{w:tool_isolation.milling_type_radio}}; izolasyon türü: {{w:tool_isolation.iso_type_radio}}.</li>
 <li>{{if w:tool_isolation.follow_cb=on}}Takip açık: araç iz merkezlerini izler.{{else}}Takip kapalı: araç bakırın çevresinden geçer.{{endif}}</li>
 <li><b>[[Generate Geometry]]</b> düğmesine basın.</li></ol>
-<h2>3. CNC işi</h2><ol><li>Geometriyi seçin; <b>Kesme Z</b> (ör. -0,1), <b>Hareket Z</b> (2), ilerleme hızlarını ve son işlemciyi ayarlayın.</li><li><b>[[Generate CNCJob object]]</b>, ardından <b>[[Save CNC Code]]</b>.</li></ol>
+<h2>3. CNC işi</h2><ol><li>Geometriyi seçin; <b>Z Derinliği</b> (ör. -0,1), <b>Z Kalkış Yüksekliği</b> (2), ilerleme hızlarını ve son işlemciyi ayarlayın.</li><li><b>[[Generate CNCJob object]]</b>, ardından <b>[[Save CNC Code]]</b>.</li></ol>
 <h2>4. Delme</h2><ol><li>Excellon'u seçin, [[Drilling Tool]] aracını açın; çapları seçin.</li>
 <li>Kesme Z {{w:tool_drilling.cutz_entry}}, Hareket Z {{w:tool_drilling.travelz_entry}}. {{if w:tool_drilling.mpass_cb=on}}Çoklu derinlik açık (adım {{w:tool_drilling.maxdepth_entry}}).{{else}}Çoklu derinlik kapalı.{{endif}} {{if w:tool_drilling.toolchange_cb=on}}Araç değişimi açık: kod, uç değiştirmek için durur.{{else}}Araç değişimi yok: tüm delikler için tek uç.{{endif}}</li>
 <li>Oluşturun ve kaydedin.</li></ol>

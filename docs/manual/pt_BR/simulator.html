@@ -4,7 +4,7 @@
 <h2>Como abri-lo</h2>
 <ul>
 <li>Selecione um Job CNC e pressione <b>[[Simulator]]</b> no painel de propriedades dele, ou use <b>[[Simulate]]</b> no menu do Projeto (clique com o botão direito no Job CNC).</li>
-<li>Abre-se uma aba chamada <b>Simulador</b>. Só existe uma: use a lista <b>Job CNC</b> no topo para trocar de job. Se você apagar o Job CNC ou iniciar um novo projeto, a aba se fecha sozinha.</li>
+<li>Abre-se uma aba chamada <b>Simulador</b>. Só existe uma: use a lista <b>Trabalho CNC</b> no topo para trocar de job. Se você apagar o Job CNC ou iniciar um novo projeto, a aba se fecha sozinha.</li>
 <li>O que se simula é o <b>texto exato do G-code</b> que seria exportado (com o pós-processador, as unidades e os trechos de código do Job CNC), de modo que você vê o que a máquina vai fazer. Também funciona com um <code>.nc</code> aberto com [[File]] -&gt; [[Open G-Code]].</li>
 </ul>
 <h2>O reprodutor</h2>
@@ -23,7 +23,7 @@
 <li><b>Vista 3D.</b> Uma câmera orbital: o <b>botão esquerdo</b> gira, o <b>botão direito</b> (ou Shift) desloca, a <b>roda</b> dá zoom e um <b>duplo clique</b> enquadra tudo. <b>[[Top view]]</b>, <b>[[Front view]]</b>, <b>[[Side view]]</b> e <b>[[Isometric view]]</b> são vistas rápidas, <b>[[Reset view]]</b> volta à vista isométrica enquadrada e <b>[[Ortho]]</b> alterna entre projeção em perspectiva e ortográfica.</li>
 </ul>
 <h3>A ferramenta</h3>
-<p>É desenhada de acordo com a ferramenta do Job CNC e muda quando o G-code troca de ferramenta: uma <b>fresa em V</b> (um cone com o diâmetro e o ângulo da ponta), uma <b>fresa de ponta plana</b> (um cilindro com o diâmetro da ferramenta), uma <b>broca</b> (com ponta de 118 graus) e um <b>laser</b> (um cilindro fino com um feixe vermelho enquanto está ligado).</p>
+<p>É desenhada de acordo com a ferramenta do Job CNC e muda quando o G-code troca de ferramenta: uma <b>Fresa em V</b> (um cone com o diâmetro e o ângulo da ponta), uma <b>fresa de ponta plana</b> (um cilindro com o diâmetro da ferramenta), uma <b>broca</b> (com ponta de 118 graus) e um <b>laser</b> (um cilindro fino com um feixe vermelho enquanto está ligado).</p>
 <h2>O material sendo cortado</h2>
 <p>Na vista 3D, com a caixa <b>[[Material]]</b> marcada, a placa é mostrada como uma superfície cor de cobre que a ferramenta <b>corta</b> à medida que a simulação avança: a fresa em V deixa seu sulco com paredes inclinadas, a fresa de ponta plana um sulco tão largo quanto a ferramenta, a broca um furo e o laser apenas queima uma camada fina (a largura do feixe). Onde o corte alcança o fundo da placa (o contorno ou as furações, por exemplo), o material desaparece de lado a lado. Quando o reprodutor volta, o material retorna ao que era.</p>
 <ul>
@@ -37,11 +37,11 @@
 <p>Em <b>[[Edit]] -&gt; [[Preferences]] -&gt; Geral</b> há uma coluna <b>Simulador</b> com estes campos:</p>
 <ul>
 <li><b>Abrir na vista 3D</b> e <b>Projeção ortográfica</b>: como o simulador abre.</li>
-<li><b>Mostrar o material sendo cortado</b> e <b>Espessura da placa</b>.</li>
-<li><b>Velocidade de rápidos</b> (mm/min): com 0 usa-se a do cabeçalho do G-code.</li>
+<li><b>Mostrar o material que está sendo cortado</b> e <b>Espessura da placa</b>.</li>
+<li><b>Velocidade dos rápidos</b> (mm/min): com 0 usa-se a do cabeçalho do G-code.</li>
 <li><b>Aceleração</b> (mm/s2): com 0 o tempo é comprimento / avanço; com um valor, o tempo soma a aceleração e a frenagem nas extremidades e nos cantos (uma estimativa: dentro de um segmento a ferramenta se move em ritmo constante).</li>
 <li><b>Tempo de troca de ferramenta</b> (segundos por <code>M6</code>).</li>
-<li>O <b>azimute</b>, a <b>elevação</b> e o <b>zoom</b> da câmera 3D, e o botão <b>Restaurar câmera</b>.</li>
+<li>O <b>azimute</b>, a <b>elevação</b> e o <b>zoom</b> da câmera 3D, e o botão <b>Restaurar a câmera</b>.</li>
 </ul>
 <p>A vista, a projeção, o material, a espessura e a câmera são <b>salvos automaticamente</b> quando você os altera no simulador e, da próxima vez que o abrir, estarão como você os deixou.</p>
 <p class="warn"><b>Nota.</b> O simulador ajuda a conferir o código: o tempo é uma estimativa e ele não substitui testar o job no ar antes de cortar de verdade.</p>

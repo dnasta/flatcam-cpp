@@ -6,7 +6,7 @@
 <li>Tipo de fresamento: {{w:tool_isolation.milling_type_radio}}; tipo de isolamento: {{w:tool_isolation.iso_type_radio}}.</li>
 <li>{{if w:tool_isolation.follow_cb=on}}Seguir está ativado: a ferramenta segue os centros das trilhas.{{else}}Seguir está desativado: a ferramenta contorna o cobre.{{endif}}</li>
 <li>Pressione <b>[[Generate Geometry]]</b>.</li></ol>
-<h2>3. Job CNC</h2><ol><li>Selecione a geometria; defina o <b>Z de corte</b> (p. ex. -0,1), o <b>Z de deslocamento</b> (2), os avanços e o pós-processador.</li><li><b>[[Generate CNCJob object]]</b> e depois <b>[[Save CNC Code]]</b>.</li></ol>
+<h2>3. Job CNC</h2><ol><li>Selecione a geometria; defina o <b>Profundidade de Corte</b> (p. ex. -0,1), o <b>Altura do Deslocamento</b> (2), os avanços e o pós-processador.</li><li><b>[[Generate CNCJob object]]</b> e depois <b>[[Save CNC Code]]</b>.</li></ol>
 <h2>4. Furação</h2><ol><li>Selecione o Excellon, abra a [[Drilling Tool]]; escolha os diâmetros.</li>
 <li>Z de corte {{w:tool_drilling.cutz_entry}}, Z de deslocamento {{w:tool_drilling.travelz_entry}}. {{if w:tool_drilling.mpass_cb=on}}Multiprofundidade está ativada (passo {{w:tool_drilling.maxdepth_entry}}).{{else}}Multiprofundidade está desativada.{{endif}} {{if w:tool_drilling.toolchange_cb=on}}Troca de ferramenta está ativada: o código para a máquina para trocar a broca.{{else}}Sem troca de ferramenta: uma só broca para todos os furos.{{endif}}</li>
 <li>Gere e salve.</li></ol>

@@ -7,7 +7,7 @@ macchina.</p>
 <ul>
 <li>Seleziona un CNC Job e premi <b>[[Simulator]]</b> nel suo pannello delle proprietà, oppure usa <b>[[Simulate]]</b> nel menu Progetto (clic
 destro sul CNC Job).</li>
-<li>Si apre una scheda chiamata <b>Simulatore</b>. Ce n'è una sola: usa il combo <b>CNC Job</b> in alto per cambiare job. Se elimini
+<li>Si apre una scheda chiamata <b>Simulatore</b>. Ce n'è una sola: usa il combo <b>Job CNC</b> in alto per cambiare job. Se elimini
 il CNC Job o avvii un nuovo progetto, la scheda si chiude da sola.</li>
 <li>Ciò che viene simulato è il <b>testo esatto del G-code</b> che verrebbe esportato (con il postprocessore, le unità e gli snippet del CNC
 Job), quindi vedi ciò che farà la macchina. Funziona anche con un file <code>.nc</code> aperto con [[File]] -&gt; [[Open G-Code]].</li>
@@ -38,7 +38,7 @@ e un <b>doppio clic</b> inquadra tutto. <b>[[Top view]]</b>, <b>[[Front view]]</
 dalla proiezione prospettica a quella ortogonale.</li>
 </ul>
 <h3>L'utensile</h3>
-<p>Viene disegnato in base all'utensile del CNC Job e cambia quando il G-code cambia utensile: una <b>fresa a V</b> (un cono con il diametro e l'angolo
+<p>Viene disegnato in base all'utensile del CNC Job e cambia quando il G-code cambia utensile: una <b>Fresa a V</b> (un cono con il diametro e l'angolo
 della punta), una <b>fresa a candela piatta</b> (un cilindro con il diametro dell'utensile), una <b>punta da trapano</b> (con la punta a 118 gradi) e un
 <b>laser</b> (un cilindro sottile con un fascio rosso mentre è acceso).</p>
 <h2>Il materiale che viene tagliato</h2>
@@ -59,13 +59,13 @@ percorso.</li>
 <h2>Impostazioni nelle Preferenze</h2>
 <p>In <b>[[Edit]] -&gt; [[Preferences]] -&gt; Generale</b> c'è una colonna <b>Simulatore</b> con questi campi:</p>
 <ul>
-<li><b>Apri nella vista 3D</b> e <b>Proiezione ortogonale</b>: come si apre il simulatore.</li>
+<li><b>Apri nella vista 3D</b> e <b>Proiezione ortografica</b>: come si apre il simulatore.</li>
 <li><b>Mostra il materiale che viene tagliato</b> e <b>Spessore della scheda</b>.</li>
 <li><b>Velocità dei rapidi</b> (mm/min): con 0 si usa quella dell'intestazione del G-code.</li>
 <li><b>Accelerazione</b> (mm/s2): con 0 il tempo è lunghezza / avanzamento; con un valore il tempo include l'accelerazione e la frenata agli
 estremi e negli angoli (una stima: all'interno di un segmento l'utensile si muove a ritmo costante).</li>
 <li><b>Tempo di cambio utensile</b> (secondi per ogni <code>M6</code>).</li>
-<li>L'<b>azimut</b>, l'<b>elevazione</b> e lo <b>zoom</b> della camera 3D, e il pulsante <b>Reset camera</b>.</li>
+<li>L'<b>azimut</b>, l'<b>elevazione</b> e lo <b>zoom</b> della camera 3D, e il pulsante <b>Ripristina la camera</b>.</li>
 </ul>
 <p>La vista, la proiezione, il materiale, lo spessore e la camera vengono <b>salvati automaticamente</b> quando li modifichi nel simulatore, e
 la volta successiva che lo apri sono come li avevi lasciati.</p>

@@ -1,5 +1,5 @@
 <!--title: Simulateur CNC-->
-<p>Le <b>Simulator</b> lit le G-code d'un CNC Job <b>sans déplacer aucune machine</b> : vous voyez comment le job est parcouru, à quelle
+<p>Le <b>Simulateur</b> lit le G-code d'un CNC Job <b>sans déplacer aucune machine</b> : vous voyez comment le job est parcouru, à quelle
 ligne du code vous en êtes et, dans la vue 3D, comment l'outil coupe la carte. Utilisez-le pour vérifier un fichier avant de l'envoyer à la
 machine.</p>
 <p><img src="images/simulador.png" width="760" alt="Simulateur en vue 3D avec la matière"></p>
@@ -7,7 +7,7 @@ machine.</p>
 <ul>
 <li>Sélectionnez un CNC Job et appuyez sur <b>[[Simulator]]</b> dans son panneau de propriétés, ou utilisez <b>[[Simulate]]</b> dans le menu du Projet (clic
 droit sur le CNC Job).</li>
-<li>Un onglet appelé <b>Simulator</b> s'ouvre. Il n'y en a qu'un : utilisez la liste déroulante <b>CNC Job</b> en haut pour changer de job. Si vous supprimez
+<li>Un onglet appelé <b>Simulateur</b> s'ouvre. Il n'y en a qu'un : utilisez la liste déroulante <b>Job CNC</b> en haut pour changer de job. Si vous supprimez
 le CNC Job ou démarrez un nouveau projet, l'onglet se ferme tout seul.</li>
 <li>Ce qui est simulé, c'est le <b>texte exact du G-code</b> qui serait exporté (avec le postprocesseur, les unités et les extraits du CNC
 Job), vous voyez donc ce que la machine fera. Cela fonctionne aussi avec un fichier <code>.nc</code> ouvert avec [[File]] -&gt; [[Open G-Code]].</li>
@@ -38,7 +38,7 @@ et un <b>double-clic</b> recadre le tout. <b>[[Top view]]</b>, <b>[[Front view]]
 entre la projection en perspective et la projection orthographique.</li>
 </ul>
 <h3>L'outil</h3>
-<p>Il est dessiné d'après l'outil du CNC Job et change lorsque le G-code change d'outil : une <b>fraise en V</b> (un cône avec le diamètre et l'angle de sa pointe), une <b>fraise cylindrique à bout plat</b> (un cylindre du diamètre de l'outil), un <b>foret</b> (avec la pointe à 118 degrés) et un
+<p>Il est dessiné d'après l'outil du CNC Job et change lorsque le G-code change d'outil : une <b>Fraise en V</b> (un cône avec le diamètre et l'angle de sa pointe), une <b>fraise cylindrique à bout plat</b> (un cylindre du diamètre de l'outil), un <b>foret</b> (avec la pointe à 118 degrés) et un
 <b>laser</b> (un cylindre fin avec un faisceau rouge tant qu'il est allumé).</p>
 <h2>La matière en cours de coupe</h2>
 <p>Dans la vue 3D, avec la case <b>[[Material]]</b> cochée, la carte est affichée comme une surface couleur cuivre que l'outil <b>coupe</b> à mesure que la
@@ -56,15 +56,15 @@ dessiné.</li>
 <h2>Traceurs et Roland</h2>
 <p>Outre le G-code, le simulateur comprend le code de traceur (<code>hpgl</code> : <code>PU</code>, <code>PD</code>, <code>PA</code>, <code>SP</code>) et le code Roland (<code>Roland_MDX_20</code> : <code>V</code>, <code>Z x,y,z</code>, <code>!MC</code>), en unités de 0,025 mm. En hpgl, la ligne est dessinée tant que le stylo est baissé et il n'y a pas de vitesse d'avance : la vitesse rapide est utilisée. En Roland, la vitesse est celle de la dernière commande <code>V</code> (mm/s).</p>
 <h2>Réglages dans les Préférences</h2>
-<p>Dans <b>[[Edit]] -&gt; [[Preferences]] -&gt; General</b> se trouve une colonne <b>Simulator</b> avec ces champs :</p>
+<p>Dans <b>[[Edit]] -&gt; [[Preferences]] -&gt; General</b> se trouve une colonne <b>Simulateur</b> avec ces champs :</p>
 <ul>
-<li><b>Open in 3D view</b> et <b>Orthographic projection</b> : la façon dont le simulateur s'ouvre.</li>
-<li><b>Show the material being cut</b> et <b>Board thickness</b>.</li>
-<li><b>Rapid speed</b> (mm/min) : avec 0, celle de l'en-tête du G-code est utilisée.</li>
-<li><b>Acceleration</b> (mm/s2) : avec 0, la durée est longueur / avance ; avec une valeur, la durée inclut l'accélération et le freinage aux
+<li><b>Ouvrir dans la vue 3D</b> et <b>Projection orthographique</b> : la façon dont le simulateur s'ouvre.</li>
+<li><b>Afficher la matière enlevée</b> et <b>Épaisseur de la carte</b>.</li>
+<li><b>Vitesse des rapides</b> (mm/min) : avec 0, celle de l'en-tête du G-code est utilisée.</li>
+<li><b>Accélération</b> (mm/s2) : avec 0, la durée est longueur / avance ; avec une valeur, la durée inclut l'accélération et le freinage aux
 extrémités et dans les angles (une estimation : à l'intérieur d'un segment, l'outil se déplace à allure constante).</li>
-<li><b>Tool change time</b> (secondes par <code>M6</code>).</li>
-<li>L'<b>azimut</b>, l'<b>élévation</b> et le <b>zoom</b> de la caméra 3D, et le bouton <b>Reset camera</b>.</li>
+<li><b>Durée du changement d'outil</b> (secondes par <code>M6</code>).</li>
+<li>L'<b>azimut</b>, l'<b>élévation</b> et le <b>zoom</b> de la caméra 3D, et le bouton <b>Réinitialiser la caméra</b>.</li>
 </ul>
 <p>La vue, la projection, la matière, l'épaisseur et la caméra sont <b>enregistrées automatiquement</b> lorsque vous les modifiez dans le simulateur, et
 à la prochaine ouverture elles sont comme vous les avez laissées.</p>
