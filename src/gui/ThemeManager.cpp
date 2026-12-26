@@ -8,6 +8,7 @@
 #include <QImage>
 #include <QMenu>
 #include <QToolBar>
+#include <QToolButton>
 #include <QWidget>
 #include <algorithm>
 #include <QSettings>
@@ -66,11 +67,11 @@ ThemeColors baseColors(ThemeFamily f, ThemeVariant v) {
     switch (f) {
         case ThemeFamily::Modern:
             if (dark)
-                set("#1E1E20", "#2C2C2E", "#262628", "#F5F5F7", "#98989D", "#3D3D40", "#0A84FF", "#FFFFFF", "#3A3A3C",
-                    "#48484A", "#2C2C2E", "#636366", "#1C1C1E");
+                set("#171B26", "#1F2433", "#1A1F2D", "#E8ECF6", "#8D97B0", "#323A52", "#4C8DFF", "#FFFFFF", "#262C3F",
+                    "#2F3852", "#3A4666", "#5C6580", "#141824");
             else
-                set("#F5F5F7", "#FFFFFF", "#F7F7F9", "#1D1D1F", "#6E6E73", "#D2D2D7", "#007AFF", "#FFFFFF", "#FFFFFF",
-                    "#F0F0F5", "#E5E5EA", "#AEAEB2", "#FFFFFF");
+                set("#EEF2FA", "#FFFFFF", "#F4F7FD", "#1B2433", "#5F6B85", "#C8D2E8", "#2F6BFF", "#FFFFFF", "#FFFFFF",
+                    "#DCE7FF", "#C5D6FF", "#A5AEC2", "#FFFFFF");
             break;
         case ThemeFamily::Classic:  // paleta estándar de Fusion
             if (dark)
@@ -190,22 +191,22 @@ QString ThemeManager::styleSheet(const ThemeChoice& choice, const ThemeColors& c
 QWidget { color: {text}; }
 QMainWindow, QDialog { background: {window}; }
 QToolTip { background: {base}; color: {text}; border: 1px solid {border}; border-radius: 6px; padding: 4px 6px; }
-QMenuBar { background: {window}; border-bottom: 1px solid {border}; }
+QMenuBar { background: {base}; border-bottom: 1px solid {border}; }
 QMenuBar::item { padding: 4px 10px; background: transparent; border-radius: 5px; }
-QMenuBar::item:selected { background: {hover}; }
+QMenuBar::item:selected { background: {accent}; color: {accentText}; }
 QMenu { background: {base}; border: 1px solid {border}; border-radius: 8px; padding: 5px; }
 QMenu::item { padding: 5px 22px 5px 18px; border-radius: 5px; }
 QMenu::item:selected { background: {accent}; color: {accentText}; }
 QMenu::item:disabled { color: {disabledText}; background: transparent; }
 QMenu::separator { height: 1px; background: {border}; margin: 5px 8px; }
-QToolBar { background: {window}; border: 0; spacing: 3px; padding: 2px; }
+QToolBar { background: {base}; border: 0; border-bottom: 1px solid {border}; spacing: 3px; padding: 3px; }
 QToolButton { background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 3px; }
-QToolButton:hover { background: {hover}; border-color: {border}; }
-QToolButton:pressed, QToolButton:checked { background: {pressed}; border-color: {border}; }
+QToolButton:hover { background: {hover}; border-color: {accent}; }
+QToolButton:pressed, QToolButton:checked { background: {pressed}; border-color: {accent}; }
 QPushButton { background: {button}; border: 1px solid {border}; border-radius: 6px; padding: 4px 12px; min-height: 18px; }
-QPushButton:hover { background: {hover}; }
+QPushButton:hover { background: {hover}; border-color: {accent}; }
 QPushButton:pressed { background: {pressed}; }
-QPushButton:default, QPushButton:checked { border: 2px solid {accent}; }
+QPushButton:default, QPushButton:checked { background: {accent}; color: {accentText}; border: 1px solid {accent}; }
 QPushButton:disabled { color: {disabledText}; }
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QAbstractSpinBox, QComboBox {
     background: {base}; border: 1px solid {border}; border-radius: 6px; padding: 2px 5px;
@@ -215,13 +216,14 @@ QLineEdit:disabled, QAbstractSpinBox:disabled, QComboBox:disabled { color: {disa
 QComboBox QAbstractItemView { background: {base}; border: 1px solid {border}; border-radius: 6px;
     selection-background-color: {accent}; selection-color: {accentText}; outline: 0; }
 QGroupBox { border: 1px solid {border}; border-radius: 8px; margin-top: 10px; padding-top: 8px; }
-QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
+QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; color: {accent}; font-weight: bold; }
 QTabWidget::pane { border: 1px solid {border}; border-radius: 8px; top: -1px; background: {window}; }
 QTabBar::tab { background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 12px; margin: 2px 1px; }
 QTabBar::tab:hover { background: {hover}; }
-QTabBar::tab:selected { background: {base}; border-color: {border}; }
-QHeaderView::section { background: {window}; color: {text}; border: 0; border-bottom: 1px solid {border};
+QTabBar::tab:selected { background: {accent}; color: {accentText}; border-color: {accent}; }
+QHeaderView::section { background: {hover}; color: {text}; border: 0; border-bottom: 1px solid {border};
     border-right: 1px solid {border}; padding: 3px 6px; }
+QTreeView::item:hover, QListView::item:hover, QTableView::item:hover { background: {hover}; }
 QTreeView, QTableView, QListView, QTableWidget, QTreeWidget, QListWidget {
     background: {base}; alternate-background-color: {altBase}; border: 1px solid {border}; border-radius: 6px;
     selection-background-color: {accent}; selection-color: {accentText}; gridline-color: {border}; }
@@ -231,9 +233,9 @@ QScrollBar::handle { background: {border}; border-radius: 4px; min-height: 24px;
 QScrollBar::handle:hover { background: {textDim}; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
-QStatusBar { background: {window}; border-top: 1px solid {border}; }
+QStatusBar { background: {hover}; border-top: 1px solid {border}; }
 QDockWidget { border: 1px solid {border}; }
-QDockWidget::title { background: {window}; padding: 4px; border-bottom: 1px solid {border}; }
+QDockWidget::title { background: {hover}; color: {text}; padding: 4px; border-bottom: 1px solid {accent}; }
 QProgressBar { background: {base}; border: 1px solid {border}; border-radius: 6px; text-align: center; }
 QProgressBar::chunk { background: {accent}; border-radius: 5px; }
 QSlider::groove:horizontal { height: 4px; background: {border}; border-radius: 2px; }
@@ -280,7 +282,14 @@ void ThemeManager::apply(const ThemeChoice& choice) {
 
 namespace {
 /// Color de un píxel de ícono según el tema (r, g, b, a sin premultiplicar).
-QRgb recolor(QRgb px, const ThemeChoice& t) {
+/// Paleta de tonos de los íconos del modo Color: 8 tonos, más profundos en claro y más vivos en oscuro.
+QColor iconHue(int hue, bool dark) {
+    static const char* light[8] = {"#1F6FEB", "#1F9D55", "#E8710A", "#8E44AD", "#0E9AA7", "#D63B3B", "#D6336C", "#4C5BD4"};
+    static const char* darkc[8] = {"#6CB0FF", "#52D68F", "#FFA64D", "#C792EA", "#4DD0E1", "#FF8080", "#FF85B3", "#93A0FF"};
+    return QColor((dark ? darkc : light)[((hue % 8) + 8) % 8]);
+}
+
+QRgb recolor(QRgb px, const ThemeChoice& t, const QColor& tint) {
     const int a = qAlpha(px);
     if (a == 0) return px;
     const QColor c(qRed(px), qGreen(px), qBlue(px));
@@ -295,6 +304,12 @@ QRgb recolor(QRgb px, const ThemeChoice& t) {
         return qRgba(v, v, v, a);
     }
     int r = c.red(), g = c.green(), b = c.blue();
+    if (t.mode == ThemeMode::Color && tint.isValid()) {
+        if (sat > 40) return px;  // los íconos que ya traen color se conservan
+        const double k = lum / 255.0;  // trazo oscuro -> el tono; relleno claro -> blanco
+        return qRgba(qRound(tint.red() * (1 - k) + 255 * k), qRound(tint.green() * (1 - k) + 255 * k),
+                     qRound(tint.blue() * (1 - k) + 255 * k), a);
+    }
     if (t.mode == ThemeMode::Grayscale) r = g = b = lum;
     if (dark && sat <= 40) {  // grises y negros -> claros (los colores intensos se conservan)
         r = 255 - r;
@@ -307,21 +322,30 @@ QRgb recolor(QRgb px, const ThemeChoice& t) {
 }
 }  // namespace
 
-QIcon ThemeManager::themedIcon(const QIcon& original) const {
-    if (original.isNull() || (current_.variant == ThemeVariant::Light && current_.mode == ThemeMode::Color))
-        return original;
-    const QString key = QString::number(original.cacheKey()) + current_.toString();
+QIcon ThemeManager::themedIcon(const QIcon& original, int hue) const {
+    if (original.isNull()) return original;
+    const QString key = QString::number(original.cacheKey()) + current_.toString() + QString::number(hue);
     if (auto it = iconCache_.find(key); it != iconCache_.end()) return *it;
     QIcon out;
+    const QColor tint = current_.mode == ThemeMode::Color ? iconHue(hue, current_.variant == ThemeVariant::Dark) : QColor();
     QList<QSize> sizes = original.availableSizes();
     if (sizes.isEmpty()) sizes << QSize(64, 64);
     for (const QSize& sz : sizes) {
         QImage img = original.pixmap(sz).toImage().convertToFormat(QImage::Format_ARGB32);
         for (int y = 0; y < img.height(); ++y) {
             auto* line = reinterpret_cast<QRgb*>(img.scanLine(y));
-            for (int x = 0; x < img.width(); ++x) line[x] = recolor(line[x], current_);
+            for (int x = 0; x < img.width(); ++x) line[x] = recolor(line[x], current_, tint);
         }
         out.addPixmap(QPixmap::fromImage(img));
+        {  // deshabilitado: el mismo ícono a media opacidad (el que genera Qt desaparece sobre fondos oscuros)
+            QImage dis = img;
+            for (int y = 0; y < dis.height(); ++y) {
+                auto* line = reinterpret_cast<QRgb*>(dis.scanLine(y));
+                for (int x = 0; x < dis.width(); ++x)
+                    line[x] = qRgba(qRed(line[x]), qGreen(line[x]), qBlue(line[x]), qAlpha(line[x]) * 45 / 100);
+            }
+            out.addPixmap(QPixmap::fromImage(dis), QIcon::Disabled);
+        }
         if (current_.mode == ThemeMode::Monochrome) {
             // Fila seleccionada: el fondo de la selección es del color del texto, así que el ícono va invertido.
             for (int y = 0; y < img.height(); ++y) {
@@ -351,18 +375,33 @@ QColor ThemeManager::themedPlotColor(const QColor& c) const {
 
 void ThemeManager::themeWidgetIcons(QObject* obj) {
     const QString tag = current_.toString();
-    auto doAction = [&](QAction* a) {
-        if (a->property("fc_icon_theme").toString() == tag) return;
+    auto doAction = [&](QAction* a, int hue) {
+        if (a->isSeparator() || a->property("fc_icon_theme").toString() == tag) return;
         if (!a->property("fc_icon_orig").isValid()) a->setProperty("fc_icon_orig", a->icon());
-        a->setIcon(themedIcon(a->property("fc_icon_orig").value<QIcon>()));
+        a->setIcon(themedIcon(a->property("fc_icon_orig").value<QIcon>(), hue));
         a->setProperty("fc_icon_theme", tag);
     };
+    if (auto* tb = qobject_cast<QToolBar*>(obj)) {  // un tono por grupo (los separadores delimitan los grupos)
+        int group = 0;
+        for (QAction* a : tb->actions()) {
+            if (a->isSeparator()) ++group;
+            else doAction(a, group);
+        }
+        return;
+    }
+    if (auto* m = qobject_cast<QMenu*>(obj)) {  // un tono por menú
+        const int hue = static_cast<int>(qHash(m->title()) % 8);
+        for (QAction* a : m->actions()) doAction(a, hue);
+        return;
+    }
     if (auto* w = qobject_cast<QWidget*>(obj)) {
-        for (QAction* a : w->actions()) doAction(a);
+        for (QAction* a : w->actions()) doAction(a, 0);
         if (auto* b = qobject_cast<QAbstractButton*>(w)) {
+            auto* tbn = qobject_cast<QToolButton*>(b);
+            if (tbn && tbn->defaultAction()) return;  // el ícono viene de su acción, que ya se adaptó
             if (b->property("fc_icon_theme").toString() != tag) {
                 if (!b->property("fc_icon_orig").isValid()) b->setProperty("fc_icon_orig", b->icon());
-                b->setIcon(themedIcon(b->property("fc_icon_orig").value<QIcon>()));
+                b->setIcon(themedIcon(b->property("fc_icon_orig").value<QIcon>(), 0));
                 b->setProperty("fc_icon_theme", tag);
             }
         }
@@ -370,7 +409,10 @@ void ThemeManager::themeWidgetIcons(QObject* obj) {
 }
 
 void ThemeManager::refreshIcons() {
-    for (QWidget* w : QApplication::allWidgets()) themeWidgetIcons(w);
+    const QWidgetList all = QApplication::allWidgets();
+    for (QWidget* w : all)  // primero las barras: sus grupos fijan el tono de las acciones que también están en menús
+        if (qobject_cast<QToolBar*>(w)) themeWidgetIcons(w);
+    for (QWidget* w : all) themeWidgetIcons(w);
 }
 
 bool ThemeManager::eventFilter(QObject* obj, QEvent* ev) {

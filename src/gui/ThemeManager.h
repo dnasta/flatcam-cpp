@@ -101,8 +101,10 @@ public:
 
     /// @param original Ícono de FlatCAM (trazos negros o de color). @return El ícono adaptado al tema: en las variantes
     ///        oscuras los grises y negros pasan a claros, en Escala de grises se quita el color y en Monocromático
-    ///        queda en blanco y negro. Con Claro + Color devuelve el original.
-    QIcon themedIcon(const QIcon& original) const;
+    ///        queda en blanco y negro. Con Claro + Color devuelve el original. En modo Color los trazos neutros
+    ///        se pintan con el tono `hue` de la paleta de íconos (se toma módulo 8) y los íconos ya coloridos se conservan.
+    ///        Además agrega la versión deshabilitada (más clara que la que genera Qt) para que se lea sobre fondos oscuros.
+    QIcon themedIcon(const QIcon& original, int hue = 0) const;
     /// @param c Color de dibujo de un objeto del canvas. @return El mismo color adaptado al modo (gris o blanco/negro).
     QColor themedPlotColor(const QColor& c) const;
     /// Cambia los íconos de todas las ventanas abiertas (acciones, botones) al tema en uso.

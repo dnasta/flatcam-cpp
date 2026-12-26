@@ -100,9 +100,11 @@ TEST(Theme, IconsFollowTheTheme) {
     ThemeManager& tm = ThemeManager::instance();
     const ThemeChoice before = tm.current();
     tm.apply({ThemeFamily::Classic, ThemeVariant::Light, ThemeMode::Color});
-    EXPECT_EQ(tm.themedIcon(orig).cacheKey(), orig.cacheKey());  // claro + color: el original
+    EXPECT_GT(tm.themedIcon(orig, 1).pixmap(16, 16).toImage().pixelColor(8, 8).saturation(), 100);  // negro -> el tono
     tm.apply({ThemeFamily::Classic, ThemeVariant::Dark, ThemeMode::Color});
-    EXPECT_GT(tm.themedIcon(orig).pixmap(16, 16).toImage().pixelColor(8, 8).lightness(), 200);  // negro -> claro
+    EXPECT_GT(tm.themedIcon(orig, 1).pixmap(16, 16).toImage().pixelColor(8, 8).lightness(), 100);  // tono claro sobre oscuro
+    tm.apply({ThemeFamily::Classic, ThemeVariant::Dark, ThemeMode::Grayscale});
+    EXPECT_GT(tm.themedIcon(orig).pixmap(16, 16).toImage().pixelColor(8, 8).lightness(), 200);  // negro -> blanco
     tm.apply({ThemeFamily::Classic, ThemeVariant::Dark, ThemeMode::Monochrome});
     const QColor px = tm.themedIcon(orig).pixmap(16, 16).toImage().pixelColor(8, 8);
     EXPECT_TRUE(px == QColor(Qt::white));
@@ -137,4 +139,28 @@ TEST(Theme, ViewMenuHasEighteenRadioEntriesThatSwitchTheThemeLive) {
     // Vuelve al tema de fábrica para no afectar a los demás tests.
     ThemeManager::instance().apply(ThemeChoice{});
     EXPECT_TRUE(qApp->styleSheet().isEmpty());
+}
+
+TEST(Theme, ToolbarIconsGetATintPerGroupInColorMode) {
+    App app;
+    ThemeManager::instance().apply({ThemeFamily::Modern, ThemeVariant::Light, ThemeMode::Color});
+    app.ui()->show();
+    QApplication::processEvents();
+    auto sat = [](QAction* a) {
+        const QImage im = a->icon().pixmap(24, 24).toImage();
+        int best = 0;
+        for (int y = 0; y < im.height(); ++y)
+            for (int x = 0; x < im.width(); ++x)
+                if (qAlpha(im.pixel(x, y)) > 200) best = std::max(best, QColor(im.pixel(x, y)).saturation());
+        return best;
+    };
+    int tinted = 0, total = 0;
+    for (QAction* a : app.ui()->findChildren<QAction*>()) {
+        if (a->icon().isNull() || a->isSeparator()) continue;
+        ++total;
+        if (sat(a) > 60) ++tinted;
+    }
+    EXPECT_GT(total, 50);
+    EXPECT_GT(tinted * 10, total * 8) << tinted << " de " << total << " íconos con color";
+    ThemeManager::instance().apply(ThemeChoice{});
 }
