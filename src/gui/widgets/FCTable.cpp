@@ -2,6 +2,9 @@
 #include "gui/widgets/FCTable.h"
 
 #include <QAction>
+#include <QApplication>
+#include "gui/ThemeManager.h"
+#include <QEvent>
 #include <QIcon>
 
 #include <QDragEnterEvent>
@@ -19,7 +22,12 @@
 namespace flatcam::gui {
 
 FCTable::FCTable(QWidget* parent) : QTableWidget(parent) {
-    QPalette pal;
+    applyPalette();
+    connect(&ThemeManager::instance(), &ThemeManager::changed, this, [this] { applyPalette(); });
+}
+
+void FCTable::applyPalette() {
+    QPalette pal = QApplication::palette();
     pal.setColor(QPalette::Inactive, QPalette::Highlight, pal.color(QPalette::Active, QPalette::Highlight));
     pal.setColor(QPalette::Inactive, QPalette::HighlightedText, pal.color(QPalette::Active, QPalette::HighlightedText));
     setPalette(pal);

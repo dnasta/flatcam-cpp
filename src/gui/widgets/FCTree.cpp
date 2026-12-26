@@ -1,5 +1,8 @@
 #include "gui/widgets/FCTree.h"
 
+#include <QApplication>
+#include "gui/ThemeManager.h"
+#include <QEvent>
 #include <QHeaderView>
 
 namespace flatcam::gui {
@@ -12,13 +15,27 @@ FCTree::FCTree(QWidget* parent, int columns, bool headerHidden, bool extendedSel
     setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Expanding);
 
     // La selección se ve igual con la ventana activa o inactiva.
-    QPalette pal;
-    pal.setColor(QPalette::Inactive, QPalette::Highlight, pal.color(QPalette::Active, QPalette::Highlight));
-    setPalette(pal);
+    applyPalette();
+    connect(&ThemeManager::instance(), &ThemeManager::changed, this, [this] { applyPalette(); });
 
     if (extendedSel) setSelectionMode(QAbstractItemView::ExtendedSelection);
     setSelectionBehavior(QAbstractItemView::SelectRows);
     connect(this, &QTreeWidget::itemDoubleClicked, this, &FCTree::onDoubleClick);
+}
+
+void FCTree::applyPalette() {
+    QPalette pal = QApplication::palette();
+    pal.setColor(QPalette::Inactive, QPalette::Highlight, pal.color(QPalette::Active, QPalette::Highlight));
+    pal.setColor(QPalette::Inactive, QPalette::HighlightedText, pal.color(QPalette::Active, QPalette::HighlightedText));
+    // Con una hoja de estilos propia (la del árbol de Propiedades) Qt devuelve la paleta del estilo al quitarla y
+    // ponerla: se vuelve a aplicar y la paleta del tema se pone al final.
+    if (!styleSheet().isEmpty()) {
+        const QString ss = styleSheet();
+        setStyleSheet(QString());
+        setStyleSheet(ss);
+    }
+    setPalette(pal);
+    viewport()->setPalette(pal);
 }
 
 void FCTree::onDoubleClick(QTreeWidgetItem* item, int column) {

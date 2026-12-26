@@ -269,7 +269,22 @@ void ThemeManager::apply(const ThemeChoice& choice) {
             QStyleFactory::keys().contains("Fusion", Qt::CaseInsensitive))
             QApplication::setStyle("Fusion");
         QApplication::setPalette(palette(colors_));
-        app->setStyleSheet(styleSheet(choice, colors_));
+        const QString ss = styleSheet(choice, colors_);
+        app->setStyleSheet(ss);
+        if (ss.isEmpty()) {
+            // Al sacar la hoja de estilos del tema Moderno, Qt deja en algunos widgets (el árbol del Proyecto) la paleta
+            // que ella les había puesto: se descartan las que ya no coinciden con la de la aplicación.
+            const QPalette ap = QApplication::palette();
+            for (QWidget* w : QApplication::allWidgets()) {
+                const QPalette wp = w->palette();
+                if (w->testAttribute(Qt::WA_SetPalette) &&
+                    (wp.color(QPalette::Base) != ap.color(QPalette::Base) || wp.color(QPalette::Window) != ap.color(QPalette::Window)))
+                    w->setPalette(QPalette());
+                else if (!w->testAttribute(Qt::WA_SetPalette) &&
+                         (wp.color(QPalette::Base) != ap.color(QPalette::Base) || wp.color(QPalette::Window) != ap.color(QPalette::Window)))
+                    w->setPalette(ap);
+            }
+        }
     }
     if (!filterInstalled_ && QCoreApplication::instance()) {
         QCoreApplication::instance()->installEventFilter(this);

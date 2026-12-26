@@ -49,6 +49,11 @@ public:
     explicit FCTree(QWidget* parent = nullptr, int columns = 2, bool headerHidden = true, bool extendedSel = false,
                     int protectedColumn = -1);
 
+private:
+    /** @brief Arma la paleta propia (selección igual con o sin foco) sobre la de la aplicación; se rehace al cambiar de tema. */
+    void applyPalette();
+public:
+
     /**
      * @brief Agrega un elemento con textos y, opcionalmente, en negrita y con color (`addParent` / `addChild`).
      * @param parent Elemento padre, o `nullptr` para la raíz.

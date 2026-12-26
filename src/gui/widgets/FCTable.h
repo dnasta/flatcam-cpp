@@ -41,6 +41,12 @@ public:
     /** @brief Crea la tabla. @param parent Widget padre. */
     explicit FCTable(QWidget* parent = nullptr);
 
+private:
+    /** @brief Arma la paleta propia (selección igual con o sin foco) sobre la de la aplicación; se rehace al cambiar de tema. */
+    void applyPalette();
+
+public:
+
     /** @brief Ancho preferido de 70 píxeles (`EDIT_SIZE_HINT`). @return El tamaño. */
     QSize sizeHint() const override;
 

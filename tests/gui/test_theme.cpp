@@ -164,3 +164,79 @@ TEST(Theme, ToolbarIconsGetATintPerGroupInColorMode) {
     EXPECT_GT(tinted * 10, total * 8) << tinted << " de " << total << " íconos con color";
     ThemeManager::instance().apply(ThemeChoice{});
 }
+
+namespace {
+// Fracción de píxeles casi blancos del panel izquierdo (Proyecto, Propiedades, Herramienta).
+double whiteFraction(App& app) {
+    app.ui()->resize(1000, 600);
+    app.ui()->show();
+    app.ui()->notebook->setVisible(true);
+    app.ui()->notebook->setMinimumSize(300, 560);
+    for (int i = 0; i < 3; ++i) QApplication::processEvents();
+    const QImage img = app.ui()->notebook->grab().toImage();
+    EXPECT_GT(img.width() * img.height(), 10000) << "el panel izquierdo no se ve";
+    long white = 0;
+    for (int y = 0; y < img.height(); ++y)
+        for (int x = 0; x < img.width(); ++x) {
+            const QColor c = img.pixelColor(x, y);
+            if (c.red() > 235 && c.green() > 235 && c.blue() > 235) ++white;
+        }
+    return static_cast<double>(white) / (static_cast<double>(img.width()) * img.height());
+}
+}  // namespace
+
+TEST(Theme, LeftPanelStaysDarkWhenSwitchingFromLightToDarkAfterPanelsWereBuilt) {
+    App app;
+    ThemeManager::instance().apply(ThemeChoice{ThemeFamily::FlatCAM, ThemeVariant::Light, ThemeMode::Color});
+    app.openByExtension(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-B_Cu.gbr");
+    app.openByExtension(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-PTH.drl");
+    QApplication::processEvents();
+    // Muestra cada pestaña con el tema claro para que se armen sus widgets, y después pasa a oscuro.
+    const int tabs = app.ui()->notebook->count();
+    for (int i = 0; i < tabs; ++i) {
+        app.ui()->notebook->setCurrentIndex(i);
+        whiteFraction(app);
+    }
+    for (auto fam : {ThemeFamily::Modern, ThemeFamily::Classic, ThemeFamily::FlatCAM})
+        for (auto mode : {ThemeMode::Color, ThemeMode::Grayscale, ThemeMode::Monochrome}) {
+            ThemeManager::instance().apply(ThemeChoice{fam, ThemeVariant::Light, ThemeMode::Color});
+            ThemeManager::instance().apply(ThemeChoice{fam, ThemeVariant::Dark, mode});
+            for (int i = 0; i < tabs; ++i) {
+                app.ui()->notebook->setCurrentIndex(i);
+                const double w = whiteFraction(app);
+                if (mode == ThemeMode::Monochrome) continue;  // el monocromático oscuro tiene texto blanco
+                EXPECT_LT(w, 0.05) << ThemeChoice{fam, ThemeVariant::Dark, mode}.toString().toStdString() << " tab " << i;
+            }
+        }
+    ThemeManager::instance().apply(ThemeChoice{});
+}
+
+TEST(Theme, EmptyPropertiesPaneFollowsTheThemeFromTheStartAndWhenSwitching) {
+    App app;
+    for (auto fam : {ThemeFamily::Modern, ThemeFamily::Classic, ThemeFamily::FlatCAM}) {
+        ThemeManager::instance().apply(ThemeChoice{fam, ThemeVariant::Dark, ThemeMode::Color});
+        app.ui()->notebook->setCurrentIndex(1);
+        EXPECT_LT(whiteFraction(app), 0.05) << "oscuro " << int(fam);
+        ThemeManager::instance().apply(ThemeChoice{fam, ThemeVariant::Light, ThemeMode::Color});
+        ThemeManager::instance().apply(ThemeChoice{fam, ThemeVariant::Dark, ThemeMode::Color});
+        EXPECT_LT(whiteFraction(app), 0.05) << "claro a oscuro " << int(fam);
+    }
+    ThemeManager::instance().apply(ThemeChoice{});
+}
+
+TEST(Theme, LeavingTheModernStyleSheetLeavesNoStalePalettes) {
+    App app;
+    app.openByExtension(QString(FLATCAM_TEST_DATA_DIR) + "/luz_de_noche/luz de noche Pascual-B_Cu.gbr");
+    ThemeManager::instance().apply(ThemeChoice{ThemeFamily::Modern, ThemeVariant::Dark, ThemeMode::Color});
+    for (int tab = 0; tab < 2; ++tab) {
+        app.ui()->notebook->setCurrentIndex(tab);
+        whiteFraction(app);
+    }
+    ThemeManager::instance().apply(ThemeChoice{ThemeFamily::Classic, ThemeVariant::Light, ThemeMode::Color});
+    ThemeManager::instance().apply(ThemeChoice{ThemeFamily::Classic, ThemeVariant::Dark, ThemeMode::Color});
+    for (int tab = 0; tab < 2; ++tab) {
+        app.ui()->notebook->setCurrentIndex(tab);
+        EXPECT_LT(whiteFraction(app), 0.05) << "pestaña " << tab;
+    }
+    ThemeManager::instance().apply(ThemeChoice{});
+}
