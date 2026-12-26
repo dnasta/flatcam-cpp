@@ -320,7 +320,17 @@ QRgb recolor(QRgb px, const ThemeChoice& t, const QColor& tint) {
     }
     int r = c.red(), g = c.green(), b = c.blue();
     if (t.mode == ThemeMode::Color && tint.isValid()) {
-        if (sat > 40) return px;  // los íconos que ya traen color se conservan
+        if (sat > 40) {
+            // Los colores que ya trae el ícono se conservan, salvo el azul (el de casi todos los de FlatCAM), que pasa al
+            // tono de su grupo conservando su claridad y saturación: así la barra no es toda azul.
+            const int h = c.hsvHue();
+            if (h >= 180 && h <= 270 && tint.hsvHue() >= 0) {
+                QColor n;
+                n.setHsv(tint.hsvHue(), std::max(c.hsvSaturation(), 120), c.value(), a);
+                return qRgba(n.red(), n.green(), n.blue(), a);
+            }
+            return px;
+        }
         const double k = lum / 255.0;  // trazo oscuro -> el tono; relleno claro -> blanco
         return qRgba(qRound(tint.red() * (1 - k) + 255 * k), qRound(tint.green() * (1 - k) + 255 * k),
                      qRound(tint.blue() * (1 - k) + 255 * k), a);
@@ -397,7 +407,9 @@ void ThemeManager::themeWidgetIcons(QObject* obj) {
         a->setProperty("fc_icon_theme", tag);
     };
     if (auto* tb = qobject_cast<QToolBar*>(obj)) {  // un tono por grupo (los separadores delimitan los grupos)
-        int group = 0;
+        // Cada barra parte de un tono propio (por su nombre): las de la ventana principal son muchas barras de un solo
+        // grupo, y con el mismo punto de partida saldrían todas del mismo color.
+        int group = static_cast<int>(qHash(tb->objectName()) % 8);
         for (QAction* a : tb->actions()) {
             if (a->isSeparator()) ++group;
             else doAction(a, group);
@@ -410,7 +422,13 @@ void ThemeManager::themeWidgetIcons(QObject* obj) {
         return;
     }
     if (auto* w = qobject_cast<QWidget*>(obj)) {
-        for (QAction* a : w->actions()) doAction(a, 0);
+        for (QAction* a : w->actions()) {
+            // Las acciones de una barra o de un menú toman el tono de su grupo, no el 0 (esa barra o ese menú puede
+            // mostrarse después que esta ventana).
+            bool owned = false;
+            for (QObject* o : a->associatedObjects()) owned = owned || qobject_cast<QToolBar*>(o) || qobject_cast<QMenu*>(o);
+            if (!owned) doAction(a, 0);
+        }
         if (auto* b = qobject_cast<QAbstractButton*>(w)) {
             auto* tbn = qobject_cast<QToolButton*>(b);
             if (tbn && tbn->defaultAction()) return;  // el ícono viene de su acción, que ya se adaptó
