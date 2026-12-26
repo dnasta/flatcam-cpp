@@ -263,3 +263,14 @@ TEST(GuiGcodeAssist, TypingACommandInTheSearchBoxJumpsToIt) {
     for (int i = 0; i < f.assist()->findList()->count(); ++i)
         EXPECT_TRUE(f.assist()->findList()->item(i)->text().startsWith("M"));
 }
+
+TEST(GuiGcodeAssist, CurrentLineHighlightFollowsTheThemeWithoutMovingTheCursor) {
+    Fixture f;
+    f.setText("G21\nG90\nG0", true);
+    ThemeManager::instance().apply(ThemeChoice{ThemeFamily::Modern, ThemeVariant::Dark, ThemeMode::Color});
+    QApplication::processEvents();
+    const auto sels = f.ed.plainEditor()->extraSelections();
+    ASSERT_FALSE(sels.isEmpty());
+    EXPECT_LT(sels[0].format.background().color().lightness(), 128);
+    ThemeManager::instance().apply(ThemeChoice{});
+}

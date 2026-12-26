@@ -1,5 +1,7 @@
 #include "gui/widgets/FCTextEdits.h"
 
+#include "gui/ThemeManager.h"
+
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QClipboard>
@@ -215,6 +217,8 @@ FCTextAreaLineNumber::PlainTextEdit::PlainTextEdit(QWidget* parent) : FCPlainTex
     setFrameStyle(QFrame::NoFrame);
     highlight();
     connect(this, &QPlainTextEdit::cursorPositionChanged, this, [this] { highlight(); });
+    // El color de la línea actual sale de la paleta: se recalcula al cambiar el tema (sin mover el cursor).
+    connect(&ThemeManager::instance(), &ThemeManager::changed, this, [this] { highlight(); });
 }
 
 void FCTextAreaLineNumber::PlainTextEdit::highlight() {
