@@ -322,6 +322,15 @@ QIcon ThemeManager::themedIcon(const QIcon& original) const {
             for (int x = 0; x < img.width(); ++x) line[x] = recolor(line[x], current_);
         }
         out.addPixmap(QPixmap::fromImage(img));
+        if (current_.mode == ThemeMode::Monochrome) {
+            // Fila seleccionada: el fondo de la selección es del color del texto, así que el ícono va invertido.
+            for (int y = 0; y < img.height(); ++y) {
+                auto* line = reinterpret_cast<QRgb*>(img.scanLine(y));
+                for (int x = 0; x < img.width(); ++x)
+                    line[x] = qRgba(255 - qRed(line[x]), 255 - qGreen(line[x]), 255 - qBlue(line[x]), qAlpha(line[x]));
+            }
+            out.addPixmap(QPixmap::fromImage(img), QIcon::Selected);
+        }
     }
     iconCache_.insert(key, out);
     return out;

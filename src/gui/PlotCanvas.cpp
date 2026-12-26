@@ -357,7 +357,7 @@ void PlotCanvas::drawHud(QPainter& p, const QRectF& vr) const {
     const QRectF r(vr.left() + 5, vr.top() + 5, w, h);
     QPainterPath path;
     path.addRoundedRect(r, 5, 5);
-    p.fillPath(path, kHudRectColor);
+    p.fillPath(path, ThemeManager::instance().themedPlotColor(kHudRectColor));
     QFont f = font();
     f.setPointSize(kHudFontSize);
     p.setFont(f);
