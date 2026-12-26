@@ -33,6 +33,11 @@ const QColor kHudRectColor = QColor(0x00, 0x00, 0xFF, 0x10);
 constexpr int kHudFontSize = 8;     // hud_font_size
 constexpr int kAxisFontSize = 8;    // axis_font_size
 
+/// Color de los textos y del marco del canvas: negro en los temas claros, gris muy claro en los oscuros.
+QColor canvasTextColor() {
+    return ThemeManager::instance().current().variant == ThemeVariant::Dark ? QColor(0xE6, 0xE6, 0xE6) : QColor(Qt::black);
+}
+
 /// Paso "redondo" (1, 2 o 5 por una potencia de 10) más cercano por arriba a `raw`.
 double niceStep(double raw) {
     const double p = std::pow(10.0, std::floor(std::log10(raw)));
@@ -303,7 +308,7 @@ void PlotCanvas::paintGL() {
     }
     if (hudEnabled_) drawHud(p, vr);
     p.restore();
-    p.setPen(QPen(Qt::black, 1));
+    p.setPen(QPen(canvasTextColor(), 1));
     p.drawRect(vr);
     drawAxesLabels(p, vr);
 }
@@ -333,7 +338,7 @@ void PlotCanvas::drawAxesLabels(QPainter& p, const QRectF& vr) const {
     QFont f = font();
     f.setPointSize(kAxisFontSize);
     p.setFont(f);
-    p.setPen(QPen(Qt::black, 1));
+    p.setPen(QPen(canvasTextColor(), 1));
     const double step = tickStep();
     const QPointF tl = toWorld(vr.topLeft()), br = toWorld(vr.bottomRight());
     const QFontMetricsF fm(f);
@@ -361,7 +366,7 @@ void PlotCanvas::drawHud(QPainter& p, const QRectF& vr) const {
     QFont f = font();
     f.setPointSize(kHudFontSize);
     p.setFont(f);
-    p.setPen(Qt::black);
+    p.setPen(canvasTextColor());
     const QPointF d = hudDelta_ ? cursorWorld_ - lastClick_ : QPointF(0, 0);
     const QStringList rows = {"Dx:", "Dy:", "", "X:", "Y:"};
     const double vals[] = {d.x(), d.y(), 0, cursorWorld_.x(), cursorWorld_.y()};
