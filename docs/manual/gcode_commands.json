@@ -23,7 +23,7 @@
       "detail": "Rapid positioning. The machine travels to the position given by the X, Y and Z coordinates as fast as it can; it is used to go from one cut to the next, never to cut. The new coordinates can be absolute or relative, depending on the active mode (G90 or G91). Axes that are not written keep their position. Most controllers ignore the feed rate in this move; the Marlin and Repetier postprocessors still write F so that the firmware knows the speed to use.",
       "syntax": "G00 X Y Z",
       "example": "G00 X10.5 Y-3.2",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Generic_Custom", "ISEL_CNC", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
       "params": [
         {"letter": "X", "name": "X position", "desc": "Target position on the X axis (absolute or relative, depending on G90/G91). If omitted, X does not move.", "example": "10.5", "optional": true, "positional": false},
         {"letter": "Y", "name": "Y position", "desc": "Target position on the Y axis (absolute or relative, depending on G90/G91). If omitted, Y does not move.", "example": "-3.2", "optional": true, "positional": false},
@@ -40,7 +40,7 @@
       "detail": "Movement along a straight path from the current position to a new position marked by the X, Y and Z coordinates. The new coordinate can be absolute or relative, depending on the active mode (G90 or G91). This is the command that really cuts, engraves or draws: the tool moves at the feed rate F. Axes that are not written keep their position. In the laser postprocessors the laser burns while it is on (M3/M4) and a G01 is running.",
       "syntax": "G01 X Y Z F",
       "example": "G01 X1.6201 Y-2.9507 F500.00",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Generic_Custom", "ISEL_CNC", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
       "params": [
         {"letter": "X", "name": "X position", "desc": "Target position on the X axis (absolute or relative, depending on G90/G91). If omitted, X does not move.", "example": "1.6201", "optional": true, "positional": false},
         {"letter": "Y", "name": "Y position", "desc": "Target position on the Y axis (absolute or relative, depending on G90/G91). If omitted, Y does not move.", "example": "-2.9507", "optional": true, "positional": false},
@@ -99,7 +99,7 @@
       "detail": "Pauses the program without stopping the spindle. FlatCAM writes it after switching the spindle on, so that the spindle (or the laser) reaches its speed before the tool starts to cut. The unit of P depends on the controller: seconds in GRBL, LinuxCNC and Mach3; milliseconds in Marlin and Repetier.",
       "syntax": "G04 P",
       "example": "G04 P1",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "ISEL_CNC", "Marlin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "Generic_Custom", "ISEL_CNC", "Marlin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
       "params": [
         {"letter": "P", "name": "Time", "desc": "Duration of the pause: seconds in GRBL, LinuxCNC and Mach3; milliseconds in Marlin and Repetier.", "example": "1", "optional": false, "positional": false}
       ]
@@ -152,7 +152,7 @@
       "detail": "Sets the units of every coordinate, feed rate and offset to inches. FlatCAM writes it in the header when the job uses inches. Use G21 for millimetres.",
       "syntax": "G20",
       "example": "G20",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Generic_Custom", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
       "params": [
       ]
     },
@@ -165,7 +165,7 @@
       "detail": "Sets the units of every coordinate, feed rate and offset to millimetres. FlatCAM writes it in the header when the job uses millimetres. Use G20 for inches.",
       "syntax": "G21",
       "example": "G21",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Generic_Custom", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
       "params": [
       ]
     },
@@ -191,7 +191,7 @@
       "detail": "In absolute mode every X, Y and Z is a position measured from the work origin (the zero of the job). It is the normal mode in FlatCAM output and it is written in the header. Use G91 for relative moves.",
       "syntax": "G90",
       "example": "G90",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Generic_Custom", "ISEL_CNC", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
       "params": [
       ]
     },
@@ -230,7 +230,7 @@
       "detail": "Selects the feed rate mode in which F means millimetres (or inches) per minute. It is written in the header of most postprocessors.",
       "syntax": "G94",
       "example": "G94",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Generic_Custom", "ISEL_CNC", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
       "params": [
       ]
     },
@@ -318,7 +318,7 @@
       "detail": "Starts the spindle clockwise at the speed S. With the laser postprocessors (GRBL_laser, Z_laser, Marlin_laser_*) the same command switches the laser on with the power S. The simulator draws the cut only while it is on.",
       "syntax": "M03 S",
       "example": "M03 S1000",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_Spindle_pin", "Paste_1", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Generic_Custom", "ISEL_CNC", "Marlin", "Marlin_laser_Spindle_pin", "Paste_1", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
       "params": [
         {"letter": "S", "name": "Speed or power", "desc": "Spindle speed in RPM or, for a laser, the power (range depends on the controller, for example 0 to 1000).", "example": "1000", "optional": true, "positional": false}
       ]
@@ -332,7 +332,7 @@
       "detail": "Starts the spindle counterclockwise at the speed S. In GRBL 1.1 it switches the laser on in dynamic power mode, where the power follows the speed of the machine.",
       "syntax": "M04 S",
       "example": "M04 S1000",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_Spindle_pin", "Paste_1", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Generic_Custom", "ISEL_CNC", "Marlin", "Marlin_laser_Spindle_pin", "Paste_1", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
       "params": [
         {"letter": "S", "name": "Speed or power", "desc": "Spindle speed in RPM or, for a laser, the power.", "example": "1000", "optional": true, "positional": false}
       ]
@@ -346,7 +346,7 @@
       "detail": "Stops the spindle (or switches the laser off). FlatCAM writes it before every tool change and at the end of the job.",
       "syntax": "M05",
       "example": "M05",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_Spindle_pin", "Paste_1", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Generic_Custom", "ISEL_CNC", "Marlin", "Marlin_laser_Spindle_pin", "Paste_1", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
       "params": [
       ]
     },
@@ -359,7 +359,7 @@
       "detail": "Tool change. The tool is chosen with T (T1 M6). Depending on the controller the machine stops and waits for the operator, or runs its automatic changer. FlatCAM moves to the tool change height first and writes M0 after it when the controller has to wait for you.",
       "syntax": "T M06",
       "example": "T1 M06",
-      "postprocessors": ["Berta_CNC", "ISEL_CNC", "Marlin", "Paste_1", "Toolchange_Custom", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Generic_Custom", "ISEL_CNC", "Marlin", "Paste_1", "Toolchange_Custom", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
       "params": [
       ]
     },
@@ -372,7 +372,7 @@
       "detail": "Selects the tool number n. The tool is not installed until a tool change (M6) is run. FlatCAM numbers the tools 1, 2, 3... in the order of the tool table.",
       "syntax": "T n",
       "example": "T1",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "ISEL_CNC", "Marlin", "Paste_1", "Repetier", "Toolchange_Manual", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "Generic_Custom", "ISEL_CNC", "Marlin", "Paste_1", "Repetier", "Toolchange_Manual", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
       "params": [
         {"letter": "n", "name": "Tool number", "desc": "Number of the tool to select.", "example": "1", "optional": false, "positional": true}
       ]
@@ -441,7 +441,7 @@
       "detail": "Unconditional pause. FlatCAM writes it after a tool change (and after probing) so that the machine waits until you have changed the tool; press the resume button of the controller to continue.",
       "syntax": "M00",
       "example": "M00",
-      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "Marlin", "Paste_1", "Toolchange_Manual", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "Generic_Custom", "Marlin", "Paste_1", "Toolchange_Manual", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
       "params": [
       ]
     },

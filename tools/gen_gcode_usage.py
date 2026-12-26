@@ -51,6 +51,12 @@ for m in re.finditer(r'\{"([^"]+)",\s*\d+,\s*"([^"]+)",\s*((?:"(?:[^"\\]|\\.)*"\
         for w in re.findall(r"(?:^|\s)([TFS])-?\d", l):
             usage[w].add(pp)
 
+# Generic_Custom (agregado del port, no está en el oráculo) escribe como `default` salvo el encendido y apagado de la
+# herramienta, cuyos códigos define el usuario: los comandos de `default` son también los suyos.
+for k in list(usage):
+    if "default" in usage[k]:
+        usage[k].add("Generic_Custom")
+
 out = root / "src/cam/generated/GcodeUsage.h"
 lines = [
     "// ARCHIVO GENERADO por tools/gen_gcode_usage.py - no editar a mano.",
