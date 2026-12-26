@@ -334,6 +334,17 @@ def gcode_commands_html(loc):
         out.append('<li><a href="#g_%s">%s</a>: %s</li>' % (re.sub(r"\W", "_", g), esc(loc(g)),
                    ", ".join('<a href="#c_%s">%s</a>' % (re.sub(r"\W", "_", c["id"]), esc(c["spellings"][0])) for c in by_group[g])))
     out.append("</ul>")
+    by_pp = {}
+    for c in d["commands"]:
+        for pp in c["postprocessors"]:
+            by_pp.setdefault(pp, []).append(c)
+    out.append("<h2>%s</h2><p>%s</p>" % (esc(loc("Commands by postprocessor")),
+               esc(loc("Each postprocessor writes its own dialect: this table shows the commands each one emits."))))
+    out.append('<table border="1" cellspacing="0" cellpadding="4" width="100%">')
+    for pp in sorted(by_pp, key=str.lower):
+        out.append("<tr><td><b>%s</b></td><td>%s</td></tr>" % (esc(pp), ", ".join(
+            '<a href="#c_%s">%s</a>' % (re.sub(r"\\W", "_", c["id"]), esc(c["spellings"][0])) for c in by_pp[pp])))
+    out.append("</table>")
     for g in d["groups"]:
         out.append('<h2><a name="g_%s"></a>%s</h2>' % (re.sub(r"\W", "_", g), esc(loc(g))))
         for c in by_group[g]:

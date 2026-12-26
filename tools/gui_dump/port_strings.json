@@ -5043,5 +5043,25 @@
     "ro": "Toate comenzile scrise de postprocesoarele FlatCAM",
     "ru": "Все команды, записываемые постпроцессорами FlatCAM",
     "tr": "FlatCAM son işlemcileri tarafından yazılan tüm komutlar"
+  },
+  "Commands by postprocessor": {
+    "es": "Comandos por postprocesador",
+    "de": "Befehle je Postprozessor",
+    "fr": "Commandes par postprocesseur",
+    "it": "Comandi per postprocessore",
+    "pt_BR": "Comandos por pós-processador",
+    "ro": "Comenzi pe postprocesor",
+    "ru": "Команды по постпроцессорам",
+    "tr": "Son işlemciye göre komutlar"
+  },
+  "Each postprocessor writes its own dialect: this table shows the commands each one emits.": {
+    "es": "Cada postprocesador escribe su propio dialecto: esta tabla muestra los comandos que emite cada uno.",
+    "de": "Jeder Postprozessor schreibt seinen eigenen Dialekt: Die Tabelle zeigt die Befehle, die jeder ausgibt.",
+    "fr": "Chaque postprocesseur écrit son propre dialecte : ce tableau montre les commandes émises par chacun.",
+    "it": "Ogni postprocessore scrive il proprio dialetto: la tabella mostra i comandi emessi da ciascuno.",
+    "pt_BR": "Cada pós-processador escreve seu próprio dialeto: esta tabela mostra os comandos que cada um emite.",
+    "ro": "Fiecare postprocesor scrie propriul dialect: tabelul arată comenzile emise de fiecare.",
+    "ru": "Каждый постпроцессор пишет свой диалект: в таблице показаны команды, которые выдаёт каждый из них.",
+    "tr": "Her son işlemci kendi lehçesini yazar: tablo her birinin ürettiği komutları gösterir."
   }
 }
