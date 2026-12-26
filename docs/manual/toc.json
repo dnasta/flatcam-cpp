@@ -24,7 +24,7 @@
     {"id": "ed_excellon"}, {"id": "ed_gerber"}, {"id": "ed_grb_transform"}, {"id": "ed_gcode"}
   ]},
   {"id": "prefs"},
-  {"id": "postprocessors"},
+  {"id": "postprocessors", "children": [{"id": "gcode_commands"}]},
   {"id": "files"},
   {"id": "tcl"},
   {"id": "menus"},

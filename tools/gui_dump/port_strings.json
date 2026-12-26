@@ -2273,5 +2273,2775 @@
     "ro": "Culoare",
     "ru": "Цветная",
     "tr": "Renkli"
+  },
+  "1 to switch the spindle on, 0 to switch it off.": {
+    "es": "1 para encender el husillo, 0 para apagarlo.",
+    "de": "1 schaltet die Spindel ein, 0 schaltet sie aus.",
+    "fr": "1 pour allumer la broche, 0 pour l'éteindre.",
+    "it": "1 per accendere il mandrino, 0 per spegnerlo.",
+    "pt_BR": "1 para ligar o fuso, 0 para desligá-lo.",
+    "ro": "1 pentru pornirea axului principal, 0 pentru oprirea lui.",
+    "ru": "1 — включить шпиндель, 0 — выключить.",
+    "tr": "İş milini açmak için 1, kapatmak için 0."
+  },
+  "A line with only F sets the feed rate used by the following G01/G02/G03 moves. It is the value of the feed in units per minute.": {
+    "es": "Una línea con solo F fija la velocidad de avance usada por los movimientos G01/G02/G03 siguientes. Es el valor del avance en unidades por minuto.",
+    "de": "Eine Zeile nur mit F legt den Vorschub für die folgenden G01/G02/G03-Bewegungen fest. Es ist der Vorschubwert in Einheiten pro Minute.",
+    "fr": "Une ligne contenant uniquement F définit la vitesse d'avance utilisée par les déplacements G01/G02/G03 suivants. C'est la valeur de l'avance en unités par minute.",
+    "it": "Una riga con solo F imposta la velocità di avanzamento usata dai movimenti G01/G02/G03 successivi. È il valore dell'avanzamento in unità al minuto.",
+    "pt_BR": "Uma linha apenas com F define a velocidade de avanço usada pelos movimentos G01/G02/G03 seguintes. É o valor do avanço em unidades por minuto.",
+    "ro": "O linie cu doar F stabilește viteza de avans folosită de deplasările G01/G02/G03 următoare. Este valoarea avansului în unități pe minut.",
+    "ru": "Строка только с F задаёт подачу для последующих перемещений G01/G02/G03. Это значение подачи в единицах в минуту.",
+    "tr": "Yalnızca F içeren bir satır, sonraki G01/G02/G03 hareketlerinde kullanılan ilerleme hızını ayarlar. Dakika başına birim cinsinden ilerleme değeridir."
+  },
+  "Absolute X coordinate in 0.025 mm units.": {
+    "es": "Coordenada X absoluta en unidades de 0,025 mm.",
+    "de": "Absolute X-Koordinate in Einheiten von 0.025 mm.",
+    "fr": "Coordonnée X absolue en unités de 0.025 mm.",
+    "it": "Coordinata X assoluta in unità di 0,025 mm.",
+    "pt_BR": "Coordenada X absoluta em unidades de 0,025 mm.",
+    "ro": "Coordonata X absolută în unități de 0,025 mm.",
+    "ru": "Абсолютная координата X в единицах по 0,025 мм.",
+    "tr": "0,025 mm birimiyle mutlak X koordinatı."
+  },
+  "Absolute X coordinate in micrometres.": {
+    "es": "Coordenada X absoluta en micrómetros.",
+    "de": "Absolute X-Koordinate in Mikrometern.",
+    "fr": "Coordonnée X absolue en micromètres.",
+    "it": "Coordinata X assoluta in micrometri.",
+    "pt_BR": "Coordenada X absoluta em micrômetros.",
+    "ro": "Coordonata X absolută în micrometri.",
+    "ru": "Абсолютная координата X в микрометрах.",
+    "tr": "Mikrometre cinsinden mutlak X koordinatı."
+  },
+  "Absolute X coordinate in plotter units (0.025 mm).": {
+    "es": "Coordenada X absoluta en unidades del plotter (0,025 mm).",
+    "de": "Absolute X-Koordinate in Plottereinheiten (0.025 mm).",
+    "fr": "Coordonnée X absolue en unités du traceur (0.025 mm).",
+    "it": "Coordinata X assoluta in unità del plotter (0,025 mm).",
+    "pt_BR": "Coordenada X absoluta em unidades do plotter (0,025 mm).",
+    "ro": "Coordonata X absolută în unități ale plotterului (0,025 mm).",
+    "ru": "Абсолютная координата X в единицах плоттера (0,025 мм).",
+    "tr": "Çizici birimleriyle (0,025 mm) mutlak X koordinatı."
+  },
+  "Absolute Y coordinate in 0.025 mm units.": {
+    "es": "Coordenada Y absoluta en unidades de 0,025 mm.",
+    "de": "Absolute Y-Koordinate in Einheiten von 0.025 mm.",
+    "fr": "Coordonnée Y absolue en unités de 0.025 mm.",
+    "it": "Coordinata Y assoluta in unità di 0,025 mm.",
+    "pt_BR": "Coordenada Y absoluta em unidades de 0,025 mm.",
+    "ro": "Coordonata Y absolută în unități de 0,025 mm.",
+    "ru": "Абсолютная координата Y в единицах по 0,025 мм.",
+    "tr": "0,025 mm birimiyle mutlak Y koordinatı."
+  },
+  "Absolute Y coordinate in micrometres.": {
+    "es": "Coordenada Y absoluta en micrómetros.",
+    "de": "Absolute Y-Koordinate in Mikrometern.",
+    "fr": "Coordonnée Y absolue en micromètres.",
+    "it": "Coordinata Y assoluta in micrometri.",
+    "pt_BR": "Coordenada Y absoluta em micrômetros.",
+    "ro": "Coordonata Y absolută în micrometri.",
+    "ru": "Абсолютная координата Y в микрометрах.",
+    "tr": "Mikrometre cinsinden mutlak Y koordinatı."
+  },
+  "Absolute Y coordinate in plotter units (0.025 mm).": {
+    "es": "Coordenada Y absoluta en unidades del plotter (0,025 mm).",
+    "de": "Absolute Y-Koordinate in Plottereinheiten (0.025 mm).",
+    "fr": "Coordonnée Y absolue en unités du traceur (0.025 mm).",
+    "it": "Coordinata Y assoluta in unità del plotter (0,025 mm).",
+    "pt_BR": "Coordenada Y absoluta em unidades do plotter (0,025 mm).",
+    "ro": "Coordonata Y absolută în unități ale plotterului (0,025 mm).",
+    "ru": "Абсолютная координата Y в единицах плоттера (0,025 мм).",
+    "tr": "Çizici birimleriyle (0,025 mm) mutlak Y koordinatı."
+  },
+  "Absolute Z coordinate in 0.025 mm units.": {
+    "es": "Coordenada Z absoluta en unidades de 0,025 mm.",
+    "de": "Absolute Z-Koordinate in Einheiten von 0.025 mm.",
+    "fr": "Coordonnée Z absolue en unités de 0.025 mm.",
+    "it": "Coordinata Z assoluta in unità di 0,025 mm.",
+    "pt_BR": "Coordenada Z absoluta em unidades de 0,025 mm.",
+    "ro": "Coordonata Z absolută în unități de 0,025 mm.",
+    "ru": "Абсолютная координата Z в единицах по 0,025 мм.",
+    "tr": "0,025 mm birimiyle mutlak Z koordinatı."
+  },
+  "Absolute Z coordinate in micrometres.": {
+    "es": "Coordenada Z absoluta en micrómetros.",
+    "de": "Absolute Z-Koordinate in Mikrometern.",
+    "fr": "Coordonnée Z absolue en micromètres.",
+    "it": "Coordinata Z assoluta in micrometri.",
+    "pt_BR": "Coordenada Z absoluta em micrômetros.",
+    "ro": "Coordonata Z absolută în micrometri.",
+    "ru": "Абсолютная координата Z в микрометрах.",
+    "tr": "Mikrometre cinsinden mutlak Z koordinatı."
+  },
+  "Absolute mode": {
+    "es": "Modo absoluto",
+    "de": "Absolutmodus",
+    "fr": "Mode absolu",
+    "it": "Modo assoluto",
+    "pt_BR": "Modo absoluto",
+    "ro": "Mod absolut",
+    "ru": "Абсолютный режим",
+    "tr": "Mutlak mod"
+  },
+  "Absolute mode (Roland)": {
+    "es": "Modo absoluto (Roland)",
+    "de": "Absolutmodus (Roland)",
+    "fr": "Mode absolu (Roland)",
+    "it": "Modo assoluto (Roland)",
+    "pt_BR": "Modo absoluto (Roland)",
+    "ro": "Mod absolut (Roland)",
+    "ru": "Абсолютный режим (Roland)",
+    "tr": "Mutlak mod (Roland)"
+  },
+  "Asks the host program to pause and shows the text to the operator.": {
+    "es": "Pide al programa anfitrión que se detenga y muestra el texto al operador.",
+    "de": "Fordert das Host-Programm auf, zu pausieren, und zeigt dem Bediener den Text an.",
+    "fr": "Demande au programme hôte de se mettre en pause et affiche le texte à l'opérateur.",
+    "it": "Chiede al programma host di fare una pausa e mostra il testo all'operatore.",
+    "pt_BR": "Pede ao programa host que pause e mostra o texto ao operador.",
+    "ro": "Cere programului gazdă să facă o pauză și afișează textul operatorului.",
+    "ru": "Просит управляющую программу сделать паузу и показывает текст оператору.",
+    "tr": "Ana bilgisayar programından duraklamasını ister ve metni operatöre gösterir."
+  },
+  "Asks the machine to change to the tool selected with T.": {
+    "es": "Pide a la máquina que cambie a la herramienta seleccionada con T.",
+    "de": "Fordert die Maschine auf, zu dem mit T gewählten Werkzeug zu wechseln.",
+    "fr": "Demande à la machine de passer à l'outil sélectionné avec T.",
+    "it": "Chiede alla macchina di passare all'utensile selezionato con T.",
+    "pt_BR": "Pede à máquina que troque para a ferramenta selecionada com T.",
+    "ro": "Cere mașinii să schimbe scula selectată cu T.",
+    "ru": "Просит станок сменить инструмент на выбранный командой T.",
+    "tr": "Makineden T ile seçilen takıma geçmesini ister."
+  },
+  "Asks the machine to pick up the tool number n.": {
+    "es": "Pide a la máquina que tome la herramienta número n.",
+    "de": "Fordert die Maschine auf, Werkzeug Nummer n aufzunehmen.",
+    "fr": "Demande à la machine de prendre l'outil numéro n.",
+    "it": "Chiede alla macchina di prelevare l'utensile numero n.",
+    "pt_BR": "Pede à máquina que pegue a ferramenta número n.",
+    "ro": "Cere mașinii să ia scula cu numărul n.",
+    "ru": "Просит станок взять инструмент с номером n.",
+    "tr": "Makineden n numaralı takımı almasını ister."
+  },
+  "Blends consecutive moves for a smoother motion.": {
+    "es": "Combina los movimientos consecutivos para un desplazamiento más suave.",
+    "de": "Verschleift aufeinanderfolgende Bewegungen für einen gleichmäßigeren Ablauf.",
+    "fr": "Enchaîne les déplacements consécutifs pour un mouvement plus fluide.",
+    "it": "Raccorda i movimenti consecutivi per un moto più fluido.",
+    "pt_BR": "Combina os movimentos consecutivos para um deslocamento mais suave.",
+    "ro": "Îmbină deplasările consecutive pentru o mișcare mai fluidă.",
+    "ru": "Сглаживает последовательные перемещения для более плавного движения.",
+    "tr": "Art arda gelen hareketleri daha yumuşak bir hareket için birleştirir."
+  },
+  "Cancels the work-piece offset.": {
+    "es": "Cancela el desplazamiento de la pieza de trabajo.",
+    "de": "Hebt den Werkstücknullpunktversatz auf.",
+    "fr": "Annule le décalage de la pièce.",
+    "it": "Annulla l'offset del pezzo.",
+    "pt_BR": "Cancela o deslocamento da peça de trabalho.",
+    "ro": "Anulează decalajul piesei de prelucrat.",
+    "ru": "Отменяет смещение заготовки.",
+    "tr": "İş parçası ofsetini iptal eder."
+  },
+  "Chooses the XZ plane for arcs (G02/G03). FlatCAM does not write it.": {
+    "es": "Elige el plano XZ para los arcos (G02/G03). FlatCAM no lo escribe.",
+    "de": "Wählt die XZ-Ebene für Kreisbögen (G02/G03). FlatCAM schreibt sie nicht.",
+    "fr": "Choisit le plan XZ pour les arcs (G02/G03). FlatCAM ne l'écrit pas.",
+    "it": "Sceglie il piano XZ per gli archi (G02/G03). FlatCAM non lo scrive.",
+    "pt_BR": "Escolhe o plano XZ para os arcos (G02/G03). O FlatCAM não o escreve.",
+    "ro": "Alege planul XZ pentru arce (G02/G03). FlatCAM nu îl scrie.",
+    "ru": "Выбирает плоскость XZ для дуг (G02/G03). FlatCAM её не записывает.",
+    "tr": "Yaylar (G02/G03) için XZ düzlemini seçer. FlatCAM bunu yazmaz."
+  },
+  "Chooses the YZ plane for arcs (G02/G03). FlatCAM does not write it.": {
+    "es": "Elige el plano YZ para los arcos (G02/G03). FlatCAM no lo escribe.",
+    "de": "Wählt die YZ-Ebene für Kreisbögen (G02/G03). FlatCAM schreibt sie nicht.",
+    "fr": "Choisit le plan YZ pour les arcs (G02/G03). FlatCAM ne l'écrit pas.",
+    "it": "Sceglie il piano YZ per gli archi (G02/G03). FlatCAM non lo scrive.",
+    "pt_BR": "Escolhe o plano YZ para os arcos (G02/G03). O FlatCAM não o escreve.",
+    "ro": "Alege planul YZ pentru arce (G02/G03). FlatCAM nu îl scrie.",
+    "ru": "Выбирает плоскость YZ для дуг (G02/G03). FlatCAM её не записывает.",
+    "tr": "Yaylar (G02/G03) için YZ düzlemini seçer. FlatCAM bunu yazmaz."
+  },
+  "Chooses the plane in which arcs (G02/G03) are drawn: the XY plane, which is the normal one for a PCB seen from above. G18 selects XZ and G19 selects YZ.": {
+    "es": "Elige el plano en el que se trazan los arcos (G02/G03): el plano XY, que es el normal para una PCB vista desde arriba. G18 selecciona XZ y G19 selecciona YZ.",
+    "de": "Wählt die Ebene, in der Kreisbögen (G02/G03) gezeichnet werden: die XY-Ebene, die für eine Leiterplatte in der Draufsicht normal ist. G18 wählt XZ und G19 wählt YZ.",
+    "fr": "Choisit le plan dans lequel les arcs (G02/G03) sont tracés : le plan XY, qui est le plan normal pour un circuit imprimé vu de dessus. G18 sélectionne XZ et G19 sélectionne YZ.",
+    "it": "Sceglie il piano in cui vengono tracciati gli archi (G02/G03): il piano XY, che è quello normale per un PCB visto dall'alto. G18 seleziona XZ e G19 seleziona YZ.",
+    "pt_BR": "Escolhe o plano em que os arcos (G02/G03) são traçados: o plano XY, que é o normal para uma PCB vista de cima. G18 seleciona XZ e G19 seleciona YZ.",
+    "ro": "Alege planul în care se trasează arcele (G02/G03): planul XY, care este cel normal pentru un PCB văzut de sus. G18 selectează XZ, iar G19 selectează YZ.",
+    "ru": "Выбирает плоскость, в которой рисуются дуги (G02/G03): плоскость XY, обычную для печатной платы при виде сверху. G18 выбирает XZ, а G19 — YZ.",
+    "tr": "Yayların (G02/G03) çizildiği düzlemi seçer: yukarıdan bakılan bir PCB için normal olan XY düzlemi. G18 XZ'yi, G19 YZ'yi seçer."
+  },
+  "Circular interpolation, clockwise, in the plane chosen with G17 (XY), G18 (XZ) or G19 (YZ). The end point is given with X, Y and Z. The center is given either with I, J and K (offsets from the start point to the center) or with R, the radius. If the end point equals the start point and I/J are used, the move is a complete circle. FlatCAM does not write arcs (it breaks them into short straight moves), but the editor and the simulator understand them.": {
+    "es": "Interpolación circular en sentido horario, en el plano elegido con G17 (XY), G18 (XZ) o G19 (YZ). El punto final se indica con X, Y y Z. El centro se indica con I, J y K (desplazamientos desde el punto inicial hasta el centro) o con R, el radio. Si el punto final coincide con el inicial y se usan I/J, el movimiento es un círculo completo. FlatCAM no escribe arcos (los descompone en movimientos rectos cortos), pero el editor y el simulador los entienden.",
+    "de": "Kreisinterpolation im Uhrzeigersinn in der mit G17 (XY), G18 (XZ) oder G19 (YZ) gewählten Ebene. Der Endpunkt wird mit X, Y und Z angegeben. Der Mittelpunkt wird entweder mit I, J und K (Versatz vom Startpunkt zum Mittelpunkt) oder mit R, dem Radius, angegeben. Ist der Endpunkt gleich dem Startpunkt und werden I/J verwendet, ist die Bewegung ein Vollkreis. FlatCAM schreibt keine Kreisbögen (es zerlegt sie in kurze gerade Bewegungen), aber der Editor und der Simulator verstehen sie.",
+    "fr": "Interpolation circulaire, sens horaire, dans le plan choisi avec G17 (XY), G18 (XZ) ou G19 (YZ). Le point d'arrivée est donné avec X, Y et Z. Le centre est donné soit avec I, J et K (décalages du point de départ au centre), soit avec R, le rayon. Si le point d'arrivée est égal au point de départ et que I/J sont utilisés, le déplacement est un cercle complet. FlatCAM n'écrit pas d'arcs (il les décompose en courts déplacements rectilignes), mais l'éditeur et le simulateur les comprennent.",
+    "it": "Interpolazione circolare in senso orario, nel piano scelto con G17 (XY), G18 (XZ) o G19 (YZ). Il punto finale si indica con X, Y e Z. Il centro si indica con I, J e K (distanze dal punto iniziale al centro) oppure con R, il raggio. Se il punto finale coincide con il punto iniziale e si usano I/J, il movimento è un cerchio completo. FlatCAM non scrive archi (li scompone in brevi movimenti rettilinei), ma l'editor e il simulatore li comprendono.",
+    "pt_BR": "Interpolação circular em sentido horário, no plano escolhido com G17 (XY), G18 (XZ) ou G19 (YZ). O ponto final é indicado com X, Y e Z. O centro é indicado com I, J e K (deslocamentos do ponto inicial até o centro) ou com R, o raio. Se o ponto final coincide com o inicial e se usam I/J, o movimento é um círculo completo. O FlatCAM não escreve arcos (os decompõe em movimentos retos curtos), mas o editor e o simulador os entendem.",
+    "ro": "Interpolare circulară, în sens orar, în planul ales cu G17 (XY), G18 (XZ) sau G19 (YZ). Punctul final se indică cu X, Y și Z. Centrul se indică fie cu I, J și K (distanțe de la punctul de start la centru), fie cu R, raza. Dacă punctul final este egal cu punctul de start și se folosesc I/J, deplasarea este un cerc complet. FlatCAM nu scrie arce (le descompune în deplasări liniare scurte), dar editorul și simulatorul le înțeleg.",
+    "ru": "Круговая интерполяция по часовой стрелке в плоскости, выбранной командой G17 (XY), G18 (XZ) или G19 (YZ). Конечная точка задаётся через X, Y и Z. Центр задаётся либо через I, J и K (смещения от начальной точки до центра), либо через R — радиус. Если конечная точка совпадает с начальной и используются I/J, перемещение — полная окружность. FlatCAM не записывает дуги (разбивает их на короткие прямые перемещения), но редактор и симулятор их понимают.",
+    "tr": "G17 (XY), G18 (XZ) veya G19 (YZ) ile seçilen düzlemde saat yönünde dairesel enterpolasyon. Bitiş noktası X, Y ve Z ile verilir. Merkez ya I, J ve K ile (başlangıç noktasından merkeze ofsetler) ya da R yarıçapı ile verilir. Bitiş noktası başlangıç noktasına eşitse ve I/J kullanılıyorsa hareket tam bir dairedir. FlatCAM yayları yazmaz (kısa düz hareketlere böler), ancak düzenleyici ve simülatör bunları anlar."
+  },
+  "Circular interpolation, counterclockwise. It works exactly like G02 but in the opposite direction: the plane comes from G17/G18/G19, the end point from X, Y and Z, and the center from I, J, K or from the radius R.": {
+    "es": "Interpolación circular en sentido antihorario. Funciona exactamente como G02 pero en sentido opuesto: el plano viene de G17/G18/G19, el punto final de X, Y y Z, y el centro de I, J, K o del radio R.",
+    "de": "Kreisinterpolation gegen den Uhrzeigersinn. Sie funktioniert genau wie G02, aber in die entgegengesetzte Richtung: die Ebene kommt von G17/G18/G19, der Endpunkt von X, Y und Z und der Mittelpunkt von I, J, K oder vom Radius R.",
+    "fr": "Interpolation circulaire, sens antihoraire. Elle fonctionne exactement comme G02 mais dans le sens opposé : le plan vient de G17/G18/G19, le point d'arrivée de X, Y et Z, et le centre de I, J, K ou du rayon R.",
+    "it": "Interpolazione circolare in senso antiorario. Funziona esattamente come G02 ma nella direzione opposta: il piano proviene da G17/G18/G19, il punto finale da X, Y e Z, e il centro da I, J, K oppure dal raggio R.",
+    "pt_BR": "Interpolação circular em sentido anti-horário. Funciona exatamente como G02, mas no sentido oposto: o plano vem de G17/G18/G19, o ponto final de X, Y e Z, e o centro de I, J, K ou do raio R.",
+    "ro": "Interpolare circulară, în sens antiorar. Funcționează exact ca G02, dar în direcția opusă: planul provine din G17/G18/G19, punctul final din X, Y și Z, iar centrul din I, J, K sau din raza R.",
+    "ru": "Круговая интерполяция против часовой стрелки. Работает так же, как G02, но в обратном направлении: плоскость задаётся G17/G18/G19, конечная точка — X, Y и Z, а центр — I, J, K или радиусом R.",
+    "tr": "Saat yönünün tersine dairesel enterpolasyon. G02 ile tamamen aynı çalışır ancak ters yöndedir: düzlem G17/G18/G19'dan, bitiş noktası X, Y ve Z'den, merkez ise I, J, K'dan veya R yarıçapından gelir."
+  },
+  "Clear the work offset (ISEL)": {
+    "es": "Borrar el desplazamiento de trabajo (ISEL)",
+    "de": "Arbeitsversatz löschen (ISEL)",
+    "fr": "Effacer le décalage de travail (ISEL)",
+    "it": "Azzera l'offset di lavoro (ISEL)",
+    "pt_BR": "Limpar o deslocamento de trabalho (ISEL)",
+    "ro": "Anulează decalajul de lucru (ISEL)",
+    "ru": "Сбросить смещение рабочей системы (ISEL)",
+    "tr": "İş ofsetini temizle (ISEL)"
+  },
+  "Clockwise": {
+    "es": "Sentido horario",
+    "de": "Im Uhrzeigersinn",
+    "fr": "Sens horaire",
+    "it": "Senso orario",
+    "pt_BR": "Sentido horário",
+    "ro": "Sens orar",
+    "ru": "По часовой стрелке",
+    "tr": "Saat yönünde"
+  },
+  "Clockwise arc": {
+    "es": "Arco en sentido horario",
+    "de": "Kreisbogen im Uhrzeigersinn",
+    "fr": "Arc en sens horaire",
+    "it": "Arco in senso orario",
+    "pt_BR": "Arco em sentido horário",
+    "ro": "Arc în sens orar",
+    "ru": "Дуга по часовой стрелке",
+    "tr": "Saat yönünde yay"
+  },
+  "Command for the host program (Repetier-Host or Repetier-Server): the job stops and the text is shown. FlatCAM uses it to ask you to change the tool.": {
+    "es": "Comando para el programa anfitrión (Repetier-Host o Repetier-Server): el trabajo se detiene y se muestra el texto. FlatCAM lo usa para pedirte que cambies la herramienta.",
+    "de": "Befehl für das Host-Programm (Repetier-Host oder Repetier-Server): der Job hält an und der Text wird angezeigt. FlatCAM verwendet ihn, um Sie zum Werkzeugwechsel aufzufordern.",
+    "fr": "Commande pour le programme hôte (Repetier-Host ou Repetier-Server) : le travail s'arrête et le texte est affiché. FlatCAM l'utilise pour vous demander de changer d'outil.",
+    "it": "Comando per il programma host (Repetier-Host o Repetier-Server): il lavoro si ferma e viene mostrato il testo. FlatCAM lo usa per chiedere di cambiare l'utensile.",
+    "pt_BR": "Comando para o programa host (Repetier-Host ou Repetier-Server): o trabalho para e o texto é mostrado. O FlatCAM o usa para pedir que você troque a ferramenta.",
+    "ro": "Comandă pentru programul gazdă (Repetier-Host sau Repetier-Server): lucrarea se oprește și se afișează textul. FlatCAM o folosește pentru a cere schimbarea sculei.",
+    "ru": "Команда для управляющей программы (Repetier-Host или Repetier-Server): задание останавливается и показывается текст. FlatCAM использует её, чтобы попросить вас сменить инструмент.",
+    "tr": "Ana bilgisayar programı (Repetier-Host veya Repetier-Server) için komut: iş durur ve metin gösterilir. FlatCAM bunu takımı değiştirmenizi istemek için kullanır."
+  },
+  "Comment in parentheses": {
+    "es": "Comentario entre paréntesis",
+    "de": "Kommentar in Klammern",
+    "fr": "Commentaire entre parenthèses",
+    "it": "Commento tra parentesi",
+    "pt_BR": "Comentário entre parênteses",
+    "ro": "Comentariu între paranteze",
+    "ru": "Комментарий в круглых скобках",
+    "tr": "Parantez içinde yorum"
+  },
+  "Comment style used by Marlin, Repetier, ISEL ICP and many other controllers: the rest of the line is a comment.": {
+    "es": "Estilo de comentario usado por Marlin, Repetier, ISEL ICP y muchos otros controladores: el resto de la línea es un comentario.",
+    "de": "Kommentarstil von Marlin, Repetier, ISEL ICP und vielen anderen Steuerungen: der Rest der Zeile ist ein Kommentar.",
+    "fr": "Style de commentaire utilisé par Marlin, Repetier, ISEL ICP et de nombreux autres contrôleurs : le reste de la ligne est un commentaire.",
+    "it": "Stile di commento usato da Marlin, Repetier, ISEL ICP e molti altri controllori: il resto della riga è un commento.",
+    "pt_BR": "Estilo de comentário usado por Marlin, Repetier, ISEL ICP e muitos outros controladores: o resto da linha é um comentário.",
+    "ro": "Stil de comentariu folosit de Marlin, Repetier, ISEL ICP și multe alte controlere: restul liniei este un comentariu.",
+    "ru": "Стиль комментария, используемый Marlin, Repetier, ISEL ICP и многими другими контроллерами: остаток строки — комментарий.",
+    "tr": "Marlin, Repetier, ISEL ICP ve birçok başka denetleyicinin kullandığı yorum biçimi: satırın geri kalanı yorumdur."
+  },
+  "Comment to end of line": {
+    "es": "Comentario hasta el fin de la línea",
+    "de": "Kommentar bis Zeilenende",
+    "fr": "Commentaire jusqu'à la fin de la ligne",
+    "it": "Commento fino a fine riga",
+    "pt_BR": "Comentário até o fim da linha",
+    "ro": "Comentariu până la sfârșitul liniei",
+    "ru": "Комментарий до конца строки",
+    "tr": "Satır sonuna kadar yorum"
+  },
+  "Comments": {
+    "es": "Comentarios",
+    "de": "Kommentare",
+    "fr": "Commentaires",
+    "it": "Commenti",
+    "pt_BR": "Comentários",
+    "ro": "Comentarii",
+    "ru": "Комментарии",
+    "tr": "Yorumlar"
+  },
+  "Continuous path": {
+    "es": "Trayectoria continua",
+    "de": "Bahnsteuerung",
+    "fr": "Trajectoire continue",
+    "it": "Percorso continuo",
+    "pt_BR": "Trajetória contínua",
+    "ro": "Traiectorie continuă",
+    "ru": "Непрерывная траектория",
+    "tr": "Sürekli yol"
+  },
+  "Continuous path mode: the controller does not stop between moves and rounds the corners within the tolerance P. Berta_CNC writes it in the header with P0.03.": {
+    "es": "Modo de trayectoria continua: el controlador no se detiene entre movimientos y redondea las esquinas dentro de la tolerancia P. Berta_CNC lo escribe en la cabecera con P0.03.",
+    "de": "Bahnsteuerbetrieb: die Steuerung hält zwischen den Bewegungen nicht an und rundet die Ecken innerhalb der Toleranz P ab. Berta_CNC schreibt ihn im Kopf mit P0.03.",
+    "fr": "Mode trajectoire continue : le contrôleur ne s'arrête pas entre les déplacements et arrondit les angles dans la tolérance P. Berta_CNC l'écrit dans l'en-tête avec P0.03.",
+    "it": "Modo percorso continuo: il controllore non si ferma tra i movimenti e arrotonda gli angoli entro la tolleranza P. Berta_CNC lo scrive nell'intestazione con P0.03.",
+    "pt_BR": "Modo de trajetória contínua: o controlador não para entre movimentos e arredonda os cantos dentro da tolerância P. O Berta_CNC o escreve no cabeçalho com P0.03.",
+    "ro": "Mod de traiectorie continuă: controlerul nu se oprește între deplasări și rotunjește colțurile în limita toleranței P. Berta_CNC îl scrie în antet cu P0.03.",
+    "ru": "Режим непрерывной траектории: контроллер не останавливается между перемещениями и скругляет углы в пределах допуска P. Berta_CNC записывает его в заголовок с P0.03.",
+    "tr": "Sürekli yol modu: denetleyici hareketler arasında durmaz ve köşeleri P toleransı içinde yuvarlar. Berta_CNC bunu başlıkta P0.03 ile yazar."
+  },
+  "Controls the spindle of the Roland machine: !MC1 switches it on and !MC0 switches it off.": {
+    "es": "Controla el husillo de la máquina Roland: !MC1 lo enciende y !MC0 lo apaga.",
+    "de": "Steuert die Spindel der Roland-Maschine: !MC1 schaltet sie ein und !MC0 schaltet sie aus.",
+    "fr": "Commande la broche de la machine Roland : !MC1 l'allume et !MC0 l'éteint.",
+    "it": "Controlla il mandrino della macchina Roland: !MC1 lo accende e !MC0 lo spegne.",
+    "pt_BR": "Controla o fuso da máquina Roland: !MC1 o liga e !MC0 o desliga.",
+    "ro": "Controlează axul principal al mașinii Roland: !MC1 îl pornește, iar !MC0 îl oprește.",
+    "ru": "Управляет шпинделем станка Roland: !MC1 включает его, !MC0 выключает.",
+    "tr": "Roland makinesinin iş milini denetler: !MC1 açar, !MC0 kapatır."
+  },
+  "Controls the spindle: SPINDLE CW RPMn starts it clockwise at n revolutions per minute, SPINDLE CCW starts it counterclockwise and SPINDLE OFF stops it.": {
+    "es": "Controla el husillo: SPINDLE CW RPMn lo arranca en sentido horario a n revoluciones por minuto, SPINDLE CCW lo arranca en sentido antihorario y SPINDLE OFF lo detiene.",
+    "de": "Steuert die Spindel: SPINDLE CW RPMn startet sie im Uhrzeigersinn mit n Umdrehungen pro Minute, SPINDLE CCW startet sie gegen den Uhrzeigersinn und SPINDLE OFF stoppt sie.",
+    "fr": "Commande la broche : SPINDLE CW RPMn la démarre en sens horaire à n tours par minute, SPINDLE CCW la démarre en sens antihoraire et SPINDLE OFF l'arrête.",
+    "it": "Controlla il mandrino: SPINDLE CW RPMn lo avvia in senso orario a n giri al minuto, SPINDLE CCW lo avvia in senso antiorario e SPINDLE OFF lo ferma.",
+    "pt_BR": "Controla o fuso: SPINDLE CW RPMn o liga em sentido horário a n rotações por minuto, SPINDLE CCW o liga em sentido anti-horário e SPINDLE OFF o para.",
+    "ro": "Controlează axul principal: SPINDLE CW RPMn îl pornește în sens orar la n rotații pe minut, SPINDLE CCW îl pornește în sens antiorar, iar SPINDLE OFF îl oprește.",
+    "ru": "Управляет шпинделем: SPINDLE CW RPMn запускает его по часовой стрелке со скоростью n оборотов в минуту, SPINDLE CCW запускает против часовой стрелки, SPINDLE OFF останавливает.",
+    "tr": "İş milini denetler: SPINDLE CW RPMn onu saat yönünde dakikada n devirle başlatır, SPINDLE CCW saat yönünün tersine başlatır, SPINDLE OFF durdurur."
+  },
+  "Coordinate systems": {
+    "es": "Sistemas de coordenadas",
+    "de": "Koordinatensysteme",
+    "fr": "Systèmes de coordonnées",
+    "it": "Sistemi di coordinate",
+    "pt_BR": "Sistemas de coordenadas",
+    "ro": "Sisteme de coordonate",
+    "ru": "Системы координат",
+    "tr": "Koordinat sistemleri"
+  },
+  "Coordinates are distances from the current position.": {
+    "es": "Las coordenadas son distancias desde la posición actual.",
+    "de": "Die Koordinaten sind Abstände von der aktuellen Position.",
+    "fr": "Les coordonnées sont des distances par rapport à la position actuelle.",
+    "it": "Le coordinate sono distanze dalla posizione corrente.",
+    "pt_BR": "As coordenadas são distâncias a partir da posição atual.",
+    "ro": "Coordonatele sunt distanțe față de poziția curentă.",
+    "ru": "Координаты — это расстояния от текущей позиции.",
+    "tr": "Koordinatlar, geçerli konumdan olan mesafelerdir."
+  },
+  "Coordinates are positions measured from the work origin.": {
+    "es": "Las coordenadas son posiciones medidas desde el origen de trabajo.",
+    "de": "Die Koordinaten sind Positionen, gemessen vom Werkstücknullpunkt.",
+    "fr": "Les coordonnées sont des positions mesurées depuis l'origine pièce.",
+    "it": "Le coordinate sono posizioni misurate dall'origine di lavoro.",
+    "pt_BR": "As coordenadas são posições medidas a partir da origem de trabalho.",
+    "ro": "Coordonatele sunt poziții măsurate de la originea de lucru.",
+    "ru": "Координаты — это позиции, отсчитываемые от начала рабочих координат.",
+    "tr": "Koordinatlar, iş orijininden ölçülen konumlardır."
+  },
+  "Counterclockwise": {
+    "es": "Sentido antihorario",
+    "de": "Gegen den Uhrzeigersinn",
+    "fr": "Sens antihoraire",
+    "it": "Senso antiorario",
+    "pt_BR": "Sentido anti-horário",
+    "ro": "Sens antiorar",
+    "ru": "Против часовой стрелки",
+    "tr": "Saat yönünün tersine"
+  },
+  "Counterclockwise arc": {
+    "es": "Arco en sentido antihorario",
+    "de": "Kreisbogen gegen den Uhrzeigersinn",
+    "fr": "Arc en sens antihoraire",
+    "it": "Arco in senso antiorario",
+    "pt_BR": "Arco em sentido anti-horário",
+    "ro": "Arc în sens antiorar",
+    "ru": "Дуга против часовой стрелки",
+    "tr": "Saat yönünün tersine yay"
+  },
+  "Cuts an arc clockwise from the current position to the end point.": {
+    "es": "Corta un arco en sentido horario desde la posición actual hasta el punto final.",
+    "de": "Fräst einen Kreisbogen im Uhrzeigersinn von der aktuellen Position zum Endpunkt.",
+    "fr": "Usine un arc en sens horaire de la position actuelle au point d'arrivée.",
+    "it": "Taglia un arco in senso orario dalla posizione corrente al punto finale.",
+    "pt_BR": "Corta um arco em sentido horário da posição atual até o ponto final.",
+    "ro": "Taie un arc în sens orar de la poziția curentă la punctul final.",
+    "ru": "Вырезает дугу по часовой стрелке от текущей позиции до конечной точки.",
+    "tr": "Geçerli konumdan bitiş noktasına saat yönünde bir yay keser."
+  },
+  "Cuts an arc counterclockwise from the current position to the end point.": {
+    "es": "Corta un arco en sentido antihorario desde la posición actual hasta el punto final.",
+    "de": "Fräst einen Kreisbogen gegen den Uhrzeigersinn von der aktuellen Position zum Endpunkt.",
+    "fr": "Usine un arc en sens antihoraire de la position actuelle au point d'arrivée.",
+    "it": "Taglia un arco in senso antiorario dalla posizione corrente al punto finale.",
+    "pt_BR": "Corta um arco em sentido anti-horário da posição atual até o ponto final.",
+    "ro": "Taie un arc în sens antiorar de la poziția curentă la punctul final.",
+    "ru": "Вырезает дугу против часовой стрелки от текущей позиции до конечной точки.",
+    "tr": "Geçerli konumdan bitiş noktasına saat yönünün tersine bir yay keser."
+  },
+  "Declares that the current position has the given coordinates, without moving.": {
+    "es": "Declara que la posición actual tiene las coordenadas dadas, sin moverse.",
+    "de": "Legt fest, dass die aktuelle Position die angegebenen Koordinaten hat, ohne sich zu bewegen.",
+    "fr": "Déclare que la position actuelle a les coordonnées données, sans se déplacer.",
+    "it": "Dichiara che la posizione corrente ha le coordinate indicate, senza muoversi.",
+    "pt_BR": "Declara que a posição atual tem as coordenadas dadas, sem se mover.",
+    "ro": "Declară că poziția curentă are coordonatele date, fără a se deplasa.",
+    "ru": "Объявляет, что текущая позиция имеет заданные координаты, без перемещения.",
+    "tr": "Geçerli konumun verilen koordinatlara sahip olduğunu, hareket etmeden bildirir."
+  },
+  "Disable the motors": {
+    "es": "Desactivar los motores",
+    "de": "Motoren abschalten",
+    "fr": "Désactiver les moteurs",
+    "it": "Disabilita i motori",
+    "pt_BR": "Desativar os motores",
+    "ro": "Dezactivează motoarele",
+    "ru": "Отключить двигатели",
+    "tr": "Motorları devre dışı bırak"
+  },
+  "Disables the stepper motors so that the axes can be moved by hand. Repetier writes it before asking to change the tool.": {
+    "es": "Desactiva los motores paso a paso para poder mover los ejes a mano. Repetier lo escribe antes de pedir el cambio de herramienta.",
+    "de": "Schaltet die Schrittmotoren ab, damit die Achsen von Hand bewegt werden können. Repetier schreibt ihn, bevor es zum Werkzeugwechsel auffordert.",
+    "fr": "Désactive les moteurs pas à pas pour que les axes puissent être déplacés à la main. Repetier l'écrit avant de demander le changement d'outil.",
+    "it": "Disabilita i motori passo-passo in modo che gli assi possano essere spostati a mano. Repetier lo scrive prima di chiedere di cambiare l'utensile.",
+    "pt_BR": "Desativa os motores de passo para poder mover os eixos à mão. O Repetier o escreve antes de pedir a troca de ferramenta.",
+    "ro": "Dezactivează motoarele pas cu pas, astfel încât axele să poată fi mutate manual. Repetier îl scrie înainte de a cere schimbarea sculei.",
+    "ru": "Отключает шаговые двигатели, чтобы оси можно было двигать вручную. Repetier записывает её перед запросом на смену инструмента.",
+    "tr": "Eksenlerin elle hareket ettirilebilmesi için step motorlarını devre dışı bırakır. Repetier bunu takım değişikliği istemeden önce yazar."
+  },
+  "Distance on X from the start point to the center of the arc.": {
+    "es": "Distancia en X desde el punto inicial hasta el centro del arco.",
+    "de": "Abstand in X vom Startpunkt zum Mittelpunkt des Kreisbogens.",
+    "fr": "Distance en X du point de départ au centre de l'arc.",
+    "it": "Distanza su X dal punto iniziale al centro dell'arco.",
+    "pt_BR": "Distância em X do ponto inicial até o centro do arco.",
+    "ro": "Distanța pe X de la punctul de start la centrul arcului.",
+    "ru": "Расстояние по X от начальной точки до центра дуги.",
+    "tr": "Başlangıç noktasından yayın merkezine X üzerindeki mesafe."
+  },
+  "Distance on Y from the start point to the center of the arc.": {
+    "es": "Distancia en Y desde el punto inicial hasta el centro del arco.",
+    "de": "Abstand in Y vom Startpunkt zum Mittelpunkt des Kreisbogens.",
+    "fr": "Distance en Y du point de départ au centre de l'arc.",
+    "it": "Distanza su Y dal punto iniziale al centro dell'arco.",
+    "pt_BR": "Distância em Y do ponto inicial até o centro do arco.",
+    "ro": "Distanța pe Y de la punctul de start la centrul arcului.",
+    "ru": "Расстояние по Y от начальной точки до центра дуги.",
+    "tr": "Başlangıç noktasından yayın merkezine Y üzerindeki mesafe."
+  },
+  "Distance on Z from the start point to the center of the arc (used in the XZ and YZ planes).": {
+    "es": "Distancia en Z desde el punto inicial hasta el centro del arco (se usa en los planos XZ y YZ).",
+    "de": "Abstand in Z vom Startpunkt zum Mittelpunkt des Kreisbogens (in den Ebenen XZ und YZ verwendet).",
+    "fr": "Distance en Z du point de départ au centre de l'arc (utilisée dans les plans XZ et YZ).",
+    "it": "Distanza su Z dal punto iniziale al centro dell'arco (usata nei piani XZ e YZ).",
+    "pt_BR": "Distância em Z do ponto inicial até o centro do arco (usada nos planos XZ e YZ).",
+    "ro": "Distanța pe Z de la punctul de start la centrul arcului (folosită în planurile XZ și YZ).",
+    "ru": "Расстояние по Z от начальной точки до центра дуги (используется в плоскостях XZ и YZ).",
+    "tr": "Başlangıç noktasından yayın merkezine Z üzerindeki mesafe (XZ ve YZ düzlemlerinde kullanılır)."
+  },
+  "Duration in milliseconds.": {
+    "es": "Duración en milisegundos.",
+    "de": "Dauer in Millisekunden.",
+    "fr": "Durée en millisecondes.",
+    "it": "Durata in millisecondi.",
+    "pt_BR": "Duração em milissegundos.",
+    "ro": "Durata în milisecunde.",
+    "ru": "Длительность в миллисекундах.",
+    "tr": "Milisaniye cinsinden süre."
+  },
+  "Duration of the pause: seconds in GRBL, LinuxCNC and Mach3; milliseconds in Marlin and Repetier.": {
+    "es": "Duración de la pausa: segundos en GRBL, LinuxCNC y Mach3; milisegundos en Marlin y Repetier.",
+    "de": "Dauer der Pause: Sekunden bei GRBL, LinuxCNC und Mach3; Millisekunden bei Marlin und Repetier.",
+    "fr": "Durée de la pause : secondes pour GRBL, LinuxCNC et Mach3 ; millisecondes pour Marlin et Repetier.",
+    "it": "Durata della pausa: secondi in GRBL, LinuxCNC e Mach3; millisecondi in Marlin e Repetier.",
+    "pt_BR": "Duração da pausa: segundos em GRBL, LinuxCNC e Mach3; milissegundos em Marlin e Repetier.",
+    "ro": "Durata pauzei: secunde în GRBL, LinuxCNC și Mach3; milisecunde în Marlin și Repetier.",
+    "ru": "Длительность паузы: секунды в GRBL, LinuxCNC и Mach3; миллисекунды в Marlin и Repetier.",
+    "tr": "Duraklamanın süresi: GRBL, LinuxCNC ve Mach3'te saniye; Marlin ve Repetier'de milisaniye."
+  },
+  "End of program": {
+    "es": "Fin del programa",
+    "de": "Programmende",
+    "fr": "Fin de programme",
+    "it": "Fine programma",
+    "pt_BR": "Fim do programa",
+    "ro": "Sfârșit de program",
+    "ru": "Конец программы",
+    "tr": "Programın sonu"
+  },
+  "End of program (ISEL)": {
+    "es": "Fin del programa (ISEL)",
+    "de": "Programmende (ISEL)",
+    "fr": "Fin de programme (ISEL)",
+    "it": "Fine programma (ISEL)",
+    "pt_BR": "Fim do programa (ISEL)",
+    "ro": "Sfârșit de program (ISEL)",
+    "ru": "Конец программы (ISEL)",
+    "tr": "Programın sonu (ISEL)"
+  },
+  "End of program and rewind": {
+    "es": "Fin del programa y rebobinado",
+    "de": "Programmende und Rücklauf",
+    "fr": "Fin de programme et retour au début",
+    "it": "Fine programma e riavvolgimento",
+    "pt_BR": "Fim do programa e retorno ao início",
+    "ro": "Sfârșit de program și derulare înapoi",
+    "ru": "Конец программы и возврат в начало",
+    "tr": "Programın sonu ve başa sarma"
+  },
+  "Ends the ISEL program.": {
+    "es": "Termina el programa ISEL.",
+    "de": "Beendet das ISEL-Programm.",
+    "fr": "Termine le programme ISEL.",
+    "it": "Termina il programma ISEL.",
+    "pt_BR": "Termina o programa ISEL.",
+    "ro": "Încheie programul ISEL.",
+    "ru": "Завершает программу ISEL.",
+    "tr": "ISEL programını bitirir."
+  },
+  "Ends the program and leaves the machine in its final state. FlatCAM writes the end-of-program code from the preferences (cncjob_footer) at the end of the file.": {
+    "es": "Termina el programa y deja la máquina en su estado final. FlatCAM escribe al final del archivo el código de fin de programa de las preferencias (cncjob_footer).",
+    "de": "Beendet das Programm und lässt die Maschine in ihrem Endzustand. FlatCAM schreibt den Programmende-Code aus den Einstellungen (cncjob_footer) am Ende der Datei.",
+    "fr": "Termine le programme et laisse la machine dans son état final. FlatCAM écrit le code de fin de programme des préférences (cncjob_footer) à la fin du fichier.",
+    "it": "Termina il programma e lascia la macchina nel suo stato finale. FlatCAM scrive alla fine del file il codice di fine programma delle preferenze (cncjob_footer).",
+    "pt_BR": "Termina o programa e deixa a máquina em seu estado final. O FlatCAM escreve no fim do arquivo o código de fim de programa das preferências (cncjob_footer).",
+    "ro": "Încheie programul și lasă mașina în starea finală. FlatCAM scrie la sfârșitul fișierului codul de sfârșit de program din preferințe (cncjob_footer).",
+    "ru": "Завершает программу и оставляет станок в конечном состоянии. FlatCAM записывает код конца программы из настроек (cncjob_footer) в конце файла.",
+    "tr": "Programı bitirir ve makineyi son durumunda bırakır. FlatCAM, tercihlerdeki program sonu kodunu (cncjob_footer) dosyanın sonuna yazar."
+  },
+  "Ends the program and returns to its beginning.": {
+    "es": "Termina el programa y vuelve a su comienzo.",
+    "de": "Beendet das Programm und kehrt zu dessen Anfang zurück.",
+    "fr": "Termine le programme et revient à son début.",
+    "it": "Termina il programma e torna al suo inizio.",
+    "pt_BR": "Termina o programa e volta ao seu início.",
+    "ro": "Încheie programul și revine la începutul lui.",
+    "ru": "Завершает программу и возвращается в её начало.",
+    "tr": "Programı bitirir ve başına döner."
+  },
+  "Ends the program and rewinds it to the first line, ready to run again. Berta_CNC writes it as the last command.": {
+    "es": "Termina el programa y lo rebobina hasta la primera línea, listo para ejecutarse de nuevo. Berta_CNC lo escribe como último comando.",
+    "de": "Beendet das Programm und spult es zur ersten Zeile zurück, bereit für einen erneuten Lauf. Berta_CNC schreibt es als letzten Befehl.",
+    "fr": "Termine le programme et le rembobine à la première ligne, prêt à être relancé. Berta_CNC l'écrit comme dernière commande.",
+    "it": "Termina il programma e lo riavvolge alla prima riga, pronto per essere eseguito di nuovo. Berta_CNC lo scrive come ultimo comando.",
+    "pt_BR": "Termina o programa e o retorna à primeira linha, pronto para ser executado de novo. O Berta_CNC o escreve como último comando.",
+    "ro": "Încheie programul și îl derulează înapoi la prima linie, gata de rulare din nou. Berta_CNC îl scrie ca ultimă comandă.",
+    "ru": "Завершает программу и перематывает её на первую строку, готовую к повторному запуску. Berta_CNC записывает её как последнюю команду.",
+    "tr": "Programı bitirir ve yeniden çalıştırmaya hazır olacak şekilde ilk satıra sarar. Berta_CNC bunu son komut olarak yazar."
+  },
+  "Ends the program.": {
+    "es": "Termina el programa.",
+    "de": "Beendet das Programm.",
+    "fr": "Termine le programme.",
+    "it": "Termina il programma.",
+    "pt_BR": "Termina o programa.",
+    "ro": "Încheie programul.",
+    "ru": "Завершает программу.",
+    "tr": "Programı bitirir."
+  },
+  "Everything after a semicolon is ignored by the machine.": {
+    "es": "La máquina ignora todo lo que sigue a un punto y coma.",
+    "de": "Alles nach einem Semikolon wird von der Maschine ignoriert.",
+    "fr": "Tout ce qui suit un point-virgule est ignoré par la machine.",
+    "it": "Tutto ciò che segue un punto e virgola viene ignorato dalla macchina.",
+    "pt_BR": "A máquina ignora tudo o que vem depois de um ponto e vírgula.",
+    "ro": "Tot ce urmează după punct și virgulă este ignorat de mașină.",
+    "ru": "Всё после точки с запятой станок игнорирует.",
+    "tr": "Noktalı virgülden sonraki her şey makine tarafından yok sayılır."
+  },
+  "Fan off": {
+    "es": "Ventilador apagado",
+    "de": "Lüfter aus",
+    "fr": "Ventilateur éteint",
+    "it": "Ventola spenta",
+    "pt_BR": "Ventilador desligado",
+    "ro": "Ventilator oprit",
+    "ru": "Вентилятор выключен",
+    "tr": "Fan kapalı"
+  },
+  "Fan on (laser power)": {
+    "es": "Ventilador encendido (potencia del láser)",
+    "de": "Lüfter ein (Laserleistung)",
+    "fr": "Ventilateur allumé (puissance du laser)",
+    "it": "Ventola accesa (potenza laser)",
+    "pt_BR": "Ventilador ligado (potência do laser)",
+    "ro": "Ventilator pornit (putere laser)",
+    "ru": "Вентилятор включён (мощность лазера)",
+    "tr": "Fan açık (lazer gücü)"
+  },
+  "Fan or laser power, from 0 to 255.": {
+    "es": "Ventilador o potencia del láser, de 0 a 255.",
+    "de": "Lüfter- oder Laserleistung, von 0 bis 255.",
+    "fr": "Puissance du ventilateur ou du laser, de 0 à 255.",
+    "it": "Potenza della ventola o del laser, da 0 a 255.",
+    "pt_BR": "Ventilador ou potência do laser, de 0 a 255.",
+    "ro": "Puterea ventilatorului sau a laserului, de la 0 la 255.",
+    "ru": "Вентилятор или мощность лазера, от 0 до 255.",
+    "tr": "Fan veya lazer gücü, 0 ile 255 arası."
+  },
+  "Feed move (ISEL)": {
+    "es": "Movimiento de avance (ISEL)",
+    "de": "Vorschubbewegung (ISEL)",
+    "fr": "Déplacement d'avance (ISEL)",
+    "it": "Movimento di avanzamento (ISEL)",
+    "pt_BR": "Movimento de avanço (ISEL)",
+    "ro": "Deplasare cu avans (ISEL)",
+    "ru": "Рабочая подача (ISEL)",
+    "tr": "İlerleme hareketi (ISEL)"
+  },
+  "Feed per minute": {
+    "es": "Avance por minuto",
+    "de": "Vorschub pro Minute",
+    "fr": "Avance par minute",
+    "it": "Avanzamento al minuto",
+    "pt_BR": "Avanço por minuto",
+    "ro": "Avans pe minut",
+    "ru": "Подача в минуту",
+    "tr": "Dakika başına ilerleme"
+  },
+  "Feed rate: the speed of the move, in units per minute (mm/min or in/min). It stays active for the following moves.": {
+    "es": "Velocidad de avance: la velocidad del movimiento, en unidades por minuto (mm/min o in/min). Permanece activa para los movimientos siguientes.",
+    "de": "Vorschub: die Geschwindigkeit der Bewegung in Einheiten pro Minute (mm/min oder in/min). Er bleibt für die folgenden Bewegungen aktiv.",
+    "fr": "Vitesse d'avance : la vitesse du déplacement, en unités par minute (mm/min ou in/min). Elle reste active pour les déplacements suivants.",
+    "it": "Velocità di avanzamento: la velocità del movimento, in unità al minuto (mm/min o in/min). Resta attiva per i movimenti successivi.",
+    "pt_BR": "Velocidade de avanço: a velocidade do movimento, em unidades por minuto (mm/min ou in/min). Permanece ativa para os movimentos seguintes.",
+    "ro": "Viteză de avans: viteza deplasării, în unități pe minut (mm/min sau in/min). Rămâne activă pentru deplasările următoare.",
+    "ru": "Подача: скорость перемещения в единицах в минуту (мм/мин или дюйм/мин). Остаётся действующей для последующих перемещений.",
+    "tr": "İlerleme hızı: hareketin hızı, dakika başına birim cinsinden (mm/dak veya in/dak). Sonraki hareketler için etkin kalır."
+  },
+  "First instruction of an HPGL file: it initializes the plotter and puts all the settings in their default values.": {
+    "es": "Primera instrucción de un archivo HPGL: inicializa el plotter y deja todos los ajustes en sus valores por defecto.",
+    "de": "Erste Anweisung einer HPGL-Datei: sie initialisiert den Plotter und setzt alle Einstellungen auf ihre Standardwerte.",
+    "fr": "Première instruction d'un fichier HPGL : elle initialise le traceur et remet tous les réglages à leurs valeurs par défaut.",
+    "it": "Prima istruzione di un file HPGL: inizializza il plotter e riporta tutte le impostazioni ai valori predefiniti.",
+    "pt_BR": "Primeira instrução de um arquivo HPGL: inicializa o plotter e deixa todos os ajustes em seus valores padrão.",
+    "ro": "Prima instrucțiune a unui fișier HPGL: inițializează plotterul și aduce toate setările la valorile implicite.",
+    "ru": "Первая инструкция файла HPGL: инициализирует плоттер и устанавливает все параметры в значения по умолчанию.",
+    "tr": "Bir HPGL dosyasının ilk komutu: çizici başlatır ve tüm ayarları varsayılan değerlerine getirir."
+  },
+  "First line of a Roland RML-1 program: it resets the machine to its default state.": {
+    "es": "Primera línea de un programa Roland RML-1: restablece la máquina a su estado por defecto.",
+    "de": "Erste Zeile eines Roland-RML-1-Programms: sie setzt die Maschine in ihren Standardzustand zurück.",
+    "fr": "Première ligne d'un programme Roland RML-1 : elle remet la machine dans son état par défaut.",
+    "it": "Prima riga di un programma Roland RML-1: riporta la macchina al suo stato predefinito.",
+    "pt_BR": "Primeira linha de um programa Roland RML-1: restaura a máquina ao seu estado padrão.",
+    "ro": "Prima linie a unui program Roland RML-1: readuce mașina la starea implicită.",
+    "ru": "Первая строка программы Roland RML-1: сбрасывает станок в состояние по умолчанию.",
+    "tr": "Bir Roland RML-1 programının ilk satırı: makineyi varsayılan durumuna sıfırlar."
+  },
+  "First line of an ISEL ICP program.": {
+    "es": "Primera línea de un programa ISEL ICP.",
+    "de": "Erste Zeile eines ISEL-ICP-Programms.",
+    "fr": "Première ligne d'un programme ISEL ICP.",
+    "it": "Prima riga di un programma ISEL ICP.",
+    "pt_BR": "Primeira linha de um programa ISEL ICP.",
+    "ro": "Prima linie a unui program ISEL ICP.",
+    "ru": "Первая строка программы ISEL ICP.",
+    "tr": "Bir ISEL ICP programının ilk satırı."
+  },
+  "FlatCAM writes the header of the file (tool diameter, feed rates, ranges...) and many notes as comments between parentheses.": {
+    "es": "FlatCAM escribe la cabecera del archivo (diámetro de herramienta, velocidades de avance, rangos...) y muchas notas como comentarios entre paréntesis.",
+    "de": "FlatCAM schreibt den Dateikopf (Werkzeugdurchmesser, Vorschübe, Bereiche...) und viele Hinweise als Kommentare in Klammern.",
+    "fr": "FlatCAM écrit l'en-tête du fichier (diamètre de l'outil, vitesses d'avance, plages...) et de nombreuses notes sous forme de commentaires entre parenthèses.",
+    "it": "FlatCAM scrive l'intestazione del file (diametro utensile, velocità di avanzamento, intervalli...) e molte note come commenti tra parentesi.",
+    "pt_BR": "O FlatCAM escreve o cabeçalho do arquivo (diâmetro da ferramenta, velocidades de avanço, faixas...) e muitas notas como comentários entre parênteses.",
+    "ro": "FlatCAM scrie antetul fișierului (diametrul sculei, vitezele de avans, intervalele...) și multe note ca comentarii între paranteze.",
+    "ru": "FlatCAM записывает заголовок файла (диаметр инструмента, подачи, диапазоны...) и многие заметки в виде комментариев в круглых скобках.",
+    "tr": "FlatCAM dosyanın başlığını (takım çapı, ilerleme hızları, aralıklar...) ve birçok notu parantez içinde yorum olarak yazar."
+  },
+  "From here on, all values are in inches.": {
+    "es": "A partir de aquí, todos los valores están en pulgadas.",
+    "de": "Ab hier sind alle Werte in Zoll.",
+    "fr": "À partir d'ici, toutes les valeurs sont en pouces.",
+    "it": "Da qui in poi, tutti i valori sono in pollici.",
+    "pt_BR": "A partir daqui, todos os valores estão em polegadas.",
+    "ro": "De aici înainte, toate valorile sunt în inci.",
+    "ru": "Начиная отсюда все значения в дюймах.",
+    "tr": "Buradan itibaren tüm değerler inç cinsindendir."
+  },
+  "From here on, all values are in millimetres.": {
+    "es": "A partir de aquí, todos los valores están en milímetros.",
+    "de": "Ab hier sind alle Werte in Millimetern.",
+    "fr": "À partir d'ici, toutes les valeurs sont en millimètres.",
+    "it": "Da qui in poi, tutti i valori sono in millimetri.",
+    "pt_BR": "A partir daqui, todos os valores estão em milímetros.",
+    "ro": "De aici înainte, toate valorile sunt în milimetri.",
+    "ru": "Начиная отсюда все значения в миллиметрах.",
+    "tr": "Buradan itibaren tüm değerler milimetre cinsindendir."
+  },
+  "HPGL": {
+    "es": "HPGL",
+    "de": "HPGL",
+    "fr": "HPGL",
+    "it": "HPGL",
+    "pt_BR": "HPGL",
+    "ro": "HPGL",
+    "ru": "HPGL",
+    "tr": "HPGL"
+  },
+  "Header of the ISEL IMF programs: it is followed by the name of the program.": {
+    "es": "Encabezado de los programas ISEL IMF: lo sigue el nombre del programa.",
+    "de": "Kopf der ISEL-IMF-Programme: darauf folgt der Name des Programms.",
+    "fr": "En-tête des programmes ISEL IMF : il est suivi du nom du programme.",
+    "it": "Intestazione dei programmi ISEL IMF: è seguita dal nome del programma.",
+    "pt_BR": "Cabeçalho dos programas ISEL IMF: é seguido pelo nome do programa.",
+    "ro": "Antetul programelor ISEL IMF: este urmat de numele programului.",
+    "ru": "Заголовок программ ISEL IMF: за ним следует имя программы.",
+    "tr": "ISEL IMF programlarının başlığı: ardından programın adı gelir."
+  },
+  "Host": {
+    "es": "Anfitrión",
+    "de": "Host",
+    "fr": "Hôte",
+    "it": "Host",
+    "pt_BR": "Host",
+    "ro": "Gazdă",
+    "ru": "Хост",
+    "tr": "Ana bilgisayar"
+  },
+  "Host pause (Repetier)": {
+    "es": "Pausa del anfitrión (Repetier)",
+    "de": "Host-Pause (Repetier)",
+    "fr": "Pause hôte (Repetier)",
+    "it": "Pausa host (Repetier)",
+    "pt_BR": "Pausa do host (Repetier)",
+    "ro": "Pauză gazdă (Repetier)",
+    "ru": "Пауза хоста (Repetier)",
+    "tr": "Ana bilgisayar duraklaması (Repetier)"
+  },
+  "I offset": {
+    "es": "Desplazamiento I",
+    "de": "I-Versatz",
+    "fr": "Décalage I",
+    "it": "Offset I",
+    "pt_BR": "Deslocamento I",
+    "ro": "Decalaj I",
+    "ru": "Смещение I",
+    "tr": "I ofseti"
+  },
+  "ISEL": {
+    "es": "ISEL",
+    "de": "ISEL",
+    "fr": "ISEL",
+    "it": "ISEL",
+    "pt_BR": "ISEL",
+    "ro": "ISEL",
+    "ru": "ISEL",
+    "tr": "ISEL"
+  },
+  "ISEL controllers: selects metric units.": {
+    "es": "Controladores ISEL: selecciona unidades métricas.",
+    "de": "ISEL-Steuerungen: wählt metrische Einheiten.",
+    "fr": "Contrôleurs ISEL : sélectionne les unités métriques.",
+    "it": "Controllori ISEL: seleziona le unità metriche.",
+    "pt_BR": "Controladores ISEL: seleciona unidades métricas.",
+    "ro": "Controlere ISEL: selectează unitățile metrice.",
+    "ru": "Контроллеры ISEL: выбирает метрические единицы.",
+    "tr": "ISEL denetleyicileri: metrik birimleri seçer."
+  },
+  "In absolute mode every X, Y and Z is a position measured from the work origin (the zero of the job). It is the normal mode in FlatCAM output and it is written in the header. Use G91 for relative moves.": {
+    "es": "En modo absoluto cada X, Y y Z es una posición medida desde el origen de trabajo (el cero del trabajo). Es el modo normal en la salida de FlatCAM y se escribe en la cabecera. Use G91 para movimientos relativos.",
+    "de": "Im Absolutmodus ist jedes X, Y und Z eine Position, gemessen vom Werkstücknullpunkt (der Null des Jobs). Es ist der normale Modus in der FlatCAM-Ausgabe und wird im Kopf geschrieben. Verwenden Sie G91 für relative Bewegungen.",
+    "fr": "En mode absolu, chaque X, Y et Z est une position mesurée depuis l'origine pièce (le zéro du travail). C'est le mode normal dans la sortie de FlatCAM et il est écrit dans l'en-tête. Utilisez G91 pour les déplacements relatifs.",
+    "it": "In modo assoluto ogni X, Y e Z è una posizione misurata dall'origine di lavoro (lo zero del lavoro). È il modo normale nell'output di FlatCAM e viene scritto nell'intestazione. Usare G91 per movimenti relativi.",
+    "pt_BR": "No modo absoluto, cada X, Y e Z é uma posição medida a partir da origem de trabalho (o zero do trabalho). É o modo normal na saída do FlatCAM e é escrito no cabeçalho. Use G91 para movimentos relativos.",
+    "ro": "În mod absolut fiecare X, Y și Z este o poziție măsurată de la originea de lucru (zeroul lucrării). Este modul normal în ieșirea FlatCAM și se scrie în antet. Folosiți G91 pentru deplasări relative.",
+    "ru": "В абсолютном режиме каждое X, Y и Z — это позиция, отсчитываемая от начала рабочих координат (нуля задания). Это обычный режим в выводе FlatCAM, он записывается в заголовке. Для относительных перемещений используйте G91.",
+    "tr": "Mutlak modda her X, Y ve Z, iş orijininden (işin sıfırından) ölçülen bir konumdur. FlatCAM çıktısında normal moddur ve başlıkta yazılır. Göreli hareketler için G91 kullanın."
+  },
+  "In relative (incremental) mode every X, Y and Z is a distance from the current position. FlatCAM does not write it, but the editor and the simulator understand it. Use G90 to go back to absolute mode.": {
+    "es": "En modo relativo (incremental) cada X, Y y Z es una distancia desde la posición actual. FlatCAM no lo escribe, pero el editor y el simulador lo entienden. Use G90 para volver al modo absoluto.",
+    "de": "Im relativen (inkrementellen) Modus ist jedes X, Y und Z ein Abstand von der aktuellen Position. FlatCAM schreibt ihn nicht, aber der Editor und der Simulator verstehen ihn. Verwenden Sie G90, um zum Absolutmodus zurückzukehren.",
+    "fr": "En mode relatif (incrémental), chaque X, Y et Z est une distance par rapport à la position actuelle. FlatCAM ne l'écrit pas, mais l'éditeur et le simulateur le comprennent. Utilisez G90 pour revenir au mode absolu.",
+    "it": "In modo relativo (incrementale) ogni X, Y e Z è una distanza dalla posizione corrente. FlatCAM non lo scrive, ma l'editor e il simulatore lo comprendono. Usare G90 per tornare al modo assoluto.",
+    "pt_BR": "No modo relativo (incremental), cada X, Y e Z é uma distância a partir da posição atual. O FlatCAM não o escreve, mas o editor e o simulador o entendem. Use G90 para voltar ao modo absoluto.",
+    "ro": "În mod relativ (incremental) fiecare X, Y și Z este o distanță față de poziția curentă. FlatCAM nu îl scrie, dar editorul și simulatorul îl înțeleg. Folosiți G90 pentru a reveni la modul absolut.",
+    "ru": "В относительном (инкрементальном) режиме каждое X, Y и Z — это расстояние от текущей позиции. FlatCAM его не записывает, но редактор и симулятор его понимают. Для возврата к абсолютному режиму используйте G90.",
+    "tr": "Göreli (artımlı) modda her X, Y ve Z, geçerli konumdan olan bir mesafedir. FlatCAM bunu yazmaz, ancak düzenleyici ve simülatör anlar. Mutlak moda dönmek için G90 kullanın."
+  },
+  "Inches": {
+    "es": "Pulgadas",
+    "de": "Zoll",
+    "fr": "Pouces",
+    "it": "Pollici",
+    "pt_BR": "Polegadas",
+    "ro": "Inci",
+    "ru": "Дюймы",
+    "tr": "İnç"
+  },
+  "Initialize": {
+    "es": "Inicializar",
+    "de": "Initialisieren",
+    "fr": "Initialiser",
+    "it": "Inizializza",
+    "pt_BR": "Inicializar",
+    "ro": "Inițializare",
+    "ru": "Инициализация",
+    "tr": "Başlat"
+  },
+  "Initialize (Roland)": {
+    "es": "Inicializar (Roland)",
+    "de": "Initialisieren (Roland)",
+    "fr": "Initialiser (Roland)",
+    "it": "Inizializza (Roland)",
+    "pt_BR": "Inicializar (Roland)",
+    "ro": "Inițializare (Roland)",
+    "ru": "Инициализация (Roland)",
+    "tr": "Başlat (Roland)"
+  },
+  "J offset": {
+    "es": "Desplazamiento J",
+    "de": "J-Versatz",
+    "fr": "Décalage J",
+    "it": "Offset J",
+    "pt_BR": "Deslocamento J",
+    "ro": "Decalaj J",
+    "ru": "Смещение J",
+    "tr": "J ofseti"
+  },
+  "K offset": {
+    "es": "Desplazamiento K",
+    "de": "K-Versatz",
+    "fr": "Décalage K",
+    "it": "Offset K",
+    "pt_BR": "Deslocamento K",
+    "ro": "Decalaj K",
+    "ru": "Смещение K",
+    "tr": "K ofseti"
+  },
+  "Laser and fan": {
+    "es": "Láser y ventilador",
+    "de": "Laser und Lüfter",
+    "fr": "Laser et ventilateur",
+    "it": "Laser e ventola",
+    "pt_BR": "Laser e ventilador",
+    "ro": "Laser și ventilator",
+    "ru": "Лазер и вентилятор",
+    "tr": "Lazer ve fan"
+  },
+  "Last instruction of an ISEL program: the controller finishes the job and stops.": {
+    "es": "Última instrucción de un programa ISEL: el controlador termina el trabajo y se detiene.",
+    "de": "Letzte Anweisung eines ISEL-Programms: die Steuerung beendet den Job und hält an.",
+    "fr": "Dernière instruction d'un programme ISEL : le contrôleur termine le travail et s'arrête.",
+    "it": "Ultima istruzione di un programma ISEL: il controllore termina il lavoro e si ferma.",
+    "pt_BR": "Última instrução de um programa ISEL: o controlador termina o trabalho e para.",
+    "ro": "Ultima instrucțiune a unui program ISEL: controlerul încheie lucrarea și se oprește.",
+    "ru": "Последняя инструкция программы ISEL: контроллер завершает задание и останавливается.",
+    "tr": "Bir ISEL programının son komutu: denetleyici işi bitirir ve durur."
+  },
+  "Level": {
+    "es": "Nivel",
+    "de": "Stufe",
+    "fr": "Niveau",
+    "it": "Livello",
+    "pt_BR": "Nível",
+    "ro": "Nivel",
+    "ru": "Уровень",
+    "tr": "Seviye"
+  },
+  "Lifts the pen so that the moves that follow do not draw (or cut).": {
+    "es": "Levanta la pluma para que los movimientos siguientes no dibujen (ni corten).",
+    "de": "Hebt den Stift an, sodass die folgenden Bewegungen nicht zeichnen (oder schneiden).",
+    "fr": "Relève le stylo pour que les déplacements suivants ne tracent pas (ni ne coupent).",
+    "it": "Solleva la penna in modo che i movimenti successivi non disegnino (né taglino).",
+    "pt_BR": "Levanta a caneta para que os movimentos seguintes não desenhem (nem cortem).",
+    "ro": "Ridică creionul astfel încât deplasările următoare să nu deseneze (sau să nu taie).",
+    "ru": "Поднимает перо, чтобы последующие перемещения не рисовали (и не резали).",
+    "tr": "Kalemi kaldırır, böylece sonraki hareketler çizmez (veya kesmez)."
+  },
+  "Lifts the pen.": {
+    "es": "Levanta la pluma.",
+    "de": "Hebt den Stift an.",
+    "fr": "Relève le stylo.",
+    "it": "Solleva la penna.",
+    "pt_BR": "Levanta a caneta.",
+    "ro": "Ridică creionul.",
+    "ru": "Поднимает перо.",
+    "tr": "Kalemi kaldırır."
+  },
+  "Like M00, but the machine only stops if the \"optional stop\" option is enabled in the controller. ISEL_CNC writes it after a tool change.": {
+    "es": "Como M00, pero la máquina solo se detiene si la opción de \"parada opcional\" está habilitada en el controlador. ISEL_CNC lo escribe después de un cambio de herramienta.",
+    "de": "Wie M00, aber die Maschine hält nur an, wenn die Option „optionaler Halt“ in der Steuerung aktiviert ist. ISEL_CNC schreibt ihn nach einem Werkzeugwechsel.",
+    "fr": "Comme M00, mais la machine ne s'arrête que si l'option « arrêt optionnel » est activée dans le contrôleur. ISEL_CNC l'écrit après un changement d'outil.",
+    "it": "Come M00, ma la macchina si ferma solo se l'opzione \"arresto opzionale\" è abilitata nel controllore. ISEL_CNC lo scrive dopo un cambio utensile.",
+    "pt_BR": "Como M00, mas a máquina só para se a opção de \"parada opcional\" estiver habilitada no controlador. O ISEL_CNC o escreve depois de uma troca de ferramenta.",
+    "ro": "Ca M00, dar mașina se oprește doar dacă opțiunea „oprire opțională” este activată în controler. ISEL_CNC îl scrie după o schimbare de sculă.",
+    "ru": "Как M00, но станок останавливается, только если в контроллере включена опция «необязательный останов». ISEL_CNC записывает её после смены инструмента.",
+    "tr": "M00 gibi, ancak makine yalnızca denetleyicide \"isteğe bağlı durdurma\" seçeneği etkinse durur. ISEL_CNC bunu bir takım değişikliğinden sonra yazar."
+  },
+  "Line number": {
+    "es": "Número de línea",
+    "de": "Zeilennummer",
+    "fr": "Numéro de ligne",
+    "it": "Numero di riga",
+    "pt_BR": "Número da linha",
+    "ro": "Număr de linie",
+    "ru": "Номер строки",
+    "tr": "Satır numarası"
+  },
+  "Linear move": {
+    "es": "Movimiento lineal",
+    "de": "Linearbewegung",
+    "fr": "Déplacement linéaire",
+    "it": "Movimento lineare",
+    "pt_BR": "Movimento linear",
+    "ro": "Deplasare liniară",
+    "ru": "Линейное перемещение",
+    "tr": "Doğrusal hareket"
+  },
+  "Lowers the pen so that the moves that follow draw (or cut).": {
+    "es": "Baja la pluma para que los movimientos siguientes dibujen (o corten).",
+    "de": "Senkt den Stift ab, sodass die folgenden Bewegungen zeichnen (oder schneiden).",
+    "fr": "Abaisse le stylo pour que les déplacements suivants tracent (ou coupent).",
+    "it": "Abbassa la penna in modo che i movimenti successivi disegnino (o taglino).",
+    "pt_BR": "Abaixa a caneta para que os movimentos seguintes desenhem (ou cortem).",
+    "ro": "Coboară creionul astfel încât deplasările următoare să deseneze (sau să taie).",
+    "ru": "Опускает перо, чтобы последующие перемещения рисовали (или резали).",
+    "tr": "Kalemi indirir, böylece sonraki hareketler çizer (veya keser)."
+  },
+  "Lowers the pen.": {
+    "es": "Baja la pluma.",
+    "de": "Senkt den Stift ab.",
+    "fr": "Abaisse le stylo.",
+    "it": "Abbassa la penna.",
+    "pt_BR": "Abaixa a caneta.",
+    "ro": "Coboară creionul.",
+    "ru": "Опускает перо.",
+    "tr": "Kalemi indirir."
+  },
+  "Lowest Z the probe is allowed to reach; if there is no contact before it, the move ends there.": {
+    "es": "La Z más baja que puede alcanzar la sonda; si no hay contacto antes, el movimiento termina allí.",
+    "de": "Tiefstes Z, das der Taster erreichen darf; gibt es davor keinen Kontakt, endet die Bewegung dort.",
+    "fr": "Z le plus bas que la sonde peut atteindre ; s'il n'y a pas de contact avant, le déplacement s'arrête là.",
+    "it": "Z minima che la sonda può raggiungere; se non c'è contatto prima di essa, il movimento termina lì.",
+    "pt_BR": "A Z mais baixa que a sonda pode alcançar; se não houver contato antes, o movimento termina ali.",
+    "ro": "Cel mai mic Z pe care sonda are voie să îl atingă; dacă nu există contact înainte de el, deplasarea se încheie acolo.",
+    "ru": "Наименьшая Z, до которой может дойти щуп; если до неё нет контакта, перемещение заканчивается там.",
+    "tr": "Probun ulaşmasına izin verilen en düşük Z; ondan önce temas yoksa hareket orada biter."
+  },
+  "Marlin and Repetier: switches the fan output off.": {
+    "es": "Marlin y Repetier: apaga la salida del ventilador.",
+    "de": "Marlin und Repetier: schaltet den Lüfterausgang aus.",
+    "fr": "Marlin et Repetier : éteint la sortie du ventilateur.",
+    "it": "Marlin e Repetier: spegne l'uscita della ventola.",
+    "pt_BR": "Marlin e Repetier: desliga a saída do ventilador.",
+    "ro": "Marlin și Repetier: oprește ieșirea ventilatorului.",
+    "ru": "Marlin и Repetier: выключает выход вентилятора.",
+    "tr": "Marlin ve Repetier: fan çıkışını kapatır."
+  },
+  "Marlin and Repetier: switches the fan output on; the laser postprocessors use it as the laser.": {
+    "es": "Marlin y Repetier: enciende la salida del ventilador; los postprocesadores de láser la usan como láser.",
+    "de": "Marlin und Repetier: schaltet den Lüfterausgang ein; die Laser-Postprozessoren verwenden ihn als Laser.",
+    "fr": "Marlin et Repetier : allume la sortie du ventilateur ; les post-processeurs laser l'utilisent comme laser.",
+    "it": "Marlin e Repetier: accende l'uscita della ventola; i postprocessori laser la usano come laser.",
+    "pt_BR": "Marlin e Repetier: liga a saída do ventilador; os pós-processadores de laser a usam como laser.",
+    "ro": "Marlin și Repetier: pornește ieșirea ventilatorului; postprocesoarele laser o folosesc ca laser.",
+    "ru": "Marlin и Repetier: включает выход вентилятора; в постпроцессорах лазера он используется как лазер.",
+    "tr": "Marlin ve Repetier: fan çıkışını açar; lazer son işlemcileri bunu lazer olarak kullanır."
+  },
+  "Marlin and Repetier: switches the stepper motors off.": {
+    "es": "Marlin y Repetier: apaga los motores paso a paso.",
+    "de": "Marlin und Repetier: schaltet die Schrittmotoren ab.",
+    "fr": "Marlin et Repetier : coupe les moteurs pas à pas.",
+    "it": "Marlin e Repetier: spegne i motori passo-passo.",
+    "pt_BR": "Marlin e Repetier: desliga os motores de passo.",
+    "ro": "Marlin și Repetier: oprește motoarele pas cu pas.",
+    "ru": "Marlin и Repetier: выключает шаговые двигатели.",
+    "tr": "Marlin ve Repetier: step motorlarını kapatır."
+  },
+  "Marlin queues the moves ahead of time. M400 waits until the queue is empty, so that the following command (for example switching the spindle off) happens when the tool has really stopped moving.": {
+    "es": "Marlin pone los movimientos en cola por adelantado. M400 espera hasta que la cola esté vacía, de modo que el comando siguiente (por ejemplo apagar el husillo) ocurra cuando la herramienta realmente dejó de moverse.",
+    "de": "Marlin stellt die Bewegungen im Voraus in eine Warteschlange. M400 wartet, bis die Warteschlange leer ist, damit der folgende Befehl (zum Beispiel das Ausschalten der Spindel) erst erfolgt, wenn das Werkzeug wirklich stillsteht.",
+    "fr": "Marlin met les déplacements en file d'attente à l'avance. M400 attend que la file soit vide, afin que la commande suivante (par exemple l'arrêt de la broche) ait lieu quand l'outil a vraiment cessé de bouger.",
+    "it": "Marlin mette in coda i movimenti in anticipo. M400 attende che la coda sia vuota, in modo che il comando successivo (ad esempio spegnere il mandrino) avvenga quando l'utensile ha davvero smesso di muoversi.",
+    "pt_BR": "O Marlin enfileira os movimentos antecipadamente. M400 espera até que a fila esteja vazia, de modo que o comando seguinte (por exemplo desligar o fuso) ocorra quando a ferramenta realmente parou de se mover.",
+    "ro": "Marlin pune deplasările în coadă din timp. M400 așteaptă până când coada este goală, astfel încât comanda următoare (de exemplu oprirea axului principal) să aibă loc când scula a încetat cu adevărat să se miște.",
+    "ru": "Marlin ставит перемещения в очередь заранее. M400 ждёт, пока очередь не опустеет, чтобы следующая команда (например, выключение шпинделя) выполнялась, когда инструмент действительно перестал двигаться.",
+    "tr": "Marlin hareketleri önceden kuyruğa alır. M400, kuyruk boşalana kadar bekler; böylece sonraki komut (örneğin iş milini kapatmak) takım gerçekten hareket etmeyi bıraktığında gerçekleşir."
+  },
+  "Maximum deviation allowed from the programmed path when blending moves.": {
+    "es": "Desviación máxima permitida respecto de la trayectoria programada al combinar movimientos.",
+    "de": "Maximal zulässige Abweichung vom programmierten Pfad beim Verschleifen von Bewegungen.",
+    "fr": "Écart maximal autorisé par rapport à la trajectoire programmée lors de l'enchaînement des déplacements.",
+    "it": "Deviazione massima consentita dal percorso programmato durante il raccordo dei movimenti.",
+    "pt_BR": "Desvio máximo permitido em relação à trajetória programada ao combinar movimentos.",
+    "ro": "Abaterea maximă permisă față de traiectoria programată la îmbinarea deplasărilor.",
+    "ru": "Максимальное допустимое отклонение от запрограммированной траектории при сглаживании перемещений.",
+    "tr": "Hareketler birleştirilirken programlanan yoldan izin verilen en büyük sapma."
+  },
+  "Message": {
+    "es": "Mensaje",
+    "de": "Meldung",
+    "fr": "Message",
+    "it": "Messaggio",
+    "pt_BR": "Mensagem",
+    "ro": "Mesaj",
+    "ru": "Сообщение",
+    "tr": "Mesaj"
+  },
+  "Millimetres": {
+    "es": "Milímetros",
+    "de": "Millimeter",
+    "fr": "Millimètres",
+    "it": "Millimetri",
+    "pt_BR": "Milímetros",
+    "ro": "Milimetri",
+    "ru": "Миллиметры",
+    "tr": "Milimetre"
+  },
+  "Millimetres (ISEL)": {
+    "es": "Milímetros (ISEL)",
+    "de": "Millimeter (ISEL)",
+    "fr": "Millimètres (ISEL)",
+    "it": "Millimetri (ISEL)",
+    "pt_BR": "Milímetros (ISEL)",
+    "ro": "Milimetri (ISEL)",
+    "ru": "Миллиметры (ISEL)",
+    "tr": "Milimetre (ISEL)"
+  },
+  "Motor control (Roland)": {
+    "es": "Control del motor (Roland)",
+    "de": "Motorsteuerung (Roland)",
+    "fr": "Commande des moteurs (Roland)",
+    "it": "Controllo motore (Roland)",
+    "pt_BR": "Controle do motor (Roland)",
+    "ro": "Controlul motorului (Roland)",
+    "ru": "Управление двигателем (Roland)",
+    "tr": "Motor denetimi (Roland)"
+  },
+  "Move to X, Y, Z (Roland)": {
+    "es": "Mover a X, Y, Z (Roland)",
+    "de": "Bewegung nach X, Y, Z (Roland)",
+    "fr": "Déplacement vers X, Y, Z (Roland)",
+    "it": "Vai a X, Y, Z (Roland)",
+    "pt_BR": "Mover para X, Y, Z (Roland)",
+    "ro": "Deplasare la X, Y, Z (Roland)",
+    "ru": "Перемещение в X, Y, Z (Roland)",
+    "tr": "X, Y, Z konumuna git (Roland)"
+  },
+  "Movement along a straight path from the current position to a new position marked by the X, Y and Z coordinates. The new coordinate can be absolute or relative, depending on the active mode (G90 or G91). This is the command that really cuts, engraves or draws: the tool moves at the feed rate F. Axes that are not written keep their position. In the laser postprocessors the laser burns while it is on (M3/M4) and a G01 is running.": {
+    "es": "Movimiento a lo largo de una trayectoria recta desde la posición actual hasta una nueva posición marcada por las coordenadas X, Y y Z. La nueva coordenada puede ser absoluta o relativa, según el modo activo (G90 o G91). Es el comando que realmente corta, graba o dibuja: la herramienta se mueve a la velocidad de avance F. Los ejes que no se escriben mantienen su posición. En los postprocesadores de láser el láser quema mientras está encendido (M3/M4) y se ejecuta un G01.",
+    "de": "Bewegung entlang einer geraden Bahn von der aktuellen Position zu einer neuen Position, die durch die Koordinaten X, Y und Z markiert ist. Die neue Koordinate kann absolut oder relativ sein, je nach aktivem Modus (G90 oder G91). Dies ist der Befehl, der wirklich schneidet, gravuriert oder zeichnet: das Werkzeug bewegt sich mit dem Vorschub F. Nicht geschriebene Achsen behalten ihre Position. Bei den Laser-Postprozessoren brennt der Laser, solange er eingeschaltet ist (M3/M4) und ein G01 läuft.",
+    "fr": "Déplacement en ligne droite de la position actuelle vers une nouvelle position marquée par les coordonnées X, Y et Z. La nouvelle coordonnée peut être absolue ou relative, selon le mode actif (G90 ou G91). C'est la commande qui coupe, grave ou dessine réellement : l'outil se déplace à la vitesse d'avance F. Les axes non écrits gardent leur position. Dans les post-processeurs laser, le laser brûle tant qu'il est allumé (M3/M4) et qu'un G01 est en cours.",
+    "it": "Movimento lungo un percorso rettilineo dalla posizione corrente a una nuova posizione indicata dalle coordinate X, Y e Z. La nuova coordinata può essere assoluta o relativa, a seconda del modo attivo (G90 o G91). È il comando che taglia, incide o disegna davvero: l'utensile si muove alla velocità di avanzamento F. Gli assi non scritti mantengono la loro posizione. Nei postprocessori laser il laser brucia mentre è acceso (M3/M4) e un G01 è in esecuzione.",
+    "pt_BR": "Movimento ao longo de uma trajetória reta da posição atual até uma nova posição marcada pelas coordenadas X, Y e Z. A nova coordenada pode ser absoluta ou relativa, conforme o modo ativo (G90 ou G91). É o comando que realmente corta, grava ou desenha: a ferramenta se move na velocidade de avanço F. Os eixos que não são escritos mantêm sua posição. Nos pós-processadores de laser, o laser queima enquanto está ligado (M3/M4) e um G01 está sendo executado.",
+    "ro": "Deplasare pe o traiectorie rectilinie de la poziția curentă la o poziție nouă indicată de coordonatele X, Y și Z. Noua coordonată poate fi absolută sau relativă, în funcție de modul activ (G90 sau G91). Aceasta este comanda care taie, gravează sau desenează cu adevărat: scula se mișcă cu viteza de avans F. Axele care nu sunt scrise își păstrează poziția. În postprocesoarele laser, laserul arde cât timp este pornit (M3/M4) și un G01 este în execuție.",
+    "ru": "Перемещение по прямой от текущей позиции в новую позицию, заданную координатами X, Y и Z. Новая координата может быть абсолютной или относительной, в зависимости от активного режима (G90 или G91). Это команда, которая действительно режет, гравирует или рисует: инструмент движется с подачей F. Не записанные оси сохраняют свою позицию. В постпроцессорах лазера лазер прожигает, пока он включён (M3/M4) и выполняется G01.",
+    "tr": "Geçerli konumdan X, Y ve Z koordinatlarıyla işaretlenen yeni bir konuma düz bir yol boyunca hareket. Yeni koordinat, etkin moda (G90 veya G91) bağlı olarak mutlak veya göreli olabilir. Gerçekten kesen, kazıyan veya çizen komut budur: takım F ilerleme hızıyla hareket eder. Yazılmayan eksenler konumlarını korur. Lazer son işlemcilerinde lazer açıkken (M3/M4) ve bir G01 çalışırken yakar."
+  },
+  "Moves in a straight line to a new position at the given feed rate (the cutting move).": {
+    "es": "Se mueve en línea recta a una nueva posición con la velocidad de avance dada (el movimiento de corte).",
+    "de": "Fährt geradlinig mit dem angegebenen Vorschub zu einer neuen Position (die Schneidbewegung).",
+    "fr": "Se déplace en ligne droite vers une nouvelle position à la vitesse d'avance donnée (le déplacement de coupe).",
+    "it": "Si sposta in linea retta a una nuova posizione alla velocità di avanzamento indicata (il movimento di taglio).",
+    "pt_BR": "Move-se em linha reta para uma nova posição com a velocidade de avanço dada (o movimento de corte).",
+    "ro": "Se deplasează în linie dreaptă la o poziție nouă cu viteza de avans dată (deplasarea de tăiere).",
+    "ru": "Перемещение по прямой в новую позицию с заданной подачей (рабочее перемещение).",
+    "tr": "Verilen ilerleme hızıyla yeni bir konuma düz çizgide hareket eder (kesme hareketi)."
+  },
+  "Moves in a straight line to the absolute position at the current speed.": {
+    "es": "Se mueve en línea recta a la posición absoluta con la velocidad actual.",
+    "de": "Fährt geradlinig mit der aktuellen Geschwindigkeit zur absoluten Position.",
+    "fr": "Se déplace en ligne droite vers la position absolue à la vitesse actuelle.",
+    "it": "Si sposta in linea retta alla posizione assoluta alla velocità corrente.",
+    "pt_BR": "Move-se em linha reta para a posição absoluta com a velocidade atual.",
+    "ro": "Se deplasează în linie dreaptă la poziția absolută cu viteza curentă.",
+    "ru": "Перемещение по прямой в абсолютную позицию с текущей скоростью.",
+    "tr": "Mevcut hızla mutlak konuma düz çizgide hareket eder."
+  },
+  "Moves quickly to the absolute position.": {
+    "es": "Se mueve rápidamente a la posición absoluta.",
+    "de": "Fährt im Eilgang zur absoluten Position.",
+    "fr": "Se déplace rapidement vers la position absolue.",
+    "it": "Si sposta rapidamente alla posizione assoluta.",
+    "pt_BR": "Move-se rapidamente para a posição absoluta.",
+    "ro": "Se deplasează rapid la poziția absolută.",
+    "ru": "Быстрое перемещение в абсолютную позицию.",
+    "tr": "Mutlak konuma hızla hareket eder."
+  },
+  "Moves the pen to the absolute coordinates X, Y.": {
+    "es": "Mueve la pluma a las coordenadas absolutas X, Y.",
+    "de": "Bewegt den Stift zu den absoluten Koordinaten X, Y.",
+    "fr": "Déplace le stylo vers les coordonnées absolues X, Y.",
+    "it": "Sposta la penna alle coordinate assolute X, Y.",
+    "pt_BR": "Move a caneta para as coordenadas absolutas X, Y.",
+    "ro": "Mută creionul la coordonatele absolute X, Y.",
+    "ru": "Перемещает перо в абсолютные координаты X, Y.",
+    "tr": "Kalemi X, Y mutlak koordinatlarına taşır."
+  },
+  "Moves the pen to the point (x, y) measured from the origin of the plotter, drawing if the pen is down. The values are in plotter units of 0.025 mm (40 per millimetre).": {
+    "es": "Mueve la pluma al punto (x, y) medido desde el origen del plotter, dibujando si la pluma está abajo. Los valores están en unidades del plotter de 0,025 mm (40 por milímetro).",
+    "de": "Bewegt den Stift zum Punkt (x, y), gemessen vom Ursprung des Plotters, und zeichnet, wenn der Stift unten ist. Die Werte sind in Plottereinheiten von 0.025 mm (40 pro Millimeter).",
+    "fr": "Déplace le stylo vers le point (x, y) mesuré depuis l'origine du traceur, en traçant si le stylo est baissé. Les valeurs sont en unités du traceur de 0.025 mm (40 par millimètre).",
+    "it": "Sposta la penna al punto (x, y) misurato dall'origine del plotter, disegnando se la penna è abbassata. I valori sono in unità del plotter di 0,025 mm (40 per millimetro).",
+    "pt_BR": "Move a caneta para o ponto (x, y) medido a partir da origem do plotter, desenhando se a caneta estiver abaixada. Os valores estão em unidades do plotter de 0,025 mm (40 por milímetro).",
+    "ro": "Mută creionul la punctul (x, y) măsurat de la originea plotterului, desenând dacă creionul este coborât. Valorile sunt în unități ale plotterului de 0,025 mm (40 pe milimetru).",
+    "ru": "Перемещает перо в точку (x, y), отсчитываемую от начала координат плоттера, с рисованием, если перо опущено. Значения заданы в единицах плоттера по 0,025 мм (40 на миллиметр).",
+    "tr": "Kalemi, çizicinin orijininden ölçülen (x, y) noktasına taşır; kalem aşağıdaysa çizer. Değerler 0,025 mm'lik çizici birimleridir (milimetre başına 40)."
+  },
+  "Moves the tool at maximum speed to a new position, without cutting.": {
+    "es": "Mueve la herramienta a velocidad máxima a una nueva posición, sin cortar.",
+    "de": "Bewegt das Werkzeug mit maximaler Geschwindigkeit zu einer neuen Position, ohne zu schneiden.",
+    "fr": "Déplace l'outil à vitesse maximale vers une nouvelle position, sans couper.",
+    "it": "Sposta l'utensile alla massima velocità a una nuova posizione, senza tagliare.",
+    "pt_BR": "Move a ferramenta em velocidade máxima para uma nova posição, sem cortar.",
+    "ro": "Mută scula cu viteză maximă într-o poziție nouă, fără a tăia.",
+    "ru": "Перемещает инструмент с максимальной скоростью в новую позицию без резания.",
+    "tr": "Takımı kesmeden, en yüksek hızla yeni bir konuma taşır."
+  },
+  "Moves the tool to the point (x, y, z) in units of 0.025 mm (40 per millimetre). It is used for every move: rapids, plunges and cuts; only the speed changes (V).": {
+    "es": "Mueve la herramienta al punto (x, y, z) en unidades de 0,025 mm (40 por milímetro). Se usa para todos los movimientos: rápidos, bajadas y cortes; solo cambia la velocidad (V).",
+    "de": "Bewegt das Werkzeug zum Punkt (x, y, z) in Einheiten von 0.025 mm (40 pro Millimeter). Er wird für jede Bewegung verwendet: Eilgänge, Eintauchen und Schnitte; nur die Geschwindigkeit ändert sich (V).",
+    "fr": "Déplace l'outil vers le point (x, y, z) en unités de 0.025 mm (40 par millimètre). Il est utilisé pour tous les déplacements : rapides, plongées et coupes ; seule la vitesse change (V).",
+    "it": "Sposta l'utensile al punto (x, y, z) in unità di 0,025 mm (40 per millimetro). Si usa per ogni movimento: rapidi, affondamenti e tagli; cambia solo la velocità (V).",
+    "pt_BR": "Move a ferramenta para o ponto (x, y, z) em unidades de 0,025 mm (40 por milímetro). É usado para todos os movimentos: rápidos, mergulhos e cortes; só muda a velocidade (V).",
+    "ro": "Mută scula la punctul (x, y, z) în unități de 0,025 mm (40 pe milimetru). Se folosește pentru orice deplasare: rapide, pătrunderi și tăieri; se schimbă doar viteza (V).",
+    "ru": "Перемещает инструмент в точку (x, y, z) в единицах по 0,025 мм (40 на миллиметр). Используется для всех перемещений: ускоренных, врезаний и резов; меняется только скорость (V).",
+    "tr": "Takımı 0,025 mm birimiyle (milimetre başına 40) (x, y, z) noktasına taşır. Her hareket için kullanılır: hızlı hareketler, dalmalar ve kesmeler; yalnızca hız (V) değişir."
+  },
+  "Moves to the given absolute point with the current speed.": {
+    "es": "Se mueve al punto absoluto dado con la velocidad actual.",
+    "de": "Fährt mit der aktuellen Geschwindigkeit zum angegebenen absoluten Punkt.",
+    "fr": "Se déplace vers le point absolu donné à la vitesse actuelle.",
+    "it": "Si sposta al punto assoluto indicato alla velocità corrente.",
+    "pt_BR": "Move-se para o ponto absoluto dado com a velocidade atual.",
+    "ro": "Se deplasează la punctul absolut dat cu viteza curentă.",
+    "ru": "Перемещение в заданную абсолютную точку с текущей скоростью.",
+    "tr": "Mevcut hızla verilen mutlak noktaya gider."
+  },
+  "Moves toward the target and stops on contact; it is an error if there is no contact.": {
+    "es": "Avanza hacia el objetivo y se detiene al contacto; es un error si no hay contacto.",
+    "de": "Fährt auf das Ziel zu und hält bei Kontakt an; es ist ein Fehler, wenn kein Kontakt erfolgt.",
+    "fr": "Se déplace vers la cible et s'arrête au contact ; c'est une erreur s'il n'y a pas de contact.",
+    "it": "Si muove verso l'obiettivo e si ferma al contatto; è un errore se non c'è contatto.",
+    "pt_BR": "Avança em direção ao alvo e para no contato; é um erro se não houver contato.",
+    "ro": "Se deplasează spre țintă și se oprește la contact; este o eroare dacă nu există contact.",
+    "ru": "Движется к цели и останавливается при контакте; если контакта нет, это ошибка.",
+    "tr": "Hedefe doğru hareket eder ve temasta durur; temas yoksa hatadır."
+  },
+  "Moves toward the target until the probe input switches, then stops.": {
+    "es": "Avanza hacia el objetivo hasta que cambia la entrada de la sonda, y entonces se detiene.",
+    "de": "Fährt auf das Ziel zu, bis der Tastereingang schaltet, und hält dann an.",
+    "fr": "Se déplace vers la cible jusqu'à ce que l'entrée de la sonde commute, puis s'arrête.",
+    "it": "Si muove verso l'obiettivo finché l'ingresso della sonda commuta, poi si ferma.",
+    "pt_BR": "Avança em direção ao alvo até que a entrada da sonda mude, e então para.",
+    "ro": "Se deplasează spre țintă până când intrarea sondei comută, apoi se oprește.",
+    "ru": "Движется к цели, пока не переключится вход щупа, затем останавливается.",
+    "tr": "Prob girişi değişene kadar hedefe doğru hareket eder, sonra durur."
+  },
+  "Name": {
+    "es": "Nombre",
+    "de": "Name",
+    "fr": "Nom",
+    "it": "Nome",
+    "pt_BR": "Nome",
+    "ro": "Nume",
+    "ru": "Имя",
+    "tr": "Ad"
+  },
+  "Name of the program.": {
+    "es": "Nombre del programa.",
+    "de": "Name des Programms.",
+    "fr": "Nom du programme.",
+    "it": "Nome del programma.",
+    "pt_BR": "Nome do programa.",
+    "ro": "Numele programului.",
+    "ru": "Имя программы.",
+    "tr": "Programın adı."
+  },
+  "Number of the tool to pick up.": {
+    "es": "Número de la herramienta que se toma.",
+    "de": "Nummer des aufzunehmenden Werkzeugs.",
+    "fr": "Numéro de l'outil à prendre.",
+    "it": "Numero dell'utensile da prelevare.",
+    "pt_BR": "Número da ferramenta a ser pega.",
+    "ro": "Numărul sculei de luat.",
+    "ru": "Номер инструмента, который нужно взять.",
+    "tr": "Alınacak takımın numarası."
+  },
+  "Number of the tool to select.": {
+    "es": "Número de la herramienta que se selecciona.",
+    "de": "Nummer des zu wählenden Werkzeugs.",
+    "fr": "Numéro de l'outil à sélectionner.",
+    "it": "Numero dell'utensile da selezionare.",
+    "pt_BR": "Número da ferramenta a ser selecionada.",
+    "ro": "Numărul sculei de selectat.",
+    "ru": "Номер инструмента, который нужно выбрать.",
+    "tr": "Seçilecek takımın numarası."
+  },
+  "Off": {
+    "es": "Apagado",
+    "de": "Aus",
+    "fr": "Désactivé",
+    "it": "Spento",
+    "pt_BR": "Desligado",
+    "ro": "Oprit",
+    "ru": "Выкл.",
+    "tr": "Kapalı"
+  },
+  "Optional stop": {
+    "es": "Parada opcional",
+    "de": "Optionaler Halt",
+    "fr": "Arrêt optionnel",
+    "it": "Arresto opzionale",
+    "pt_BR": "Parada opcional",
+    "ro": "Oprire opțională",
+    "ru": "Необязательный останов",
+    "tr": "İsteğe bağlı durdurma"
+  },
+  "Pauses the program without stopping the spindle. FlatCAM writes it after switching the spindle on, so that the spindle (or the laser) reaches its speed before the tool starts to cut. The unit of P depends on the controller: seconds in GRBL, LinuxCNC and Mach3; milliseconds in Marlin and Repetier.": {
+    "es": "Pausa el programa sin detener el husillo. FlatCAM lo escribe después de encender el husillo, para que el husillo (o el láser) alcance su velocidad antes de que la herramienta empiece a cortar. La unidad de P depende del controlador: segundos en GRBL, LinuxCNC y Mach3; milisegundos en Marlin y Repetier.",
+    "de": "Hält das Programm an, ohne die Spindel zu stoppen. FlatCAM schreibt ihn nach dem Einschalten der Spindel, damit die Spindel (oder der Laser) ihre Drehzahl erreicht, bevor das Werkzeug zu schneiden beginnt. Die Einheit von P hängt von der Steuerung ab: Sekunden bei GRBL, LinuxCNC und Mach3; Millisekunden bei Marlin und Repetier.",
+    "fr": "Met le programme en pause sans arrêter la broche. FlatCAM l'écrit après l'allumage de la broche, afin que la broche (ou le laser) atteigne sa vitesse avant que l'outil commence à couper. L'unité de P dépend du contrôleur : secondes pour GRBL, LinuxCNC et Mach3 ; millisecondes pour Marlin et Repetier.",
+    "it": "Mette in pausa il programma senza fermare il mandrino. FlatCAM lo scrive dopo l'accensione del mandrino, in modo che il mandrino (o il laser) raggiunga la sua velocità prima che l'utensile inizi a tagliare. L'unità di P dipende dal controllore: secondi in GRBL, LinuxCNC e Mach3; millisecondi in Marlin e Repetier.",
+    "pt_BR": "Pausa o programa sem parar o fuso. O FlatCAM o escreve depois de ligar o fuso, para que o fuso (ou o laser) alcance sua velocidade antes de a ferramenta começar a cortar. A unidade de P depende do controlador: segundos em GRBL, LinuxCNC e Mach3; milissegundos em Marlin e Repetier.",
+    "ro": "Pune programul în pauză fără a opri axul principal. FlatCAM îl scrie după pornirea axului principal, astfel încât axul (sau laserul) să atingă viteza înainte ca scula să înceapă să taie. Unitatea lui P depinde de controler: secunde în GRBL, LinuxCNC și Mach3; milisecunde în Marlin și Repetier.",
+    "ru": "Приостанавливает программу, не останавливая шпиндель. FlatCAM записывает её после включения шпинделя, чтобы шпиндель (или лазер) вышел на скорость до начала резания. Единица P зависит от контроллера: секунды в GRBL, LinuxCNC и Mach3; миллисекунды в Marlin и Repetier.",
+    "tr": "İş milini durdurmadan programı duraklatır. FlatCAM bunu iş milini açtıktan sonra yazar, böylece takım kesmeye başlamadan önce iş mili (veya lazer) hızına ulaşır. P'nin birimi denetleyiciye bağlıdır: GRBL, LinuxCNC ve Mach3'te saniye; Marlin ve Repetier'de milisaniye."
+  },
+  "Pauses the program, for example to let the spindle reach its speed. The time is in milliseconds.": {
+    "es": "Pausa el programa, por ejemplo para que el husillo alcance su velocidad. El tiempo está en milisegundos.",
+    "de": "Hält das Programm an, zum Beispiel damit die Spindel ihre Drehzahl erreicht. Die Zeit ist in Millisekunden.",
+    "fr": "Met le programme en pause, par exemple pour laisser la broche atteindre sa vitesse. Le temps est en millisecondes.",
+    "it": "Mette in pausa il programma, ad esempio per lasciare che il mandrino raggiunga la sua velocità. Il tempo è in millisecondi.",
+    "pt_BR": "Pausa o programa, por exemplo para que o fuso alcance sua velocidade. O tempo está em milissegundos.",
+    "ro": "Pune programul în pauză, de exemplu pentru a lăsa axul principal să atingă viteza. Timpul este în milisecunde.",
+    "ru": "Приостанавливает программу, например, чтобы шпиндель вышел на скорость. Время в миллисекундах.",
+    "tr": "Programı duraklatır, örneğin iş milinin hızına ulaşması için. Süre milisaniye cinsindendir."
+  },
+  "Pen down": {
+    "es": "Pluma abajo",
+    "de": "Stift unten",
+    "fr": "Stylo baissé",
+    "it": "Penna abbassata",
+    "pt_BR": "Caneta abaixada",
+    "ro": "Creion coborât",
+    "ru": "Перо опущено",
+    "tr": "Kalem aşağıda"
+  },
+  "Pen number": {
+    "es": "Número de pluma",
+    "de": "Stiftnummer",
+    "fr": "Numéro de stylo",
+    "it": "Numero penna",
+    "pt_BR": "Número da caneta",
+    "ro": "Număr creion",
+    "ru": "Номер пера",
+    "tr": "Kalem numarası"
+  },
+  "Pen up": {
+    "es": "Pluma arriba",
+    "de": "Stift oben",
+    "fr": "Stylo relevé",
+    "it": "Penna sollevata",
+    "pt_BR": "Caneta levantada",
+    "ro": "Creion ridicat",
+    "ru": "Перо поднято",
+    "tr": "Kalem yukarıda"
+  },
+  "Pick up a tool (ISEL)": {
+    "es": "Tomar una herramienta (ISEL)",
+    "de": "Werkzeug aufnehmen (ISEL)",
+    "fr": "Prendre un outil (ISEL)",
+    "it": "Preleva un utensile (ISEL)",
+    "pt_BR": "Pegar uma ferramenta (ISEL)",
+    "ro": "Ia o sculă (ISEL)",
+    "ru": "Взять инструмент (ISEL)",
+    "tr": "Takım al (ISEL)"
+  },
+  "Plot absolute": {
+    "es": "Trazado absoluto",
+    "de": "Absolut plotten",
+    "fr": "Tracé absolu",
+    "it": "Traccia assoluto",
+    "pt_BR": "Traçado absoluto",
+    "ro": "Trasare absolută",
+    "ru": "Рисование в абсолютных координатах",
+    "tr": "Mutlak çizim"
+  },
+  "Power": {
+    "es": "Potencia",
+    "de": "Leistung",
+    "fr": "Puissance",
+    "it": "Potenza",
+    "pt_BR": "Potência",
+    "ro": "Putere",
+    "ru": "Мощность",
+    "tr": "Güç"
+  },
+  "Probe move (Mach3)": {
+    "es": "Movimiento de sondeo (Mach3)",
+    "de": "Tastbewegung (Mach3)",
+    "fr": "Déplacement de palpage (Mach3)",
+    "it": "Movimento di tastatura (Mach3)",
+    "pt_BR": "Movimento de sondagem (Mach3)",
+    "ro": "Deplasare de palpare (Mach3)",
+    "ru": "Перемещение со щупом (Mach3)",
+    "tr": "Prob hareketi (Mach3)"
+  },
+  "Probe toward the workpiece": {
+    "es": "Sondear hacia la pieza",
+    "de": "Tasten zum Werkstück",
+    "fr": "Palper vers la pièce",
+    "it": "Tasta verso il pezzo",
+    "pt_BR": "Sondar em direção à peça",
+    "ro": "Palpare spre piesă",
+    "ru": "Щуп к заготовке",
+    "tr": "İş parçasına doğru prob"
+  },
+  "Probing": {
+    "es": "Sondeo",
+    "de": "Tasten",
+    "fr": "Palpage",
+    "it": "Tastatura",
+    "pt_BR": "Sondagem",
+    "ro": "Palpare",
+    "ru": "Измерение щупом",
+    "tr": "Problama"
+  },
+  "Probing speed.": {
+    "es": "Velocidad de sondeo.",
+    "de": "Tastgeschwindigkeit.",
+    "fr": "Vitesse de palpage.",
+    "it": "Velocità di tastatura.",
+    "pt_BR": "Velocidade de sondagem.",
+    "ro": "Viteza de palpare.",
+    "ru": "Скорость измерения щупом.",
+    "tr": "Problama hızı."
+  },
+  "Program control": {
+    "es": "Control del programa",
+    "de": "Programmsteuerung",
+    "fr": "Contrôle du programme",
+    "it": "Controllo del programma",
+    "pt_BR": "Controle do programa",
+    "ro": "Controlul programului",
+    "ru": "Управление программой",
+    "tr": "Program denetimi"
+  },
+  "Program header (ISEL)": {
+    "es": "Encabezado del programa (ISEL)",
+    "de": "Programmkopf (ISEL)",
+    "fr": "En-tête du programme (ISEL)",
+    "it": "Intestazione del programma (ISEL)",
+    "pt_BR": "Cabeçalho do programa (ISEL)",
+    "ro": "Antet de program (ISEL)",
+    "ru": "Заголовок программы (ISEL)",
+    "tr": "Program başlığı (ISEL)"
+  },
+  "Program stop": {
+    "es": "Parada del programa",
+    "de": "Programmhalt",
+    "fr": "Arrêt du programme",
+    "it": "Arresto programma",
+    "pt_BR": "Parada do programa",
+    "ro": "Oprire program",
+    "ru": "Останов программы",
+    "tr": "Program durdurma"
+  },
+  "Radius": {
+    "es": "Radio",
+    "de": "Radius",
+    "fr": "Rayon",
+    "it": "Raggio",
+    "pt_BR": "Raio",
+    "ro": "Rază",
+    "ru": "Радиус",
+    "tr": "Yarıçap"
+  },
+  "Radius of the arc, used instead of I/J/K. A negative radius selects the longer arc.": {
+    "es": "Radio del arco, usado en lugar de I/J/K. Un radio negativo selecciona el arco más largo.",
+    "de": "Radius des Kreisbogens, anstelle von I/J/K verwendet. Ein negativer Radius wählt den längeren Bogen.",
+    "fr": "Rayon de l'arc, utilisé à la place de I/J/K. Un rayon négatif sélectionne l'arc le plus long.",
+    "it": "Raggio dell'arco, usato al posto di I/J/K. Un raggio negativo seleziona l'arco più lungo.",
+    "pt_BR": "Raio do arco, usado no lugar de I/J/K. Um raio negativo seleciona o arco mais longo.",
+    "ro": "Raza arcului, folosită în locul lui I/J/K. O rază negativă selectează arcul mai lung.",
+    "ru": "Радиус дуги, используется вместо I/J/K. Отрицательный радиус выбирает бо́льшую дугу.",
+    "tr": "Yayın yarıçapı, I/J/K yerine kullanılır. Negatif yarıçap daha uzun yayı seçer."
+  },
+  "Rapid absolute move of the ISEL controller. The coordinates are in micrometres (1500 means 1.5 mm).": {
+    "es": "Movimiento absoluto rápido del controlador ISEL. Las coordenadas están en micrómetros (1500 significa 1,5 mm).",
+    "de": "Absoluter Eilgang der ISEL-Steuerung. Die Koordinaten sind in Mikrometern (1500 bedeutet 1.5 mm).",
+    "fr": "Déplacement rapide absolu du contrôleur ISEL. Les coordonnées sont en micromètres (1500 signifie 1.5 mm).",
+    "it": "Movimento assoluto rapido del controllore ISEL. Le coordinate sono in micrometri (1500 significa 1,5 mm).",
+    "pt_BR": "Movimento absoluto rápido do controlador ISEL. As coordenadas estão em micrômetros (1500 significa 1,5 mm).",
+    "ro": "Deplasare rapidă absolută a controlerului ISEL. Coordonatele sunt în micrometri (1500 înseamnă 1,5 mm).",
+    "ru": "Ускоренное абсолютное перемещение контроллера ISEL. Координаты в микрометрах (1500 означает 1,5 мм).",
+    "tr": "ISEL denetleyicisinin mutlak hızlı hareketi. Koordinatlar mikrometre cinsindendir (1500, 1,5 mm demektir)."
+  },
+  "Rapid move": {
+    "es": "Movimiento rápido",
+    "de": "Eilgang",
+    "fr": "Déplacement rapide",
+    "it": "Movimento rapido",
+    "pt_BR": "Movimento rápido",
+    "ro": "Deplasare rapidă",
+    "ru": "Ускоренное перемещение",
+    "tr": "Hızlı hareket"
+  },
+  "Rapid move (ISEL)": {
+    "es": "Movimiento rápido (ISEL)",
+    "de": "Eilgang (ISEL)",
+    "fr": "Déplacement rapide (ISEL)",
+    "it": "Movimento rapido (ISEL)",
+    "pt_BR": "Movimento rápido (ISEL)",
+    "ro": "Deplasare rapidă (ISEL)",
+    "ru": "Ускоренное перемещение (ISEL)",
+    "tr": "Hızlı hareket (ISEL)"
+  },
+  "Rapid positioning. The machine travels to the position given by the X, Y and Z coordinates as fast as it can; it is used to go from one cut to the next, never to cut. The new coordinates can be absolute or relative, depending on the active mode (G90 or G91). Axes that are not written keep their position. Most controllers ignore the feed rate in this move; the Marlin and Repetier postprocessors still write F so that the firmware knows the speed to use.": {
+    "es": "Posicionamiento rápido. La máquina se desplaza a la posición dada por las coordenadas X, Y y Z lo más rápido que puede; se usa para ir de un corte al siguiente, nunca para cortar. Las nuevas coordenadas pueden ser absolutas o relativas, según el modo activo (G90 o G91). Los ejes que no se escriben mantienen su posición. La mayoría de los controladores ignoran la velocidad de avance en este movimiento; los postprocesadores de Marlin y Repetier igualmente escriben F para que el firmware conozca la velocidad que debe usar.",
+    "de": "Positionieren im Eilgang. Die Maschine fährt so schnell wie möglich zu der durch die Koordinaten X, Y und Z angegebenen Position; er dient dazu, von einem Schnitt zum nächsten zu gelangen, nie zum Schneiden. Die neuen Koordinaten können absolut oder relativ sein, je nach aktivem Modus (G90 oder G91). Nicht geschriebene Achsen behalten ihre Position. Die meisten Steuerungen ignorieren den Vorschub bei dieser Bewegung; die Postprozessoren für Marlin und Repetier schreiben trotzdem F, damit die Firmware die zu verwendende Geschwindigkeit kennt.",
+    "fr": "Positionnement rapide. La machine se rend à la position donnée par les coordonnées X, Y et Z aussi vite qu'elle le peut ; il sert à aller d'une coupe à la suivante, jamais à couper. Les nouvelles coordonnées peuvent être absolues ou relatives, selon le mode actif (G90 ou G91). Les axes non écrits gardent leur position. La plupart des contrôleurs ignorent la vitesse d'avance lors de ce déplacement ; les post-processeurs Marlin et Repetier écrivent quand même F pour que le firmware connaisse la vitesse à utiliser.",
+    "it": "Posizionamento rapido. La macchina si sposta alla posizione indicata dalle coordinate X, Y e Z il più velocemente possibile; si usa per passare da un taglio al successivo, mai per tagliare. Le nuove coordinate possono essere assolute o relative, a seconda del modo attivo (G90 o G91). Gli assi non scritti mantengono la loro posizione. La maggior parte dei controllori ignora la velocità di avanzamento in questo movimento; i postprocessori Marlin e Repetier scrivono comunque F in modo che il firmware conosca la velocità da usare.",
+    "pt_BR": "Posicionamento rápido. A máquina se desloca para a posição dada pelas coordenadas X, Y e Z o mais rápido que pode; é usado para ir de um corte ao seguinte, nunca para cortar. As novas coordenadas podem ser absolutas ou relativas, conforme o modo ativo (G90 ou G91). Os eixos que não são escritos mantêm sua posição. A maioria dos controladores ignora a velocidade de avanço neste movimento; os pós-processadores de Marlin e Repetier ainda assim escrevem F para que o firmware conheça a velocidade a usar.",
+    "ro": "Poziționare rapidă. Mașina se deplasează la poziția dată de coordonatele X, Y și Z cât de repede poate; se folosește pentru a trece de la o tăiere la următoarea, niciodată pentru a tăia. Noile coordonate pot fi absolute sau relative, în funcție de modul activ (G90 sau G91). Axele care nu sunt scrise își păstrează poziția. Majoritatea controlerelor ignoră viteza de avans în această deplasare; postprocesoarele Marlin și Repetier scriu totuși F pentru ca firmware-ul să știe ce viteză să folosească.",
+    "ru": "Ускоренное позиционирование. Станок перемещается в позицию, заданную координатами X, Y и Z, так быстро, как может; используется для перехода от одного реза к другому, но никогда для резания. Новые координаты могут быть абсолютными или относительными, в зависимости от активного режима (G90 или G91). Не записанные оси сохраняют свою позицию. Большинство контроллеров игнорируют подачу в этом перемещении; постпроцессоры Marlin и Repetier всё равно записывают F, чтобы прошивка знала, какую скорость использовать.",
+    "tr": "Hızlı konumlandırma. Makine, X, Y ve Z koordinatlarıyla verilen konuma olabildiğince hızlı gider; bir kesimden diğerine geçmek için kullanılır, asla kesmek için değil. Yeni koordinatlar, etkin moda (G90 veya G91) bağlı olarak mutlak veya göreli olabilir. Yazılmayan eksenler konumlarını korur. Çoğu denetleyici bu harekette ilerleme hızını yok sayar; Marlin ve Repetier son işlemcileri yine de F yazar, böylece yazılım hangi hızı kullanacağını bilir."
+  },
+  "Redefines the coordinate system so that the point where the tool is now takes the values written in X, Y and Z. Toolchange_Probe_MACH3 writes G92 Z0 after probing, so that the surface of the board becomes Z zero.": {
+    "es": "Redefine el sistema de coordenadas para que el punto donde está ahora la herramienta tome los valores escritos en X, Y y Z. Toolchange_Probe_MACH3 escribe G92 Z0 después del sondeo, para que la superficie de la placa pase a ser la Z cero.",
+    "de": "Definiert das Koordinatensystem neu, sodass der Punkt, an dem das Werkzeug jetzt steht, die in X, Y und Z geschriebenen Werte annimmt. Toolchange_Probe_MACH3 schreibt G92 Z0 nach dem Tasten, damit die Oberfläche der Platine zu Z null wird.",
+    "fr": "Redéfinit le système de coordonnées pour que le point où se trouve l'outil prenne les valeurs écrites en X, Y et Z. Toolchange_Probe_MACH3 écrit G92 Z0 après le palpage, de sorte que la surface de la carte devienne le Z zéro.",
+    "it": "Ridefinisce il sistema di coordinate in modo che il punto in cui si trova ora l'utensile assuma i valori scritti in X, Y e Z. Toolchange_Probe_MACH3 scrive G92 Z0 dopo la tastatura, in modo che la superficie della scheda diventi Z zero.",
+    "pt_BR": "Redefine o sistema de coordenadas para que o ponto onde a ferramenta está agora assuma os valores escritos em X, Y e Z. O Toolchange_Probe_MACH3 escreve G92 Z0 depois da sondagem, para que a superfície da placa passe a ser a Z zero.",
+    "ro": "Redefinește sistemul de coordonate astfel încât punctul în care se află acum scula să primească valorile scrise în X, Y și Z. Toolchange_Probe_MACH3 scrie G92 Z0 după palpare, astfel încât suprafața plăcii să devină Z zero.",
+    "ru": "Переопределяет систему координат так, чтобы точка, где сейчас находится инструмент, приняла значения, записанные в X, Y и Z. Toolchange_Probe_MACH3 записывает G92 Z0 после измерения щупом, чтобы поверхность платы стала нулём Z.",
+    "tr": "Koordinat sistemini, takımın şu an bulunduğu nokta X, Y ve Z'de yazılan değerleri alacak şekilde yeniden tanımlar. Toolchange_Probe_MACH3 problamadan sonra G92 Z0 yazar, böylece kartın yüzeyi Z sıfırı olur."
+  },
+  "Relative arc centers": {
+    "es": "Centros de arco relativos",
+    "de": "Relative Kreismittelpunkte",
+    "fr": "Centres d'arc relatifs",
+    "it": "Centri degli archi relativi",
+    "pt_BR": "Centros de arco relativos",
+    "ro": "Centre de arc relative",
+    "ru": "Относительные центры дуг",
+    "tr": "Göreli yay merkezleri"
+  },
+  "Relative mode": {
+    "es": "Modo relativo",
+    "de": "Relativmodus",
+    "fr": "Mode relatif",
+    "it": "Modo relativo",
+    "pt_BR": "Modo relativo",
+    "ro": "Mod relativ",
+    "ru": "Относительный режим",
+    "tr": "Göreli mod"
+  },
+  "Removes the work-piece offset, so that the coordinates are measured from the origin of the machine again.": {
+    "es": "Elimina el desplazamiento de la pieza de trabajo, de modo que las coordenadas se miden otra vez desde el origen de la máquina.",
+    "de": "Hebt den Werkstücknullpunktversatz auf, sodass die Koordinaten wieder vom Maschinennullpunkt gemessen werden.",
+    "fr": "Supprime le décalage de la pièce, de sorte que les coordonnées soient de nouveau mesurées depuis l'origine de la machine.",
+    "it": "Rimuove l'offset del pezzo, in modo che le coordinate siano di nuovo misurate dall'origine della macchina.",
+    "pt_BR": "Elimina o deslocamento da peça de trabalho, de modo que as coordenadas voltam a ser medidas a partir da origem da máquina.",
+    "ro": "Elimină decalajul piesei de prelucrat, astfel încât coordonatele să fie din nou măsurate de la originea mașinii.",
+    "ru": "Удаляет смещение заготовки, так что координаты снова отсчитываются от начала координат станка.",
+    "tr": "İş parçası ofsetini kaldırır, böylece koordinatlar yeniden makinenin orijininden ölçülür."
+  },
+  "Roland": {
+    "es": "Roland",
+    "de": "Roland",
+    "fr": "Roland",
+    "it": "Roland",
+    "pt_BR": "Roland",
+    "ro": "Roland",
+    "ru": "Roland",
+    "tr": "Roland"
+  },
+  "Select pen": {
+    "es": "Seleccionar pluma",
+    "de": "Stift wählen",
+    "fr": "Sélectionner le stylo",
+    "it": "Seleziona penna",
+    "pt_BR": "Selecionar caneta",
+    "ro": "Selectează creionul",
+    "ru": "Выбрать перо",
+    "tr": "Kalem seç"
+  },
+  "Select tool": {
+    "es": "Seleccionar herramienta",
+    "de": "Werkzeug wählen",
+    "fr": "Sélectionner l'outil",
+    "it": "Seleziona utensile",
+    "pt_BR": "Selecionar ferramenta",
+    "ro": "Selectează scula",
+    "ru": "Выбрать инструмент",
+    "tr": "Takım seç"
+  },
+  "Selects absolute coordinates.": {
+    "es": "Selecciona coordenadas absolutas.",
+    "de": "Wählt absolute Koordinaten.",
+    "fr": "Sélectionne les coordonnées absolues.",
+    "it": "Seleziona le coordinate assolute.",
+    "pt_BR": "Seleciona coordenadas absolutas.",
+    "ro": "Selectează coordonatele absolute.",
+    "ru": "Выбирает абсолютные координаты.",
+    "tr": "Mutlak koordinatları seçer."
+  },
+  "Selects absolute positioning for the moves that follow (RML-1).": {
+    "es": "Selecciona el posicionamiento absoluto para los movimientos siguientes (RML-1).",
+    "de": "Wählt absolute Positionierung für die folgenden Bewegungen (RML-1).",
+    "fr": "Sélectionne le positionnement absolu pour les déplacements suivants (RML-1).",
+    "it": "Seleziona il posizionamento assoluto per i movimenti successivi (RML-1).",
+    "pt_BR": "Seleciona o posicionamento absoluto para os movimentos seguintes (RML-1).",
+    "ro": "Selectează poziționarea absolută pentru deplasările următoare (RML-1).",
+    "ru": "Выбирает абсолютное позиционирование для последующих перемещений (RML-1).",
+    "tr": "Sonraki hareketler için mutlak konumlandırmayı seçer (RML-1)."
+  },
+  "Selects incremental arc centers: I, J and K are offsets from the start of the arc (the usual convention). It is written in the header by the Berta_CNC postprocessor.": {
+    "es": "Selecciona centros de arco incrementales: I, J y K son desplazamientos desde el inicio del arco (la convención habitual). El postprocesador Berta_CNC lo escribe en la cabecera.",
+    "de": "Wählt inkrementelle Kreismittelpunkte: I, J und K sind Versätze vom Beginn des Kreisbogens (die übliche Konvention). Der Postprozessor Berta_CNC schreibt sie im Kopf.",
+    "fr": "Sélectionne les centres d'arc incrémentaux : I, J et K sont des décalages depuis le début de l'arc (la convention habituelle). Il est écrit dans l'en-tête par le post-processeur Berta_CNC.",
+    "it": "Seleziona i centri degli archi incrementali: I, J e K sono distanze dall'inizio dell'arco (la convenzione usuale). Viene scritto nell'intestazione dal postprocessore Berta_CNC.",
+    "pt_BR": "Seleciona centros de arco incrementais: I, J e K são deslocamentos a partir do início do arco (a convenção habitual). O pós-processador Berta_CNC o escreve no cabeçalho.",
+    "ro": "Selectează centrele de arc incrementale: I, J și K sunt decalaje față de începutul arcului (convenția obișnuită). Este scris în antet de postprocesorul Berta_CNC.",
+    "ru": "Выбирает инкрементальные центры дуг: I, J и K — смещения от начала дуги (обычное соглашение). Записывается в заголовок постпроцессором Berta_CNC.",
+    "tr": "Artımlı yay merkezlerini seçer: I, J ve K yayın başlangıcından ofsetlerdir (olağan kural). Berta_CNC son işlemcisi tarafından başlıkta yazılır."
+  },
+  "Selects metric units on ISEL controllers; it plays the role that G21 has on other controllers.": {
+    "es": "Selecciona unidades métricas en los controladores ISEL; cumple el papel que tiene G21 en otros controladores.",
+    "de": "Wählt metrische Einheiten bei ISEL-Steuerungen; sie übernimmt die Rolle, die G21 bei anderen Steuerungen hat.",
+    "fr": "Sélectionne les unités métriques sur les contrôleurs ISEL ; il joue le rôle de G21 sur les autres contrôleurs.",
+    "it": "Seleziona le unità metriche nei controllori ISEL; svolge il ruolo che G21 ha in altri controllori.",
+    "pt_BR": "Seleciona unidades métricas nos controladores ISEL; cumpre o papel que G21 tem em outros controladores.",
+    "ro": "Selectează unitățile metrice la controlerele ISEL; are rolul pe care îl are G21 la alte controlere.",
+    "ru": "Выбирает метрические единицы в контроллерах ISEL; играет ту же роль, что G21 в других контроллерах.",
+    "tr": "ISEL denetleyicilerinde metrik birimleri seçer; diğer denetleyicilerde G21'in oynadığı rolü oynar."
+  },
+  "Selects the XY plane for arcs.": {
+    "es": "Selecciona el plano XY para los arcos.",
+    "de": "Wählt die XY-Ebene für Kreisbögen.",
+    "fr": "Sélectionne le plan XY pour les arcs.",
+    "it": "Seleziona il piano XY per gli archi.",
+    "pt_BR": "Seleciona o plano XY para os arcos.",
+    "ro": "Selectează planul XY pentru arce.",
+    "ru": "Выбирает плоскость XY для дуг.",
+    "tr": "Yaylar için XY düzlemini seçer."
+  },
+  "Selects the XZ plane for arcs.": {
+    "es": "Selecciona el plano XZ para los arcos.",
+    "de": "Wählt die XZ-Ebene für Kreisbögen.",
+    "fr": "Sélectionne le plan XZ pour les arcs.",
+    "it": "Seleziona il piano XZ per gli archi.",
+    "pt_BR": "Seleciona o plano XZ para os arcos.",
+    "ro": "Selectează planul XZ pentru arce.",
+    "ru": "Выбирает плоскость XZ для дуг.",
+    "tr": "Yaylar için XZ düzlemini seçer."
+  },
+  "Selects the YZ plane for arcs.": {
+    "es": "Selecciona el plano YZ para los arcos.",
+    "de": "Wählt die YZ-Ebene für Kreisbögen.",
+    "fr": "Sélectionne le plan YZ pour les arcs.",
+    "it": "Seleziona il piano YZ per gli archi.",
+    "pt_BR": "Seleciona o plano YZ para os arcos.",
+    "ro": "Selectează planul YZ pentru arce.",
+    "ru": "Выбирает плоскость YZ для дуг.",
+    "tr": "Yaylar için YZ düzlemini seçer."
+  },
+  "Selects the feed rate mode in which F means millimetres (or inches) per minute. It is written in the header of most postprocessors.": {
+    "es": "Selecciona el modo de velocidad de avance en el que F significa milímetros (o pulgadas) por minuto. Se escribe en la cabecera de la mayoría de los postprocesadores.",
+    "de": "Wählt den Vorschubmodus, in dem F Millimeter (oder Zoll) pro Minute bedeutet. Er wird im Kopf der meisten Postprozessoren geschrieben.",
+    "fr": "Sélectionne le mode de vitesse d'avance dans lequel F signifie millimètres (ou pouces) par minute. Il est écrit dans l'en-tête de la plupart des post-processeurs.",
+    "it": "Seleziona il modo di avanzamento in cui F indica millimetri (o pollici) al minuto. Viene scritto nell'intestazione della maggior parte dei postprocessori.",
+    "pt_BR": "Seleciona o modo de velocidade de avanço em que F significa milímetros (ou polegadas) por minuto. É escrito no cabeçalho da maioria dos pós-processadores.",
+    "ro": "Selectează modul de avans în care F înseamnă milimetri (sau inci) pe minut. Este scris în antetul majorității postprocesoarelor.",
+    "ru": "Выбирает режим подачи, в котором F означает миллиметры (или дюймы) в минуту. Записывается в заголовок большинства постпроцессоров.",
+    "tr": "F'nin dakika başına milimetre (veya inç) anlamına geldiği ilerleme hızı modunu seçer. Çoğu son işlemcinin başlığında yazılır."
+  },
+  "Selects the pen (tool) with the given number.": {
+    "es": "Selecciona la pluma (herramienta) con el número dado.",
+    "de": "Wählt den Stift (das Werkzeug) mit der angegebenen Nummer.",
+    "fr": "Sélectionne le stylo (l'outil) portant le numéro donné.",
+    "it": "Seleziona la penna (utensile) con il numero indicato.",
+    "pt_BR": "Seleciona a caneta (ferramenta) com o número dado.",
+    "ro": "Selectează creionul (scula) cu numărul dat.",
+    "ru": "Выбирает перо (инструмент) с заданным номером.",
+    "tr": "Verilen numaralı kalemi (takımı) seçer."
+  },
+  "Selects the pen n; SP0 puts the pen away. FlatCAM uses one pen per tool.": {
+    "es": "Selecciona la pluma n; SP0 guarda la pluma. FlatCAM usa una pluma por herramienta.",
+    "de": "Wählt den Stift n; SP0 legt den Stift weg. FlatCAM verwendet einen Stift pro Werkzeug.",
+    "fr": "Sélectionne le stylo n ; SP0 range le stylo. FlatCAM utilise un stylo par outil.",
+    "it": "Seleziona la penna n; SP0 mette via la penna. FlatCAM usa una penna per utensile.",
+    "pt_BR": "Seleciona a caneta n; SP0 guarda a caneta. O FlatCAM usa uma caneta por ferramenta.",
+    "ro": "Selectează creionul n; SP0 pune creionul deoparte. FlatCAM folosește un creion pentru fiecare sculă.",
+    "ru": "Выбирает перо n; SP0 убирает перо. FlatCAM использует одно перо на инструмент.",
+    "tr": "n kalemini seçer; SP0 kalemi kaldırıp bırakır. FlatCAM takım başına bir kalem kullanır."
+  },
+  "Selects the tool number n. The tool is not installed until a tool change (M6) is run. FlatCAM numbers the tools 1, 2, 3... in the order of the tool table.": {
+    "es": "Selecciona la herramienta número n. La herramienta no se instala hasta que se ejecuta un cambio de herramienta (M6). FlatCAM numera las herramientas 1, 2, 3... en el orden de la tabla de herramientas.",
+    "de": "Wählt das Werkzeug mit der Nummer n. Das Werkzeug wird erst eingesetzt, wenn ein Werkzeugwechsel (M6) ausgeführt wird. FlatCAM nummeriert die Werkzeuge 1, 2, 3... in der Reihenfolge der Werkzeugtabelle.",
+    "fr": "Sélectionne l'outil numéro n. L'outil n'est pas installé tant qu'un changement d'outil (M6) n'est pas exécuté. FlatCAM numérote les outils 1, 2, 3... dans l'ordre de la table des outils.",
+    "it": "Seleziona l'utensile numero n. L'utensile non viene installato finché non si esegue un cambio utensile (M6). FlatCAM numera gli utensili 1, 2, 3... nell'ordine della tabella utensili.",
+    "pt_BR": "Seleciona a ferramenta número n. A ferramenta não é instalada até que uma troca de ferramenta (M6) seja executada. O FlatCAM numera as ferramentas 1, 2, 3... na ordem da tabela de ferramentas.",
+    "ro": "Selectează scula cu numărul n. Scula nu este instalată până nu se execută o schimbare de sculă (M6). FlatCAM numerotează sculele 1, 2, 3... în ordinea tabelului de scule.",
+    "ru": "Выбирает инструмент с номером n. Инструмент не устанавливается, пока не выполнена смена инструмента (M6). FlatCAM нумерует инструменты 1, 2, 3... в порядке таблицы инструментов.",
+    "tr": "n numaralı takımı seçer. Takım, bir takım değişikliği (M6) çalıştırılana kadar takılmaz. FlatCAM takımları takım tablosunun sırasına göre 1, 2, 3... diye numaralandırır."
+  },
+  "Selects the tool with the given number.": {
+    "es": "Selecciona la herramienta con el número dado.",
+    "de": "Wählt das Werkzeug mit der angegebenen Nummer.",
+    "fr": "Sélectionne l'outil portant le numéro donné.",
+    "it": "Seleziona l'utensile con il numero indicato.",
+    "pt_BR": "Seleciona a ferramenta com o número dado.",
+    "ro": "Selectează scula cu numărul dat.",
+    "ru": "Выбирает инструмент с заданным номером.",
+    "tr": "Verilen numaralı takımı seçer."
+  },
+  "Selects the work coordinate system 1 (G54 to G59 exist). The coordinates that follow are relative to the offset stored in the controller for that system. Berta_CNC writes it in the header.": {
+    "es": "Selecciona el sistema de coordenadas de trabajo 1 (existen G54 a G59). Las coordenadas siguientes son relativas al desplazamiento guardado en el controlador para ese sistema. Berta_CNC lo escribe en la cabecera.",
+    "de": "Wählt das Werkstückkoordinatensystem 1 (es gibt G54 bis G59). Die folgenden Koordinaten beziehen sich auf den in der Steuerung für dieses System gespeicherten Versatz. Berta_CNC schreibt es im Kopf.",
+    "fr": "Sélectionne le système de coordonnées de travail 1 (G54 à G59 existent). Les coordonnées suivantes sont relatives au décalage mémorisé dans le contrôleur pour ce système. Berta_CNC l'écrit dans l'en-tête.",
+    "it": "Seleziona il sistema di coordinate di lavoro 1 (esistono da G54 a G59). Le coordinate successive sono relative all'offset memorizzato nel controllore per quel sistema. Berta_CNC lo scrive nell'intestazione.",
+    "pt_BR": "Seleciona o sistema de coordenadas de trabalho 1 (existem G54 a G59). As coordenadas seguintes são relativas ao deslocamento armazenado no controlador para esse sistema. O Berta_CNC o escreve no cabeçalho.",
+    "ro": "Selectează sistemul de coordonate de lucru 1 (există de la G54 la G59). Coordonatele următoare sunt relative la decalajul memorat în controler pentru acel sistem. Berta_CNC îl scrie în antet.",
+    "ru": "Выбирает рабочую систему координат 1 (существуют G54–G59). Последующие координаты отсчитываются от смещения, сохранённого в контроллере для этой системы. Berta_CNC записывает её в заголовок.",
+    "tr": "1 numaralı iş koordinat sistemini seçer (G54'ten G59'a kadar vardır). Sonraki koordinatlar, denetleyicide o sistem için saklanan ofsete göredir. Berta_CNC bunu başlıkta yazar."
+  },
+  "Set position": {
+    "es": "Fijar posición",
+    "de": "Position setzen",
+    "fr": "Définir la position",
+    "it": "Imposta posizione",
+    "pt_BR": "Definir posição",
+    "ro": "Setare poziție",
+    "ru": "Задать позицию",
+    "tr": "Konumu ayarla"
+  },
+  "Set the debug level": {
+    "es": "Fijar el nivel de depuración",
+    "de": "Debug-Stufe setzen",
+    "fr": "Définir le niveau de débogage",
+    "it": "Imposta il livello di debug",
+    "pt_BR": "Definir o nível de depuração",
+    "ro": "Setează nivelul de depanare",
+    "ru": "Задать уровень отладки",
+    "tr": "Hata ayıklama düzeyini ayarla"
+  },
+  "Set the line number": {
+    "es": "Fijar el número de línea",
+    "de": "Zeilennummer setzen",
+    "fr": "Définir le numéro de ligne",
+    "it": "Imposta il numero di riga",
+    "pt_BR": "Definir o número da linha",
+    "ro": "Setează numărul liniei",
+    "ru": "Задать номер строки",
+    "tr": "Satır numarasını ayarla"
+  },
+  "Sets the debug level of the firmware (a number whose bits select the kinds of messages). Berta_CNC writes it at the end of the program.": {
+    "es": "Fija el nivel de depuración del firmware (un número cuyos bits seleccionan los tipos de mensajes). Berta_CNC lo escribe al final del programa.",
+    "de": "Legt die Debug-Stufe der Firmware fest (eine Zahl, deren Bits die Arten von Meldungen wählen). Berta_CNC schreibt sie am Programmende.",
+    "fr": "Définit le niveau de débogage du firmware (un nombre dont les bits sélectionnent les types de messages). Berta_CNC l'écrit à la fin du programme.",
+    "it": "Imposta il livello di debug del firmware (un numero i cui bit selezionano i tipi di messaggi). Berta_CNC lo scrive alla fine del programma.",
+    "pt_BR": "Define o nível de depuração do firmware (um número cujos bits selecionam os tipos de mensagens). O Berta_CNC o escreve no fim do programa.",
+    "ro": "Setează nivelul de depanare al firmware-ului (un număr ai cărui biți selectează tipurile de mesaje). Berta_CNC îl scrie la sfârșitul programului.",
+    "ru": "Задаёт уровень отладки прошивки (число, биты которого выбирают виды сообщений). Berta_CNC записывает её в конце программы.",
+    "tr": "Yazılımın hata ayıklama düzeyini ayarlar (bitleri mesaj türlerini seçen bir sayı). Berta_CNC bunu programın sonunda yazar."
+  },
+  "Sets the feed rate for the moves that follow.": {
+    "es": "Fija la velocidad de avance para los movimientos siguientes.",
+    "de": "Legt den Vorschub für die folgenden Bewegungen fest.",
+    "fr": "Définit la vitesse d'avance pour les déplacements suivants.",
+    "it": "Imposta la velocità di avanzamento per i movimenti successivi.",
+    "pt_BR": "Define a velocidade de avanço para os movimentos seguintes.",
+    "ro": "Setează viteza de avans pentru deplasările următoare.",
+    "ru": "Задаёт подачу для последующих перемещений.",
+    "tr": "Sonraki hareketler için ilerleme hızını ayarlar."
+  },
+  "Sets the feed speed for the working moves, in micrometres per second.": {
+    "es": "Fija la velocidad de avance de los movimientos de trabajo, en micrómetros por segundo.",
+    "de": "Legt die Vorschubgeschwindigkeit für die Arbeitsbewegungen in Mikrometern pro Sekunde fest.",
+    "fr": "Définit la vitesse d'avance pour les déplacements de travail, en micromètres par seconde.",
+    "it": "Imposta la velocità di avanzamento per i movimenti di lavoro, in micrometri al secondo.",
+    "pt_BR": "Define a velocidade de avanço dos movimentos de trabalho, em micrômetros por segundo.",
+    "ro": "Setează viteza de avans pentru deplasările de lucru, în micrometri pe secundă.",
+    "ru": "Задаёт скорость подачи для рабочих перемещений в микрометрах в секунду.",
+    "tr": "Çalışma hareketleri için ilerleme hızını saniyede mikrometre olarak ayarlar."
+  },
+  "Sets the number of the current line.": {
+    "es": "Fija el número de la línea actual.",
+    "de": "Legt die Nummer der aktuellen Zeile fest.",
+    "fr": "Définit le numéro de la ligne actuelle.",
+    "it": "Imposta il numero della riga corrente.",
+    "pt_BR": "Define o número da linha atual.",
+    "ro": "Setează numărul liniei curente.",
+    "ru": "Задаёт номер текущей строки.",
+    "tr": "Geçerli satırın numarasını ayarlar."
+  },
+  "Sets the speed of the MOVEABS moves.": {
+    "es": "Fija la velocidad de los movimientos MOVEABS.",
+    "de": "Legt die Geschwindigkeit der MOVEABS-Bewegungen fest.",
+    "fr": "Définit la vitesse des déplacements MOVEABS.",
+    "it": "Imposta la velocità dei movimenti MOVEABS.",
+    "pt_BR": "Define a velocidade dos movimentos MOVEABS.",
+    "ro": "Setează viteza deplasărilor MOVEABS.",
+    "ru": "Задаёт скорость перемещений MOVEABS.",
+    "tr": "MOVEABS hareketlerinin hızını ayarlar."
+  },
+  "Sets the speed of the moves that follow, in millimetres per second.": {
+    "es": "Fija la velocidad de los movimientos siguientes, en milímetros por segundo.",
+    "de": "Legt die Geschwindigkeit der folgenden Bewegungen in Millimetern pro Sekunde fest.",
+    "fr": "Définit la vitesse des déplacements suivants, en millimètres par seconde.",
+    "it": "Imposta la velocità dei movimenti successivi, in millimetri al secondo.",
+    "pt_BR": "Define a velocidade dos movimentos seguintes, em milímetros por segundo.",
+    "ro": "Setează viteza deplasărilor următoare, în milimetri pe secundă.",
+    "ru": "Задаёт скорость последующих перемещений в миллиметрах в секунду.",
+    "tr": "Sonraki hareketlerin hızını saniyede milimetre olarak ayarlar."
+  },
+  "Sets the speed of the spindle (or the power of the laser) for the next time it is started with M3 or M4.": {
+    "es": "Fija la velocidad del husillo (o la potencia del láser) para la próxima vez que se arranque con M3 o M4.",
+    "de": "Legt die Spindeldrehzahl (oder die Laserleistung) für das nächste Starten mit M3 oder M4 fest.",
+    "fr": "Définit la vitesse de la broche (ou la puissance du laser) pour la prochaine mise en marche avec M3 ou M4.",
+    "it": "Imposta la velocità del mandrino (o la potenza del laser) per la prossima volta che viene avviato con M3 o M4.",
+    "pt_BR": "Define a velocidade do fuso (ou a potência do laser) para a próxima vez que for ligado com M3 ou M4.",
+    "ro": "Setează viteza axului principal (sau puterea laserului) pentru următoarea pornire cu M3 sau M4.",
+    "ru": "Задаёт скорость шпинделя (или мощность лазера) для следующего запуска командой M3 или M4.",
+    "tr": "İş milinin hızını (veya lazerin gücünü), bir sonraki M3 veya M4 ile başlatılışı için ayarlar."
+  },
+  "Sets the spindle speed or laser power.": {
+    "es": "Fija la velocidad del husillo o la potencia del láser.",
+    "de": "Legt die Spindeldrehzahl oder Laserleistung fest.",
+    "fr": "Définit la vitesse de la broche ou la puissance du laser.",
+    "it": "Imposta la velocità del mandrino o la potenza del laser.",
+    "pt_BR": "Define a velocidade do fuso ou a potência do laser.",
+    "ro": "Setează viteza axului principal sau puterea laserului.",
+    "ru": "Задаёт скорость шпинделя или мощность лазера.",
+    "tr": "İş mili hızını veya lazer gücünü ayarlar."
+  },
+  "Sets the units of every coordinate, feed rate and offset to inches. FlatCAM writes it in the header when the job uses inches. Use G21 for millimetres.": {
+    "es": "Establece en pulgadas las unidades de todas las coordenadas, velocidades de avance y desplazamientos. FlatCAM lo escribe en la cabecera cuando el trabajo usa pulgadas. Use G21 para milímetros.",
+    "de": "Setzt die Einheiten aller Koordinaten, Vorschübe und Versätze auf Zoll. FlatCAM schreibt es in den Kopf, wenn der Job Zoll verwendet. Verwenden Sie G21 für Millimeter.",
+    "fr": "Définit en pouces les unités de toutes les coordonnées, vitesses d'avance et décalages. FlatCAM l'écrit dans l'en-tête lorsque le travail utilise des pouces. Utilisez G21 pour les millimètres.",
+    "it": "Imposta le unità di ogni coordinata, velocità di avanzamento e offset in pollici. FlatCAM lo scrive nell'intestazione quando il lavoro usa i pollici. Usare G21 per i millimetri.",
+    "pt_BR": "Define em polegadas as unidades de todas as coordenadas, velocidades de avanço e deslocamentos. O FlatCAM o escreve no cabeçalho quando o trabalho usa polegadas. Use G21 para milímetros.",
+    "ro": "Setează unitățile oricărei coordonate, viteze de avans și decalaj în inci. FlatCAM îl scrie în antet când lucrarea folosește inci. Folosiți G21 pentru milimetri.",
+    "ru": "Устанавливает единицы всех координат, подач и смещений в дюймы. FlatCAM записывает её в заголовок, когда задание использует дюймы. Для миллиметров используйте G21.",
+    "tr": "Tüm koordinatların, ilerleme hızlarının ve ofsetlerin birimini inç yapar. İş inç kullandığında FlatCAM bunu başlıkta yazar. Milimetre için G21 kullanın."
+  },
+  "Sets the units of every coordinate, feed rate and offset to millimetres. FlatCAM writes it in the header when the job uses millimetres. Use G20 for inches.": {
+    "es": "Establece en milímetros las unidades de todas las coordenadas, velocidades de avance y desplazamientos. FlatCAM lo escribe en la cabecera cuando el trabajo usa milímetros. Use G20 para pulgadas.",
+    "de": "Setzt die Einheiten aller Koordinaten, Vorschübe und Versätze auf Millimeter. FlatCAM schreibt es in den Kopf, wenn der Job Millimeter verwendet. Verwenden Sie G20 für Zoll.",
+    "fr": "Définit en millimètres les unités de toutes les coordonnées, vitesses d'avance et décalages. FlatCAM l'écrit dans l'en-tête lorsque le travail utilise des millimètres. Utilisez G20 pour les pouces.",
+    "it": "Imposta le unità di ogni coordinata, velocità di avanzamento e offset in millimetri. FlatCAM lo scrive nell'intestazione quando il lavoro usa i millimetri. Usare G20 per i pollici.",
+    "pt_BR": "Define em milímetros as unidades de todas as coordenadas, velocidades de avanço e deslocamentos. O FlatCAM o escreve no cabeçalho quando o trabalho usa milímetros. Use G20 para polegadas.",
+    "ro": "Setează unitățile oricărei coordonate, viteze de avans și decalaj în milimetri. FlatCAM îl scrie în antet când lucrarea folosește milimetri. Folosiți G20 pentru inci.",
+    "ru": "Устанавливает единицы всех координат, подач и смещений в миллиметры. FlatCAM записывает её в заголовок, когда задание использует миллиметры. Для дюймов используйте G20.",
+    "tr": "Tüm koordinatların, ilerleme hızlarının ve ofsetlerin birimini milimetre yapar. İş milimetre kullandığında FlatCAM bunu başlıkta yazar. İnç için G20 kullanın."
+  },
+  "Sets the velocity of the moves that follow, in mm/s. FlatCAM converts the feed rate of the job to this unit.": {
+    "es": "Fija la velocidad de los movimientos siguientes, en mm/s. FlatCAM convierte la velocidad de avance del trabajo a esta unidad.",
+    "de": "Legt die Geschwindigkeit der folgenden Bewegungen in mm/s fest. FlatCAM rechnet den Vorschub des Jobs in diese Einheit um.",
+    "fr": "Définit la vitesse des déplacements suivants, en mm/s. FlatCAM convertit la vitesse d'avance du travail dans cette unité.",
+    "it": "Imposta la velocità dei movimenti successivi, in mm/s. FlatCAM converte la velocità di avanzamento del lavoro in questa unità.",
+    "pt_BR": "Define a velocidade dos movimentos seguintes, em mm/s. O FlatCAM converte a velocidade de avanço do trabalho para esta unidade.",
+    "ro": "Setează viteza deplasărilor următoare, în mm/s. FlatCAM convertește viteza de avans a lucrării în această unitate.",
+    "ru": "Задаёт скорость последующих перемещений в мм/с. FlatCAM переводит подачу задания в эту единицу.",
+    "tr": "Sonraki hareketlerin hızını mm/s olarak ayarlar. FlatCAM işin ilerleme hızını bu birime çevirir."
+  },
+  "Sets which debug messages the firmware sends.": {
+    "es": "Fija qué mensajes de depuración envía el firmware.",
+    "de": "Legt fest, welche Debug-Meldungen die Firmware sendet.",
+    "fr": "Définit quels messages de débogage le firmware envoie.",
+    "it": "Imposta quali messaggi di debug invia il firmware.",
+    "pt_BR": "Define quais mensagens de depuração o firmware envia.",
+    "ro": "Setează ce mesaje de depanare trimite firmware-ul.",
+    "ru": "Задаёт, какие отладочные сообщения отправляет прошивка.",
+    "tr": "Yazılımın hangi hata ayıklama mesajlarını göndereceğini ayarlar."
+  },
+  "Speed (ISEL)": {
+    "es": "Velocidad (ISEL)",
+    "de": "Geschwindigkeit (ISEL)",
+    "fr": "Vitesse (ISEL)",
+    "it": "Velocità (ISEL)",
+    "pt_BR": "Velocidade (ISEL)",
+    "ro": "Viteză (ISEL)",
+    "ru": "Скорость (ISEL)",
+    "tr": "Hız (ISEL)"
+  },
+  "Speed (Roland)": {
+    "es": "Velocidad (Roland)",
+    "de": "Geschwindigkeit (Roland)",
+    "fr": "Vitesse (Roland)",
+    "it": "Velocità (Roland)",
+    "pt_BR": "Velocidade (Roland)",
+    "ro": "Viteză (Roland)",
+    "ru": "Скорость (Roland)",
+    "tr": "Hız (Roland)"
+  },
+  "Speed for the move. Marlin and Repetier write it on every rapid; other controllers ignore it.": {
+    "es": "Velocidad del movimiento. Marlin y Repetier la escriben en cada movimiento rápido; los demás controladores la ignoran.",
+    "de": "Geschwindigkeit der Bewegung. Marlin und Repetier schreiben sie bei jedem Eilgang; andere Steuerungen ignorieren sie.",
+    "fr": "Vitesse du déplacement. Marlin et Repetier l'écrivent à chaque déplacement rapide ; les autres contrôleurs l'ignorent.",
+    "it": "Velocità del movimento. Marlin e Repetier la scrivono a ogni rapido; gli altri controllori la ignorano.",
+    "pt_BR": "Velocidade do movimento. Marlin e Repetier a escrevem em cada movimento rápido; os demais controladores a ignoram.",
+    "ro": "Viteza deplasării. Marlin și Repetier o scriu la fiecare deplasare rapidă; celelalte controlere o ignoră.",
+    "ru": "Скорость перемещения. Marlin и Repetier записывают её при каждом ускоренном перемещении; другие контроллеры её игнорируют.",
+    "tr": "Hareketin hızı. Marlin ve Repetier bunu her hızlı harekette yazar; diğer denetleyiciler yok sayar."
+  },
+  "Speed in micrometres per second.": {
+    "es": "Velocidad en micrómetros por segundo.",
+    "de": "Geschwindigkeit in Mikrometern pro Sekunde.",
+    "fr": "Vitesse en micromètres par seconde.",
+    "it": "Velocità in micrometri al secondo.",
+    "pt_BR": "Velocidade em micrômetros por segundo.",
+    "ro": "Viteză în micrometri pe secundă.",
+    "ru": "Скорость в микрометрах в секунду.",
+    "tr": "Saniyede mikrometre cinsinden hız."
+  },
+  "Speed in mm/s.": {
+    "es": "Velocidad en mm/s.",
+    "de": "Geschwindigkeit in mm/s.",
+    "fr": "Vitesse en mm/s.",
+    "it": "Velocità in mm/s.",
+    "pt_BR": "Velocidade em mm/s.",
+    "ro": "Viteză în mm/s.",
+    "ru": "Скорость в мм/с.",
+    "tr": "mm/s cinsinden hız."
+  },
+  "Speed in units per minute.": {
+    "es": "Velocidad en unidades por minuto.",
+    "de": "Geschwindigkeit in Einheiten pro Minute.",
+    "fr": "Vitesse en unités par minute.",
+    "it": "Velocità in unità al minuto.",
+    "pt_BR": "Velocidade em unidades por minuto.",
+    "ro": "Viteză în unități pe minut.",
+    "ru": "Скорость в единицах в минуту.",
+    "tr": "Dakika başına birim cinsinden hız."
+  },
+  "Speed or power": {
+    "es": "Velocidad o potencia",
+    "de": "Geschwindigkeit oder Leistung",
+    "fr": "Vitesse ou puissance",
+    "it": "Velocità o potenza",
+    "pt_BR": "Velocidade ou potência",
+    "ro": "Viteză sau putere",
+    "ru": "Скорость или мощность",
+    "tr": "Hız veya güç"
+  },
+  "Spindle (ISEL)": {
+    "es": "Husillo (ISEL)",
+    "de": "Spindel (ISEL)",
+    "fr": "Broche (ISEL)",
+    "it": "Mandrino (ISEL)",
+    "pt_BR": "Fuso (ISEL)",
+    "ro": "Ax principal (ISEL)",
+    "ru": "Шпиндель (ISEL)",
+    "tr": "İş mili (ISEL)"
+  },
+  "Spindle and tool": {
+    "es": "Husillo y herramienta",
+    "de": "Spindel und Werkzeug",
+    "fr": "Broche et outil",
+    "it": "Mandrino e utensile",
+    "pt_BR": "Fuso e ferramenta",
+    "ro": "Ax principal și sculă",
+    "ru": "Шпиндель и инструмент",
+    "tr": "İş mili ve takım"
+  },
+  "Spindle on (clockwise)": {
+    "es": "Husillo encendido (sentido horario)",
+    "de": "Spindel ein (im Uhrzeigersinn)",
+    "fr": "Broche en marche (sens horaire)",
+    "it": "Mandrino acceso (senso orario)",
+    "pt_BR": "Fuso ligado (sentido horário)",
+    "ro": "Ax principal pornit (sens orar)",
+    "ru": "Шпиндель включён (по часовой стрелке)",
+    "tr": "İş mili açık (saat yönünde)"
+  },
+  "Spindle on (counterclockwise)": {
+    "es": "Husillo encendido (sentido antihorario)",
+    "de": "Spindel ein (gegen den Uhrzeigersinn)",
+    "fr": "Broche en marche (sens antihoraire)",
+    "it": "Mandrino acceso (senso antiorario)",
+    "pt_BR": "Fuso ligado (sentido anti-horário)",
+    "ro": "Ax principal pornit (sens antiorar)",
+    "ru": "Шпиндель включён (против часовой стрелки)",
+    "tr": "İş mili açık (saat yönünün tersine)"
+  },
+  "Spindle speed": {
+    "es": "Velocidad del husillo",
+    "de": "Spindeldrehzahl",
+    "fr": "Vitesse de broche",
+    "it": "Velocità del mandrino",
+    "pt_BR": "Velocidade do fuso",
+    "ro": "Viteza axului principal",
+    "ru": "Скорость шпинделя",
+    "tr": "İş mili hızı"
+  },
+  "Spindle speed in RPM or laser power.": {
+    "es": "Velocidad del husillo en RPM o potencia del láser.",
+    "de": "Spindeldrehzahl in RPM oder Laserleistung.",
+    "fr": "Vitesse de broche en RPM ou puissance du laser.",
+    "it": "Velocità del mandrino in RPM o potenza del laser.",
+    "pt_BR": "Velocidade do fuso em RPM ou potência do laser.",
+    "ro": "Viteza axului principal în RPM sau puterea laserului.",
+    "ru": "Скорость шпинделя в об/мин или мощность лазера.",
+    "tr": "Devir/dak cinsinden iş mili hızı veya lazer gücü."
+  },
+  "Spindle speed in RPM or, for a laser, the power (range depends on the controller, for example 0 to 1000).": {
+    "es": "Velocidad del husillo en RPM o, para un láser, la potencia (el rango depende del controlador, por ejemplo de 0 a 1000).",
+    "de": "Spindeldrehzahl in RPM oder, bei einem Laser, die Leistung (der Bereich hängt von der Steuerung ab, zum Beispiel 0 bis 1000).",
+    "fr": "Vitesse de broche en RPM ou, pour un laser, la puissance (la plage dépend du contrôleur, par exemple 0 à 1000).",
+    "it": "Velocità del mandrino in RPM oppure, per un laser, la potenza (l'intervallo dipende dal controllore, ad esempio da 0 a 1000).",
+    "pt_BR": "Velocidade do fuso em RPM ou, para um laser, a potência (a faixa depende do controlador, por exemplo de 0 a 1000).",
+    "ro": "Viteza axului principal în RPM sau, pentru un laser, puterea (intervalul depinde de controler, de exemplu de la 0 la 1000).",
+    "ru": "Скорость шпинделя в об/мин или, для лазера, мощность (диапазон зависит от контроллера, например от 0 до 1000).",
+    "tr": "Devir/dak cinsinden iş mili hızı veya lazer için güç (aralık denetleyiciye bağlıdır, örneğin 0 ile 1000)."
+  },
+  "Spindle speed in RPM or, for a laser, the power.": {
+    "es": "Velocidad del husillo en RPM o, para un láser, la potencia.",
+    "de": "Spindeldrehzahl in RPM oder, bei einem Laser, die Leistung.",
+    "fr": "Vitesse de broche en RPM ou, pour un laser, la puissance.",
+    "it": "Velocità del mandrino in RPM oppure, per un laser, la potenza.",
+    "pt_BR": "Velocidade do fuso em RPM ou, para um laser, a potência.",
+    "ro": "Viteza axului principal în RPM sau, pentru un laser, puterea.",
+    "ru": "Скорость шпинделя в об/мин или, для лазера, мощность.",
+    "tr": "Devir/dak cinsinden iş mili hızı veya lazer için güç."
+  },
+  "Spindle speed in revolutions per minute.": {
+    "es": "Velocidad del husillo en revoluciones por minuto.",
+    "de": "Spindeldrehzahl in Umdrehungen pro Minute.",
+    "fr": "Vitesse de broche en tours par minute.",
+    "it": "Velocità del mandrino in giri al minuto.",
+    "pt_BR": "Velocidade do fuso em rotações por minuto.",
+    "ro": "Viteza axului principal în rotații pe minut.",
+    "ru": "Скорость шпинделя в оборотах в минуту.",
+    "tr": "Dakikadaki devir cinsinden iş mili hızı."
+  },
+  "Start the spindle clockwise.": {
+    "es": "Arrancar el husillo en sentido horario.",
+    "de": "Spindel im Uhrzeigersinn starten.",
+    "fr": "Démarre la broche en sens horaire.",
+    "it": "Avvia il mandrino in senso orario.",
+    "pt_BR": "Ligar o fuso em sentido horário.",
+    "ro": "Pornește axul principal în sens orar.",
+    "ru": "Запустить шпиндель по часовой стрелке.",
+    "tr": "İş milini saat yönünde başlat."
+  },
+  "Start the spindle counterclockwise.": {
+    "es": "Arrancar el husillo en sentido antihorario.",
+    "de": "Spindel gegen den Uhrzeigersinn starten.",
+    "fr": "Démarre la broche en sens antihoraire.",
+    "it": "Avvia il mandrino in senso antiorario.",
+    "pt_BR": "Ligar o fuso em sentido anti-horário.",
+    "ro": "Pornește axul principal în sens antiorar.",
+    "ru": "Запустить шпиндель против часовой стрелки.",
+    "tr": "İş milini saat yönünün tersine başlat."
+  },
+  "Starts the Roland machine in RML-1 mode.": {
+    "es": "Inicia la máquina Roland en modo RML-1.",
+    "de": "Startet die Roland-Maschine im RML-1-Modus.",
+    "fr": "Démarre la machine Roland en mode RML-1.",
+    "it": "Avvia la macchina Roland in modo RML-1.",
+    "pt_BR": "Inicia a máquina Roland no modo RML-1.",
+    "ro": "Pornește mașina Roland în modul RML-1.",
+    "ru": "Запускает станок Roland в режиме RML-1.",
+    "tr": "Roland makinesini RML-1 modunda başlatır."
+  },
+  "Starts the plotter: resets it to its default state.": {
+    "es": "Inicia el plotter: lo restablece a su estado por defecto.",
+    "de": "Startet den Plotter: setzt ihn in den Standardzustand zurück.",
+    "fr": "Démarre le traceur : le remet dans son état par défaut.",
+    "it": "Avvia il plotter: lo riporta al suo stato predefinito.",
+    "pt_BR": "Inicia o plotter: restaura-o ao seu estado padrão.",
+    "ro": "Pornește plotterul: îl readuce la starea implicită.",
+    "ru": "Запускает плоттер: сбрасывает его в состояние по умолчанию.",
+    "tr": "Çiziciyi başlatır: varsayılan durumuna sıfırlar."
+  },
+  "Starts the spindle clockwise at the speed S. With the laser postprocessors (GRBL_laser, Z_laser, Marlin_laser_*) the same command switches the laser on with the power S. The simulator draws the cut only while it is on.": {
+    "es": "Arranca el husillo en sentido horario a la velocidad S. Con los postprocesadores de láser (GRBL_laser, Z_laser, Marlin_laser_*) el mismo comando enciende el láser con la potencia S. El simulador dibuja el corte solo mientras está encendido.",
+    "de": "Startet die Spindel im Uhrzeigersinn mit der Drehzahl S. Bei den Laser-Postprozessoren (GRBL_laser, Z_laser, Marlin_laser_*) schaltet derselbe Befehl den Laser mit der Leistung S ein. Der Simulator zeichnet den Schnitt nur, solange er eingeschaltet ist.",
+    "fr": "Démarre la broche en sens horaire à la vitesse S. Avec les post-processeurs laser (GRBL_laser, Z_laser, Marlin_laser_*), la même commande allume le laser avec la puissance S. Le simulateur ne dessine la coupe que tant qu'il est allumé.",
+    "it": "Avvia il mandrino in senso orario alla velocità S. Con i postprocessori laser (GRBL_laser, Z_laser, Marlin_laser_*) lo stesso comando accende il laser con la potenza S. Il simulatore disegna il taglio solo mentre è acceso.",
+    "pt_BR": "Liga o fuso em sentido horário na velocidade S. Com os pós-processadores de laser (GRBL_laser, Z_laser, Marlin_laser_*), o mesmo comando liga o laser com a potência S. O simulador desenha o corte somente enquanto está ligado.",
+    "ro": "Pornește axul principal în sens orar la viteza S. Cu postprocesoarele laser (GRBL_laser, Z_laser, Marlin_laser_*) aceeași comandă pornește laserul cu puterea S. Simulatorul desenează tăierea doar cât timp este pornit.",
+    "ru": "Запускает шпиндель по часовой стрелке со скоростью S. В постпроцессорах лазера (GRBL_laser, Z_laser, Marlin_laser_*) та же команда включает лазер с мощностью S. Симулятор рисует рез, только пока он включён.",
+    "tr": "İş milini S hızıyla saat yönünde başlatır. Lazer son işlemcilerinde (GRBL_laser, Z_laser, Marlin_laser_*) aynı komut lazeri S gücüyle açar. Simülatör kesimi yalnızca açıkken çizer."
+  },
+  "Starts the spindle clockwise or, in a laser, switches the laser on.": {
+    "es": "Arranca el husillo en sentido horario o, en un láser, enciende el láser.",
+    "de": "Startet die Spindel im Uhrzeigersinn oder schaltet bei einem Laser den Laser ein.",
+    "fr": "Démarre la broche en sens horaire ou, sur un laser, allume le laser.",
+    "it": "Avvia il mandrino in senso orario oppure, in un laser, accende il laser.",
+    "pt_BR": "Liga o fuso em sentido horário ou, em um laser, liga o laser.",
+    "ro": "Pornește axul principal în sens orar sau, la un laser, pornește laserul.",
+    "ru": "Запускает шпиндель по часовой стрелке или, в лазере, включает лазер.",
+    "tr": "İş milini saat yönünde başlatır veya bir lazerde lazeri açar."
+  },
+  "Starts the spindle counterclockwise (in GRBL, laser in dynamic power mode).": {
+    "es": "Arranca el husillo en sentido antihorario (en GRBL, láser en modo de potencia dinámica).",
+    "de": "Startet die Spindel gegen den Uhrzeigersinn (bei GRBL: Laser im dynamischen Leistungsmodus).",
+    "fr": "Démarre la broche en sens antihoraire (avec GRBL, laser en mode de puissance dynamique).",
+    "it": "Avvia il mandrino in senso antiorario (in GRBL, laser in modo potenza dinamica).",
+    "pt_BR": "Liga o fuso em sentido anti-horário (em GRBL, laser em modo de potência dinâmica).",
+    "ro": "Pornește axul principal în sens antiorar (în GRBL, laser în modul de putere dinamică).",
+    "ru": "Запускает шпиндель против часовой стрелки (в GRBL — лазер в режиме динамической мощности).",
+    "tr": "İş milini saat yönünün tersine başlatır (GRBL'de, dinamik güç modunda lazer)."
+  },
+  "Starts the spindle counterclockwise at the speed S. In GRBL 1.1 it switches the laser on in dynamic power mode, where the power follows the speed of the machine.": {
+    "es": "Arranca el husillo en sentido antihorario a la velocidad S. En GRBL 1.1 enciende el láser en modo de potencia dinámica, donde la potencia sigue la velocidad de la máquina.",
+    "de": "Startet die Spindel gegen den Uhrzeigersinn mit der Drehzahl S. Bei GRBL 1.1 schaltet er den Laser im dynamischen Leistungsmodus ein, in dem die Leistung der Geschwindigkeit der Maschine folgt.",
+    "fr": "Démarre la broche en sens antihoraire à la vitesse S. Avec GRBL 1.1, elle allume le laser en mode de puissance dynamique, où la puissance suit la vitesse de la machine.",
+    "it": "Avvia il mandrino in senso antiorario alla velocità S. In GRBL 1.1 accende il laser in modo potenza dinamica, in cui la potenza segue la velocità della macchina.",
+    "pt_BR": "Liga o fuso em sentido anti-horário na velocidade S. No GRBL 1.1, liga o laser em modo de potência dinâmica, em que a potência acompanha a velocidade da máquina.",
+    "ro": "Pornește axul principal în sens antiorar la viteza S. În GRBL 1.1 pornește laserul în modul de putere dinamică, în care puterea urmărește viteza mașinii.",
+    "ru": "Запускает шпиндель против часовой стрелки со скоростью S. В GRBL 1.1 включает лазер в режиме динамической мощности, где мощность следует за скоростью станка.",
+    "tr": "İş milini S hızıyla saat yönünün tersine başlatır. GRBL 1.1'de lazeri, gücün makinenin hızını izlediği dinamik güç modunda açar."
+  },
+  "State": {
+    "es": "Estado",
+    "de": "Zustand",
+    "fr": "État",
+    "it": "Stato",
+    "pt_BR": "Estado",
+    "ro": "Stare",
+    "ru": "Состояние",
+    "tr": "Durum"
+  },
+  "Stop the spindle.": {
+    "es": "Detener el husillo.",
+    "de": "Spindel stoppen.",
+    "fr": "Arrêter la broche.",
+    "it": "Ferma il mandrino.",
+    "pt_BR": "Parar o fuso.",
+    "ro": "Oprește axul principal.",
+    "ru": "Остановить шпиндель.",
+    "tr": "İş milini durdur."
+  },
+  "Stops the program only if the controller has the optional stop switch on.": {
+    "es": "Detiene el programa solo si el controlador tiene activado el interruptor de parada opcional.",
+    "de": "Hält das Programm nur an, wenn die Steuerung den optionalen Haltschalter eingeschaltet hat.",
+    "fr": "Arrête le programme uniquement si le contrôleur a activé l'interrupteur d'arrêt optionnel.",
+    "it": "Ferma il programma solo se il controllore ha l'interruttore di arresto opzionale attivo.",
+    "pt_BR": "Para o programa somente se o controlador tiver a chave de parada opcional ativada.",
+    "ro": "Oprește programul doar dacă controlerul are activat comutatorul de oprire opțională.",
+    "ru": "Останавливает программу, только если у контроллера включён переключатель необязательного останова.",
+    "tr": "Programı yalnızca denetleyicide isteğe bağlı durdurma anahtarı açıksa durdurur."
+  },
+  "Stops the program until the operator continues it.": {
+    "es": "Detiene el programa hasta que el operador lo continúe.",
+    "de": "Hält das Programm an, bis der Bediener es fortsetzt.",
+    "fr": "Arrête le programme jusqu'à ce que l'opérateur le reprenne.",
+    "it": "Ferma il programma finché l'operatore non lo riprende.",
+    "pt_BR": "Para o programa até que o operador o continue.",
+    "ro": "Oprește programul până când operatorul îl reia.",
+    "ru": "Останавливает программу, пока оператор не продолжит её.",
+    "tr": "Operatör devam ettirene kadar programı durdurur."
+  },
+  "Stops the spindle (or switches the laser off). FlatCAM writes it before every tool change and at the end of the job.": {
+    "es": "Detiene el husillo (o apaga el láser). FlatCAM lo escribe antes de cada cambio de herramienta y al final del trabajo.",
+    "de": "Stoppt die Spindel (oder schaltet den Laser aus). FlatCAM schreibt ihn vor jedem Werkzeugwechsel und am Ende des Jobs.",
+    "fr": "Arrête la broche (ou éteint le laser). FlatCAM l'écrit avant chaque changement d'outil et à la fin du travail.",
+    "it": "Ferma il mandrino (o spegne il laser). FlatCAM lo scrive prima di ogni cambio utensile e alla fine del lavoro.",
+    "pt_BR": "Para o fuso (ou desliga o laser). O FlatCAM o escreve antes de cada troca de ferramenta e no fim do trabalho.",
+    "ro": "Oprește axul principal (sau oprește laserul). FlatCAM îl scrie înainte de fiecare schimbare de sculă și la sfârșitul lucrării.",
+    "ru": "Останавливает шпиндель (или выключает лазер). FlatCAM записывает её перед каждой сменой инструмента и в конце задания.",
+    "tr": "İş milini durdurur (veya lazeri kapatır). FlatCAM bunu her takım değişikliğinden önce ve işin sonunda yazar."
+  },
+  "Stops the spindle or switches the laser off.": {
+    "es": "Detiene el husillo o apaga el láser.",
+    "de": "Stoppt die Spindel oder schaltet den Laser aus.",
+    "fr": "Arrête la broche ou éteint le laser.",
+    "it": "Ferma il mandrino o spegne il laser.",
+    "pt_BR": "Para o fuso ou desliga o laser.",
+    "ro": "Oprește axul principal sau oprește laserul.",
+    "ru": "Останавливает шпиндель или выключает лазер.",
+    "tr": "İş milini durdurur veya lazeri kapatır."
+  },
+  "Straight move that stops as soon as the probe (for example the contact with the copper) is triggered. The position of the contact is saved by the controller. Toolchange_Probe_MACH3 uses it to measure the height of the new tool.": {
+    "es": "Movimiento recto que se detiene apenas se activa la sonda (por ejemplo el contacto con el cobre). El controlador guarda la posición del contacto. Toolchange_Probe_MACH3 lo usa para medir la altura de la herramienta nueva.",
+    "de": "Gerade Bewegung, die anhält, sobald der Taster ausgelöst wird (zum Beispiel durch den Kontakt mit dem Kupfer). Die Kontaktposition wird von der Steuerung gespeichert. Toolchange_Probe_MACH3 verwendet ihn, um die Höhe des neuen Werkzeugs zu messen.",
+    "fr": "Déplacement rectiligne qui s'arrête dès que la sonde est déclenchée (par exemple par le contact avec le cuivre). La position du contact est mémorisée par le contrôleur. Toolchange_Probe_MACH3 l'utilise pour mesurer la hauteur du nouvel outil.",
+    "it": "Movimento rettilineo che si ferma non appena la sonda (ad esempio il contatto con il rame) viene attivata. La posizione del contatto viene salvata dal controllore. Toolchange_Probe_MACH3 lo usa per misurare l'altezza del nuovo utensile.",
+    "pt_BR": "Movimento reto que para assim que a sonda é acionada (por exemplo o contato com o cobre). O controlador guarda a posição do contato. O Toolchange_Probe_MACH3 o usa para medir a altura da nova ferramenta.",
+    "ro": "Deplasare rectilinie care se oprește de îndată ce sonda (de exemplu contactul cu cuprul) este declanșată. Poziția contactului este salvată de controler. Toolchange_Probe_MACH3 o folosește pentru a măsura înălțimea sculei noi.",
+    "ru": "Прямое перемещение, которое останавливается, как только срабатывает щуп (например, контакт с медью). Позицию контакта сохраняет контроллер. Toolchange_Probe_MACH3 использует её для измерения высоты нового инструмента.",
+    "tr": "Prob tetiklenir tetiklenmez (örneğin bakırla temas) duran düz hareket. Temas konumu denetleyici tarafından kaydedilir. Toolchange_Probe_MACH3 bunu yeni takımın yüksekliğini ölçmek için kullanır."
+  },
+  "Straight probing move used by the auto-leveling tool of FlatCAM (GRBL, LinuxCNC and Mach). The move stops when the probe closes the circuit and the alarm is raised if the target is reached without contact.": {
+    "es": "Movimiento recto de sondeo usado por la herramienta de autonivelación de FlatCAM (GRBL, LinuxCNC y Mach). El movimiento se detiene cuando la sonda cierra el circuito y se genera la alarma si se llega al objetivo sin contacto.",
+    "de": "Gerade Tastbewegung, die vom Werkzeug zur automatischen Nivellierung von FlatCAM verwendet wird (GRBL, LinuxCNC und Mach). Die Bewegung endet, wenn der Taster den Stromkreis schließt, und der Alarm wird ausgelöst, wenn das Ziel ohne Kontakt erreicht wird.",
+    "fr": "Déplacement de palpage rectiligne utilisé par l'outil de nivellement automatique de FlatCAM (GRBL, LinuxCNC et Mach). Le déplacement s'arrête quand la sonde ferme le circuit et l'alarme est déclenchée si la cible est atteinte sans contact.",
+    "it": "Movimento di tastatura rettilineo usato dallo strumento di livellamento automatico di FlatCAM (GRBL, LinuxCNC e Mach). Il movimento si ferma quando la sonda chiude il circuito e l'allarme scatta se l'obiettivo viene raggiunto senza contatto.",
+    "pt_BR": "Movimento reto de sondagem usado pela ferramenta de autonivelamento do FlatCAM (GRBL, LinuxCNC e Mach). O movimento para quando a sonda fecha o circuito e o alarme é gerado se o alvo for alcançado sem contato.",
+    "ro": "Deplasare de palpare rectilinie folosită de instrumentul de nivelare automată din FlatCAM (GRBL, LinuxCNC și Mach). Deplasarea se oprește când sonda închide circuitul, iar alarma se declanșează dacă ținta este atinsă fără contact.",
+    "ru": "Прямое перемещение со щупом, используемое инструментом автоматического выравнивания FlatCAM (GRBL, LinuxCNC и Mach). Перемещение останавливается, когда щуп замыкает цепь, а тревога подаётся, если цель достигнута без контакта.",
+    "tr": "FlatCAM'in otomatik seviyeleme aracının (GRBL, LinuxCNC ve Mach) kullandığı düz problama hareketi. Prob devreyi kapattığında hareket durur ve hedefe temas olmadan ulaşılırsa alarm verilir."
+  },
+  "Switches the fan output off, that is, the laser or the spindle connected to it.": {
+    "es": "Apaga la salida del ventilador, es decir, el láser o el husillo conectado a ella.",
+    "de": "Schaltet den Lüfterausgang aus, das heißt den daran angeschlossenen Laser oder die Spindel.",
+    "fr": "Éteint la sortie du ventilateur, c'est-à-dire le laser ou la broche qui y est connecté.",
+    "it": "Spegne l'uscita della ventola, cioè il laser o il mandrino collegato ad essa.",
+    "pt_BR": "Desliga a saída do ventilador, isto é, o laser ou o fuso conectado a ela.",
+    "ro": "Oprește ieșirea ventilatorului, adică laserul sau axul principal conectat la ea.",
+    "ru": "Выключает выход вентилятора, то есть подключённый к нему лазер или шпиндель.",
+    "tr": "Fan çıkışını, yani ona bağlı lazeri veya iş milini kapatır."
+  },
+  "Switches the fan output on with the speed S (0 to 255). The Marlin_laser_FAN_pin and Repetier postprocessors connect the laser or the spindle to this output.": {
+    "es": "Enciende la salida del ventilador con la velocidad S (0 a 255). Los postprocesadores Marlin_laser_FAN_pin y Repetier conectan el láser o el husillo a esta salida.",
+    "de": "Schaltet den Lüfterausgang mit der Drehzahl S (0 bis 255) ein. Die Postprozessoren Marlin_laser_FAN_pin und Repetier verbinden den Laser oder die Spindel mit diesem Ausgang.",
+    "fr": "Allume la sortie du ventilateur à la vitesse S (0 à 255). Les post-processeurs Marlin_laser_FAN_pin et Repetier connectent le laser ou la broche à cette sortie.",
+    "it": "Accende l'uscita della ventola con la velocità S (da 0 a 255). I postprocessori Marlin_laser_FAN_pin e Repetier collegano il laser o il mandrino a questa uscita.",
+    "pt_BR": "Liga a saída do ventilador com a velocidade S (0 a 255). Os pós-processadores Marlin_laser_FAN_pin e Repetier conectam o laser ou o fuso a esta saída.",
+    "ro": "Pornește ieșirea ventilatorului cu viteza S (0 până la 255). Postprocesoarele Marlin_laser_FAN_pin și Repetier conectează laserul sau axul principal la această ieșire.",
+    "ru": "Включает выход вентилятора со скоростью S (0–255). Постпроцессоры Marlin_laser_FAN_pin и Repetier подключают к этому выходу лазер или шпиндель.",
+    "tr": "Fan çıkışını S hızıyla (0 ile 255) açar. Marlin_laser_FAN_pin ve Repetier son işlemcileri lazeri veya iş milini bu çıkışa bağlar."
+  },
+  "Switches the spindle motor on (1) or off (0).": {
+    "es": "Enciende (1) o apaga (0) el motor del husillo.",
+    "de": "Schaltet den Spindelmotor ein (1) oder aus (0).",
+    "fr": "Allume (1) ou éteint (0) le moteur de broche.",
+    "it": "Accende (1) o spegne (0) il motore del mandrino.",
+    "pt_BR": "Liga (1) ou desliga (0) o motor do fuso.",
+    "ro": "Pornește (1) sau oprește (0) motorul axului principal.",
+    "ru": "Включает (1) или выключает (0) двигатель шпинделя.",
+    "tr": "İş mili motorunu açar (1) veya kapatır (0)."
+  },
+  "Switches the spindle on, with its direction and speed, or off.": {
+    "es": "Enciende el husillo, con su sentido y velocidad, o lo apaga.",
+    "de": "Schaltet die Spindel mit Drehrichtung und Drehzahl ein oder aus.",
+    "fr": "Allume la broche, avec son sens et sa vitesse, ou l'éteint.",
+    "it": "Accende il mandrino, con la sua direzione e velocità, oppure lo spegne.",
+    "pt_BR": "Liga o fuso, com seu sentido e velocidade, ou o desliga.",
+    "ro": "Pornește axul principal, cu direcția și viteza lui, sau îl oprește.",
+    "ru": "Включает шпиндель с направлением и скоростью или выключает его.",
+    "tr": "İş milini yönü ve hızıyla açar veya kapatır."
+  },
+  "Takes the tool with the given number from the tool holder.": {
+    "es": "Toma del portaherramientas la herramienta con el número dado.",
+    "de": "Nimmt das Werkzeug mit der angegebenen Nummer aus dem Werkzeughalter.",
+    "fr": "Prend l'outil portant le numéro donné dans le porte-outil.",
+    "it": "Preleva dal portautensili l'utensile con il numero indicato.",
+    "pt_BR": "Pega do porta-ferramentas a ferramenta com o número dado.",
+    "ro": "Ia din port-sculă scula cu numărul dat.",
+    "ru": "Берёт инструмент с заданным номером из инструментодержателя.",
+    "tr": "Verilen numaralı takımı takım tutucudan alır."
+  },
+  "Target position on the X axis (absolute or relative, depending on G90/G91). If omitted, X does not move.": {
+    "es": "Posición de destino en el eje X (absoluta o relativa, según G90/G91). Si se omite, X no se mueve.",
+    "de": "Zielposition auf der X-Achse (absolut oder relativ, je nach G90/G91). Wenn weggelassen, bewegt sich X nicht.",
+    "fr": "Position cible sur l'axe X (absolue ou relative, selon G90/G91). Si omis, X ne bouge pas.",
+    "it": "Posizione obiettivo sull'asse X (assoluta o relativa, a seconda di G90/G91). Se omessa, X non si muove.",
+    "pt_BR": "Posição de destino no eixo X (absoluta ou relativa, conforme G90/G91). Se omitida, X não se move.",
+    "ro": "Poziția țintă pe axa X (absolută sau relativă, în funcție de G90/G91). Dacă lipsește, X nu se mișcă.",
+    "ru": "Целевая позиция по оси X (абсолютная или относительная, в зависимости от G90/G91). Если не указана, X не перемещается.",
+    "tr": "X ekseninde hedef konum (G90/G91'e bağlı olarak mutlak veya göreli). Belirtilmezse X hareket etmez."
+  },
+  "Target position on the Y axis (absolute or relative, depending on G90/G91). If omitted, Y does not move.": {
+    "es": "Posición de destino en el eje Y (absoluta o relativa, según G90/G91). Si se omite, Y no se mueve.",
+    "de": "Zielposition auf der Y-Achse (absolut oder relativ, je nach G90/G91). Wenn weggelassen, bewegt sich Y nicht.",
+    "fr": "Position cible sur l'axe Y (absolue ou relative, selon G90/G91). Si omis, Y ne bouge pas.",
+    "it": "Posizione obiettivo sull'asse Y (assoluta o relativa, a seconda di G90/G91). Se omessa, Y non si muove.",
+    "pt_BR": "Posição de destino no eixo Y (absoluta ou relativa, conforme G90/G91). Se omitida, Y não se move.",
+    "ro": "Poziția țintă pe axa Y (absolută sau relativă, în funcție de G90/G91). Dacă lipsește, Y nu se mișcă.",
+    "ru": "Целевая позиция по оси Y (абсолютная или относительная, в зависимости от G90/G91). Если не указана, Y не перемещается.",
+    "tr": "Y ekseninde hedef konum (G90/G91'e bağlı olarak mutlak veya göreli). Belirtilmezse Y hareket etmez."
+  },
+  "Target position on the Z axis (absolute or relative, depending on G90/G91). If omitted, Z does not move.": {
+    "es": "Posición de destino en el eje Z (absoluta o relativa, según G90/G91). Si se omite, Z no se mueve.",
+    "de": "Zielposition auf der Z-Achse (absolut oder relativ, je nach G90/G91). Wenn weggelassen, bewegt sich Z nicht.",
+    "fr": "Position cible sur l'axe Z (absolue ou relative, selon G90/G91). Si omis, Z ne bouge pas.",
+    "it": "Posizione obiettivo sull'asse Z (assoluta o relativa, a seconda di G90/G91). Se omessa, Z non si muove.",
+    "pt_BR": "Posição de destino no eixo Z (absoluta ou relativa, conforme G90/G91). Se omitida, Z não se move.",
+    "ro": "Poziția țintă pe axa Z (absolută sau relativă, în funcție de G90/G91). Dacă lipsește, Z nu se mișcă.",
+    "ru": "Целевая позиция по оси Z (абсолютная или относительная, в зависимости от G90/G91). Если не указана, Z не перемещается.",
+    "tr": "Z ekseninde hedef konum (G90/G91'e bağlı olarak mutlak veya göreli). Belirtilmezse Z hareket etmez."
+  },
+  "Tells the firmware that the current line has the number N, so that the line numbering restarts. Berta_CNC writes it in the header.": {
+    "es": "Le indica al firmware que la línea actual tiene el número N, de modo que la numeración de líneas se reinicia. Berta_CNC lo escribe en la cabecera.",
+    "de": "Teilt der Firmware mit, dass die aktuelle Zeile die Nummer N hat, sodass die Zeilennummerierung neu beginnt. Berta_CNC schreibt es im Kopf.",
+    "fr": "Indique au firmware que la ligne actuelle porte le numéro N, de sorte que la numérotation des lignes redémarre. Berta_CNC l'écrit dans l'en-tête.",
+    "it": "Comunica al firmware che la riga corrente ha il numero N, in modo che la numerazione delle righe riparta. Berta_CNC lo scrive nell'intestazione.",
+    "pt_BR": "Informa ao firmware que a linha atual tem o número N, de modo que a numeração de linhas recomeça. O Berta_CNC o escreve no cabeçalho.",
+    "ro": "Spune firmware-ului că linia curentă are numărul N, astfel încât numerotarea liniilor să reînceapă. Berta_CNC îl scrie în antet.",
+    "ru": "Сообщает прошивке, что текущая строка имеет номер N, чтобы нумерация строк началась заново. Berta_CNC записывает её в заголовок.",
+    "tr": "Yazılıma geçerli satırın N numarasına sahip olduğunu bildirir, böylece satır numaralandırması yeniden başlar. Berta_CNC bunu başlıkta yazar."
+  },
+  "Text between parentheses is ignored by the machine.": {
+    "es": "La máquina ignora el texto entre paréntesis.",
+    "de": "Text in Klammern wird von der Maschine ignoriert.",
+    "fr": "Le texte entre parenthèses est ignoré par la machine.",
+    "it": "Il testo tra parentesi viene ignorato dalla macchina.",
+    "pt_BR": "A máquina ignora o texto entre parênteses.",
+    "ro": "Textul dintre paranteze este ignorat de mașină.",
+    "ru": "Текст в круглых скобках станок игнорирует.",
+    "tr": "Parantez içindeki metin makine tarafından yok sayılır."
+  },
+  "The I, J and K offsets of arcs are measured from the start point of the arc.": {
+    "es": "Los desplazamientos I, J y K de los arcos se miden desde el punto inicial del arco.",
+    "de": "Die I-, J- und K-Versätze von Kreisbögen werden vom Startpunkt des Kreisbogens gemessen.",
+    "fr": "Les décalages I, J et K des arcs sont mesurés depuis le point de départ de l'arc.",
+    "it": "Gli offset I, J e K degli archi sono misurati dal punto iniziale dell'arco.",
+    "pt_BR": "Os deslocamentos I, J e K dos arcos são medidos a partir do ponto inicial do arco.",
+    "ro": "Decalajele I, J și K ale arcelor sunt măsurate de la punctul de start al arcului.",
+    "ru": "Смещения I, J и K дуг отсчитываются от начальной точки дуги.",
+    "tr": "Yayların I, J ve K ofsetleri yayın başlangıç noktasından ölçülür."
+  },
+  "The X coordinate that the current position will have.": {
+    "es": "La coordenada X que tendrá la posición actual.",
+    "de": "Die X-Koordinate, die die aktuelle Position haben wird.",
+    "fr": "La coordonnée X que la position actuelle aura.",
+    "it": "La coordinata X che avrà la posizione corrente.",
+    "pt_BR": "A coordenada X que a posição atual terá.",
+    "ro": "Coordonata X pe care o va avea poziția curentă.",
+    "ru": "Координата X, которую будет иметь текущая позиция.",
+    "tr": "Geçerli konumun sahip olacağı X koordinatı."
+  },
+  "The Y coordinate that the current position will have.": {
+    "es": "La coordenada Y que tendrá la posición actual.",
+    "de": "Die Y-Koordinate, die die aktuelle Position haben wird.",
+    "fr": "La coordonnée Y que la position actuelle aura.",
+    "it": "La coordinata Y che avrà la posizione corrente.",
+    "pt_BR": "A coordenada Y que a posição atual terá.",
+    "ro": "Coordonata Y pe care o va avea poziția curentă.",
+    "ru": "Координата Y, которую будет иметь текущая позиция.",
+    "tr": "Geçerli konumun sahip olacağı Y koordinatı."
+  },
+  "The Z coordinate that the current position will have.": {
+    "es": "La coordenada Z que tendrá la posición actual.",
+    "de": "Die Z-Koordinate, die die aktuelle Position haben wird.",
+    "fr": "La coordonnée Z que la position actuelle aura.",
+    "it": "La coordinata Z che avrà la posizione corrente.",
+    "pt_BR": "A coordenada Z que a posição atual terá.",
+    "ro": "Coordonata Z pe care o va avea poziția curentă.",
+    "ru": "Координата Z, которую будет иметь текущая позиция.",
+    "tr": "Geçerli konumun sahip olacağı Z koordinatı."
+  },
+  "The debug level.": {
+    "es": "El nivel de depuración.",
+    "de": "Die Debug-Stufe.",
+    "fr": "Le niveau de débogage.",
+    "it": "Il livello di debug.",
+    "pt_BR": "O nível de depuração.",
+    "ro": "Nivelul de depanare.",
+    "ru": "Уровень отладки.",
+    "tr": "Hata ayıklama düzeyi."
+  },
+  "The feed rate F is in units per minute.": {
+    "es": "La velocidad de avance F está en unidades por minuto.",
+    "de": "Der Vorschub F ist in Einheiten pro Minute.",
+    "fr": "La vitesse d'avance F est en unités par minute.",
+    "it": "La velocità di avanzamento F è in unità al minuto.",
+    "pt_BR": "A velocidade de avanço F está em unidades por minuto.",
+    "ro": "Viteza de avans F este în unități pe minut.",
+    "ru": "Подача F указана в единицах в минуту.",
+    "tr": "F ilerleme hızı dakika başına birim cinsindendir."
+  },
+  "The message for the operator.": {
+    "es": "El mensaje para el operador.",
+    "de": "Die Meldung für den Bediener.",
+    "fr": "Le message pour l'opérateur.",
+    "it": "Il messaggio per l'operatore.",
+    "pt_BR": "A mensagem para o operador.",
+    "ro": "Mesajul pentru operator.",
+    "ru": "Сообщение для оператора.",
+    "tr": "Operatör için mesaj."
+  },
+  "The number the current line takes.": {
+    "es": "El número que toma la línea actual.",
+    "de": "Die Nummer, die die aktuelle Zeile erhält.",
+    "fr": "Le numéro que prend la ligne actuelle.",
+    "it": "Il numero che assume la riga corrente.",
+    "pt_BR": "O número que a linha atual assume.",
+    "ro": "Numărul pe care îl primește linia curentă.",
+    "ru": "Номер, который получает текущая строка.",
+    "tr": "Geçerli satırın alacağı numara."
+  },
+  "The pen to pick up.": {
+    "es": "La pluma que se toma.",
+    "de": "Der aufzunehmende Stift.",
+    "fr": "Le stylo à prendre.",
+    "it": "La penna da prelevare.",
+    "pt_BR": "A caneta a ser pega.",
+    "ro": "Creionul de luat.",
+    "ru": "Перо, которое нужно взять.",
+    "tr": "Alınacak kalem."
+  },
+  "Time": {
+    "es": "Tiempo",
+    "de": "Zeit",
+    "fr": "Temps",
+    "it": "Tempo",
+    "pt_BR": "Tempo",
+    "ro": "Timp",
+    "ru": "Время",
+    "tr": "Süre"
+  },
+  "Tolerance": {
+    "es": "Tolerancia",
+    "de": "Toleranz",
+    "fr": "Tolérance",
+    "it": "Tolleranza",
+    "pt_BR": "Tolerância",
+    "ro": "Toleranță",
+    "ru": "Допуск",
+    "tr": "Tolerans"
+  },
+  "Tool change. The tool is chosen with T (T1 M6). Depending on the controller the machine stops and waits for the operator, or runs its automatic changer. FlatCAM moves to the tool change height first and writes M0 after it when the controller has to wait for you.": {
+    "es": "Cambio de herramienta. La herramienta se elige con T (T1 M6). Según el controlador, la máquina se detiene y espera al operador, o ejecuta su cambiador automático. FlatCAM se mueve primero a la altura de cambio de herramienta y escribe M0 después cuando el controlador debe esperarte.",
+    "de": "Werkzeugwechsel. Das Werkzeug wird mit T gewählt (T1 M6). Je nach Steuerung hält die Maschine an und wartet auf den Bediener oder startet ihren automatischen Wechsler. FlatCAM fährt zuerst auf die Werkzeugwechselhöhe und schreibt danach M0, wenn die Steuerung auf Sie warten muss.",
+    "fr": "Changement d'outil. L'outil est choisi avec T (T1 M6). Selon le contrôleur, la machine s'arrête et attend l'opérateur, ou lance son changeur automatique. FlatCAM se rend d'abord à la hauteur de changement d'outil et écrit M0 après, lorsque le contrôleur doit vous attendre.",
+    "it": "Cambio utensile. L'utensile si sceglie con T (T1 M6). A seconda del controllore la macchina si ferma e attende l'operatore, oppure esegue il suo cambio automatico. FlatCAM si sposta prima all'altezza di cambio utensile e scrive M0 dopo di essa quando il controllore deve attendere l'operatore.",
+    "pt_BR": "Troca de ferramenta. A ferramenta é escolhida com T (T1 M6). Conforme o controlador, a máquina para e espera o operador, ou executa seu trocador automático. O FlatCAM se move primeiro para a altura de troca de ferramenta e escreve M0 depois quando o controlador precisa esperar você.",
+    "ro": "Schimbare de sculă. Scula se alege cu T (T1 M6). În funcție de controler, mașina se oprește și așteaptă operatorul sau rulează schimbătorul ei automat. FlatCAM se deplasează mai întâi la înălțimea de schimbare a sculei și scrie M0 după ea când controlerul trebuie să vă aștepte.",
+    "ru": "Смена инструмента. Инструмент выбирается командой T (T1 M6). В зависимости от контроллера станок останавливается и ждёт оператора или запускает автоматический сменщик. FlatCAM сначала перемещается на высоту смены инструмента и записывает после неё M0, когда контроллер должен ждать вас.",
+    "tr": "Takım değişimi. Takım T ile seçilir (T1 M6). Denetleyiciye bağlı olarak makine durup operatörü bekler veya otomatik değiştiricisini çalıştırır. FlatCAM önce takım değişim yüksekliğine gider ve denetleyicinin sizi beklemesi gerekiyorsa ardından M0 yazar."
+  },
+  "Tool number": {
+    "es": "Número de herramienta",
+    "de": "Werkzeugnummer",
+    "fr": "Numéro d'outil",
+    "it": "Numero utensile",
+    "pt_BR": "Número da ferramenta",
+    "ro": "Număr sculă",
+    "ru": "Номер инструмента",
+    "tr": "Takım numarası"
+  },
+  "Unconditional pause. FlatCAM writes it after a tool change (and after probing) so that the machine waits until you have changed the tool; press the resume button of the controller to continue.": {
+    "es": "Pausa incondicional. FlatCAM la escribe después de un cambio de herramienta (y después del sondeo) para que la máquina espere hasta que hayas cambiado la herramienta; presiona el botón de reanudar del controlador para continuar.",
+    "de": "Bedingungsloser Halt. FlatCAM schreibt ihn nach einem Werkzeugwechsel (und nach dem Tasten), damit die Maschine wartet, bis Sie das Werkzeug gewechselt haben; drücken Sie die Fortsetzen-Taste der Steuerung, um weiterzumachen.",
+    "fr": "Pause inconditionnelle. FlatCAM l'écrit après un changement d'outil (et après un palpage) pour que la machine attende que vous ayez changé l'outil ; appuyez sur le bouton de reprise du contrôleur pour continuer.",
+    "it": "Pausa incondizionata. FlatCAM la scrive dopo un cambio utensile (e dopo la tastatura) in modo che la macchina attenda finché non si è cambiato l'utensile; premere il pulsante di ripresa del controllore per continuare.",
+    "pt_BR": "Pausa incondicional. O FlatCAM a escreve depois de uma troca de ferramenta (e depois da sondagem) para que a máquina espere até você trocar a ferramenta; pressione o botão de retomar do controlador para continuar.",
+    "ro": "Pauză necondiționată. FlatCAM o scrie după o schimbare de sculă (și după palpare) astfel încât mașina să aștepte până ați schimbat scula; apăsați butonul de reluare al controlerului pentru a continua.",
+    "ru": "Безусловная пауза. FlatCAM записывает её после смены инструмента (и после измерения щупом), чтобы станок ждал, пока вы смените инструмент; для продолжения нажмите кнопку возобновления на контроллере.",
+    "tr": "Koşulsuz duraklama. FlatCAM bunu takım değişiminden (ve problamadan) sonra yazar, böylece makine takımı değiştirmenizi bekler; devam etmek için denetleyicinin devam düğmesine basın."
+  },
+  "Units and modes": {
+    "es": "Unidades y modos",
+    "de": "Einheiten und Modi",
+    "fr": "Unités et modes",
+    "it": "Unità e modi",
+    "pt_BR": "Unidades e modos",
+    "ro": "Unități și moduri",
+    "ru": "Единицы и режимы",
+    "tr": "Birimler ve modlar"
+  },
+  "Uses the first stored work offset as the coordinate system.": {
+    "es": "Usa como sistema de coordenadas el primer desplazamiento de trabajo guardado.",
+    "de": "Verwendet den ersten gespeicherten Werkstücknullpunktversatz als Koordinatensystem.",
+    "fr": "Utilise le premier décalage de travail mémorisé comme système de coordonnées.",
+    "it": "Usa il primo offset di lavoro memorizzato come sistema di coordinate.",
+    "pt_BR": "Usa como sistema de coordenadas o primeiro deslocamento de trabalho armazenado.",
+    "ro": "Folosește primul decalaj de lucru memorat ca sistem de coordonate.",
+    "ru": "Использует первое сохранённое рабочее смещение как систему координат.",
+    "tr": "Koordinat sistemi olarak kaydedilen ilk iş ofsetini kullanır."
+  },
+  "Wait (ISEL)": {
+    "es": "Espera (ISEL)",
+    "de": "Warten (ISEL)",
+    "fr": "Attente (ISEL)",
+    "it": "Attesa (ISEL)",
+    "pt_BR": "Espera (ISEL)",
+    "ro": "Așteptare (ISEL)",
+    "ru": "Ожидание (ISEL)",
+    "tr": "Bekle (ISEL)"
+  },
+  "Wait for the moves to finish": {
+    "es": "Esperar a que terminen los movimientos",
+    "de": "Auf das Ende der Bewegungen warten",
+    "fr": "Attendre la fin des déplacements",
+    "it": "Attendi la fine dei movimenti",
+    "pt_BR": "Esperar o término dos movimentos",
+    "ro": "Așteaptă terminarea deplasărilor",
+    "ru": "Ждать завершения перемещений",
+    "tr": "Hareketlerin bitmesini bekle"
+  },
+  "Waits for the given time before running the next command.": {
+    "es": "Espera el tiempo dado antes de ejecutar el comando siguiente.",
+    "de": "Wartet die angegebene Zeit, bevor der nächste Befehl ausgeführt wird.",
+    "fr": "Attend le temps donné avant d'exécuter la commande suivante.",
+    "it": "Attende il tempo indicato prima di eseguire il comando successivo.",
+    "pt_BR": "Espera o tempo dado antes de executar o comando seguinte.",
+    "ro": "Așteaptă timpul dat înainte de a executa comanda următoare.",
+    "ru": "Ждёт заданное время перед выполнением следующей команды.",
+    "tr": "Sonraki komutu çalıştırmadan önce verilen süre kadar bekler."
+  },
+  "Waits for the given time.": {
+    "es": "Espera el tiempo dado.",
+    "de": "Wartet die angegebene Zeit.",
+    "fr": "Attend le temps donné.",
+    "it": "Attende il tempo indicato.",
+    "pt_BR": "Espera o tempo dado.",
+    "ro": "Așteaptă timpul dat.",
+    "ru": "Ждёт заданное время.",
+    "tr": "Verilen süre kadar bekler."
+  },
+  "Waits until all the planned moves have been run.": {
+    "es": "Espera hasta que se hayan ejecutado todos los movimientos planificados.",
+    "de": "Wartet, bis alle geplanten Bewegungen ausgeführt wurden.",
+    "fr": "Attend que tous les déplacements planifiés aient été exécutés.",
+    "it": "Attende che tutti i movimenti pianificati siano stati eseguiti.",
+    "pt_BR": "Espera até que todos os movimentos planejados tenham sido executados.",
+    "ro": "Așteaptă până când toate deplasările planificate au fost executate.",
+    "ru": "Ждёт, пока не будут выполнены все запланированные перемещения.",
+    "tr": "Planlanan tüm hareketler çalışana kadar bekler."
+  },
+  "Work coordinate system 1": {
+    "es": "Sistema de coordenadas de trabajo 1",
+    "de": "Werkstückkoordinatensystem 1",
+    "fr": "Système de coordonnées de travail 1",
+    "it": "Sistema di coordinate di lavoro 1",
+    "pt_BR": "Sistema de coordenadas de trabalho 1",
+    "ro": "Sistemul de coordonate de lucru 1",
+    "ru": "Рабочая система координат 1",
+    "tr": "1 numaralı iş koordinat sistemi"
+  },
+  "Working move of the ISEL controller, at the speed set with VEL. The coordinates are in micrometres.": {
+    "es": "Movimiento de trabajo del controlador ISEL, a la velocidad fijada con VEL. Las coordenadas están en micrómetros.",
+    "de": "Arbeitsbewegung der ISEL-Steuerung mit der durch VEL gesetzten Geschwindigkeit. Die Koordinaten sind in Mikrometern.",
+    "fr": "Déplacement de travail du contrôleur ISEL, à la vitesse définie avec VEL. Les coordonnées sont en micromètres.",
+    "it": "Movimento di lavoro del controllore ISEL, alla velocità impostata con VEL. Le coordinate sono in micrometri.",
+    "pt_BR": "Movimento de trabalho do controlador ISEL, na velocidade definida com VEL. As coordenadas estão em micrômetros.",
+    "ro": "Deplasare de lucru a controlerului ISEL, cu viteza stabilită cu VEL. Coordonatele sunt în micrometri.",
+    "ru": "Рабочее перемещение контроллера ISEL со скоростью, заданной командой VEL. Координаты в микрометрах.",
+    "tr": "ISEL denetleyicisinin VEL ile ayarlanan hızdaki çalışma hareketi. Koordinatlar mikrometre cinsindendir."
+  },
+  "X coordinate of the end of the arc (absolute or relative, depending on G90/G91).": {
+    "es": "Coordenada X del final del arco (absoluta o relativa, según G90/G91).",
+    "de": "X-Koordinate des Endes des Kreisbogens (absolut oder relativ, je nach G90/G91).",
+    "fr": "Coordonnée X de la fin de l'arc (absolue ou relative, selon G90/G91).",
+    "it": "Coordinata X della fine dell'arco (assoluta o relativa, a seconda di G90/G91).",
+    "pt_BR": "Coordenada X do fim do arco (absoluta ou relativa, conforme G90/G91).",
+    "ro": "Coordonata X a sfârșitului arcului (absolută sau relativă, în funcție de G90/G91).",
+    "ru": "Координата X конца дуги (абсолютная или относительная, в зависимости от G90/G91).",
+    "tr": "Yayın bitiş noktasının X koordinatı (G90/G91'e bağlı olarak mutlak veya göreli)."
+  },
+  "X coordinate to move toward.": {
+    "es": "Coordenada X hacia la que se mueve.",
+    "de": "X-Koordinate, auf die zugefahren wird.",
+    "fr": "Coordonnée X vers laquelle se déplacer.",
+    "it": "Coordinata X verso cui spostarsi.",
+    "pt_BR": "Coordenada X para a qual se move.",
+    "ro": "Coordonata X spre care se face deplasarea.",
+    "ru": "Координата X, к которой нужно переместиться.",
+    "tr": "Hareket edilecek X koordinatı."
+  },
+  "X end point": {
+    "es": "Punto final X",
+    "de": "X-Endpunkt",
+    "fr": "Point d'arrivée X",
+    "it": "Punto finale X",
+    "pt_BR": "Ponto final X",
+    "ro": "Punct final X",
+    "ru": "Конечная точка X",
+    "tr": "X bitiş noktası"
+  },
+  "X position": {
+    "es": "Posición X",
+    "de": "X-Position",
+    "fr": "Position X",
+    "it": "Posizione X",
+    "pt_BR": "Posição X",
+    "ro": "Poziție X",
+    "ru": "Позиция X",
+    "tr": "X konumu"
+  },
+  "X target": {
+    "es": "Destino X",
+    "de": "X-Ziel",
+    "fr": "Cible X",
+    "it": "Obiettivo X",
+    "pt_BR": "Destino X",
+    "ro": "Țintă X",
+    "ru": "Цель X",
+    "tr": "X hedefi"
+  },
+  "X value": {
+    "es": "Valor X",
+    "de": "X-Wert",
+    "fr": "Valeur X",
+    "it": "Valore X",
+    "pt_BR": "Valor X",
+    "ro": "Valoare X",
+    "ru": "Значение X",
+    "tr": "X değeri"
+  },
+  "XY plane": {
+    "es": "Plano XY",
+    "de": "XY-Ebene",
+    "fr": "Plan XY",
+    "it": "Piano XY",
+    "pt_BR": "Plano XY",
+    "ro": "Plan XY",
+    "ru": "Плоскость XY",
+    "tr": "XY düzlemi"
+  },
+  "XZ plane": {
+    "es": "Plano XZ",
+    "de": "XZ-Ebene",
+    "fr": "Plan XZ",
+    "it": "Piano XZ",
+    "pt_BR": "Plano XZ",
+    "ro": "Plan XZ",
+    "ru": "Плоскость XZ",
+    "tr": "XZ düzlemi"
+  },
+  "Y coordinate of the end of the arc (absolute or relative, depending on G90/G91).": {
+    "es": "Coordenada Y del final del arco (absoluta o relativa, según G90/G91).",
+    "de": "Y-Koordinate des Endes des Kreisbogens (absolut oder relativ, je nach G90/G91).",
+    "fr": "Coordonnée Y de la fin de l'arc (absolue ou relative, selon G90/G91).",
+    "it": "Coordinata Y della fine dell'arco (assoluta o relativa, a seconda di G90/G91).",
+    "pt_BR": "Coordenada Y do fim do arco (absoluta ou relativa, conforme G90/G91).",
+    "ro": "Coordonata Y a sfârșitului arcului (absolută sau relativă, în funcție de G90/G91).",
+    "ru": "Координата Y конца дуги (абсолютная или относительная, в зависимости от G90/G91).",
+    "tr": "Yayın bitiş noktasının Y koordinatı (G90/G91'e bağlı olarak mutlak veya göreli)."
+  },
+  "Y coordinate to move toward.": {
+    "es": "Coordenada Y hacia la que se mueve.",
+    "de": "Y-Koordinate, auf die zugefahren wird.",
+    "fr": "Coordonnée Y vers laquelle se déplacer.",
+    "it": "Coordinata Y verso cui spostarsi.",
+    "pt_BR": "Coordenada Y para a qual se move.",
+    "ro": "Coordonata Y spre care se face deplasarea.",
+    "ru": "Координата Y, к которой нужно переместиться.",
+    "tr": "Hareket edilecek Y koordinatı."
+  },
+  "Y end point": {
+    "es": "Punto final Y",
+    "de": "Y-Endpunkt",
+    "fr": "Point d'arrivée Y",
+    "it": "Punto finale Y",
+    "pt_BR": "Ponto final Y",
+    "ro": "Punct final Y",
+    "ru": "Конечная точка Y",
+    "tr": "Y bitiş noktası"
+  },
+  "Y position": {
+    "es": "Posición Y",
+    "de": "Y-Position",
+    "fr": "Position Y",
+    "it": "Posizione Y",
+    "pt_BR": "Posição Y",
+    "ro": "Poziție Y",
+    "ru": "Позиция Y",
+    "tr": "Y konumu"
+  },
+  "Y target": {
+    "es": "Destino Y",
+    "de": "Y-Ziel",
+    "fr": "Cible Y",
+    "it": "Obiettivo Y",
+    "pt_BR": "Destino Y",
+    "ro": "Țintă Y",
+    "ru": "Цель Y",
+    "tr": "Y hedefi"
+  },
+  "Y value": {
+    "es": "Valor Y",
+    "de": "Y-Wert",
+    "fr": "Valeur Y",
+    "it": "Valore Y",
+    "pt_BR": "Valor Y",
+    "ro": "Valoare Y",
+    "ru": "Значение Y",
+    "tr": "Y değeri"
+  },
+  "YZ plane": {
+    "es": "Plano YZ",
+    "de": "YZ-Ebene",
+    "fr": "Plan YZ",
+    "it": "Piano YZ",
+    "pt_BR": "Plano YZ",
+    "ro": "Plan YZ",
+    "ru": "Плоскость YZ",
+    "tr": "YZ düzlemi"
+  },
+  "Z coordinate of the end of the arc. If it differs from the start, the arc becomes a helix.": {
+    "es": "Coordenada Z del final del arco. Si difiere de la inicial, el arco se convierte en una hélice.",
+    "de": "Z-Koordinate des Endes des Kreisbogens. Weicht sie vom Start ab, wird der Kreisbogen zu einer Wendel.",
+    "fr": "Coordonnée Z de la fin de l'arc. Si elle diffère du départ, l'arc devient une hélice.",
+    "it": "Coordinata Z della fine dell'arco. Se differisce da quella iniziale, l'arco diventa un'elica.",
+    "pt_BR": "Coordenada Z do fim do arco. Se difere da inicial, o arco se torna uma hélice.",
+    "ro": "Coordonata Z a sfârșitului arcului. Dacă diferă de cea de start, arcul devine o elice.",
+    "ru": "Координата Z конца дуги. Если она отличается от начальной, дуга становится винтовой линией.",
+    "tr": "Yayın bitiş noktasının Z koordinatı. Başlangıçtan farklıysa yay bir helis olur."
+  },
+  "Z coordinate to move toward.": {
+    "es": "Coordenada Z hacia la que se mueve.",
+    "de": "Z-Koordinate, auf die zugefahren wird.",
+    "fr": "Coordonnée Z vers laquelle se déplacer.",
+    "it": "Coordinata Z verso cui spostarsi.",
+    "pt_BR": "Coordenada Z para a qual se move.",
+    "ro": "Coordonata Z spre care se face deplasarea.",
+    "ru": "Координата Z, к которой нужно переместиться.",
+    "tr": "Hareket edilecek Z koordinatı."
+  },
+  "Z end point": {
+    "es": "Punto final Z",
+    "de": "Z-Endpunkt",
+    "fr": "Point d'arrivée Z",
+    "it": "Punto finale Z",
+    "pt_BR": "Ponto final Z",
+    "ro": "Punct final Z",
+    "ru": "Конечная точка Z",
+    "tr": "Z bitiş noktası"
+  },
+  "Z limit": {
+    "es": "Límite de Z",
+    "de": "Z-Grenze",
+    "fr": "Limite Z",
+    "it": "Limite Z",
+    "pt_BR": "Limite de Z",
+    "ro": "Limită Z",
+    "ru": "Предел Z",
+    "tr": "Z sınırı"
+  },
+  "Z position": {
+    "es": "Posición Z",
+    "de": "Z-Position",
+    "fr": "Position Z",
+    "it": "Posizione Z",
+    "pt_BR": "Posição Z",
+    "ro": "Poziție Z",
+    "ru": "Позиция Z",
+    "tr": "Z konumu"
+  },
+  "Z target": {
+    "es": "Destino Z",
+    "de": "Z-Ziel",
+    "fr": "Cible Z",
+    "it": "Obiettivo Z",
+    "pt_BR": "Destino Z",
+    "ro": "Țintă Z",
+    "ru": "Цель Z",
+    "tr": "Z hedefi"
+  },
+  "Z value": {
+    "es": "Valor Z",
+    "de": "Z-Wert",
+    "fr": "Valeur Z",
+    "it": "Valore Z",
+    "pt_BR": "Valor Z",
+    "ro": "Valoare Z",
+    "ru": "Значение Z",
+    "tr": "Z değeri"
+  },
+  "Syntax": {
+    "es": "Sintaxis",
+    "de": "Syntax",
+    "fr": "Syntaxe",
+    "it": "Sintassi",
+    "pt_BR": "Sintaxe",
+    "ro": "Sintaxă",
+    "ru": "Синтаксис",
+    "tr": "Sözdizimi"
+  },
+  "Example": {
+    "es": "Ejemplo",
+    "de": "Beispiel",
+    "fr": "Exemple",
+    "it": "Esempio",
+    "pt_BR": "Exemplo",
+    "ro": "Exemplu",
+    "ru": "Пример",
+    "tr": "Örnek"
+  },
+  "Parameters": {
+    "es": "Parámetros",
+    "de": "Parameter",
+    "fr": "Paramètres",
+    "it": "Parametri",
+    "pt_BR": "Parâmetros",
+    "ro": "Parametri",
+    "ru": "Параметры",
+    "tr": "Parametreler"
+  },
+  "Written by": {
+    "es": "Escrito por",
+    "de": "Geschrieben von",
+    "fr": "Écrit par",
+    "it": "Scritto da",
+    "pt_BR": "Escrito por",
+    "ro": "Scris de",
+    "ru": "Записывается",
+    "tr": "Şu tarafından yazılır"
+  },
+  "none of the FlatCAM postprocessors (understood by the editor and the simulator)": {
+    "es": "ninguno de los postprocesadores de FlatCAM (lo entienden el editor y el simulador)",
+    "de": "keiner der FlatCAM-Postprozessoren (vom Editor und vom Simulator verstanden)",
+    "fr": "aucun des post-processeurs de FlatCAM (compris par l'éditeur et le simulateur)",
+    "it": "nessuno dei postprocessori di FlatCAM (compreso dall'editor e dal simulatore)",
+    "pt_BR": "nenhum dos pós-processadores do FlatCAM (entendido pelo editor e pelo simulador)",
+    "ro": "niciunul dintre postprocesoarele FlatCAM (înțeles de editor și de simulator)",
+    "ru": "ни одним из постпроцессоров FlatCAM (понимается редактором и симулятором)",
+    "tr": "hiçbir FlatCAM son işlemcisi tarafından (düzenleyici ve simülatör tarafından anlaşılır)"
+  },
+  "This is not a parameter of": {
+    "es": "Este no es un parámetro de",
+    "de": "Dies ist kein Parameter von",
+    "fr": "Ceci n'est pas un paramètre de",
+    "it": "Questo non è un parametro di",
+    "pt_BR": "Este não é um parâmetro de",
+    "ro": "Acesta nu este un parametru al",
+    "ru": "Это не параметр",
+    "tr": "Bu, şunun bir parametresi değildir"
+  },
+  "optional": {
+    "es": "opcional",
+    "de": "optional",
+    "fr": "facultatif",
+    "it": "opzionale",
+    "pt_BR": "opcional",
+    "ro": "opțional",
+    "ru": "необязательный",
+    "tr": "isteğe bağlı"
+  },
+  "required": {
+    "es": "obligatorio",
+    "de": "erforderlich",
+    "fr": "obligatoire",
+    "it": "obbligatorio",
+    "pt_BR": "obrigatório",
+    "ro": "obligatoriu",
+    "ru": "обязательный",
+    "tr": "zorunlu"
+  },
+  "Command": {
+    "es": "Comando",
+    "de": "Befehl",
+    "fr": "Commande",
+    "it": "Comando",
+    "pt_BR": "Comando",
+    "ro": "Comandă",
+    "ru": "Команда",
+    "tr": "Komut"
+  },
+  "G-code commands": {
+    "es": "Comandos de código G",
+    "de": "G-Code-Befehle",
+    "fr": "Commandes G-code",
+    "it": "Comandi G-code",
+    "pt_BR": "Comandos de código G",
+    "ro": "Comenzi G-code",
+    "ru": "Команды G-кода",
+    "tr": "G kodu komutları"
+  },
+  "Command reference": {
+    "es": "Referencia de comandos",
+    "de": "Befehlsreferenz",
+    "fr": "Référence des commandes",
+    "it": "Riferimento dei comandi",
+    "pt_BR": "Referência de comandos",
+    "ro": "Referință de comenzi",
+    "ru": "Справочник команд",
+    "tr": "Komut başvurusu"
+  },
+  "All the commands written by the FlatCAM postprocessors": {
+    "es": "Todos los comandos que escriben los postprocesadores de FlatCAM",
+    "de": "Alle von den FlatCAM-Postprozessoren geschriebenen Befehle",
+    "fr": "Toutes les commandes écrites par les post-processeurs de FlatCAM",
+    "it": "Tutti i comandi scritti dai postprocessori di FlatCAM",
+    "pt_BR": "Todos os comandos que os pós-processadores do FlatCAM escrevem",
+    "ro": "Toate comenzile scrise de postprocesoarele FlatCAM",
+    "ru": "Все команды, записываемые постпроцессорами FlatCAM",
+    "tr": "FlatCAM son işlemcileri tarafından yazılan tüm komutlar"
   }
 }

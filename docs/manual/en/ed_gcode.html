@@ -1,2 +1,6 @@
 <!--title: G-code Editor-->
 <p>Shows the CNC Job text. The table selects the full code, header, start code or each tool's code. Ctrl+S keeps the edited text for export.</p>
+<h2>Syntax help</h2>
+<p>The code is colored by kind (comments, motion commands, modes, spindle and tool, other dialects, axis letters). Hover over a command (<tt>G01</tt>) to see what it does and its parameters, and over a parameter (<tt>X1.5</tt>) to see what it means in that command; a line with only coordinates belongs to the last move.</p>
+<p>On an empty line (a new line after Enter, or Ctrl+Space) a list of commands appears: use the arrow keys, type the first letters to filter, and press Enter or Tab to choose. The command is inserted with its parameters (<tt>G01 X Y Z F</tt>): Tab jumps to the next one and the ones left empty are removed when you finish. Esc closes the list.</p>
+<p>Put the cursor in the search box to list the commands present in the file with the number of times each appears; choose one, or type it, and the cursor goes to the first line that has it. The full list of commands is in <b>Postprocessors &rarr; G-code commands</b>.</p>

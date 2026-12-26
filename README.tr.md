@@ -147,6 +147,7 @@ FlatCAM-cpp, FlatCAM 2024.4'ün (Python + PyQt5) **C++17**'ye **tam** bir portud
 - Yakınlaştırma, kaydırma, ızgara, ızgaraya yapışma, HUD ve çalışma alanı olan OpenGL çizim alanı.
 - Ayarlar (485 seçenek), Temel ve Gelişmiş seviyeler, milimetre veya inç, son dosyalar ve yer imleri.
 - **18 tema** Görünüm → Arayüz teması menüsünden anında değiştirilir: Modern, Klasik ve FlatCAM; her biri Açık veya Koyu ve Renkli, Gri tonlama veya Tek renkli.
+- **Sözdizimi yardımlı G-kodu düzenleyici**: renkli kod, her komut ve parametre üzerine gelince açıklama, boş satırda komut listesi (oklar, harfle süzme, parametreler arasında Tab) ve dosyadaki komutları listeleyip ilkine giden bir arama kutusu. Tüm son işlemcilerin tüm komutlarının başvurusu kılavuzdadır (Son işlemciler → G-kodu komutları).
 
 ### Otomasyon
 

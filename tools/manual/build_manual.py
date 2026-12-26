@@ -320,6 +320,39 @@ def menus_html(loc):
     return '<table border="1" cellspacing="0" cellpadding="4" width="100%%">%s%s</table>' % (head, "".join(out))
 
 
+def gcode_commands_html(loc):
+    """La referencia de todos los comandos de código G de los postprocesadores (docs/manual/gcode_commands.json, que sale de
+    src/cam/GcodeDictionary.cpp con tools/dump_gcode_commands.sh), con los textos del catálogo en el idioma de la página."""
+    with open(os.path.join(DOCS, "gcode_commands.json"), encoding="utf-8") as fh:
+        d = json.load(fh)
+    out = ["<p>%s</p>" % esc(loc("All the commands written by the FlatCAM postprocessors"))]
+    by_group = {}
+    for c in d["commands"]:
+        by_group.setdefault(c["group"], []).append(c)
+    out.append("<ul>")
+    for g in d["groups"]:
+        out.append('<li><a href="#g_%s">%s</a>: %s</li>' % (re.sub(r"\W", "_", g), esc(loc(g)),
+                   ", ".join('<a href="#c_%s">%s</a>' % (re.sub(r"\W", "_", c["id"]), esc(c["spellings"][0])) for c in by_group[g])))
+    out.append("</ul>")
+    for g in d["groups"]:
+        out.append('<h2><a name="g_%s"></a>%s</h2>' % (re.sub(r"\W", "_", g), esc(loc(g))))
+        for c in by_group[g]:
+            out.append('<h3><a name="c_%s"></a>%s &mdash; %s</h3>' % (re.sub(r"\W", "_", c["id"]), esc(" / ".join(c["spellings"])), esc(loc(c["title"]))))
+            out.append("<p>%s</p>" % esc(loc(c["detail"])))
+            out.append("<p><b>%s:</b> <tt>%s</tt><br><b>%s:</b> <tt>%s</tt></p>" % (esc(loc("Syntax")), esc(c["syntax"]), esc(loc("Example")), esc(c["example"])))
+            if c["params"]:
+                out.append('<table border="1" cellspacing="0" cellpadding="4" width="100%%"><tr bgcolor="#d0dcec"><th>%s</th><th colspan="2">&nbsp;</th></tr>'
+                           % esc(loc("Parameters")))
+                for p in c["params"]:
+                    out.append("<tr><td><tt>%s</tt></td><td><b>%s</b> (%s): %s</td><td><tt>%s</tt></td></tr>" % (
+                        esc(p["letter"]), esc(loc(p["name"])), esc(loc("optional") if p["optional"] else loc("required")),
+                        esc(loc(p["desc"])), esc(p["letter"] + p["example"]) if p["example"] else "&nbsp;"))
+                out.append("</table>")
+            pps = ", ".join(c["postprocessors"]) if c["postprocessors"] else loc("none of the FlatCAM postprocessors (understood by the editor and the simulator)")
+            out.append("<p><i>%s:</i> %s</p>" % (esc(loc("Written by")), esc(pps)))
+    return "\n".join(out)
+
+
 MISSING = set()
 
 
@@ -423,6 +456,9 @@ def build_lang(lang, out_root, qhelpgen):
                     lab = re.sub(r"<[^>]+>", "", loc(it["label"])).strip()
                     if lab:
                         keywords.append((lab, "", "%s.html#w_%s" % (pid, it["member"])))
+        elif pid == "gcode_commands":
+            title = loc("G-code commands")
+            body = gcode_commands_html(loc)
         elif pid == "menus":
             title = title or loc.g("menus")
             body = (body or "") + "<p>%s</p>%s" % (loc.g("menus_note"), menus_html(loc))

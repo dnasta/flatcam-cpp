@@ -49,6 +49,7 @@ class QToolButton;
 namespace flatcam::gui {
 
 class App;
+class GcodeAssist;
 
 /** @brief `AppTextEditor`: el editor de texto en una pestaña del área de dibujo. */
 class AppTextEditor : public QWidget {
@@ -96,6 +97,13 @@ public:
     void setTextCursor(const QTextCursor& c);
     /** @brief Mueve el cursor. @param op Movimiento. @param mode Si extiende la selección. */
     void moveCursor(QTextCursor::MoveOperation op, QTextCursor::MoveMode mode = QTextCursor::MoveAnchor);
+    /**
+     * @brief Activa las ayudas del código G (coloreado, explicación de comandos, lista de comandos y buscador); ver
+     * `GcodeAssist`. @param editable Si el texto se puede cambiar (si no, sin lista de comandos). No hace nada en el editor con formato.
+     */
+    void enableGcodeAssist(bool editable);
+    /** @brief Las ayudas del código G, o nulo si no se activaron. @return El objeto. */
+    GcodeAssist* gcodeAssist() const { return assist_; }
     /** @brief Activa el autocompletado (`code_editor.completer_enable`). @param on Activo. */
     void setCompleterEnabled(bool on);
     /** @brief Las palabras del autocompletado (`set_model_data(app.myKeywords)`). @param words Palabras. */
@@ -146,6 +154,7 @@ private:
     FCTextAreaLineNumber::PlainTextEdit* plain_{nullptr};
     FCTextAreaExtended* rich_{nullptr};
     QMetaObject::Connection textChanged_;
+    GcodeAssist* assist_{nullptr};
 };
 
 /**

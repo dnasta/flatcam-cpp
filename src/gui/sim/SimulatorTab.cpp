@@ -249,6 +249,7 @@ void SimulatorTab::build() {
     text_->sel_all_cb->hide();
     text_->entryReplace->hide();
     text_->plainEditor()->setReadOnly(true);
+    text_->enableGcodeAssist(false);
     rightLay->addWidget(text_, 1);
     split->addWidget(right);
     split->setStretchFactor(0, 3);

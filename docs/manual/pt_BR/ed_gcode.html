@@ -1,2 +1,6 @@
 <!--title: Editor de G-code-->
 <p>Mostra o texto do Job CNC. A tabela seleciona o código completo, o cabeçalho, o código de início ou o código de cada ferramenta. Ctrl+S mantém o texto editado para a exportação.</p>
+<h2>Ajuda de sintaxe</h2>
+<p>O código é colorido por tipo (comentários, comandos de movimento, modos, fuso e ferramenta, outros dialetos, letras dos eixos). Ao passar o mouse sobre um comando (<tt>G01</tt>), mostra-se o que ele faz e quais são seus parâmetros; sobre um parâmetro (<tt>X1.5</tt>), o que ele significa naquele comando. Uma linha só com coordenadas pertence ao último movimento.</p>
+<p>Em uma linha vazia (uma nova linha depois de Enter, ou Ctrl+Espaço) aparece a lista de comandos: percorre-se com as setas, filtra-se digitando as primeiras letras e escolhe-se com Enter ou Tab. O comando entra com seus parâmetros (<tt>G01 X Y Z F</tt>): Tab pula para o próximo e os que ficam vazios são apagados ao terminar. Esc fecha a lista.</p>
+<p>Ao colocar o cursor na caixa de busca, listam-se os comandos presentes no arquivo, com o número de vezes que cada um aparece; ao escolher um, ou digitá-lo, o cursor vai para a primeira linha que o contém. A lista completa de comandos está em <b>Pós-processadores &rarr; Comandos de código G</b>.</p>

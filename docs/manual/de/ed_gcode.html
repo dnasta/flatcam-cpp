@@ -1,2 +1,6 @@
 <!--title: G-Code-Editor-->
 <p>Zeigt den Text des CNC-Jobs. Die Tabelle wählt den vollständigen Code, den Kopfteil, den Startcode oder den Code jedes Werkzeugs aus. Strg+S behält den bearbeiteten Text für den Export.</p>
+<h2>Syntaxhilfe</h2>
+<p>Der Code wird nach Art eingefärbt (Kommentare, Bewegungsbefehle, Modi, Spindel und Werkzeug, andere Dialekte, Achsbuchstaben). Fährt man mit der Maus über einen Befehl (<tt>G01</tt>), erscheint, was er tut und welche Parameter er hat; über einem Parameter (<tt>X1.5</tt>) erscheint, was er in diesem Befehl bedeutet. Eine Zeile nur mit Koordinaten gehört zur letzten Bewegung.</p>
+<p>In einer leeren Zeile (neue Zeile nach Enter oder Strg+Leertaste) erscheint die Befehlsliste: mit den Pfeiltasten durchgehen, durch Tippen der ersten Buchstaben filtern und mit Enter oder Tab auswählen. Der Befehl wird mit seinen Parametern eingefügt (<tt>G01 X Y Z F</tt>): Tab springt zum nächsten, und leer gebliebene werden am Ende entfernt. Esc schließt die Liste.</p>
+<p>Setzt man den Cursor in das Suchfeld, werden die in der Datei vorhandenen Befehle mit ihrer Häufigkeit aufgelistet; wählt man einen aus oder tippt ihn ein, springt der Cursor zur ersten Zeile, die ihn enthält. Die vollständige Befehlsliste steht unter <b>Postprozessoren &rarr; G-Code-Befehle</b>.</p>

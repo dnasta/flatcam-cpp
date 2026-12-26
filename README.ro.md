@@ -147,6 +147,7 @@ FlatCAM-cpp este un port **complet** al FlatCAM 2024.4 (Python + PyQt5) în **C+
 - Zonă de desen OpenGL cu zoom, deplasare, grilă, aliniere la grilă, HUD și spațiu de lucru.
 - Preferințe (485 de opțiuni), nivelurile De bază și Avansat, milimetri sau țoli, fișiere recente și marcaje.
 - **18 teme** schimbabile pe loc din Vizualizare → Tema interfeței: Modern, Clasic și FlatCAM, fiecare Luminoasă sau Întunecată și în Culoare, Tonuri de gri sau Monocrom.
+- **Editor de cod G cu ajutor pentru sintaxă**: cod colorat, explicație la trecerea mouse-ului peste fiecare comandă și parametru, listă de comenzi pe o linie goală (săgeți, filtru după literă, Tab între parametri) și o casetă de căutare care listează comenzile din fișier și sare la prima. Referința tuturor comenzilor tuturor postprocesoarelor este în manual (Postprocesoare → Comenzi G-code).
 
 ### Automatizare
 

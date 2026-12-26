@@ -1,2 +1,6 @@
 <!--title: Editor G-code-->
 <p>Mostra il testo del CNC Job. La tabella seleziona il codice completo, l'intestazione, il codice di avvio o il codice di ciascun utensile. Ctrl+S conserva il testo modificato per l'esportazione.</p>
+<h2>Aiuto sulla sintassi</h2>
+<p>Il codice è colorato per tipo (commenti, comandi di movimento, modi, mandrino e utensile, altri dialetti, lettere degli assi). Passando il mouse su un comando (<tt>G01</tt>) si vede cosa fa e quali sono i suoi parametri; su un parametro (<tt>X1.5</tt>) cosa significa in quel comando. Una riga con sole coordinate appartiene all'ultimo movimento.</p>
+<p>In una riga vuota (una nuova riga dopo Invio, o Ctrl+Spazio) compare l'elenco dei comandi: si scorre con le frecce, si filtra digitando le prime lettere e si sceglie con Invio o Tab. Il comando viene inserito con i suoi parametri (<tt>G01 X Y Z F</tt>): Tab passa al successivo e quelli lasciati vuoti vengono eliminati alla fine. Esc chiude l'elenco.</p>
+<p>Posizionando il cursore nella casella di ricerca si elencano i comandi presenti nel file, con il numero di volte in cui compare ciascuno; sceglierne uno, o digitarlo, porta il cursore alla prima riga che lo contiene. L'elenco completo dei comandi è in <b>Postprocessori &rarr; Comandi G-code</b>.</p>

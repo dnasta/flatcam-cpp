@@ -46,6 +46,7 @@ add_executable(core_tests
     test_autolevel.cpp
     test_height_map.cpp
     test_gcode_simulation.cpp
+    test_gcode_dictionary.cpp
     test_material_removal.cpp
     test_custom_tool.cpp
     test_image_import.cpp
@@ -87,7 +88,7 @@ gtest_discover_tests(core_tests DISCOVERY_TIMEOUT 120)
 
 # Tests de la interfaz (solo si se compila la GUI). Corren sin pantalla: plataforma "offscreen" de Qt.
 if(TARGET flatcam_gui)
-    add_executable(gui_tests gui/test_gui.cpp gui/test_preferences.cpp gui/test_scripts.cpp gui/test_gcode_editor.cpp gui/test_new_objects.cpp gui/test_bookmarks.cpp gui/test_drill_renumber.cpp gui/test_app_level.cpp gui/test_tcl_shell.cpp gui/test_tcl_objects.cpp gui/test_tool_keys.cpp gui/test_audit_gui.cpp gui/test_simulator.cpp gui/test_custom_tools.cpp gui/test_theme.cpp)
+    add_executable(gui_tests gui/test_gui.cpp gui/test_preferences.cpp gui/test_scripts.cpp gui/test_gcode_editor.cpp gui/test_new_objects.cpp gui/test_bookmarks.cpp gui/test_drill_renumber.cpp gui/test_app_level.cpp gui/test_tcl_shell.cpp gui/test_tcl_objects.cpp gui/test_tool_keys.cpp gui/test_audit_gui.cpp gui/test_simulator.cpp gui/test_custom_tools.cpp gui/test_theme.cpp gui/test_gcode_assist.cpp)
     target_link_libraries(gui_tests PRIVATE flatcam_gui GTest::gtest)
     target_include_directories(gui_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_compile_definitions(gui_tests PRIVATE FLATCAM_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")

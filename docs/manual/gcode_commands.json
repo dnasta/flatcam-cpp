@@ -1,0 +1,851 @@
+{
+  "groups": [
+    "Motion",
+    "Units and modes",
+    "Coordinate systems",
+    "Probing",
+    "Spindle and tool",
+    "Laser and fan",
+    "Program control",
+    "Host",
+    "HPGL",
+    "Roland",
+    "ISEL",
+    "Comments"
+  ],
+  "commands": [
+    {
+      "id": "G0",
+      "spellings": ["G00", "G0"],
+      "group": "Motion",
+      "title": "Rapid move",
+      "summary": "Moves the tool at maximum speed to a new position, without cutting.",
+      "detail": "Rapid positioning. The machine travels to the position given by the X, Y and Z coordinates as fast as it can; it is used to go from one cut to the next, never to cut. The new coordinates can be absolute or relative, depending on the active mode (G90 or G91). Axes that are not written keep their position. Most controllers ignore the feed rate in this move; the Marlin and Repetier postprocessors still write F so that the firmware knows the speed to use.",
+      "syntax": "G00 X Y Z",
+      "example": "G00 X10.5 Y-3.2",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "params": [
+        {"letter": "X", "name": "X position", "desc": "Target position on the X axis (absolute or relative, depending on G90/G91). If omitted, X does not move.", "example": "10.5", "optional": true, "positional": false},
+        {"letter": "Y", "name": "Y position", "desc": "Target position on the Y axis (absolute or relative, depending on G90/G91). If omitted, Y does not move.", "example": "-3.2", "optional": true, "positional": false},
+        {"letter": "Z", "name": "Z position", "desc": "Target position on the Z axis (absolute or relative, depending on G90/G91). If omitted, Z does not move.", "example": "2.0", "optional": true, "positional": false},
+        {"letter": "F", "name": "Feed rate", "desc": "Speed for the move. Marlin and Repetier write it on every rapid; other controllers ignore it.", "example": "1500", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "G1",
+      "spellings": ["G01", "G1"],
+      "group": "Motion",
+      "title": "Linear move",
+      "summary": "Moves in a straight line to a new position at the given feed rate (the cutting move).",
+      "detail": "Movement along a straight path from the current position to a new position marked by the X, Y and Z coordinates. The new coordinate can be absolute or relative, depending on the active mode (G90 or G91). This is the command that really cuts, engraves or draws: the tool moves at the feed rate F. Axes that are not written keep their position. In the laser postprocessors the laser burns while it is on (M3/M4) and a G01 is running.",
+      "syntax": "G01 X Y Z F",
+      "example": "G01 X1.6201 Y-2.9507 F500.00",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "params": [
+        {"letter": "X", "name": "X position", "desc": "Target position on the X axis (absolute or relative, depending on G90/G91). If omitted, X does not move.", "example": "1.6201", "optional": true, "positional": false},
+        {"letter": "Y", "name": "Y position", "desc": "Target position on the Y axis (absolute or relative, depending on G90/G91). If omitted, Y does not move.", "example": "-2.9507", "optional": true, "positional": false},
+        {"letter": "Z", "name": "Z position", "desc": "Target position on the Z axis (absolute or relative, depending on G90/G91). If omitted, Z does not move.", "example": "-0.5", "optional": true, "positional": false},
+        {"letter": "F", "name": "Feed rate", "desc": "Feed rate: the speed of the move, in units per minute (mm/min or in/min). It stays active for the following moves.", "example": "500", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "G2",
+      "spellings": ["G02", "G2"],
+      "group": "Motion",
+      "title": "Clockwise arc",
+      "summary": "Cuts an arc clockwise from the current position to the end point.",
+      "detail": "Circular interpolation, clockwise, in the plane chosen with G17 (XY), G18 (XZ) or G19 (YZ). The end point is given with X, Y and Z. The center is given either with I, J and K (offsets from the start point to the center) or with R, the radius. If the end point equals the start point and I/J are used, the move is a complete circle. FlatCAM does not write arcs (it breaks them into short straight moves), but the editor and the simulator understand them.",
+      "syntax": "G02 X Y I J F",
+      "example": "G02 X5 Y0 I2.5 J0 F300",
+      "postprocessors": [],
+      "params": [
+        {"letter": "X", "name": "X end point", "desc": "X coordinate of the end of the arc (absolute or relative, depending on G90/G91).", "example": "5", "optional": true, "positional": false},
+        {"letter": "Y", "name": "Y end point", "desc": "Y coordinate of the end of the arc (absolute or relative, depending on G90/G91).", "example": "0", "optional": true, "positional": false},
+        {"letter": "Z", "name": "Z end point", "desc": "Z coordinate of the end of the arc. If it differs from the start, the arc becomes a helix.", "example": "0", "optional": true, "positional": false},
+        {"letter": "I", "name": "I offset", "desc": "Distance on X from the start point to the center of the arc.", "example": "2.5", "optional": true, "positional": false},
+        {"letter": "J", "name": "J offset", "desc": "Distance on Y from the start point to the center of the arc.", "example": "0", "optional": true, "positional": false},
+        {"letter": "K", "name": "K offset", "desc": "Distance on Z from the start point to the center of the arc (used in the XZ and YZ planes).", "example": "0", "optional": true, "positional": false},
+        {"letter": "R", "name": "Radius", "desc": "Radius of the arc, used instead of I/J/K. A negative radius selects the longer arc.", "example": "2.5", "optional": true, "positional": false},
+        {"letter": "F", "name": "Feed rate", "desc": "Feed rate: the speed of the move, in units per minute (mm/min or in/min). It stays active for the following moves.", "example": "300", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "G3",
+      "spellings": ["G03", "G3"],
+      "group": "Motion",
+      "title": "Counterclockwise arc",
+      "summary": "Cuts an arc counterclockwise from the current position to the end point.",
+      "detail": "Circular interpolation, counterclockwise. It works exactly like G02 but in the opposite direction: the plane comes from G17/G18/G19, the end point from X, Y and Z, and the center from I, J, K or from the radius R.",
+      "syntax": "G03 X Y I J F",
+      "example": "G03 X0 Y5 I0 J2.5 F300",
+      "postprocessors": [],
+      "params": [
+        {"letter": "X", "name": "X end point", "desc": "X coordinate of the end of the arc (absolute or relative, depending on G90/G91).", "example": "0", "optional": true, "positional": false},
+        {"letter": "Y", "name": "Y end point", "desc": "Y coordinate of the end of the arc (absolute or relative, depending on G90/G91).", "example": "5", "optional": true, "positional": false},
+        {"letter": "Z", "name": "Z end point", "desc": "Z coordinate of the end of the arc. If it differs from the start, the arc becomes a helix.", "example": "0", "optional": true, "positional": false},
+        {"letter": "I", "name": "I offset", "desc": "Distance on X from the start point to the center of the arc.", "example": "0", "optional": true, "positional": false},
+        {"letter": "J", "name": "J offset", "desc": "Distance on Y from the start point to the center of the arc.", "example": "2.5", "optional": true, "positional": false},
+        {"letter": "K", "name": "K offset", "desc": "Distance on Z from the start point to the center of the arc (used in the XZ and YZ planes).", "example": "0", "optional": true, "positional": false},
+        {"letter": "R", "name": "Radius", "desc": "Radius of the arc, used instead of I/J/K. A negative radius selects the longer arc.", "example": "2.5", "optional": true, "positional": false},
+        {"letter": "F", "name": "Feed rate", "desc": "Feed rate: the speed of the move, in units per minute (mm/min or in/min). It stays active for the following moves.", "example": "300", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "G4",
+      "spellings": ["G04", "G4"],
+      "group": "Motion",
+      "title": "Dwell",
+      "summary": "Waits for the given time before running the next command.",
+      "detail": "Pauses the program without stopping the spindle. FlatCAM writes it after switching the spindle on, so that the spindle (or the laser) reaches its speed before the tool starts to cut. The unit of P depends on the controller: seconds in GRBL, LinuxCNC and Mach3; milliseconds in Marlin and Repetier.",
+      "syntax": "G04 P",
+      "example": "G04 P1",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "ISEL_CNC", "Marlin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
+      "params": [
+        {"letter": "P", "name": "Time", "desc": "Duration of the pause: seconds in GRBL, LinuxCNC and Mach3; milliseconds in Marlin and Repetier.", "example": "1", "optional": false, "positional": false}
+      ]
+    },
+    {
+      "id": "G17",
+      "spellings": ["G17"],
+      "group": "Units and modes",
+      "title": "XY plane",
+      "summary": "Selects the XY plane for arcs.",
+      "detail": "Chooses the plane in which arcs (G02/G03) are drawn: the XY plane, which is the normal one for a PCB seen from above. G18 selects XZ and G19 selects YZ.",
+      "syntax": "G17",
+      "example": "G17",
+      "postprocessors": ["Berta_CNC", "GRBL_11_no_M6", "GRBL_laser", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "grbl_11"],
+      "params": [
+      ]
+    },
+    {
+      "id": "G18",
+      "spellings": ["G18"],
+      "group": "Units and modes",
+      "title": "XZ plane",
+      "summary": "Selects the XZ plane for arcs.",
+      "detail": "Chooses the XZ plane for arcs (G02/G03). FlatCAM does not write it.",
+      "syntax": "G18",
+      "example": "G18",
+      "postprocessors": [],
+      "params": [
+      ]
+    },
+    {
+      "id": "G19",
+      "spellings": ["G19"],
+      "group": "Units and modes",
+      "title": "YZ plane",
+      "summary": "Selects the YZ plane for arcs.",
+      "detail": "Chooses the YZ plane for arcs (G02/G03). FlatCAM does not write it.",
+      "syntax": "G19",
+      "example": "G19",
+      "postprocessors": [],
+      "params": [
+      ]
+    },
+    {
+      "id": "G20",
+      "spellings": ["G20"],
+      "group": "Units and modes",
+      "title": "Inches",
+      "summary": "From here on, all values are in inches.",
+      "detail": "Sets the units of every coordinate, feed rate and offset to inches. FlatCAM writes it in the header when the job uses inches. Use G21 for millimetres.",
+      "syntax": "G20",
+      "example": "G20",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "params": [
+      ]
+    },
+    {
+      "id": "G21",
+      "spellings": ["G21"],
+      "group": "Units and modes",
+      "title": "Millimetres",
+      "summary": "From here on, all values are in millimetres.",
+      "detail": "Sets the units of every coordinate, feed rate and offset to millimetres. FlatCAM writes it in the header when the job uses millimetres. Use G20 for inches.",
+      "syntax": "G21",
+      "example": "G21",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "params": [
+      ]
+    },
+    {
+      "id": "G71",
+      "spellings": ["G71"],
+      "group": "Units and modes",
+      "title": "Millimetres (ISEL)",
+      "summary": "ISEL controllers: selects metric units.",
+      "detail": "Selects metric units on ISEL controllers; it plays the role that G21 has on other controllers.",
+      "syntax": "G71",
+      "example": "G71",
+      "postprocessors": ["ISEL_CNC"],
+      "params": [
+      ]
+    },
+    {
+      "id": "G90",
+      "spellings": ["G90"],
+      "group": "Units and modes",
+      "title": "Absolute mode",
+      "summary": "Coordinates are positions measured from the work origin.",
+      "detail": "In absolute mode every X, Y and Z is a position measured from the work origin (the zero of the job). It is the normal mode in FlatCAM output and it is written in the header. Use G91 for relative moves.",
+      "syntax": "G90",
+      "example": "G90",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "params": [
+      ]
+    },
+    {
+      "id": "G91",
+      "spellings": ["G91"],
+      "group": "Units and modes",
+      "title": "Relative mode",
+      "summary": "Coordinates are distances from the current position.",
+      "detail": "In relative (incremental) mode every X, Y and Z is a distance from the current position. FlatCAM does not write it, but the editor and the simulator understand it. Use G90 to go back to absolute mode.",
+      "syntax": "G91",
+      "example": "G91",
+      "postprocessors": [],
+      "params": [
+      ]
+    },
+    {
+      "id": "G91.1",
+      "spellings": ["G91.1"],
+      "group": "Units and modes",
+      "title": "Relative arc centers",
+      "summary": "The I, J and K offsets of arcs are measured from the start point of the arc.",
+      "detail": "Selects incremental arc centers: I, J and K are offsets from the start of the arc (the usual convention). It is written in the header by the Berta_CNC postprocessor.",
+      "syntax": "G91.1",
+      "example": "G91.1",
+      "postprocessors": ["Berta_CNC"],
+      "params": [
+      ]
+    },
+    {
+      "id": "G94",
+      "spellings": ["G94"],
+      "group": "Units and modes",
+      "title": "Feed per minute",
+      "summary": "The feed rate F is in units per minute.",
+      "detail": "Selects the feed rate mode in which F means millimetres (or inches) per minute. It is written in the header of most postprocessors.",
+      "syntax": "G94",
+      "example": "G94",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Paste_1", "Repetier", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "params": [
+      ]
+    },
+    {
+      "id": "G64",
+      "spellings": ["G64"],
+      "group": "Units and modes",
+      "title": "Continuous path",
+      "summary": "Blends consecutive moves for a smoother motion.",
+      "detail": "Continuous path mode: the controller does not stop between moves and rounds the corners within the tolerance P. Berta_CNC writes it in the header with P0.03.",
+      "syntax": "G64 P",
+      "example": "G64 P0.03",
+      "postprocessors": ["Berta_CNC"],
+      "params": [
+        {"letter": "P", "name": "Tolerance", "desc": "Maximum deviation allowed from the programmed path when blending moves.", "example": "0.03", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "G54",
+      "spellings": ["G54"],
+      "group": "Coordinate systems",
+      "title": "Work coordinate system 1",
+      "summary": "Uses the first stored work offset as the coordinate system.",
+      "detail": "Selects the work coordinate system 1 (G54 to G59 exist). The coordinates that follow are relative to the offset stored in the controller for that system. Berta_CNC writes it in the header.",
+      "syntax": "G54",
+      "example": "G54",
+      "postprocessors": ["Berta_CNC"],
+      "params": [
+      ]
+    },
+    {
+      "id": "G92",
+      "spellings": ["G92"],
+      "group": "Coordinate systems",
+      "title": "Set position",
+      "summary": "Declares that the current position has the given coordinates, without moving.",
+      "detail": "Redefines the coordinate system so that the point where the tool is now takes the values written in X, Y and Z. Toolchange_Probe_MACH3 writes G92 Z0 after probing, so that the surface of the board becomes Z zero.",
+      "syntax": "G92 X Y Z",
+      "example": "G92 Z0",
+      "postprocessors": ["Toolchange_Probe_MACH3"],
+      "params": [
+        {"letter": "X", "name": "X value", "desc": "The X coordinate that the current position will have.", "example": "0", "optional": true, "positional": false},
+        {"letter": "Y", "name": "Y value", "desc": "The Y coordinate that the current position will have.", "example": "0", "optional": true, "positional": false},
+        {"letter": "Z", "name": "Z value", "desc": "The Z coordinate that the current position will have.", "example": "0", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "G31",
+      "spellings": ["G31"],
+      "group": "Probing",
+      "title": "Probe move (Mach3)",
+      "summary": "Moves toward the target until the probe input switches, then stops.",
+      "detail": "Straight move that stops as soon as the probe (for example the contact with the copper) is triggered. The position of the contact is saved by the controller. Toolchange_Probe_MACH3 uses it to measure the height of the new tool.",
+      "syntax": "G31 Z F",
+      "example": "G31 Z-0.02 F75",
+      "postprocessors": ["Toolchange_Probe_MACH3"],
+      "params": [
+        {"letter": "Z", "name": "Z limit", "desc": "Lowest Z the probe is allowed to reach; if there is no contact before it, the move ends there.", "example": "-0.02", "optional": false, "positional": false},
+        {"letter": "F", "name": "Feed rate", "desc": "Probing speed.", "example": "75", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "G38.2",
+      "spellings": ["G38.2"],
+      "group": "Probing",
+      "title": "Probe toward the workpiece",
+      "summary": "Moves toward the target and stops on contact; it is an error if there is no contact.",
+      "detail": "Straight probing move used by the auto-leveling tool of FlatCAM (GRBL, LinuxCNC and Mach). The move stops when the probe closes the circuit and the alarm is raised if the target is reached without contact.",
+      "syntax": "G38.2 Z F",
+      "example": "G38.2 Z-3 F50",
+      "postprocessors": [],
+      "params": [
+        {"letter": "X", "name": "X target", "desc": "X coordinate to move toward.", "example": "0", "optional": true, "positional": false},
+        {"letter": "Y", "name": "Y target", "desc": "Y coordinate to move toward.", "example": "0", "optional": true, "positional": false},
+        {"letter": "Z", "name": "Z target", "desc": "Z coordinate to move toward.", "example": "-3", "optional": false, "positional": false},
+        {"letter": "F", "name": "Feed rate", "desc": "Probing speed.", "example": "50", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "M3",
+      "spellings": ["M03", "M3"],
+      "group": "Spindle and tool",
+      "title": "Spindle on (clockwise)",
+      "summary": "Starts the spindle clockwise or, in a laser, switches the laser on.",
+      "detail": "Starts the spindle clockwise at the speed S. With the laser postprocessors (GRBL_laser, Z_laser, Marlin_laser_*) the same command switches the laser on with the power S. The simulator draws the cut only while it is on.",
+      "syntax": "M03 S",
+      "example": "M03 S1000",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_Spindle_pin", "Paste_1", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "params": [
+        {"letter": "S", "name": "Speed or power", "desc": "Spindle speed in RPM or, for a laser, the power (range depends on the controller, for example 0 to 1000).", "example": "1000", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "M4",
+      "spellings": ["M04", "M4"],
+      "group": "Spindle and tool",
+      "title": "Spindle on (counterclockwise)",
+      "summary": "Starts the spindle counterclockwise (in GRBL, laser in dynamic power mode).",
+      "detail": "Starts the spindle counterclockwise at the speed S. In GRBL 1.1 it switches the laser on in dynamic power mode, where the power follows the speed of the machine.",
+      "syntax": "M04 S",
+      "example": "M04 S1000",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_Spindle_pin", "Paste_1", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "params": [
+        {"letter": "S", "name": "Speed or power", "desc": "Spindle speed in RPM or, for a laser, the power.", "example": "1000", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "M5",
+      "spellings": ["M05", "M5"],
+      "group": "Spindle and tool",
+      "title": "Spindle off",
+      "summary": "Stops the spindle or switches the laser off.",
+      "detail": "Stops the spindle (or switches the laser off). FlatCAM writes it before every tool change and at the end of the job.",
+      "syntax": "M05",
+      "example": "M05",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "GRBL_laser", "ISEL_CNC", "Marlin", "Marlin_laser_Spindle_pin", "Paste_1", "Toolchange_Custom", "Toolchange_Manual", "Toolchange_Probe_MACH3", "Z_laser", "default", "grbl_11", "line_xyz"],
+      "params": [
+      ]
+    },
+    {
+      "id": "M6",
+      "spellings": ["M06", "M6"],
+      "group": "Spindle and tool",
+      "title": "Tool change",
+      "summary": "Asks the machine to change to the tool selected with T.",
+      "detail": "Tool change. The tool is chosen with T (T1 M6). Depending on the controller the machine stops and waits for the operator, or runs its automatic changer. FlatCAM moves to the tool change height first and writes M0 after it when the controller has to wait for you.",
+      "syntax": "T M06",
+      "example": "T1 M06",
+      "postprocessors": ["Berta_CNC", "ISEL_CNC", "Marlin", "Paste_1", "Toolchange_Custom", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
+      "params": [
+      ]
+    },
+    {
+      "id": "T",
+      "spellings": ["T"],
+      "group": "Spindle and tool",
+      "title": "Select tool",
+      "summary": "Selects the tool with the given number.",
+      "detail": "Selects the tool number n. The tool is not installed until a tool change (M6) is run. FlatCAM numbers the tools 1, 2, 3... in the order of the tool table.",
+      "syntax": "T n",
+      "example": "T1",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "ISEL_CNC", "Marlin", "Paste_1", "Repetier", "Toolchange_Manual", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
+      "params": [
+        {"letter": "n", "name": "Tool number", "desc": "Number of the tool to select.", "example": "1", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "F",
+      "spellings": ["F"],
+      "group": "Spindle and tool",
+      "title": "Feed rate",
+      "summary": "Sets the feed rate for the moves that follow.",
+      "detail": "A line with only F sets the feed rate used by the following G01/G02/G03 moves. It is the value of the feed in units per minute.",
+      "syntax": "F n",
+      "example": "F75.00",
+      "postprocessors": ["Toolchange_Probe_MACH3"],
+      "params": [
+        {"letter": "n", "name": "Feed rate", "desc": "Speed in units per minute.", "example": "75", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "S",
+      "spellings": ["S"],
+      "group": "Spindle and tool",
+      "title": "Spindle speed",
+      "summary": "Sets the spindle speed or laser power.",
+      "detail": "Sets the speed of the spindle (or the power of the laser) for the next time it is started with M3 or M4.",
+      "syntax": "S n",
+      "example": "S1000",
+      "postprocessors": [],
+      "params": [
+        {"letter": "n", "name": "Speed or power", "desc": "Spindle speed in RPM or laser power.", "example": "1000", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "M106",
+      "spellings": ["M106"],
+      "group": "Laser and fan",
+      "title": "Fan on (laser power)",
+      "summary": "Marlin and Repetier: switches the fan output on; the laser postprocessors use it as the laser.",
+      "detail": "Switches the fan output on with the speed S (0 to 255). The Marlin_laser_FAN_pin and Repetier postprocessors connect the laser or the spindle to this output.",
+      "syntax": "M106 S",
+      "example": "M106 S255",
+      "postprocessors": ["Marlin_laser_FAN_pin", "Repetier"],
+      "params": [
+        {"letter": "S", "name": "Power", "desc": "Fan or laser power, from 0 to 255.", "example": "255", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "M107",
+      "spellings": ["M107"],
+      "group": "Laser and fan",
+      "title": "Fan off",
+      "summary": "Marlin and Repetier: switches the fan output off.",
+      "detail": "Switches the fan output off, that is, the laser or the spindle connected to it.",
+      "syntax": "M107",
+      "example": "M107",
+      "postprocessors": ["Marlin_laser_FAN_pin", "Repetier"],
+      "params": [
+      ]
+    },
+    {
+      "id": "M0",
+      "spellings": ["M00", "M0"],
+      "group": "Program control",
+      "title": "Program stop",
+      "summary": "Stops the program until the operator continues it.",
+      "detail": "Unconditional pause. FlatCAM writes it after a tool change (and after probing) so that the machine waits until you have changed the tool; press the resume button of the controller to continue.",
+      "syntax": "M00",
+      "example": "M00",
+      "postprocessors": ["Berta_CNC", "Default_no_M6", "GRBL_11_no_M6", "Marlin", "Paste_1", "Toolchange_Manual", "Toolchange_Probe_MACH3", "default", "grbl_11", "line_xyz"],
+      "params": [
+      ]
+    },
+    {
+      "id": "M1",
+      "spellings": ["M01", "M1"],
+      "group": "Program control",
+      "title": "Optional stop",
+      "summary": "Stops the program only if the controller has the optional stop switch on.",
+      "detail": "Like M00, but the machine only stops if the \"optional stop\" option is enabled in the controller. ISEL_CNC writes it after a tool change.",
+      "syntax": "M01",
+      "example": "M01",
+      "postprocessors": ["ISEL_CNC"],
+      "params": [
+      ]
+    },
+    {
+      "id": "M2",
+      "spellings": ["M02", "M2"],
+      "group": "Program control",
+      "title": "End of program",
+      "summary": "Ends the program.",
+      "detail": "Ends the program and leaves the machine in its final state. FlatCAM writes the end-of-program code from the preferences (cncjob_footer) at the end of the file.",
+      "syntax": "M02",
+      "example": "M02",
+      "postprocessors": [],
+      "params": [
+      ]
+    },
+    {
+      "id": "M30",
+      "spellings": ["M30"],
+      "group": "Program control",
+      "title": "End of program and rewind",
+      "summary": "Ends the program and returns to its beginning.",
+      "detail": "Ends the program and rewinds it to the first line, ready to run again. Berta_CNC writes it as the last command.",
+      "syntax": "M30",
+      "example": "M30",
+      "postprocessors": ["Berta_CNC"],
+      "params": [
+      ]
+    },
+    {
+      "id": "M84",
+      "spellings": ["M84"],
+      "group": "Program control",
+      "title": "Disable the motors",
+      "summary": "Marlin and Repetier: switches the stepper motors off.",
+      "detail": "Disables the stepper motors so that the axes can be moved by hand. Repetier writes it before asking to change the tool.",
+      "syntax": "M84",
+      "example": "M84",
+      "postprocessors": ["Repetier"],
+      "params": [
+      ]
+    },
+    {
+      "id": "M110",
+      "spellings": ["M110"],
+      "group": "Program control",
+      "title": "Set the line number",
+      "summary": "Sets the number of the current line.",
+      "detail": "Tells the firmware that the current line has the number N, so that the line numbering restarts. Berta_CNC writes it in the header.",
+      "syntax": "M110 N",
+      "example": "M110 N0",
+      "postprocessors": ["Berta_CNC"],
+      "params": [
+        {"letter": "N", "name": "Line number", "desc": "The number the current line takes.", "example": "0", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "M111",
+      "spellings": ["M111"],
+      "group": "Program control",
+      "title": "Set the debug level",
+      "summary": "Sets which debug messages the firmware sends.",
+      "detail": "Sets the debug level of the firmware (a number whose bits select the kinds of messages). Berta_CNC writes it at the end of the program.",
+      "syntax": "M111 S",
+      "example": "M111 S0",
+      "postprocessors": ["Berta_CNC"],
+      "params": [
+        {"letter": "S", "name": "Level", "desc": "The debug level.", "example": "0", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "M400",
+      "spellings": ["M400"],
+      "group": "Program control",
+      "title": "Wait for the moves to finish",
+      "summary": "Waits until all the planned moves have been run.",
+      "detail": "Marlin queues the moves ahead of time. M400 waits until the queue is empty, so that the following command (for example switching the spindle off) happens when the tool has really stopped moving.",
+      "syntax": "M400",
+      "example": "M400",
+      "postprocessors": ["Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin"],
+      "params": [
+      ]
+    },
+    {
+      "id": "@pause",
+      "spellings": ["@pause"],
+      "group": "Host",
+      "title": "Host pause (Repetier)",
+      "summary": "Asks the host program to pause and shows the text to the operator.",
+      "detail": "Command for the host program (Repetier-Host or Repetier-Server): the job stops and the text is shown. FlatCAM uses it to ask you to change the tool.",
+      "syntax": "@pause text",
+      "example": "@pause Change to tool T1 with Tool Dia = 1.2000",
+      "postprocessors": ["Repetier"],
+      "params": [
+        {"letter": "text", "name": "Message", "desc": "The message for the operator.", "example": "Change tool", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "IN",
+      "spellings": ["IN;"],
+      "group": "HPGL",
+      "title": "Initialize",
+      "summary": "Starts the plotter: resets it to its default state.",
+      "detail": "First instruction of an HPGL file: it initializes the plotter and puts all the settings in their default values.",
+      "syntax": "IN;",
+      "example": "IN;",
+      "postprocessors": ["hpgl"],
+      "params": [
+      ]
+    },
+    {
+      "id": "SP",
+      "spellings": ["SP"],
+      "group": "HPGL",
+      "title": "Select pen",
+      "summary": "Selects the pen (tool) with the given number.",
+      "detail": "Selects the pen n; SP0 puts the pen away. FlatCAM uses one pen per tool.",
+      "syntax": "SP n;",
+      "example": "SP1;",
+      "postprocessors": ["hpgl"],
+      "params": [
+        {"letter": "n", "name": "Pen number", "desc": "The pen to pick up.", "example": "1", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "PU",
+      "spellings": ["PU;"],
+      "group": "HPGL",
+      "title": "Pen up",
+      "summary": "Lifts the pen.",
+      "detail": "Lifts the pen so that the moves that follow do not draw (or cut).",
+      "syntax": "PU;",
+      "example": "PU;",
+      "postprocessors": ["hpgl"],
+      "params": [
+      ]
+    },
+    {
+      "id": "PD",
+      "spellings": ["PD;"],
+      "group": "HPGL",
+      "title": "Pen down",
+      "summary": "Lowers the pen.",
+      "detail": "Lowers the pen so that the moves that follow draw (or cut).",
+      "syntax": "PD;",
+      "example": "PD;",
+      "postprocessors": ["hpgl"],
+      "params": [
+      ]
+    },
+    {
+      "id": "PA",
+      "spellings": ["PA"],
+      "group": "HPGL",
+      "title": "Plot absolute",
+      "summary": "Moves the pen to the absolute coordinates X, Y.",
+      "detail": "Moves the pen to the point (x, y) measured from the origin of the plotter, drawing if the pen is down. The values are in plotter units of 0.025 mm (40 per millimetre).",
+      "syntax": "PA x,y;",
+      "example": "PA60.0000,-90.0000;",
+      "postprocessors": ["hpgl"],
+      "params": [
+        {"letter": "x", "name": "X position", "desc": "Absolute X coordinate in plotter units (0.025 mm).", "example": "60", "optional": false, "positional": true},
+        {"letter": "y", "name": "Y position", "desc": "Absolute Y coordinate in plotter units (0.025 mm).", "example": "-90", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "^IN",
+      "spellings": [";;^IN;"],
+      "group": "Roland",
+      "title": "Initialize (Roland)",
+      "summary": "Starts the Roland machine in RML-1 mode.",
+      "detail": "First line of a Roland RML-1 program: it resets the machine to its default state.",
+      "syntax": ";;^IN;",
+      "example": ";;^IN;",
+      "postprocessors": ["Roland_MDX_20"],
+      "params": [
+      ]
+    },
+    {
+      "id": "^PA",
+      "spellings": ["^PA;"],
+      "group": "Roland",
+      "title": "Absolute mode (Roland)",
+      "summary": "Selects absolute coordinates.",
+      "detail": "Selects absolute positioning for the moves that follow (RML-1).",
+      "syntax": "^PA;",
+      "example": "^PA;",
+      "postprocessors": ["Roland_MDX_20"],
+      "params": [
+      ]
+    },
+    {
+      "id": "V",
+      "spellings": ["V"],
+      "group": "Roland",
+      "title": "Speed (Roland)",
+      "summary": "Sets the speed of the moves that follow, in millimetres per second.",
+      "detail": "Sets the velocity of the moves that follow, in mm/s. FlatCAM converts the feed rate of the job to this unit.",
+      "syntax": "V n;",
+      "example": "V15.0;",
+      "postprocessors": ["Roland_MDX_20"],
+      "params": [
+        {"letter": "n", "name": "Speed", "desc": "Speed in mm/s.", "example": "15", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "RZ",
+      "spellings": ["Z"],
+      "group": "Roland",
+      "title": "Move to X, Y, Z (Roland)",
+      "summary": "Moves to the given absolute point with the current speed.",
+      "detail": "Moves the tool to the point (x, y, z) in units of 0.025 mm (40 per millimetre). It is used for every move: rapids, plunges and cuts; only the speed changes (V).",
+      "syntax": "Z x,y,z;",
+      "example": "Z60.0,-90.0,80.0;",
+      "postprocessors": ["Roland_MDX_20"],
+      "params": [
+        {"letter": "x", "name": "X position", "desc": "Absolute X coordinate in 0.025 mm units.", "example": "60", "optional": false, "positional": true},
+        {"letter": "y", "name": "Y position", "desc": "Absolute Y coordinate in 0.025 mm units.", "example": "-90", "optional": false, "positional": true},
+        {"letter": "z", "name": "Z position", "desc": "Absolute Z coordinate in 0.025 mm units.", "example": "80", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "!MC",
+      "spellings": ["!MC"],
+      "group": "Roland",
+      "title": "Motor control (Roland)",
+      "summary": "Switches the spindle motor on (1) or off (0).",
+      "detail": "Controls the spindle of the Roland machine: !MC1 switches it on and !MC0 switches it off.",
+      "syntax": "!MC n;",
+      "example": "!MC1;",
+      "postprocessors": ["Roland_MDX_20"],
+      "params": [
+        {"letter": "n", "name": "State", "desc": "1 to switch the spindle on, 0 to switch it off.", "example": "1", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "IMF_PBL",
+      "spellings": ["IMF_PBL"],
+      "group": "ISEL",
+      "title": "Program header (ISEL)",
+      "summary": "First line of an ISEL ICP program.",
+      "detail": "Header of the ISEL IMF programs: it is followed by the name of the program.",
+      "syntax": "IMF_PBL name",
+      "example": "IMF_PBL flatcam",
+      "postprocessors": ["ISEL_ICP_CNC"],
+      "params": [
+        {"letter": "name", "name": "Name", "desc": "Name of the program.", "example": "flatcam", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "FASTABS",
+      "spellings": ["FASTABS"],
+      "group": "ISEL",
+      "title": "Rapid move (ISEL)",
+      "summary": "Moves quickly to the absolute position.",
+      "detail": "Rapid absolute move of the ISEL controller. The coordinates are in micrometres (1500 means 1.5 mm).",
+      "syntax": "FASTABS X Y Z",
+      "example": "FASTABS X1500 Y-2250",
+      "postprocessors": ["ISEL_ICP_CNC"],
+      "params": [
+        {"letter": "X", "name": "X position", "desc": "Absolute X coordinate in micrometres.", "example": "1500", "optional": true, "positional": false},
+        {"letter": "Y", "name": "Y position", "desc": "Absolute Y coordinate in micrometres.", "example": "-2250", "optional": true, "positional": false},
+        {"letter": "Z", "name": "Z position", "desc": "Absolute Z coordinate in micrometres.", "example": "2000", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "MOVEABS",
+      "spellings": ["MOVEABS"],
+      "group": "ISEL",
+      "title": "Feed move (ISEL)",
+      "summary": "Moves in a straight line to the absolute position at the current speed.",
+      "detail": "Working move of the ISEL controller, at the speed set with VEL. The coordinates are in micrometres.",
+      "syntax": "MOVEABS X Y Z",
+      "example": "MOVEABS X1500 Y-2250",
+      "postprocessors": ["ISEL_ICP_CNC"],
+      "params": [
+        {"letter": "X", "name": "X position", "desc": "Absolute X coordinate in micrometres.", "example": "1500", "optional": true, "positional": false},
+        {"letter": "Y", "name": "Y position", "desc": "Absolute Y coordinate in micrometres.", "example": "-2250", "optional": true, "positional": false},
+        {"letter": "Z", "name": "Z position", "desc": "Absolute Z coordinate in micrometres.", "example": "-4500", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "VEL",
+      "spellings": ["VEL"],
+      "group": "ISEL",
+      "title": "Speed (ISEL)",
+      "summary": "Sets the speed of the MOVEABS moves.",
+      "detail": "Sets the feed speed for the working moves, in micrometres per second.",
+      "syntax": "VEL n",
+      "example": "VEL 1666",
+      "postprocessors": ["ISEL_ICP_CNC"],
+      "params": [
+        {"letter": "n", "name": "Speed", "desc": "Speed in micrometres per second.", "example": "1666", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "SPINDLE",
+      "spellings": ["SPINDLE"],
+      "group": "ISEL",
+      "title": "Spindle (ISEL)",
+      "summary": "Switches the spindle on, with its direction and speed, or off.",
+      "detail": "Controls the spindle: SPINDLE CW RPMn starts it clockwise at n revolutions per minute, SPINDLE CCW starts it counterclockwise and SPINDLE OFF stops it.",
+      "syntax": "SPINDLE CW RPM",
+      "example": "SPINDLE CW RPM1000",
+      "postprocessors": ["ISEL_ICP_CNC"],
+      "params": [
+        {"letter": "CW", "name": "Clockwise", "desc": "Start the spindle clockwise.", "example": "", "optional": true, "positional": false},
+        {"letter": "CCW", "name": "Counterclockwise", "desc": "Start the spindle counterclockwise.", "example": "", "optional": true, "positional": false},
+        {"letter": "OFF", "name": "Off", "desc": "Stop the spindle.", "example": "", "optional": true, "positional": false},
+        {"letter": "RPM", "name": "Speed", "desc": "Spindle speed in revolutions per minute.", "example": "1000", "optional": true, "positional": false}
+      ]
+    },
+    {
+      "id": "WAIT",
+      "spellings": ["WAIT"],
+      "group": "ISEL",
+      "title": "Wait (ISEL)",
+      "summary": "Waits for the given time.",
+      "detail": "Pauses the program, for example to let the spindle reach its speed. The time is in milliseconds.",
+      "syntax": "WAIT n",
+      "example": "WAIT 1000",
+      "postprocessors": ["ISEL_ICP_CNC"],
+      "params": [
+        {"letter": "n", "name": "Time", "desc": "Duration in milliseconds.", "example": "1000", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "GETTOOL",
+      "spellings": ["GETTOOL"],
+      "group": "ISEL",
+      "title": "Pick up a tool (ISEL)",
+      "summary": "Takes the tool with the given number from the tool holder.",
+      "detail": "Asks the machine to pick up the tool number n.",
+      "syntax": "GETTOOL n",
+      "example": "GETTOOL 1",
+      "postprocessors": ["ISEL_ICP_CNC"],
+      "params": [
+        {"letter": "n", "name": "Tool number", "desc": "Number of the tool to pick up.", "example": "1", "optional": false, "positional": true}
+      ]
+    },
+    {
+      "id": "WPCLEAR",
+      "spellings": ["WPCLEAR"],
+      "group": "ISEL",
+      "title": "Clear the work offset (ISEL)",
+      "summary": "Cancels the work-piece offset.",
+      "detail": "Removes the work-piece offset, so that the coordinates are measured from the origin of the machine again.",
+      "syntax": "WPCLEAR",
+      "example": "WPCLEAR",
+      "postprocessors": ["ISEL_ICP_CNC"],
+      "params": [
+      ]
+    },
+    {
+      "id": "PROGEND",
+      "spellings": ["PROGEND"],
+      "group": "ISEL",
+      "title": "End of program (ISEL)",
+      "summary": "Ends the ISEL program.",
+      "detail": "Last instruction of an ISEL program: the controller finishes the job and stops.",
+      "syntax": "PROGEND",
+      "example": "PROGEND",
+      "postprocessors": ["ISEL_ICP_CNC"],
+      "params": [
+      ]
+    },
+    {
+      "id": "(",
+      "spellings": ["("],
+      "group": "Comments",
+      "title": "Comment in parentheses",
+      "summary": "Text between parentheses is ignored by the machine.",
+      "detail": "FlatCAM writes the header of the file (tool diameter, feed rates, ranges...) and many notes as comments between parentheses.",
+      "syntax": "(text)",
+      "example": "(TOOL DIAMETER: 1.2 mm)",
+      "postprocessors": [],
+      "params": [
+      ]
+    },
+    {
+      "id": ";",
+      "spellings": [";"],
+      "group": "Comments",
+      "title": "Comment to end of line",
+      "summary": "Everything after a semicolon is ignored by the machine.",
+      "detail": "Comment style used by Marlin, Repetier, ISEL ICP and many other controllers: the rest of the line is a comment.",
+      "syntax": ";text",
+      "example": ";TOOL DIAMETER: 1.2 mm",
+      "postprocessors": ["ISEL_ICP_CNC", "Marlin", "Marlin_laser_FAN_pin", "Marlin_laser_Spindle_pin", "Repetier"],
+      "params": [
+      ]
+    }
+  ]
+}

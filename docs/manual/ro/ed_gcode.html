@@ -1,2 +1,6 @@
 <!--title: Editor G-code-->
 <p>Afișează textul CNC Job. Tabelul selectează codul complet, antetul, codul de pornire sau codul fiecărei unelte. Ctrl+S păstrează textul editat pentru export.</p>
+<h2>Ajutor pentru sintaxă</h2>
+<p>Codul este colorat pe tipuri (comentarii, comenzi de mișcare, moduri, arbore și sculă, alte dialecte, literele axelor). Trecând mouse-ul peste o comandă (<tt>G01</tt>) se vede ce face și care sunt parametrii ei; peste un parametru (<tt>X1.5</tt>), ce înseamnă în acea comandă. O linie cu doar coordonate aparține ultimei mișcări.</p>
+<p>Pe o linie goală (o linie nouă după Enter sau Ctrl+Spațiu) apare lista de comenzi: se parcurge cu săgețile, se filtrează tastând primele litere și se alege cu Enter sau Tab. Comanda este inserată cu parametrii ei (<tt>G01 X Y Z F</tt>): Tab sare la următorul, iar cei rămași goi sunt șterși la final. Esc închide lista.</p>
+<p>Plasând cursorul în caseta de căutare se listează comenzile din fișier, cu numărul de apariții al fiecăreia; alegând una, sau tastând-o, cursorul merge la prima linie care o conține. Lista completă a comenzilor se află în <b>Postprocesoare &rarr; Comenzi G-code</b>.</p>

@@ -72,6 +72,7 @@ void GCodeEditor::setUi() {
     ui->position_label->setText("");
     ui->rel_position_label->setText("");
     ed->setCompleterEnabled(false);
+    ed->enableGcodeAssist(true);
     ed->buttonRun->hide();
     area->setCurrentWidget(ed);
     ui_->append_text->setPlainText(defStr("cncjob_append"));

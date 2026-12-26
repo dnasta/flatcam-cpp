@@ -22,6 +22,7 @@ add_library(flatcam_core STATIC
     io/SvgExport.cpp
     io/DxfExport.cpp
     cam/Preprocessor.cpp
+    cam/GcodeDictionary.cpp
     cam/MorePreprocessors.cpp
     cam/PathOptimizer.cpp
     cam/CncJob.cpp

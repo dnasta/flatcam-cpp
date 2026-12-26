@@ -30,6 +30,7 @@ add_library(flatcam_gui STATIC
     AppTextEditor.cpp
     ThemeManager.cpp
     AppTheme.cpp
+    GcodeAssist.cpp
     objects/ScriptObject.cpp
     generated/ScriptObjectUIBase.cpp
     generated/DocumentObjectUIBase.cpp

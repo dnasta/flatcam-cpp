@@ -1,5 +1,6 @@
 #include "core/OriginalBugs.h"
 #include "gui/AppTextEditor.h"
+#include "gui/GcodeAssist.h"
 
 #include <QCheckBox>
 #include <QFile>
@@ -122,6 +123,11 @@ AppTextEditor::AppTextEditor(App* app, bool plainText, QWidget* parent) : QWidge
     connect(buttonFind, &QPushButton::clicked, this, [this] { handleFindGCode(); });
     connect(buttonReplace, &QPushButton::clicked, this, [this] { handleReplaceGCode(); });
     connect(buttonRun, &QPushButton::clicked, this, [this] { Q_EMIT runRequested(); });
+}
+
+void AppTextEditor::enableGcodeAssist(bool editable) {
+    if (!plain_ || assist_) return;
+    assist_ = new GcodeAssist(this, editable);
 }
 
 void AppTextEditor::connectTextChanged() {
