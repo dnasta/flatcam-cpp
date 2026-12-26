@@ -131,10 +131,11 @@ QVariant ObjectCollection::data(const QModelIndex& idx, int role) const {
         case Qt::DisplayRole:
         case Qt::EditRole:
             return o ? o->name() : titles_[g];
-        case Qt::DecorationRole:
+        case Qt::DecorationRole: {
             if (iconObjs_[g].isNull()) iconObjs_[g] = QIcon(icons_[g]);
             static const int kHue[kGroups] = {1, 2, 3, 0, 4, 7};  // Gerber, Excellon, Geometría, CNC Job, Script, Documento
             return ThemeManager::instance().themedIcon(iconObjs_[g], kHue[g]);
+        }
         case Qt::ToolTipRole:
             return o ? QVariant(o->name()) : QVariant();
         default:
