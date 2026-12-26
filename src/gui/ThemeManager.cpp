@@ -400,6 +400,15 @@ QColor ThemeManager::themedPlotColor(const QColor& c) const {
 
 void ThemeManager::themeWidgetIcons(QObject* obj) {
     const QString tag = current_.toString();
+    // Varias casillas del original fijan `color: black` (invisible sobre un fondo oscuro): siguen el color de texto del tema.
+    if (auto* w = qobject_cast<QWidget*>(obj)) {
+        const QString ss = w->styleSheet();
+        if (ss.contains("color: black")) {
+            QString fixed = ss;
+            fixed.replace("color: black", "color: palette(text)");
+            w->setStyleSheet(fixed);
+        }
+    }
     auto doAction = [&](QAction* a, int hue) {
         if (a->isSeparator() || a->property("fc_icon_theme").toString() == tag) return;
         if (!a->property("fc_icon_orig").isValid()) a->setProperty("fc_icon_orig", a->icon());

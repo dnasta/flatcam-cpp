@@ -1,4 +1,5 @@
 // Temas de la interfaz: 3 familias x 2 variantes x 3 modos, cambiables al vuelo desde Ver -> Tema de la interfaz.
+#include <QCheckBox>
 #include <gtest/gtest.h>
 
 #include <QAction>
@@ -238,5 +239,17 @@ TEST(Theme, LeavingTheModernStyleSheetLeavesNoStalePalettes) {
         app.ui()->notebook->setCurrentIndex(tab);
         EXPECT_LT(whiteFraction(app), 0.05) << "pestaña " << tab;
     }
+    ThemeManager::instance().apply(ThemeChoice{});
+}
+
+TEST(Theme, FixedBlackTextOfSomeCheckBoxesFollowsTheTheme) {
+    App app;
+    QCheckBox cb("x");
+    cb.setStyleSheet("QCheckBox {font-weight: bold; color: black}");
+    ThemeManager::instance().apply(ThemeChoice{ThemeFamily::Modern, ThemeVariant::Dark, ThemeMode::Color});
+    cb.show();
+    QApplication::processEvents();
+    EXPECT_EQ(cb.styleSheet().indexOf("color: black"), -1);
+    EXPECT_NE(cb.styleSheet().indexOf("palette(text)"), -1);
     ThemeManager::instance().apply(ThemeChoice{});
 }
