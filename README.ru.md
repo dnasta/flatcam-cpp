@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.4-b4771b"></a>
+  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v1.1.0-b4771b"></a>
   <a href="LICENSE"><img alt="лицензия" src="https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-2f6f4f"></a>
   <a href="https://github.com/dnasta/flatcam-cpp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/dnasta/flatcam-cpp/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="macOS" src="https://img.shields.io/badge/macOS-15%2B%20arm64-16202b">
@@ -23,8 +23,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><strong>⬇ Скачать v1.0.4</strong></a> ·
-  <a href="docs/NOTAS_1.0.4.md"><strong>📝 Примечания к выпуску (на испанском)</strong></a> ·
+  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><strong>⬇ Скачать v1.1.0</strong></a> ·
+  <a href="docs/NOTAS_1.1.0.md"><strong>📝 Примечания к выпуску (на испанском)</strong></a> ·
   <a href="https://dnasta.github.io/flatcam-cpp/ru/index.html"><strong>📖 Онлайн-руководство</strong></a> ·
   <a href="https://github.com/dnasta/flatcam-cpp/issues"><strong>🐞 Сообщить о проблеме</strong></a>
 </p>
@@ -188,25 +188,25 @@ FlatCAM-cpp — это **полный** порт FlatCAM 2024.4 (Python + PyQt5)
 ### macOS
 
 - **macOS 15 или новее**, на **Apple Silicon** (M1–M4).
-- Откройте `FlatCAM-1.0.4-macOS-arm64.dmg` и перетащите **FlatCAM** в *Программы*.
+- Откройте `FlatCAM-1.1.0-macOS-arm64.dmg` и перетащите **FlatCAM** в *Программы*.
 - В первый раз: правый щелчок → **Открыть** (подпись ad hoc, без нотаризации).
 - Qt, GEOS, FreeType и Tcl уже внутри: Homebrew не нужен.
 
 ### Windows
 
 - **Windows 10 (1809 или новее) и Windows 11**, 64-разрядные.
-- `FlatCAM-1.0.4-Windows-x64-setup.exe` (установщик) или `FlatCAM-1.0.4-Windows-x64.zip` (портативная версия, без установки).
+- `FlatCAM-1.1.0-Windows-x64-setup.exe` (установщик) или `FlatCAM-1.1.0-Windows-x64.zip` (портативная версия, без установки).
 - Если появится «Windows защитила ваш компьютер»: **Подробнее → Выполнить в любом случае** (программа не подписана сертификатом).
 
 ### Linux
 
 | Дистрибутив | Файл | Установка |
 |---|---|---|
-| Ubuntu 24.04+, Debian 13, Linux Mint 22 | `flatcam-cpp_1.0.4_amd64.deb` | `sudo apt install ./flatcam-cpp_1.0.4_amd64.deb` |
-| Ubuntu 24.04+ (ARM64 / aarch64) | `flatcam-cpp_1.0.4_arm64.deb` | `sudo apt install ./flatcam-cpp_1.0.4_arm64.deb` |
-| Fedora 41+ | `flatcam-cpp-1.0.4-1.x86_64.rpm` | `sudo dnf install ./flatcam-cpp-1.0.4-1.x86_64.rpm` |
-| Fedora 41+ (ARM64 / aarch64) | `flatcam-cpp-1.0.4-1.aarch64.rpm` | `sudo dnf install ./flatcam-cpp-1.0.4-1.aarch64.rpm` |
-| Другие (glibc 2.39+) | `FlatCAM-1.0.4-Linux-x86_64.AppImage` | `chmod +x FlatCAM-*.AppImage && ./FlatCAM-*.AppImage` |
+| Ubuntu 24.04+, Debian 13, Linux Mint 22 | `flatcam-cpp_1.1.0_amd64.deb` | `sudo apt install ./flatcam-cpp_1.1.0_amd64.deb` |
+| Ubuntu 24.04+ (ARM64 / aarch64) | `flatcam-cpp_1.1.0_arm64.deb` | `sudo apt install ./flatcam-cpp_1.1.0_arm64.deb` |
+| Fedora 41+ | `flatcam-cpp-1.1.0-1.x86_64.rpm` | `sudo dnf install ./flatcam-cpp-1.1.0-1.x86_64.rpm` |
+| Fedora 41+ (ARM64 / aarch64) | `flatcam-cpp-1.1.0-1.aarch64.rpm` | `sudo dnf install ./flatcam-cpp-1.1.0-1.aarch64.rpm` |
+| Другие (glibc 2.39+) | `FlatCAM-1.1.0-Linux-x86_64.AppImage` | `chmod +x FlatCAM-*.AppImage && ./FlatCAM-*.AppImage` |
 
 После установки `.deb` или `.rpm` FlatCAM появляется в меню приложений и запускается командой `flatcam`.
 
@@ -280,7 +280,7 @@ cmake -S . -B build -G Ninja
 cmake --build build
 ctest --test-dir build --output-on-failure
 open build/src/gui/FlatCAM.app
-tools/package_macos.sh            # build/dist/FlatCAM-1.0.4-macOS-arm64.dmg
+tools/package_macos.sh            # build/dist/FlatCAM-1.1.0-macOS-arm64.dmg
 ```
 
 **Linux (Ubuntu / Debian)**
@@ -349,4 +349,4 @@ FlatCAM-cpp распространяется по **лицензии MIT**, ка
 
 **Благодарности:** авторам FlatCAM и его переводчикам; [GEOS](https://libgeos.org) (OSGeo); [Qt](https://www.qt.io) (The Qt Company); [Tcl](https://www.tcl-lang.org); [FreeType](https://freetype.org); библиотеке [qrcode](https://github.com/lincolnloop/python-qrcode) от Lincoln Loop (портирована на C++).
 
-<p align="center"><sub>C++17 · Qt 6 · GEOS · macOS · Windows · Linux · v1.0.4</sub></p>
+<p align="center"><sub>C++17 · Qt 6 · GEOS · macOS · Windows · Linux · v1.1.0</sub></p>

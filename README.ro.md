@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.4-b4771b"></a>
+  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v1.1.0-b4771b"></a>
   <a href="LICENSE"><img alt="licență" src="https://img.shields.io/badge/licen%C8%9B%C4%83-MIT-2f6f4f"></a>
   <a href="https://github.com/dnasta/flatcam-cpp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/dnasta/flatcam-cpp/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="macOS" src="https://img.shields.io/badge/macOS-15%2B%20arm64-16202b">
@@ -23,8 +23,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><strong>⬇ Descarcă v1.0.4</strong></a> ·
-  <a href="docs/NOTAS_1.0.4.md"><strong>📝 Note de versiune (spaniolă)</strong></a> ·
+  <a href="https://github.com/dnasta/flatcam-cpp/releases/latest"><strong>⬇ Descarcă v1.1.0</strong></a> ·
+  <a href="docs/NOTAS_1.1.0.md"><strong>📝 Note de versiune (spaniolă)</strong></a> ·
   <a href="https://dnasta.github.io/flatcam-cpp/ro/index.html"><strong>📖 Manual online</strong></a> ·
   <a href="https://github.com/dnasta/flatcam-cpp/issues"><strong>🐞 Raportează o problemă</strong></a>
 </p>
@@ -188,25 +188,25 @@ Programele de instalare se află pe pagina [**Releases**](https://github.com/dna
 ### macOS
 
 - **macOS 15 sau mai nou**, cu **Apple Silicon** (M1 până la M4).
-- Deschide `FlatCAM-1.0.4-macOS-arm64.dmg` și trage **FlatCAM** în *Aplicații*.
+- Deschide `FlatCAM-1.1.0-macOS-arm64.dmg` și trage **FlatCAM** în *Aplicații*.
 - Prima dată: clic dreapta → **Deschide** (semnătură ad hoc, nenotarizată).
 - Include Qt, GEOS, FreeType și Tcl: nu este nevoie de Homebrew.
 
 ### Windows
 
 - **Windows 10 (1809 sau mai nou) și Windows 11**, pe 64 de biți.
-- `FlatCAM-1.0.4-Windows-x64-setup.exe` (program de instalare) sau `FlatCAM-1.0.4-Windows-x64.zip` (portabil, fără instalare).
+- `FlatCAM-1.1.0-Windows-x64-setup.exe` (program de instalare) sau `FlatCAM-1.1.0-Windows-x64.zip` (portabil, fără instalare).
 - Dacă apare „Windows a protejat PC-ul”: **Mai multe informații → Rulează oricum** (nu este semnat cu un certificat).
 
 ### Linux
 
 | Distribuție | Fișier | Instalare |
 |---|---|---|
-| Ubuntu 24.04+, Debian 13, Linux Mint 22 | `flatcam-cpp_1.0.4_amd64.deb` | `sudo apt install ./flatcam-cpp_1.0.4_amd64.deb` |
-| Ubuntu 24.04+ (ARM64 / aarch64) | `flatcam-cpp_1.0.4_arm64.deb` | `sudo apt install ./flatcam-cpp_1.0.4_arm64.deb` |
-| Fedora 41+ | `flatcam-cpp-1.0.4-1.x86_64.rpm` | `sudo dnf install ./flatcam-cpp-1.0.4-1.x86_64.rpm` |
-| Fedora 41+ (ARM64 / aarch64) | `flatcam-cpp-1.0.4-1.aarch64.rpm` | `sudo dnf install ./flatcam-cpp-1.0.4-1.aarch64.rpm` |
-| Altele (glibc 2.39+) | `FlatCAM-1.0.4-Linux-x86_64.AppImage` | `chmod +x FlatCAM-*.AppImage && ./FlatCAM-*.AppImage` |
+| Ubuntu 24.04+, Debian 13, Linux Mint 22 | `flatcam-cpp_1.1.0_amd64.deb` | `sudo apt install ./flatcam-cpp_1.1.0_amd64.deb` |
+| Ubuntu 24.04+ (ARM64 / aarch64) | `flatcam-cpp_1.1.0_arm64.deb` | `sudo apt install ./flatcam-cpp_1.1.0_arm64.deb` |
+| Fedora 41+ | `flatcam-cpp-1.1.0-1.x86_64.rpm` | `sudo dnf install ./flatcam-cpp-1.1.0-1.x86_64.rpm` |
+| Fedora 41+ (ARM64 / aarch64) | `flatcam-cpp-1.1.0-1.aarch64.rpm` | `sudo dnf install ./flatcam-cpp-1.1.0-1.aarch64.rpm` |
+| Altele (glibc 2.39+) | `FlatCAM-1.1.0-Linux-x86_64.AppImage` | `chmod +x FlatCAM-*.AppImage && ./FlatCAM-*.AppImage` |
 
 Cu `.deb` sau `.rpm`, FlatCAM apare în meniul de aplicații și pornește cu comanda `flatcam`.
 
@@ -280,7 +280,7 @@ cmake -S . -B build -G Ninja
 cmake --build build
 ctest --test-dir build --output-on-failure
 open build/src/gui/FlatCAM.app
-tools/package_macos.sh            # build/dist/FlatCAM-1.0.4-macOS-arm64.dmg
+tools/package_macos.sh            # build/dist/FlatCAM-1.1.0-macOS-arm64.dmg
 ```
 
 **Linux (Ubuntu / Debian)**
@@ -349,4 +349,4 @@ Este portul unui șir de versiuni FlatCAM:
 
 **Mulțumiri:** autorilor FlatCAM și traducătorilor săi; [GEOS](https://libgeos.org) (OSGeo); [Qt](https://www.qt.io) (The Qt Company); [Tcl](https://www.tcl-lang.org); [FreeType](https://freetype.org); bibliotecii [qrcode](https://github.com/lincolnloop/python-qrcode) a Lincoln Loop (portată în C++).
 
-<p align="center"><sub>C++17 · Qt 6 · GEOS · macOS · Windows · Linux · v1.0.4</sub></p>
+<p align="center"><sub>C++17 · Qt 6 · GEOS · macOS · Windows · Linux · v1.1.0</sub></p>

@@ -14,7 +14,7 @@ body:
     attributes:
       label: Versión / Version
       description: Ayuda → Acerca de. / Help → About.
-      placeholder: "1.0.4"
+      placeholder: "1.1.0"
     validations:
       required: true
   - type: dropdown
