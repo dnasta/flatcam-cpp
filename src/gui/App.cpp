@@ -131,6 +131,7 @@ App::App(QObject* parent) : QObject(parent), ui_(std::make_unique<MainGUI>()) {
     picker_ = new CanvasPicker(ui_.get(), this);
     excAreas_ = new ExclusionAreasManager(ui_.get(), picker_, this);
     setupPreferences();  // app.defaults: antes que las herramientas
+    setupThemeMenu();
     ToolsDatabase::ensureFile(dataPath());  // tools_db.FlatDB vacío si no existe
     // La consola Tcl va primero: las herramientas escriben en ella (app.inform -> shell_message).
     shell_ = new FCShell(this, Preferences::version());

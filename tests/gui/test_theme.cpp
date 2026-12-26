@@ -1,0 +1,140 @@
+// Temas de la interfaz: 3 familias x 2 variantes x 3 modos, cambiables al vuelo desde Ver -> Tema de la interfaz.
+#include <gtest/gtest.h>
+
+#include <QAction>
+#include <QApplication>
+#include <QMenu>
+#include <QSettings>
+#include <QTemporaryDir>
+#include <set>
+
+#include "gui/App.h"
+#include "gui/MainGUI.h"
+#include "gui/ThemeManager.h"
+
+using namespace flatcam::gui;
+
+namespace {
+
+std::vector<ThemeChoice> allThemes() {
+    std::vector<ThemeChoice> v;
+    for (auto f : {ThemeFamily::Modern, ThemeFamily::Classic, ThemeFamily::FlatCAM})
+        for (auto var : {ThemeVariant::Light, ThemeVariant::Dark})
+            for (auto m : {ThemeMode::Color, ThemeMode::Grayscale, ThemeMode::Monochrome}) v.push_back({f, var, m});
+    return v;
+}
+
+void leafActions(QMenu* m, std::vector<QAction*>& out) {
+    for (QAction* a : m->actions()) {
+        if (a->menu()) leafActions(a->menu(), out);
+        else if (a->isCheckable()) out.push_back(a);
+    }
+}
+
+}  // namespace
+
+TEST(Theme, EighteenCombinationsRoundTripThroughText) {
+    std::set<QString> seen;
+    for (const ThemeChoice& t : allThemes()) {
+        const auto back = ThemeChoice::fromString(t.toString());
+        ASSERT_TRUE(back.has_value());
+        EXPECT_EQ(*back, t);
+        seen.insert(t.toString());
+    }
+    EXPECT_EQ(seen.size(), 18u);
+    EXPECT_FALSE(ThemeChoice::fromString("modern/light").has_value());
+    EXPECT_FALSE(ThemeChoice::fromString("otro/light/color").has_value());
+}
+
+TEST(Theme, GrayscaleHasNoSaturationAndMonochromeIsBlackAndWhite) {
+    for (const ThemeChoice& t : allThemes()) {
+        const ThemeColors c = ThemeManager::colors(t);
+        const std::vector<QColor> all = {c.window, c.base, c.altBase, c.text, c.textDim, c.border, c.accent,
+                                         c.accentText, c.button, c.hover, c.pressed, c.paper};
+        for (const QColor& q : all) {
+            if (t.mode == ThemeMode::Grayscale) EXPECT_EQ(q.saturation(), 0) << t.toString().toStdString();
+            if (t.mode == ThemeMode::Monochrome)
+                EXPECT_TRUE(q == QColor(Qt::black) || q == QColor(Qt::white)) << t.toString().toStdString();
+        }
+        // Legibilidad: el texto nunca es igual a su fondo.
+        EXPECT_NE(c.text, c.window) << t.toString().toStdString();
+        EXPECT_NE(c.text, c.base) << t.toString().toStdString();
+        EXPECT_NE(c.accentText, c.accent) << t.toString().toStdString();
+    }
+}
+
+TEST(Theme, DarkVariantsHaveDarkBackgrounds) {
+    for (const ThemeChoice& t : allThemes()) {
+        const ThemeColors c = ThemeManager::colors(t);
+        if (t.variant == ThemeVariant::Dark) EXPECT_LT(c.window.lightness(), 100) << t.toString().toStdString();
+        else EXPECT_GT(c.window.lightness(), 200) << t.toString().toStdString();
+    }
+}
+
+TEST(Theme, OnlyTheModernFamilyUsesStyleSheets) {
+    for (const ThemeChoice& t : allThemes()) {
+        const QString css = ThemeManager::styleSheet(t, ThemeManager::colors(t));
+        if (t.family == ThemeFamily::Modern) {
+            EXPECT_FALSE(css.isEmpty());
+            EXPECT_FALSE(css.contains('{' + QString("window}"))) << "quedó una marca sin reemplazar";
+            EXPECT_FALSE(css.contains("{accent")) << "quedó una marca sin reemplazar";
+        } else {
+            EXPECT_TRUE(css.isEmpty());
+        }
+    }
+}
+
+TEST(Theme, SavesAndLoadsFromSettings) {
+    QTemporaryDir dir;
+    const QString file = dir.path() + "/settings.ini";
+    EXPECT_EQ(ThemeManager::load(file), ThemeChoice{});  // de fábrica: FlatCAM, Claro, Color
+    const ThemeChoice t{ThemeFamily::Modern, ThemeVariant::Dark, ThemeMode::Monochrome};
+    ThemeManager::save(file, t);
+    EXPECT_EQ(ThemeManager::load(file), t);
+}
+
+TEST(Theme, IconsFollowTheTheme) {
+    QPixmap black(16, 16);
+    black.fill(Qt::black);
+    const QIcon orig(black);
+    ThemeManager& tm = ThemeManager::instance();
+    const ThemeChoice before = tm.current();
+    tm.apply({ThemeFamily::Classic, ThemeVariant::Light, ThemeMode::Color});
+    EXPECT_EQ(tm.themedIcon(orig).cacheKey(), orig.cacheKey());  // claro + color: el original
+    tm.apply({ThemeFamily::Classic, ThemeVariant::Dark, ThemeMode::Color});
+    EXPECT_GT(tm.themedIcon(orig).pixmap(16, 16).toImage().pixelColor(8, 8).lightness(), 200);  // negro -> claro
+    tm.apply({ThemeFamily::Classic, ThemeVariant::Dark, ThemeMode::Monochrome});
+    const QColor px = tm.themedIcon(orig).pixmap(16, 16).toImage().pixelColor(8, 8);
+    EXPECT_TRUE(px == QColor(Qt::white));
+    tm.apply(before);
+}
+
+TEST(Theme, ViewMenuHasEighteenRadioEntriesThatSwitchTheThemeLive) {
+    App app;
+    QMenu* root = app.ui()->menuview->findChild<QMenu*>("menuview_theme");
+    ASSERT_NE(root, nullptr);
+    std::vector<QAction*> leaves;
+    leafActions(root, leaves);
+    ASSERT_EQ(leaves.size(), 18u);
+    std::set<QString> data;
+    for (QAction* a : leaves) data.insert(a->data().toString());
+    EXPECT_EQ(data.size(), 18u);
+    int checked = 0;
+    for (QAction* a : leaves) checked += a->isChecked() ? 1 : 0;
+    EXPECT_EQ(checked, 1);
+
+    const ThemeChoice target{ThemeFamily::Modern, ThemeVariant::Dark, ThemeMode::Grayscale};
+    for (QAction* a : leaves)
+        if (a->data().toString() == target.toString()) a->trigger();
+    EXPECT_EQ(ThemeManager::instance().current(), target);
+    EXPECT_EQ(QApplication::palette().color(QPalette::Window), ThemeManager::colors(target).window);
+    EXPECT_FALSE(qApp->styleSheet().isEmpty());
+    checked = 0;
+    for (QAction* a : leaves) checked += a->isChecked() ? 1 : 0;
+    EXPECT_EQ(checked, 1);
+    // La zona de dibujo toma el fondo del tema.
+    EXPECT_EQ(ThemeManager::instance().paper(), ThemeManager::colors(target).paper);
+    // Vuelve al tema de fábrica para no afectar a los demás tests.
+    ThemeManager::instance().apply(ThemeChoice{});
+    EXPECT_TRUE(qApp->styleSheet().isEmpty());
+}

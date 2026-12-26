@@ -883,6 +883,8 @@ private:
     bool unitsRadioMuted_{false};            ///< El radio de unidades desconectado (on_toggle_units_click).
     /** @brief Crea las preferencias y conecta la pestaña, el menú y el rótulo de la barra de estado. */
     void setupPreferences();
+    /// Ver -> Tema de la interfaz: Moderno / Clásico / FlatCAM -> Claro / Oscuro -> Color / Escala de grises / Monocromático.
+    void setupThemeMenu();
     class Preferences* prefs_{nullptr};  ///< Preferencias.
     ToolLibrary customTools_;            ///< Herramientas personalizadas.
     bool customToolsLoaded_{false};      ///< Si ya se leyó `custom_tools.json`.

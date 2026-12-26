@@ -18,6 +18,7 @@
 #pragma once
 
 #include <QAbstractItemModel>
+#include <QIcon>
 #include <QPixmap>
 #include <algorithm>
 #include <array>
@@ -152,6 +153,7 @@ private:
     std::array<std::vector<std::unique_ptr<FlatCAMObj>>, kGroups> groups_;
     std::array<QString, kGroups> titles_;
     std::array<QPixmap, kGroups> icons_;
+    mutable std::array<QIcon, kGroups> iconObjs_;  ///< `icons_` como QIcon (clave estable para el caché de temas)
 };
 
 }  // namespace flatcam::gui

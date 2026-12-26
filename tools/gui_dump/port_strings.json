@@ -2193,5 +2193,85 @@
     "ro": "Harta de înălțimi eliminată: G-code-ul exportat nu este nivelat.",
     "ru": "Карта высот удалена: экспортируемый G-код не выровнен.",
     "tr": "Yükseklik haritası kaldırıldı: dışa aktarılan G-code seviyelenmemiştir."
+  },
+  "Interface theme": {
+    "es": "Tema de la interfaz",
+    "de": "Oberflächendesign",
+    "fr": "Thème de l'interface",
+    "it": "Tema dell'interfaccia",
+    "pt_BR": "Tema da interface",
+    "ro": "Tema interfeței",
+    "ru": "Тема интерфейса",
+    "tr": "Arayüz teması"
+  },
+  "Modern": {
+    "es": "Moderno",
+    "de": "Modern",
+    "fr": "Moderne",
+    "it": "Moderno",
+    "pt_BR": "Moderno",
+    "ro": "Modern",
+    "ru": "Современная",
+    "tr": "Modern"
+  },
+  "Classic": {
+    "es": "Clásico",
+    "de": "Klassisch",
+    "fr": "Classique",
+    "it": "Classico",
+    "pt_BR": "Clássico",
+    "ro": "Clasic",
+    "ru": "Классическая",
+    "tr": "Klasik"
+  },
+  "Light": {
+    "es": "Claro",
+    "de": "Hell",
+    "fr": "Clair",
+    "it": "Chiaro",
+    "pt_BR": "Claro",
+    "ro": "Luminos",
+    "ru": "Светлая",
+    "tr": "Açık"
+  },
+  "Dark": {
+    "es": "Oscuro",
+    "de": "Dunkel",
+    "fr": "Sombre",
+    "it": "Scuro",
+    "pt_BR": "Escuro",
+    "ro": "Întunecat",
+    "ru": "Тёмная",
+    "tr": "Koyu"
+  },
+  "Grayscale": {
+    "es": "Escala de grises",
+    "de": "Graustufen",
+    "fr": "Niveaux de gris",
+    "it": "Scala di grigi",
+    "pt_BR": "Escala de cinza",
+    "ro": "Tonuri de gri",
+    "ru": "Оттенки серого",
+    "tr": "Gri tonlama"
+  },
+  "Monochrome": {
+    "es": "Monocromático",
+    "de": "Monochrom",
+    "fr": "Monochrome",
+    "it": "Monocromatico",
+    "pt_BR": "Monocromático",
+    "ro": "Monocrom",
+    "ru": "Монохромная",
+    "tr": "Tek renkli"
+  },
+  "Color": {
+    "es": "Color",
+    "de": "Farbe",
+    "fr": "Couleur",
+    "it": "Colore",
+    "pt_BR": "Colorido",
+    "ro": "Culoare",
+    "ru": "Цветная",
+    "tr": "Renkli"
   }
 }

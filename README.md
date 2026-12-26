@@ -146,6 +146,7 @@ FlatCAM-cpp es un port **completo** de FlatCAM 2024.4 (Python + PyQt5) a **C++17
 - La de FlatCAM 2024.4: menús, barras, pestañas Proyecto / Propiedades / Herramienta y los mismos atajos.
 - Canvas OpenGL con zoom, paneo, grilla, ajuste a la grilla, HUD y área de trabajo.
 - Preferencias (485 opciones), niveles Básico y Avanzado, milímetros o pulgadas, archivos recientes y marcadores.
+- **18 temas** al vuelo desde Ver → Tema de la interfaz: Moderno, Clásico y FlatCAM, cada uno Claro u Oscuro y en Color, Escala de grises o Monocromático.
 
 ### Automatización
 

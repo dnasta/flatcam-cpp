@@ -1,4 +1,5 @@
 #include "gui/objects/ObjectCollection.h"
+#include "gui/ThemeManager.h"
 
 #include <QMimeData>
 #include <QRegularExpression>
@@ -23,6 +24,8 @@ ObjectCollection::ObjectCollection(QObject* parent) : QAbstractItemModel(parent)
     const char* icons[kGroups] = {":/images/flatcam_icon16.png", ":/images/drill16.png", ":/images/geometry16.png",
                                   ":/images/cnc16.png", ":/images/script_new16.png", ":/images/notes16_1.png"};
     for (int i = 0; i < kGroups; ++i) icons_[i] = QPixmap(icons[i]);
+    // Otro tema: los íconos del árbol se vuelven a pedir.
+    connect(&ThemeManager::instance(), &ThemeManager::changed, this, [this] { Q_EMIT layoutChanged(); });
 }
 
 ObjectCollection::~ObjectCollection() = default;
@@ -129,7 +132,8 @@ QVariant ObjectCollection::data(const QModelIndex& idx, int role) const {
         case Qt::EditRole:
             return o ? o->name() : titles_[g];
         case Qt::DecorationRole:
-            return icons_[g];
+            if (iconObjs_[g].isNull()) iconObjs_[g] = QIcon(icons_[g]);
+            return ThemeManager::instance().themedIcon(iconObjs_[g]);
         case Qt::ToolTipRole:
             return o ? QVariant(o->name()) : QVariant();
         default:

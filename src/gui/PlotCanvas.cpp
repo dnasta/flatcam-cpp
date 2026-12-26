@@ -1,4 +1,5 @@
 #include "gui/PlotCanvas.h"
+#include "gui/ThemeManager.h"
 
 #include <QCursor>
 
@@ -199,7 +200,7 @@ void PlotCanvas::drawLayers(const QRectF& vr) {
     };
     auto draw = [this](QOpenGLBuffer* vbo, std::size_t floats, GLenum mode, const QColor& color) {
         if (!vbo || floats == 0) return;
-        program_->setUniformValue("color", color);
+        program_->setUniformValue("color", ThemeManager::instance().themedPlotColor(color));
         vbo->bind();
         program_->enableAttributeArray(0);
         program_->setAttributeBuffer(0, GL_FLOAT, 0, 2);
@@ -257,7 +258,7 @@ void PlotCanvas::paintGL() {
     const QRectF vr = viewRect();
     // Fondo: color de la ventana alrededor y blanco dentro de la vista, con borde negro.
     p.fillRect(rect(), QApplication::palette().color(QPalette::Window));
-    p.fillRect(vr, Qt::white);
+    p.fillRect(vr, ThemeManager::instance().paper());
     p.save();
     p.setClipRect(vr);
     p.setRenderHint(QPainter::Antialiasing, true);

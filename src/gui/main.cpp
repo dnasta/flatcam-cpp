@@ -17,6 +17,7 @@
 #include "core/OriginalBugs.h"
 #include "gui/App.h"
 #include "gui/shell/FCShell.h"
+#include "gui/ThemeManager.h"
 #include "gui/Translation.h"
 #include "parsers/Gerber.h"
 
@@ -37,6 +38,21 @@ int main(int argc, char* argv[]) {
     flatcam::gui::setLanguage(flatcam::gui::startupLanguage(
         QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/settings.ini"));
     QStringList args = QApplication::arguments().mid(1);
+    // Tema de la interfaz: el guardado en settings.ini; --theme <familia/variante/modo> (o FLATCAM_THEME) lo cambia solo
+    // para esta corrida (por ejemplo "modern/dark/mono"; sirve para las capturas).
+    {
+        using flatcam::gui::ThemeManager;
+        const QString settings = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/settings.ini";
+        flatcam::gui::ThemeChoice choice = ThemeManager::load(settings);
+        QString forced = qEnvironmentVariable("FLATCAM_THEME");
+        const int at = args.indexOf("--theme");
+        if (at >= 0 && at + 1 < args.size()) {
+            forced = args[at + 1];
+            args.erase(args.begin() + at, args.begin() + at + 2);
+        }
+        if (const auto f = flatcam::gui::ThemeChoice::fromString(forced)) choice = *f;
+        ThemeManager::instance().apply(choice);
+    }
     // --tcl-check: comprueba que la consola Tcl arranca con la biblioteca del paquete (lo usa el CI de Windows).
     if (args.contains("--tcl-check")) {
         const QString r = flatcam::gui::tclSelfTest();

@@ -28,6 +28,8 @@ add_library(flatcam_gui STATIC
     shell/TclCommandsObjects.cpp
     shell/TclCommandsCam.cpp
     AppTextEditor.cpp
+    ThemeManager.cpp
+    AppTheme.cpp
     objects/ScriptObject.cpp
     generated/ScriptObjectUIBase.cpp
     generated/DocumentObjectUIBase.cpp
